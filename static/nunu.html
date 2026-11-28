@@ -413,6 +413,7 @@ card(`<h2>${re?"Правила обновились":"Правила «Ну-ну
 $("rlf").onclick=openRules;$("rlc").onchange=()=>{$("rlok").disabled=!$("rlc").checked};
 $("rlok").onclick=()=>{prefs.rules={v:RL.v,at:new Date().toISOString().slice(0,10)};ls.set("nunu-prefs",prefs);push();if(nv)nv.hidden=false;done()}}
 function go(){setNav(null);if(!st.name||!(st.seed>=0)||!st.started)return home();if(st.s.length<GN()||st.g.length<GN())return play(st.g.length);const M=st.mode||(st.solo?"solo":"duo");if(M!=="guess"&&!st.planted){plant();st.planted=1;save()}
+if(M!=="guess"&&!st.only&&!st.pm&&meLeft().length)return proMe(()=>{st.pm=1;save();go()});
 if(st.join&&st.friend&&st.friend.pending)return st.story&&st.sg===undefined?storyGuess():sendPlay();
 if(API&&(M==="hero"||M==="duo"&&!st.friend))return shareTG(M);
 if(M==="solo")soloResult();else if(M==="hero")heroShare();else if(M==="guess")guessResult();else result();tail(M)}
@@ -555,9 +556,26 @@ function sprouted(card,same){try{const T=window.Telegram&&Telegram.WebApp&&Teleg
 if(!card){garden();return}const R=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
 card.innerHTML=`<div class="grow" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="104" rx="44" ry="10" fill="#C9A66B" opacity=".55"/><ellipse class="seed" cx="60" cy="98" rx="6" ry="4" fill="#8A5A2B"/><path class="stem" d="M60 98C60 84 61 70 60 52" stroke="#1D7A5C" stroke-width="4" stroke-linecap="round" fill="none"/><path class="lf l1" d="M60 74C52 60 36 60 32 68C40 76 52 76 60 74Z" fill="#1D7A5C"/><path class="lf l2" d="M60 66C68 52 86 50 90 58C82 68 68 68 60 66Z" fill="#2E9A73"/>${same?'<g class="fl"><circle cx="60" cy="38" r="7" fill="#E0709A"/><circle cx="51" cy="44" r="7" fill="#E0709A"/><circle cx="69" cy="44" r="7" fill="#E0709A"/><circle cx="54" cy="53" r="7" fill="#E0709A"/><circle cx="66" cy="53" r="7" fill="#E0709A"/><circle cx="60" cy="47" r="5" fill="#F2C94C"/></g>':'<g class="fl"><path d="M60 52C56 44 58 36 64 32C66 40 64 46 60 52Z" fill="#A9D872"/></g>'}</svg><b class="cap" style="font:500 1.125rem var(--disp)">${same?"Взошло и расцвело 🌸":"Проросло иначе 🌱"}</b></div>`;
 setTimeout(garden,R?600:1900)}
-function insight(){const c=[0,0,0];seeds.forEach(x=>{if(x.z>=0&&x.z<3)c[x.z]++});const m=Math.max(...c);if(!m)return"";
-const P=["цветов","деревьев","скал"],M=["ты чаще идёшь к людям","ты чаще берёшь паузу и отходишь","ты чаще стоишь за своё"],top=[0,1,2].filter(k=>c[k]===m);
-return`На твоём острове больше всего ${top.map(k=>P[k]).join(" и ")}: ${top.map(k=>M[k]).join(", и ")}. Цветы ${c[0]} · деревья ${c[1]} · скалы ${c[2]}.`}
+/* 28.11: портрет острова — четыре стихии (Хорни + четвёртая четверть межличностного круга: тепло и напор вместе).
+Надёжная часть — 16 утверждений «Про меня» по 4 на стихию, шкала из 4 делений, по два после партии; выбор в сценах — дополнение.
+Вывод только после всех 16: раньше один-два ответа говорят больше о случае, чем о человеке */
+const ME16=[[()=>"Мне важно, чтобы рядом со мной всем было хорошо",0],[()=>gMe("Если я прав, я доведу это до конца","Если я права, я доведу это до конца","Если я прав, я доведу это до конца"),2],[()=>gMe("После шумной компании мне нужно побыть одному","После шумной компании мне нужно побыть одной","После шумной компании мне нужно побыть одному"),1],[()=>"Когда что-то не так, я говорю прямо, но без обид",3],
+[()=>"Мне трудно сказать «нет», когда просят",0],[()=>"Мне нравится выигрывать, даже в мелочах",2],[()=>gMe("Свои дела я лучше решаю сам, не дёргая других","Свои дела я лучше решаю сама, не дёргая других","Свои дела я лучше решаю сам, не дёргая других"),1],[()=>"Мне легко предложить людям общее дело и собрать их",3],
+[()=>"В споре я скорее уступлю, чем поссорюсь",0],[()=>"На грубость я отвечаю сразу",2],[()=>"Когда напряжённо, я скорее отойду, чем стану выяснять",1],[()=>"В споре я ищу решение, которое подойдёт обоим",3],
+[()=>"Мне спокойнее, когда меня любят и одобряют",0],[()=>"Люди чаще уважают силу, чем доброту",2],[()=>"Мне не нравится, когда лезут в мои дела",1],[()=>"Я могу взять на себя решение и при этом выслушать всех",3]],
+ME4=["Совсем не про меня","Скорее нет","Скорее да","Точно про меня"],meAns=()=>prefs.me||{},meLeft=()=>ME16.map((_,k)=>k).filter(k=>meAns()[k]==null);
+/* два утверждения после партии; «Пропустить» — без штрафа, спросим в следующий раз */
+function proMe(next){const L=meLeft().slice(0,2);if(!L.length)return next();let i=0;
+const draw=()=>{const k=L[i];card(`<span class="who">Про меня · ${Object.keys(meAns()).length+1} из ${ME16.length}</span><div class="q">${ME16[k][0]()}</div><div class="row col" id="mo"></div>
+<button class="g" id="mx" style="align-self:flex-start">Пропустить</button><p class="note" style="margin:0">Из этих ответов складывается портрет острова. Правильных ответов нет.</p>`);
+ME4.forEach((t,v)=>{const b=document.createElement("button");b.className="n";b.textContent=t;b.onclick=()=>{prefs.me={...meAns(),[k]:v};ls.set("nunu-prefs",prefs);if(++i<L.length)draw();else next()};$("mo").appendChild(b)});$("mx").onclick=next};draw()}
+function insight(){const a=meAns(),n=Object.keys(a).length,c=[0,0,0];seeds.forEach(x=>{if(x.z>=0&&x.z<3)c[x.z]++});
+const sc=c.some(Boolean)?`В ситуациях: цветы ${c[0]} · деревья ${c[1]} · скалы ${c[2]}.`:"";
+if(n<ME16.length)return n||sc?`Портрет острова собирается: ${n} из ${ME16.length} ответов «Про меня». Они появляются по два после партии.${sc?" "+sc:""}`:"";
+const s=[0,0,0,0];ME16.forEach(([,z],k)=>s[z]+=+a[k]||0);const mx=Math.max(...s);
+const P=["🌸 Цветы — иду к людям","🌳 Деревья — беру паузу","🪨 Скалы — стою за своё","☀️ Солнце — берусь за дело вместе с людьми"],
+V=["Чаще всего ты идёшь к людям.","Чаще всего ты берёшь паузу и отходишь.","Чаще всего ты стоишь за своё.","Чаще всего ты берёшься за дело вместе с людьми."];
+return`${[0,1,2,3].filter(k=>s[k]===mx).map(k=>V[k]).join(" ")}</p>${P.map((t,k)=>`<div class="zone">${t}</div><div style="height:8px;border-radius:99px;background:var(--line)" role="img" aria-label="${t}: ${s[k]} из 12"><div style="height:100%;width:${Math.round(s[k]/12*100)}%;background:var(--acc);border-radius:99px"></div></div>`).join("")}<p class="note" style="margin:0">Это не тип, а то, к чему ты сейчас тянешься. У каждого есть все четыре.${sc?" "+sc:""}`}
 /* «Удиви себя»: своё дело первым — свои цели выполняются охотнее навязанных (Sheldon & Elliot 1999).
 План по Голльвитцеру: что, когда (дата из календаря), где, и «если помеха — то действие». Дело с другом — друг узнаёт сразу */
 const sd=d=>d&&d.length>=10?d.slice(8,10)+"."+d.slice(5,7):d||"",fmtD=d=>{try{return new Date(d+"T12:00").toLocaleDateString((window.I18N&&I18N.loc)||"ru-RU",{weekday:"short",day:"numeric",month:"long"})}catch(e){return d}},today=()=>new Date().toISOString().slice(0,10);
