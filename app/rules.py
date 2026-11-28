@@ -1,4 +1,4 @@
-"""Свод правил «Ну-ну»: страница /rules на сайте, короткая версия в игре (перед входом), рассылка старым игрокам.
+"""Свод правил «Ну-ну»: вторая часть страницы /manifest на сайте (/rules → 301 туда), короткая версия в игре (перед входом), рассылка старым игрокам.
 
 Один источник: этот файл. Поменял правила по сути — подними RULES_V: игра попросит всех принять их заново.
 """
@@ -9,7 +9,6 @@ import logging
 from contextlib import closing
 
 from fastapi import APIRouter, Header, Request
-from fastapi.responses import HTMLResponse
 
 from . import landing, nunu, nunu_admin
 
@@ -92,29 +91,19 @@ SECTIONS = [
     ("Связь с автором", """<p>Пиши в клуб <a href="https://t.me/joydao_club">@joydao_club</a> — о нарушении, ошибке, удалении данных или с идеей. Правила могут меняться; о важных изменениях напишем в канале <a href="https://t.me/joydao">@joydao</a>, и игра попросит принять их заново.</p>"""),
 ]
 
-CSS = """main.r{max-width:1200px;margin:0 auto;padding:40px clamp(20px,4vw,64px) 80px}main.r h1{font-size:2.2rem;line-height:1.15;margin:.2em 0 .3em}
-main.r h2{font-size:1.35rem;margin:2.2em 0 .6em}main.r table{border-collapse:collapse;width:100%;font-size:15px;margin:.6em 0}
-main.r td,main.r th{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;text-align:left;vertical-align:top}main.r th{font-weight:600}
-main.r .note,main.r .upd{color:var(--muted);font-size:15px}main.r ol.main{padding-left:1.2em}main.r ol.main li{margin:.4em 0}
-main.r .toc a{display:inline-block;margin:0 14px 6px 0;color:var(--acc)}"""
+CSS = """main.r h3{font-size:1.15rem;margin:1.8em 0 .5em}main.r .note,main.r .upd{color:var(--muted);font-size:15px}
+main.r ol.main{padding-left:1.2em}main.r ol.main li{margin:.4em 0}main.r .toc a{display:inline-block;margin:0 14px 6px 0;color:var(--acc)}"""
 
 
-def page() -> HTMLResponse:
+def part() -> str:
+    """Свод правил — вторая часть страницы /manifest (манифест — ценности, правила — как это выглядит в игре)."""
     E = html.escape
     toc = "".join(f'<a href="#r{i}">{E(t)}</a>' for i, (t, _) in enumerate(SECTIONS))
     main = "".join(f"<li><b>{E(t)}.</b> {E(x)}</li>" for t, x in MAIN)
-    body = "".join(f'<h2 id="r{i}">{E(t)}</h2>{h}' for i, (t, h) in enumerate(SECTIONS))
-    play = "/nunu"
-    return HTMLResponse(f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Правила «Ну-ну»</title><meta name="description" content="Свод правил игры «Ну-ну»: как устроена игра, общение, обмен излишками, гости на участке, приватность, жалобы.">
-<link rel="canonical" href="{landing.SITE}/rules"><meta property="og:title" content="Свод правил «Ну-ну»"><meta property="og:url" content="{landing.SITE}/rules">
-<meta property="og:description" content="Как мы общаемся, как меняемся излишками, что видят друзья, как работают жалобы."><meta property="og:type" content="article"><meta property="og:image" content="{landing.SITE}/og.png"><meta name="twitter:card" content="summary_large_image"><meta property="og:locale" content="ru_RU">
-{landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{CSS}</style></head><body>
-{landing.header("/rules")}
-<main class="r"><p class="upd">Обновлено {UPDATED} · версия {RULES_V}</p><h1>Свод правил «Ну-ну»</h1>
+    body = "".join(f'<h3 id="r{i}">{E(t)}</h3>{h}' for i, (t, h) in enumerate(SECTIONS))
+    return f"""<h2 id="rules">Свод правил «Ну-ну»</h2><p class="upd">Обновлено {UPDATED} · версия {RULES_V}</p>
 <p>«Ну-ну» — игра для друзей и для себя: угадываете друг друга, строите мосты и сажаете семена намерений, которые прорастают в жизни. Здесь нет правильных и неправильных ответов, оценок и рейтингов — только честность и уважение.</p>
-<h2>Главное</h2><ol class="main">{main}</ol><p class="toc">{toc}</p>{body}</main>
-<footer><div class="w"><span>JoyDAO · Ну-ну</span><a class="sp" href="{play}">Играть →</a></div></footer>{landing.tg_js()}</body></html>""")
+<h3>Главное</h3><ol class="main">{main}</ol><p class="toc">{toc}</p>{body}"""
 
 
 def inject() -> str:

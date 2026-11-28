@@ -19,10 +19,12 @@ def test_rules(tmp_path, monkeypatch):
     monkeypatch.setattr(nunu, "_notify", note)
     monkeypatch.setattr(rules.asyncio, "sleep", lambda s: __import__("asyncio").sleep(0))
     c = TestClient(pause.app)
-    p = c.get("/rules")
-    assert p.status_code == 200 and "Свод правил" in p.text and "Жалобы и нарушения" in p.text
+    r = c.get("/rules", follow_redirects=False)
+    assert r.status_code == 301 and r.headers["location"] == "/manifest#rules"  # правила — часть манифеста
+    p = c.get("/manifest")
+    assert "Мы не против денег" in p.text and 'id="rules"' in p.text and "Жалобы и нарушения" in p.text and 'id="r4"' in p.text
     assert "window.NUNU_RULES=" in c.get("/nunu").text
-    assert 'href="/rules"' in c.get("/").text
+    assert 'href="/manifest"' in c.get("/").text and 'href="/rules"' not in c.get("/").text
 
     c.put("/nunu/api/state", json={"data": {"nunu-prefs": {"rules": {"v": rules.RULES_V}}}}, headers=init_data(1, "Принял"))
     c.put("/nunu/api/state", json={"data": {"nunu-prefs": {}}}, headers=init_data(2, "Старый"))
@@ -42,7 +44,7 @@ def test_seo(tmp_path, monkeypatch):
     c = TestClient(pause.app)
     r = c.get("/robots.txt").text
     assert "Disallow: /nunu" in r and "sitemap.xml" in r
-    assert "/rules</loc>" in c.get("/sitemap.xml").text
+    assert "/manifest</loc>" in c.get("/sitemap.xml").text and "/rules</loc>" not in c.get("/sitemap.xml").text
     h = c.get("/").text
     assert 'rel="canonical"' in h and '"@type": "SoftwareApplication"' in h and '"FAQPage"' in h
     assert c.get("/chto-ugodno").status_code == 404 and c.get("/").status_code == 200
@@ -71,7 +73,7 @@ def test_seo_pages(tmp_path, monkeypatch):
 
 def test_head():
     c = TestClient(pause.app)
-    for u in ("/sitemap.xml", "/robots.txt", "/", "/uchastok", "/rules"):
+    for u in ("/sitemap.xml", "/robots.txt", "/", "/uchastok", "/manifest"):
         assert c.head(u).status_code == 200, u
     assert c.head("/net-takoy").status_code == 404
 
