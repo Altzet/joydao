@@ -753,13 +753,16 @@ const set=x=>Array.isArray(x)?x:[x],lb=(s,a)=>a&&s.lv===0?2:a;  /* в разми
 const hit=(s,own,g)=>{if(own===PASS||g===PASS)return 0;if(s.lv===0)return own===g?1:0;const A=set(own),B=set(g);if(A.length===B.length&&A.every(x=>B.includes(x)))return 2;
 return A.some(x=>B.includes(x))||Z(s,own)>=0&&Z(s,own)===Z(s,g)?1:0};
 /* остров: каждый ответ = растение на своём участке; угадал друг -> ярко, нет -> в тумане */
-function island(own,gs,ops){
-const Zx=[[30,105],[118,202],[215,290]],lab=["сад","лес","скалы"],cnt=[0,0,0];const tot=[0,0,0];own.forEach((x,k)=>{const z=Z(sit(k),x);if(z>=0)tot[z]++});
+/* past — стихии ответов из прошлых партий (из сада): растут приглушённо, без тумана */
+function island(own,gs,ops,past){
+const Zx=[[30,105],[118,202],[215,290]],lab=["сад","лес","скалы"],cnt=[0,0,0],tot=[0,0,0],n9=[0,0,0],P=[];
+own.forEach((x,k)=>{const z=Z(sit(k),x);if(z>=0)P.push({z,op:ops?ops[k]:z===Z(sit(k),gs[k])?1:.32})});(past||[]).forEach(z=>P.push({z,op:.6,old:1}));
+P.forEach(p=>cnt[p.z]++);const show=P.filter(p=>n9[p.z]++<9);show.forEach(p=>tot[p.z]++);const at=[0,0,0];  /* ponytail: рисуем до 9 растений на участок, подпись — сколько всего */
 let g=`<svg viewBox="0 0 320 190" style="width:100%;max-width:520px;display:block;margin:0 auto" role="img" aria-label="Остров">
 <rect width="320" height="190" rx="14" fill="var(--sea)"/><ellipse cx="160" cy="100" rx="148" ry="74" fill="var(--sand)"/>
 <ellipse cx="160" cy="96" rx="134" ry="62" fill="var(--grass)"/>`;
-own.forEach((x,k)=>{const z=Z(sit(k),x);if(z<0)return;const n=cnt[z]++,col=n%3,row=Math.floor(n/3),[a,b]=Zx[z];
-const cx=a+12+col*((b-a-24)/2)+(row%2?8:0),cy=96-(Math.ceil(tot[z]/3)-1)*13+row*26,op=ops?ops[k]:z===Z(sit(k),gs[k])?1:.32,ok=op>=.5;
+show.forEach(({z,op,old})=>{const n=at[z]++,col=n%3,row=Math.floor(n/3),[a,b]=Zx[z];
+const cx=a+12+col*((b-a-24)/2)+(row%2?8:0),cy=96-(Math.ceil(tot[z]/3)-1)*13+row*26,ok=old||op>=.5;
 g+=`<g opacity="${op}">`;
 if(z===0)g+=`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy+12}" stroke="#3B6D11" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="7" fill="#D4537E"/><circle cx="${cx}" cy="${cy}" r="2.6" fill="#FAC775"/>`;
 else if(z===1)g+=`<rect x="${cx-1.5}" y="${cy+6}" width="3" height="7" fill="#7A5230"/><polygon points="${cx},${cy-12} ${cx-10},${cy+7} ${cx+10},${cy+7}" fill="#0F6E56"/>`;
@@ -846,11 +849,12 @@ h+=`<div class="res"><div class="s">${k+1}. ${s.q}</div>
 <div>Ты: ${esc(opt(s,st.s[k]))} <span class="tag ${a?"open":"fog"}">${fn}: ${L[lb(s,a)].toLowerCase()}</span></div>
 <div>${fn}: ${esc(opt(s,f.s[k]))} <span class="tag ${b?"open":"fog"}">ты: ${L[lb(s,b)].toLowerCase()}</span></div>${s.gift&&f.g[k]!==PASS?`<div class="tag p" style="align-self:flex-start">${fn} дарит тебе: ${esc(opt(s,f.g[k]))}</div>`:""}</div>`}
 h+=`</div>`;
-/* острова растут только из ситуаций; в короткой партии на слабом мосту их нет — тогда не рисуем пустые острова, а говорим, когда вырастут */
-let isl=0;[[st.s,f.g,"Твой остров"],[f.s,st.g,"Остров: "+fn]].forEach(([own,gs,title])=>{const c=[0,0,0];let open=0;
-let all=0;own.forEach((x,k)=>{const z=Z(sit(k),x);if(z<0)return;all++;c[z]++;if(z===Z(sit(k),gs[k]))open++});if(!all)return;isl++;
-h+=`<div class="card"><h2>${title}</h2>${island(own,gs)}
-<p class="note" style="margin:0">Сад ${c[0]} · лес ${c[1]} · скалы ${c[2]}. Яркое друг угадал (${open}), бледное пока в тумане (${all-open}).</p></div>`});
+/* острова растут только из ситуаций. Твой копится за все партии (стихии из сада), остров друга — по этой партии; пустой не рисуем */
+const cur=[0,0,0],past=[];st.s.forEach((x,k)=>{const z=Z(sit(k),x);if(z>=0)cur[z]++});seeds.forEach(x=>{if(x.z>=0&&x.z<3){if(cur[x.z])cur[x.z]--;else past.push(x.z)}});
+let isl=0;[[st.s,f.g,"Твой остров",past],[f.s,st.g,"Остров: "+fn,[]]].forEach(([own,gs,title,pz])=>{const c=[0,0,0];let open=0;
+let all=0;own.forEach((x,k)=>{const z=Z(sit(k),x);if(z<0)return;all++;c[z]++;if(z===Z(sit(k),gs[k]))open++});if(!all&&!pz.length)return;isl++;pz.forEach(z=>c[z]++);
+h+=`<div class="card"><h2>${title}</h2>${island(own,gs,null,pz)}
+<p class="note" style="margin:0">${pz.length?`За все партии: сад ${c[0]} · лес ${c[1]} · скалы ${c[2]}. ${all?`В этой партии друг угадал ${open} из ${all}, приглушённое выросло раньше.`:"В этой партии ситуаций не было, остров вырос раньше."}`:`Сад ${c[0]} · лес ${c[1]} · скалы ${c[2]}. Яркое друг угадал (${open}), бледное пока в тумане (${all-open}).`}</p></div>`});
 if(!isl)h+=`<div class="card"><h2>Острова</h2><p class="note" style="margin:0">Острова растут из ситуаций, а в этой партии их не было. Ситуации откроются, когда мост окрепнет: тогда каждый ответ станет растением.</p></div>`;
 const J=API&&st.join;
 h+=`${J?`<p class="note">${fn} увидит ваш мост у себя: бот уже прислал сообщение.</p>`:""}<p class="note">Туман — не ошибка, а повод спросить: «Почему ты так подумал?»</p><div class="row">${J?"":`<button class="main-btn" id="bk">Кто ещё ответил</button>`}<button class="n" id="nw">Сыграть с кем-то ещё</button></div>`;

@@ -2791,5 +2791,8 @@
 "— там мы решаем, куда расти дальше.": ", where we decide where to grow next.",
 "Пусть ваш сад цветёт.": "May your garden bloom.",
 "Острова": "Islands",
-"Острова растут из ситуаций, а в этой партии их не было. Ситуации откроются, когда мост окрепнет: тогда каждый ответ станет растением.": "Islands grow from situations, and this round had none. Situations open up as the bridge gets stronger: then every answer becomes a plant."
+"Острова растут из ситуаций, а в этой партии их не было. Ситуации откроются, когда мост окрепнет: тогда каждый ответ станет растением.": "Islands grow from situations, and this round had none. Situations open up as the bridge gets stronger: then every answer becomes a plant.",
+"За все партии: сад {} · лес {} · скалы {}.": "Across all rounds: garden {} · forest {} · rocks {}.",
+"В этой партии друг угадал {} из {}, приглушённое выросло раньше.": "This round your friend guessed {} of {}; the muted ones grew earlier.",
+"В этой партии ситуаций не было, остров вырос раньше.": "This round had no situations; the island grew earlier."
 }
