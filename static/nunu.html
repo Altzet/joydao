@@ -517,7 +517,11 @@ gfOk={all:()=>true,mine:x=>!!x.mine,deed:x=>!!x.step,goal:x=>!!x.goal,sky:x=>!!x
 const inGarden=x=>!!(x.step||x.mine||x.pid||x.loc||x.life);
 let gview="wait";const inView=x=>inGarden(x)&&gview==="wait"?!x.life:gview==="bloom"?x.life&&x.life.same:x.life&&!x.life.same;
 /* отметка семени — одна для сада и для карты участка: общее дело «так и сделал» даёт мосту +3 доски один раз */
-function markSeed(k,same,note){const x=seeds[k];x.life={same,note:String(note||"").trim().slice(0,200),d:new Date().toISOString().slice(0,10)};
+function addNote(k,t){const x=seeds[k];t=String(t||"").trim().slice(0,200);if(!x||!t)return false;(x.notes=x.notes||[]).push({d:today(),t});saveSeeds();return true}
+/* 28.11: заметки «что было в жизни» — сколько угодно, пока семя ждёт; «Сделано» закрывает список */
+const notesH=x=>(x.notes||[]).map(n=>`<div class="note">${esc(n.d.slice(8,10)+"."+n.d.slice(5,7))} · ${esc(n.t)}</div>`).join(""),
+noteIn=id=>`<div class="row" style="flex-wrap:nowrap;gap:6px"><input id="${id}" placeholder="Заметка: что было в жизни (по желанию)" maxlength="200" style="flex:1;min-width:0"><button class="n" data-na="${id}" aria-label="Добавить заметку">＋</button></div>`;
+function markSeed(k,same,note){const x=seeds[k];addNote(k,note);x.life={same,note:"",d:new Date().toISOString().slice(0,10)};
 if(x.with&&same&&!x.bridged){const b=x.fid?"id:"+x.fid:x.with;bridges[b]=(bridges[b]||0)+3;if(x.fid&&API)API("/friend/"+x.fid+"/deed","POST",{pid:x.pid||null}).catch(()=>{});x.bridged=1;ls.set("nunu-bridges",bridges)}saveSeeds()}
 /* большие цели в Саду (24.11): маленькая карточка на цель — дерево растёт от сделанных шагов; нажал — изменить цель */
 /* свёртка: open — по умолчанию, пока игрок сам не открыл/закрыл */
@@ -541,11 +545,11 @@ if(bi[key]===undefined){bi[key]=beds.length;beds.push([x,k,[k]])}else{const g=be
 beds.sort((a,b)=>(b[0].mine?1:0)-(a[0].mine?1:0)).forEach(([x,k,ks])=>{const st2=x.life?(x.life.same?"open":"fog"):"",n=ks.length;
 h+=`<div class="card" style="gap:8px"><div class="meta"><span>${x.mine?"Было со мной · ":""}${x.place?"📍 "+esc(x.place)+" · ":""}${esc(x.c)} · ${n>1?ks.map(i=>sd(seeds[i].d)).filter((d,i,a)=>a.indexOf(d)===i).slice(0,3).join(", ")+(n>3?"…":""):sd(x.d)}</span><span>${n>1?`<span class="tag p" title="одинаковые семена">грядка ×${n}</span> `:""}${x.life?(x.life.same?"взошло":"проросло иначе"):"семя"}</span></div>${x.due?`<div class="tag" style="align-self:flex-start">📅 ${esc(fmtD(x.due))}${x.at?" · "+esc(x.at):""}</div>`:""}
 <div class="s note">${esc(x.q)}</div><div>${x.step?"План":"Я бы"}: <b style="font-weight:500">${linky(x.r)}</b>${x.by&&x.pid&&x.by!==myId()?" "+repBtn("plan",x.pid):""}</div>
-${x.bridged?`<div class="tag open" style="align-self:flex-start">Мост: ты и ${esc(x.with)} — +3 доски</div>`:""}${x.life?`<div class="tag ${st2}" style="align-self:flex-start">${x.life.d}: ${esc(x.life.note||(x.life.same?lc(SAME()):lc(DIFF())))}</div>`:
-`${x.wx?`<button class="tag" data-wx="${k}" style="align-self:flex-start;border:0">${wxSum(x.wx)} · изменить погоду</button>`:`<button class="n" data-wx="${k}" style="align-self:flex-start">☀ Добавить погоду</button>`}<input id="nt${k}" placeholder="Что было в жизни (можно пусто)"><div class="row"><button class="p" data-k="${k}" data-s="1">${SAME()}</button><button class="n" data-k="${k}" data-s="0">${DIFF()}</button></div>`}</div>`});
+${x.bridged?`<div class="tag open" style="align-self:flex-start">Мост: ты и ${esc(x.with)} — +3 доски</div>`:""}${notesH(seeds[k])}${x.life?`<div class="tag ${st2}" style="align-self:flex-start">${x.life.d}: ${esc(x.life.note||(x.life.same?lc(SAME()):lc(DIFF())))}</div>`:
+`${x.wx?`<button class="tag" data-wx="${k}" style="align-self:flex-start;border:0">${wxSum(x.wx)} · изменить погоду</button>`:`<button class="n" data-wx="${k}" style="align-self:flex-start">☀ Добавить погоду</button>`}${noteIn("nt"+k)}<div class="row"><button class="p" data-k="${k}" data-s="1">${SAME()}</button><button class="n" data-k="${k}" data-s="0">${DIFF()}</button></div>`}</div>`});
 h+=`<button class="n" id="bk" style="align-self:flex-start">Назад</button>`;
 app.innerHTML=h;
-app.querySelectorAll("button[data-wx]").forEach(b=>b.onclick=()=>wxEdit(+b.dataset.wx));app.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;markSeed(k,b.dataset.s==="1",$("nt"+k).value);sprouted(b.closest(".card"),b.dataset.s==="1")});
+app.querySelectorAll("button[data-wx]").forEach(b=>b.onclick=()=>wxEdit(+b.dataset.wx));app.querySelectorAll("button[data-na]").forEach(b=>b.onclick=()=>{if(addNote(+b.dataset.na.slice(2),$(b.dataset.na).value))garden()});app.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;markSeed(k,b.dataset.s==="1",$("nt"+k).value);sprouted(b.closest(".card"),b.dataset.s==="1")});
 app.querySelectorAll("[data-gg]").forEach(b=>b.onclick=()=>{gSel(b.dataset.gg);goalEdit(garden)});
 app.querySelectorAll("[data-v]").forEach(d=>d.onclick=d.onkeydown=e=>{if(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ")return;gview=gview===d.dataset.v?"wait":d.dataset.v;garden();const v=$("gv");v&&v.scrollIntoView&&v.scrollIntoView({block:"start",behavior:"smooth"})});
 $("gf").onclick=e=>{const b=e.target.closest("button[data-f]");if(b){gf=b.dataset.f;garden()}};
@@ -1986,11 +1990,11 @@ if(PS.seed!=null&&seeds[PS.seed]){const k=PS.seed,x=seeds[k],L=x.life;
 h=`<div class="prow"><span class="who" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${L?L.same?"🌾 Взошло":"🌿 Проросло иначе":pDue(x)?"💧 Пора":"🌱 Семя в земле"}${x.place?" · 📍 "+esc(x.place):""}</span><button class="n pi" id="sx" aria-label="Закрыть">✕</button></div>
 <p style="margin:0"><b style="font-weight:500">${linky(x.r)}</b></p>${x.due?`<div class="tag" style="align-self:flex-start">📅 ${esc(fmtD(x.due))}${x.at?" · "+esc(x.at):""}</div>`:""}
 ${x.with?`<p class="note" style="margin:0">Вместе: ${esc(x.with)}</p>`:""}
-${L?`<div class="tag ${L.same?"open":"fog"}" style="align-self:flex-start">${L.d}: ${esc(L.note||(L.same?lc(SAME()):lc(DIFF())))}</div>`:
-`<input id="snt" placeholder="Что было в жизни (можно пусто)" maxlength="200"><div class="row"><button class="p" id="sy">${SAME()}</button><button class="n" id="sn">${DIFF()}</button></div>`}
+${notesH(x)}${L?`<div class="tag ${L.same?"open":"fog"}" style="align-self:flex-start">${L.d}: ${esc(L.note||(L.same?lc(SAME()):lc(DIFF())))}</div>`:
+`${noteIn("snt")}<div class="row"><button class="p" id="sy">${SAME()}</button><button class="n" id="sn">${DIFF()}</button></div>`}
 <div class="row"><button class="n" id="smv">Пересадить</button><button class="n" id="srm">Убрать с участка</button></div>`;
 pn.innerHTML=h;const mk=s=>{markSeed(k,s,$("snt").value);PS.fresh=k;pDraw();pPanel();setTimeout(()=>{PS.fresh=null},1400)};
-if($("sy"))$("sy").onclick=()=>mk(true);if($("sn"))$("sn").onclick=()=>mk(false);
+if($("sy"))$("sy").onclick=()=>mk(true);pn.querySelectorAll("button[data-na]").forEach(b=>b.onclick=()=>{if(addNote(k,$("snt").value))pPanel()});if($("sn"))$("sn").onclick=()=>mk(false);
 $("smv").onclick=()=>{PS.place=k;$("sh").classList.add("min");pPanel()};$("sx").onclick=()=>{PS.seed=null;pDraw();pPanel()};
 $("srm").onclick=()=>{const b=$("srm");if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Точно? Семя останется в саду";return}x.loc=null;saveSeeds();PS.seed=null;pDraw();pPanel()};return}
 /* сторона участка: забор — тип и материал, цвет, высота */
