@@ -20,7 +20,7 @@ SITE = re.sub(r"/nunu/?$", "", (config.WEBAPP_URL or "https://joydao.org").rstri
 I18N = '<script src="/i18n.js"></script>'
 LANGS = '<span class="langs" translate="no">' + " · ".join(
     f'<a href="?lang={l}" data-lang="{l}">{l.upper()}</a>' for l in ("ru", "uk", "en")) + "</span>"
-MENU = (("/", "Главная"), ("/obmen", "Обмен"), ("/uchastok", "Участок"), ("/esli-to", "Если — то"), ("/manifest", "Манифест"), ("/rules", "Правила"))
+MENU = (("/", "Главная"), ("/obmen", "Обмен"), ("/uchastok", "Участок"), ("/esli-to", "Х → У"), ("/manifest", "Манифест"), ("/rules", "Правила"))
 HEADER_CSS = """.site{position:sticky;top:0;z-index:9;background:var(--card,#FFFDF8);border-bottom:1px solid var(--line,#E8DEC8);font-family:inherit}
 .site .sw{margin:0 auto;padding:10px clamp(16px,3vw,48px);display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
 .site .logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink,#1F2A24);font:500 16px Unbounded,"Golos Text",sans-serif;white-space:nowrap}.site .logo span{color:var(--acc,#1D7A5C)}
@@ -31,7 +31,7 @@ header.site nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-
 text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
 .site .langs{font-size:13px;color:var(--muted,#5E655C);white-space:nowrap}.site .langs a{color:inherit;text-decoration:none;padding:4px 2px}
 .site .langs a:hover,.site .langs a[aria-current]{color:var(--ink,#1F2A24)}.site .langs a[aria-current]{font-weight:600}
-@media(max-width:860px){header.site nav{order:3;width:calc(100% + 16px);margin:0 -8px}.site .play{margin-left:auto}}"""
+@media(max-width:860px){header.site nav{order:3;width:calc(100% + 16px);margin:0 -8px;flex-wrap:wrap;overflow:visible}.site nav a{padding:6px 9px;font-size:14px}.site .play{margin-left:auto}}"""
 LOGO = ('<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#86C3D4"/>'
         '<ellipse cx="12" cy="20" rx="8" ry="4" fill="#F3E8CF"/><ellipse cx="12" cy="18.5" rx="6" ry="2.8" fill="#A9D872"/>'
         '<path d="M12 18v-5M12 14c-2 0-3-1-3-2.5 2 0 3 1 3 2.5zM12 14c2 0 3-1 3-2.5-2 0-3 1-3 2.5z" stroke="#2E7D5B" stroke-width="1.2" fill="none"/>'
