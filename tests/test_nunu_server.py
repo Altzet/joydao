@@ -65,7 +65,7 @@ def test_world_map(tmp_path, monkeypatch):
     assert quiet.sent[0] == 2  # Евгену сразу сообщение
     w = c.get("/nunu/api/world", headers=evgen).json()
     assert w["friends"][0] | {} == {"id": 1, "name": "Антон", "boards": 0, "turn": "me", "gid": g["id"],
-                                    "last": None, "mark": None, "island": [0, 0, 0], "bloom": [0, 0, 0], "gn": ""}
+                                    "last": None, "mark": None, "island": [0, 0, 0], "bloom": [0, 0, 0], "gn": "", "net": []}
     c.post(f"/nunu/api/game/{g['id']}/play", json={"name": "Евген", "s": [2] * 10, "g": [0] * 10}, headers=evgen)
     assert c.post(f"/nunu/api/game/{g['id']}/boards", json={"friend": 1, "n": 5.5}, headers=evgen).json()["total"] == 5.5
     r = c.post(f"/nunu/api/game/{g['id']}/boards", json={"friend": 2, "n": 9}, headers=anton)
@@ -465,3 +465,31 @@ def test_short_games(tmp_path, monkeypatch):
     assert c.post("/nunu/api/game", json={"name": "А", "seed": 8, "mode": "duo", "s": [0] * 3, "g": [0] * 3, "lv": 5}, headers=a).status_code == 422
     old = c.post("/nunu/api/game", json={"name": "А", "seed": 9, "mode": "duo", "s": [0] * 10, "g": [0] * 10}, headers=a).json()
     assert c.get(f"/nunu/api/game/{old['id']}", headers=b).json()["lv"] is None
+
+
+def test_invite_net_in_fog(tmp_path, monkeypatch):
+    """Сеть приглашений: кого позвал друг и кого позвали они — только числа вокруг его острова, без имён и id."""
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+
+    async def quiet(*a, **kw):
+        pass
+    monkeypatch.setattr(nunu, "_notify", quiet)
+    c = TestClient(pause.app)
+    h = {i: init_data(i, f"И{i}") for i in range(1, 8)}
+
+    def bring(by, guest):
+        i = c.post("/nunu/api/invite", headers=h[by]).json()["id"]
+        c.post(f"/nunu/api/invite/{i}/accept", headers=h[guest])
+    bring(1, 2)  # я (1) позвал 2
+    bring(2, 3)  # 2 позвал 3 и 4, 3 позвал 5
+    bring(2, 4)
+    bring(3, 5)
+    bring(1, 6)  # 6 — мой друг; потом 2 зовёт его тоже: 6 уже пришёл через меня
+    bring(2, 6)
+    c.get("/nunu/api/state", headers=h[7])  # 7 — просто в море
+    w = c.get("/nunu/api/world", headers=h[1]).json()
+    f = {x["id"]: x for x in w["friends"]}
+    assert sorted(f) == [2, 6]
+    assert sorted(f[2]["net"]) == [0, 1] and f[6]["net"] == []
+    assert w["fog"] == 1  # 3, 4, 5 — в сети у 2, в общем тумане только 7
+    assert "И3" not in str(w) and "И5" not in str(w)

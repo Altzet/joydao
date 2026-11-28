@@ -908,15 +908,21 @@ function artWorld(w,sel){const F=w.friends,n=F.length,slots=n+2,pos=[],me=[200,1
 F.forEach((f,i)=>{const ring=i<8?0:1,k=ring?i-8:i,m=ring?n-8:Math.min(slots,10),a=-Math.PI/2+(k+(ring?.5:0))/m*2*Math.PI,d=(ring?215:150)-Math.min(f.boards,60)*.9,t=f.island[0]+f.island[1]+f.island[2];
 const R=isR(f.island,28),D=me[2]+R+(ring?110:0)+150-108*Math.sqrt(Math.min(f.boards,60)/60);pos.push([200+D*Math.cos(a),190+D*.82*Math.sin(a),R])});
 const at=k=>-Math.PI/2+k/Math.min(slots,10)*2*Math.PI,DI=me[2]+125,ai=at(Math.min(n,8)),inv=[200+DI*Math.cos(ai),190+DI*.82*Math.sin(ai)],bi=at(Math.min(n,8)+1),bot=[200+DI*Math.cos(bi),190+DI*.82*Math.sin(bi)];
+/* сеть приглашений: кого позвал друг (и кого позвали они) — силуэты в тумане вокруг его острова, на верёвочке к нему.
+Кто это — не видно; знакомятся только через бутылку. ponytail: до 12 позванных у друга и до 6 у каждого из них */
+const netP=[];F.forEach((f,i)=>{const N=(f.net||[]).slice(0,12),[px,py,pr]=pos[i],a0=Math.atan2((py-190)/.82,px-200),sp=Math.min(.6,3/Math.max(N.length,1));
+N.forEach((m,j)=>{const a=a0+(j-(N.length-1)/2)*sp,d=pr+40+(j%2)*18,cx=px+d*Math.cos(a),cy=py+d*.82*Math.sin(a),M=Math.min(m,6);netP.push([cx,cy,12,f.id*31+j,px,py]);
+for(let k=0;k<M;k++){const b=a+(k-(M-1)/2)*.55;netP.push([cx+24*Math.cos(b),cy+24*.82*Math.sin(b),7,f.id*97+j*7+k,cx,cy])}})});
 /* туман: чужие острова — бледные силуэты по краю моря, без имён; ponytail: рисуем до 40, число в подписи — настоящее */
-const nf=Math.min(w.fog||0,40),fr0=Math.max(...[...pos,inv,bot].map(p=>Math.hypot(p[0]-200,(p[1]-190)/.82)),DI)+70,fogP=Array.from({length:nf},(_,i)=>{const r=rnd(i*104729+7),a=i*2.39996+r()*.5,d=fr0+(i%3)*34+r()*20;return[200+d*Math.cos(a),190+d*.82*Math.sin(a),14+r()*10,i]});
-const all=[me,...pos,[...inv,30],[...bot,30],...fogP];let x0=Math.min(...all.map(p=>p[0]-p[2]*1.4))-6,x1=Math.max(...all.map(p=>p[0]+p[2]*1.4))+6,y0=Math.min(...all.map(p=>p[1]-p[2]))-14,y1=Math.max(...all.map(p=>p[1]+p[2]*.72+30));
+const nf=Math.min(w.fog||0,40),fr0=Math.max(...[...pos,...netP,inv,bot].map(p=>Math.hypot(p[0]-200,(p[1]-190)/.82)),DI)+70,fogP=Array.from({length:nf},(_,i)=>{const r=rnd(i*104729+7),a=i*2.39996+r()*.5,d=fr0+(i%3)*34+r()*20;return[200+d*Math.cos(a),190+d*.82*Math.sin(a),14+r()*10,i]});
+const all=[me,...pos,[...inv,30],[...bot,30],...fogP,...netP];let x0=Math.min(...all.map(p=>p[0]-p[2]*1.4))-6,x1=Math.max(...all.map(p=>p[0]+p[2]*1.4))+6,y0=Math.min(...all.map(p=>p[1]-p[2]))-14,y1=Math.max(...all.map(p=>p[1]+p[2]*.72+30));
 const fy=y1+6;if(w.fog)y1+=26;  /* подпись тумана — под всей картой */
 const pw=Math.max(0,400-(x1-x0))/2,ph=Math.max(0,320-(y1-y0))/2;x0-=pw;x1+=pw;y0-=ph;y1+=ph;
 let g=`<svg viewBox="${f1(x0)} ${f1(y0)} ${f1(x1-x0)} ${f1(y1-y0)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Карта: твой остров и острова друзей. Двигай пальцем, щипком приближай">
 <defs><pattern id="wv" width="92" height="58" patternUnits="userSpaceOnUse"><path d="M8 18q5-4 10 0t10 0" stroke="#fff" stroke-width="1.2" fill="none" opacity=".2"/><path d="M58 44q4-3 8 0" stroke="#fff" stroke-width="1" fill="none" opacity=".14"/></pattern></defs>
 <rect x="${f1(x0-1500)}" y="${f1(y0-1500)}" width="${f1(x1-x0+3000)}" height="${f1(y1-y0+3000)}" fill="#6DB2C9"/><rect class="wv" x="${f1(x0-1592)}" y="${f1(y0-1500)}" width="${f1(x1-x0+3092)}" height="${f1(y1-y0+3000)}" fill="url(#wv)"/>`;
 fogP.forEach(([x,y,R,i])=>{const r=rnd(i*31+5),ph=[r()*6,r()*6,r()*6];g+=`<path d="${blob(x,y,R,ph,1.5)}" fill="#fff" opacity=".18"/><path d="${blob(x,y,R,ph,1)}" fill="#E8EEF0" opacity=".5"/>`});
+netP.forEach(([x,y,R,i,px,py])=>{const r=rnd(i*13+3),ph=[r()*6,r()*6,r()*6];g+=`<line x1="${f1(px)}" y1="${f1(py)}" x2="${f1(x)}" y2="${f1(y)}" stroke="#fff" stroke-width="1" stroke-dasharray="2 4" opacity=".45"/><path d="${blob(x,y,R,ph,1.5)}" fill="#fff" opacity=".2"/><path d="${blob(x,y,R,ph,1)}" fill="#E8EEF0" opacity=".55"/>`});
 if(w.fog){const t=`в тумане ещё ${w.fog} ${pl(w.fog,["остров","острова","островов"])}`,tw=t.length*6.4+20;g+=`<rect x="${f1(200-tw/2)}" y="${f1(fy)}" width="${f1(tw)}" height="20" rx="10" fill="#fff" opacity=".35"/><text x="200" y="${f1(fy+14)}" text-anchor="middle" font-size="12" fill="#fff" font-family="Golos Text,system-ui">${t}</text>`}
 [me,...pos].forEach((p,i)=>g+=artIsland(p[0],p[1],p[2],i?F[i-1].id:w.me.id,[0,0,0],"",null,"halo"));
 {const am=aura(myMood(),myAct());if(am)g+=artIsland(me[0],me[1],me[2],w.me.id,0,"",null,"aura",am,1);
@@ -929,7 +935,7 @@ g+=`<g data-i="bottle" style="cursor:pointer"><g class="bob">${artBottle(bot[0],
 <rect x="${f1(inv[0]-34)}" y="${f1(inv[1]+28)}" width="68" height="20" rx="10" fill="#FFF8E7" stroke="#D9C9A3"/><text x="${f1(inv[0])}" y="${f1(inv[1]+42)}" text-anchor="middle" font-size="12" fill="#3B2F1A" font-family="Golos Text,system-ui">позвать</text></g>`;
 return g+`</svg>`}
 /* ===== механика карты ===== */
-let W=null,curFid=null,focus=null;const W0=()=>W,gnOf=id=>((W&&W.friends||[]).find(f=>f.id===id)||{}).gn;
+let W=null,curFid=null,focus=null;const netN=f=>(f.net||[]).reduce((a,b)=>a+1+b,0);const W0=()=>W,gnOf=id=>((W&&W.friends||[]).find(f=>f.id===id)||{}).gn;
 /* меню: всегда под рукой; «Назад» в шапке Telegram ведёт на карту; новый экран — сверху */
 /* «Мой участок» — раздел проекта «Динамическое равновесие» в боте (решение 12.11): анкета исходных данных участка.
 Живёт в том же JSON игрока (ключ nunu-plot), сервер не менялся. Принцип: ни одно улучшение не уводит другой поток в минус.
@@ -2211,7 +2217,7 @@ $("iv").onclick=invite;$("ih").onclick=()=>fresh("hero");$("os").onclick=()=>onl
 const fn=esc(f.name),turn=f.turn==="me"?`<p style="margin:0"><b style="font-weight:500">Ход за тобой:</b> ${fn} ${gF(f.gn,"прислал","прислала","присылает")} партию.</p>`:f.turn==="them"?`<p style="margin:0">Ждём ответа: ${fn} получил твою партию.</p>`:"";
 const fresh0=!f.last&&!f.turn?`<p style="margin:0">${fn} на твоей карте. Вы ещё не играли — начни первую партию: ответишь о себе и о том, как ответит ${fn}.</p>`:"";
 const mk=f.mark?`<p style="margin:0">${fn} ${gF(f.gn,"угадывал","угадывала","угадывает")} твою ситуацию — отметь, ${gF(f.gn,"угадал ли","угадала ли","угадано ли")}.</p>`:"";
-pn.innerHTML=`<h2>${fn}</h2>${turn}${mk}${fresh0}<p class="note" style="margin:0">${stage(f.boards)}</p><div class="row">${f.turn==="me"?btn("an","Ответить: "+fn,1):btn("ng","Новая партия",!f.turn&&!f.mark)}${btn("os","Своя ситуация")}${f.mark?btn("mk","Отметить догадку",!f.turn):""}${f.last?btn("ls","Последняя партия"):""}${btn("dd","Дело вместе: +3 доски")}${btn("vs","🏡 В гости на участок")}${W.friends.length>1?btn("mt","Познакомить с другом"):""}</div>`;
+pn.innerHTML=`<h2>${fn}</h2>${turn}${mk}${fresh0}<p class="note" style="margin:0">${stage(f.boards)}</p>${netN(f)?`<p class="note" style="margin:0">В тумане вокруг — ${netN(f)} ${pl(netN(f),["остров","острова","островов"])}. Это те, кого ${fn} ${gF(f.gn,"позвал","позвала","позвал(а)")} в игру, и кого позвали они. Кто это, не видно. Познакомиться можно только через бутылку.</p>`:""}<div class="row">${f.turn==="me"?btn("an","Ответить: "+fn,1):btn("ng","Новая партия",!f.turn&&!f.mark)}${btn("os","Своя ситуация")}${f.mark?btn("mk","Отметить догадку",!f.turn):""}${f.last?btn("ls","Последняя партия"):""}${btn("dd","Дело вместе: +3 доски")}${btn("vs","🏡 В гости на участок")}${W.friends.length>1?btn("mt","Познакомить с другом"):""}</div>`;
 if($("an"))$("an").onclick=()=>{busy("Открываю партию…");join(f.gid).then(go,()=>oops(world))};
 if($("ng"))$("ng").onclick=()=>fresh("duo",{to:f.id,toName:f.name});$("os").onclick=()=>onlyStory({to:f.id,toName:f.name});
 if($("mk"))$("mk").onclick=()=>{busy("Открываю партию…");join(f.mark,f.id).then(go,()=>oops(world))};

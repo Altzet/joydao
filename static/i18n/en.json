@@ -2721,5 +2721,12 @@
 "☀️ Солнце — берусь за дело вместе с людьми": "☀️ Sun — I take things on together with people",
 "🌳 Деревья — беру паузу": "🌳 Trees — I take a pause",
 "🌸 Цветы — иду к людям": "🌸 Flowers — I go to people",
-"🪨 Скалы — стою за своё": "🪨 Rocks — I stand my ground"
+"🪨 Скалы — стою за своё": "🪨 Rocks — I stand my ground",
+"В тумане вокруг — {} {}. Это те, кого {} {} в игру, и кого позвали они. Кто это, не видно. Познакомиться можно только через бутылку.": "In the fog around — {} {}. These are the people {} {} to the game, and the ones they invited. Who they are stays hidden. You can only meet them through a bottle.",
+"В тумане вокруг —": "In the fog around —",
+". Это те, кого": ". These are the people",
+"в игру, и кого позвали они. Кто это, не видно. Познакомиться можно только через бутылку.": "to the game, and the ones they invited. Who they are stays hidden. You can only meet them through a bottle.",
+"позвал": "invited",
+"позвала": "invited",
+"позвал(а)": "invited"
 }

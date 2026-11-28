@@ -92,6 +92,21 @@ def _db() -> sqlite3.Connection:
             c.execute(m)
         except sqlite3.OperationalError:
             pass  # колонка уже есть
+    try:  # кто кого позвал в игру: первый, по чьему приглашению человек пришёл
+        c.execute("CREATE TABLE invited (guest INTEGER PRIMARY KEY, inviter INTEGER NOT NULL)")
+        # ponytail: старые мосты не помнят, кто позвал; угадываем раз при создании таблицы —
+        # мост не из «познакомить» и не из бутылки, и до моста ссылку-приглашение делал только один из двоих
+        with c:
+            c.execute("""INSERT OR IGNORE INTO invited(guest, inviter)
+                SELECT CASE WHEN ia THEN b ELSE a END, CASE WHEN ia THEN a ELSE b END FROM (
+                  SELECT f.a, f.b, EXISTS(SELECT 1 FROM invites i WHERE i.owner=f.a AND i.created_at<f.created_at) ia,
+                    EXISTS(SELECT 1 FROM invites i WHERE i.owner=f.b AND i.created_at<f.created_at) ib
+                  FROM friends f
+                  WHERE NOT EXISTS(SELECT 1 FROM meets m WHERE m.a=f.a AND m.b=f.b)
+                    AND NOT EXISTS(SELECT 1 FROM wishes w WHERE (w.a=f.a AND w.b=f.b) OR (w.a=f.b AND w.b=f.a)))
+                WHERE ia != ib""")
+    except sqlite3.OperationalError:
+        pass  # таблица уже есть
     return c
 
 
@@ -554,6 +569,9 @@ async def accept(iid: str, x_init_data: str | None = Header(default=None)):
         a, b = sorted((u.id, r["owner"]))
         with c:
             new = c.execute("INSERT OR IGNORE INTO friends(a, b) VALUES(?, ?)", (a, b)).rowcount
+            if new and c.execute("SELECT COUNT(*) FROM friends WHERE a=:g OR b=:g", {"g": u.id}).fetchone()[0] == 1:
+                # первый мост гостя — значит, в игру его привёл этот человек
+                c.execute("INSERT OR IGNORE INTO invited(guest, inviter) VALUES(?, ?)", (u.id, r["owner"]))
         _seen(c, u)
         n = c.execute("SELECT name FROM users WHERE tg_id=?", (r["owner"],)).fetchone()
         gr, ga = _gn(c, r["owner"]), _gn(c, u.id)
@@ -917,8 +935,16 @@ def world(x_init_data: str | None = Header(default=None)):
             f["name"] = n["name"] if n else "Друг"
             f |= _island(c, f["id"])
             del f["t"]
+        # сеть приглашений в тумане: кого позвал друг и кого позвали они — только числа, без имён и id.
+        # net = [у первого позванного своих позванных, у второго, …]; знакомые мне острова не повторяем
+        known = {u.id, *fr}
+        kids = lambda x: [r[0] for r in c.execute("SELECT guest FROM invited WHERE inviter=?", (x,)) if r[0] not in known]
+        hid = 0
+        for f in fr.values():
+            f["net"] = [len(kids(k)) for k in kids(f["id"])]
+            hid += len(f["net"]) + sum(f["net"])
         # в тумане: сколько ещё игроков в море — только число, без имён и id
-        fog = c.execute("SELECT COUNT(*) FROM users WHERE tg_id != ?", (u.id,)).fetchone()[0] - len(fr)
+        fog = c.execute("SELECT COUNT(*) FROM users WHERE tg_id != ?", (u.id,)).fetchone()[0] - len(fr) - hid
         return {"me": {"id": u.id, "name": u.first_name, **_island(c, u.id)},
                 "friends": sorted(fr.values(), key=lambda f: -f["boards"]), "fog": max(0, fog)}
 
