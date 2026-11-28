@@ -2313,7 +2313,9 @@ if(d){adopt(dirty&&sync.base?mergeAll(sync.base,mine(),d):dirty?mergeAll({},mine
 /* общие дела от друзей: ложатся в сад, если такого ещё нет */
 takeInbox(r.inbox);
 /* язык игрока — на сервер, чтобы бот писал уведомления на нём же */
-if(window.I18N&&prefs.lang!==I18N.lang){prefs.lang=I18N.lang;ls.set("nunu-prefs",prefs);setDirty(true)}
+/* на новом устройстве язык угадан по Telegram — берём выбранный раньше, а не затираем его */
+if(window.I18N&&I18N.auto&&["ru","uk","en"].includes(prefs.lang)&&prefs.lang!==I18N.lang)I18N.set(prefs.lang);
+else if(window.I18N&&prefs.lang!==I18N.lang){prefs.lang=I18N.lang;ls.set("nunu-prefs",prefs);setDirty(true)}
 if(dirty)flush();
 if(!rulesOk())await new Promise(res=>rulesGate(res));
 const sp=TG?(TG.initDataUnsafe||{}).start_param:new URLSearchParams(location.search).get("startapp");

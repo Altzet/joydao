@@ -13,11 +13,12 @@ function pick(){
   var u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user,
     c=((u&&u.language_code)||navigator.language||"ru").toLowerCase(),
     l=q||(old?"ru":/^uk/.test(c)?"uk":/^(ru|be|kk|ky|uz|tg|hy|az|ka|tt|ba)/.test(c)?"ru":"en");  /* уже играл по-русски — без сюрприза */
+  AUTO=!q;  /* язык угадан по устройству, а не выбран: игра заменит его сохранённым на сервере */
   try{localStorage.setItem("lang",l)}catch(e){}  /* выбор запоминается: дальше язык не прыгает */
   return l;
 }
-var lang=pick(),D={},P=[],CYR=/[А-Яа-яЁё]/,done=new WeakMap();
-var I=window.I18N={lang:lang,names:NM,loc:{ru:"ru-RU",uk:"uk-UA",en:"en-GB"}[lang],
+var AUTO=false,lang=pick(),D={},P=[],CYR=/[А-Яа-яЁё]/,done=new WeakMap();
+var I=window.I18N={lang:lang,auto:AUTO,names:NM,loc:{ru:"ru-RU",uk:"uk-UA",en:"en-GB"}[lang],
   set:function(l){var ok=true;try{localStorage.setItem("lang",l)}catch(e){ok=false}var u=location.href.replace(/([?&])lang=\w+&?/,"$1").replace(/[?&]$/,"");
     if(!ok)u+=(u.indexOf("?")<0?"?":"&")+"lang="+l;location.href=u},  /* хранилище закрыто — язык едет в адресе */
   t:function(s){var r=tr(String(s));return r==null?s:r},
