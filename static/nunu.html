@@ -1062,7 +1062,7 @@ const PK={house:["Дом","🏠","r",8,6,6,1,"b","house"],gazebo:["Беседк�
 shed:["Сарай","🛖","r",3,2.5,2.5,1,"b","roof"],workshop:["Мастерская","🛠️","r",5,4,3.2,1,"b","roof"],greenhouse:["Теплица","🌱","r",6,3,2.5,1,"b","glass"],canopy:["Навес","⛺","r",4,3,2.5,1,"b","roof"],
 wc:["Туалет","🚽","r",1.2,1.2,2.2,1,"b","roof"],garage:["Гараж","🚗","r",6,4,3,1,"b","roof"],
 well:["Колодец","💧","c",1.2,1.2,.8,1,"w","water"],septic:["Септик","⚫","r",2,2,0,1,"w","septic"],barrel:["Бочка для воды","🛢️","c",.8,.8,1,0,"w","water"],
-solar:["Солнечная панель","☀️","r",1.7,1,1,1,"w","solar"],
+solar:["Солнечная панель","☀️","r",1.7,1,1,1,"w","solar"],footbridge:["Мостик","🌉","r",3,1.2,.5,1,"w","footbridge"],
 bed:["Грядка","🥬","r",4,1.2,.2,1,"g","bed"],warmbed:["Тёплая грядка","🥕","r",4,1.2,.5,1,"g","bed"],raised:["Высокая грядка","🍅","r",3,1,.8,1,"g","bed"],
 flowers:["Клумба","🌷","c",2,2,.4,1,"g","flowers"],rockery:["Альпийская горка","⛰️","c",3,2,.8,1,"g","rock"],compost:["Компост","🍂","r",1.5,1.5,1,1,"g","compost"],
 tree:["Дерево","🌳","c",4,4,6,1,"t","tree"],fruit:["Плодовое дерево","🍎","c",3,3,4,1,"t","tree"],bush:["Куст","🫐","c",1.2,1.2,1.2,1,"t","bush"],
@@ -1076,7 +1076,7 @@ own:["Своё","✳️","r",1,1,1,0,"m","own"],ownc:["Своё","✳️","c",1,
 const PG=[["z","Покрытия земли"],["e","Въезд и калитка"],["b","Постройки"],["w","Вода и энергия"],["g","Грядки и компост"],["t","Деревья и кусты"],["m","Переносное"],["l","Линии"]];
 const PC={house:["#EBCDA4","#8A5A2B"],roof:["#DDBE92","#7A5530"],oven:["#D27A57","#6B2E1A"],glass:["#D5ECF1","#4A8BA0"],water:["#A5D5EA","#2E7FA3"],
 septic:["#C4C0B6","#5F5E5A"],solar:["#3E5486","#1E2A48"],bed:["#8E6C46","#5A4128"],flowers:["#F5CADA","#B0567A"],compost:["#A07F52","#5F4526"],
-tree:["#6FAE5A","#3B6D2B"],bush:["#86C470","#3B6D2B"],mob:["#EFE4CC","#7A6A4E"],wood:["#C9A06F","#6B4A2B"],own:["#E5E0F7","#5A4FC4"],
+tree:["#6FAE5A","#3B6D2B"],bush:["#86C470","#3B6D2B"],mob:["#EFE4CC","#7A6A4E"],wood:["#C9A06F","#6B4A2B"],footbridge:["#C9A06F","#6B4A2B"],own:["#E5E0F7","#5A4FC4"],
 path:["#DCCBA3","#B19C70"],wallL:["#B9B2A6","#6E6A63"],postsL:["#8A6440","#6B4A2B"],lawn:["#86C466","#5E9E45"],gravel:["#CFC8BA","#8C857A"],tiles:["#DCD2C2","#9A8E7A"],garden:["#7A5A3A","#5A4128"],fence:["#6B4A2B","#6B4A2B"],pipe:["#2E7FA3","#2E7FA3"],stream:["#8CCBE3","#3E8FB5"],pond:["#8CCBE3","#3E8FB5"],rock:["#B8B4AA","#6E6A63"]};
 const PS={sel:null,seed:null,tool:"move",unlock:false,draft:null,meas:null,rect:null,pal:false,own:null,place:null,sun:"",hr:12,hideMob:false,hist:[],fresh:null};
 let pv=null;
@@ -1487,8 +1487,8 @@ for(let i=1;i<=pN();i++){const e=$("es-"+i);if(e)e.disabled=true}}
 function pLock(o){pHist();o.lk=o.lk?0:1;try{TG.HapticFeedback.impactOccurred("light")}catch(e){}pSave();pDraw();pPanel()}
 async function plot3d(){setNav("plot");nav.back=()=>plotMap();document.body.classList.add("on-map");
 app.innerHTML=`<div id="mapw" class="pw" style="background:#BFE3F2;touch-action:none"><canvas id="c3" style="width:100%;height:100%;display:block;touch-action:none"></canvas>
-<div class="mctl"><button id="x3" aria-label="Назад к карте">✕</button><button id="q3" aria-label="Показать подсказки">?</button>${fsBtn()}</div><div id="stk" hidden style="position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.18);pointer-events:none"><i style="position:absolute;left:34px;top:34px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9)"></i></div>
-<div style="position:absolute;left:50%;top:45%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none"></div>
+<div class="mctl"><button id="x3" aria-label="Назад к карте">✕</button><button id="b3" aria-label="Вид сверху">🦅</button><button id="q3" aria-label="Показать подсказки">?</button>${fsBtn()}</div><div id="stk" hidden style="position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.18);pointer-events:none"><i style="position:absolute;left:34px;top:34px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9)"></i></div>
+<div id="ch3" style="position:absolute;left:50%;top:45%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none"></div>
 <div class="h3" id="hm" style="left:14px;bottom:96px"><span class="r3"><i></i></span>Тяни здесь —<br>идти</div>
 <div class="h3" id="hl" style="right:14px;bottom:96px;text-align:right"><span class="r3 sw">👆</span>Веди здесь —<br>смотреть</div>
 <div class="h3" id="hp" style="left:50%;top:calc(45% + 14px);transform:translateX(-50%);text-align:center">Нажми на дом,<br>дерево или грядку</div>
@@ -1518,9 +1518,9 @@ else for(let i=0;i<500;i++){q.fillStyle=`rgba(0,0,0,${Math.random()*.07})`;q.fil
 const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(Math.max(.2,rx),Math.max(.2,ry));t.colorSpace=T.SRGBColorSpace;return t},TM=(mat,col,rx,ry,o)=>M(0xffffff,{map:tex(mat,col,rx,ry),...o});
 const ground=mesh(new T.PlaneGeometry(800,800),M(0xA9BF8A),cx,0,cz,0);ground.rotation.x=-Math.PI/2;S.add(ground);
 const sh=new T.Shape(P.map(p=>new T.Vector2(p[0],p[1]))),lawn=mesh(new T.ShapeGeometry(sh),M(0x8FBF6A),0,.01,0,0);lawn.rotation.x=Math.PI/2;S.add(lawn);
-const pick=[],block=[],lab=(t,x,y,z)=>{const c=document.createElement("canvas");c.width=512;c.height=96;const g=c.getContext("2d");g.font="500 44px Golos Text,system-ui";const w=Math.min(500,g.measureText(t).width+40);
+const pick=[],block=[],labs=[],lab=(t,x,y,z)=>{const c=document.createElement("canvas");c.width=512;c.height=96;const g=c.getContext("2d");g.font="500 44px Golos Text,system-ui";const w=Math.min(500,g.measureText(t).width+40);
 g.fillStyle="rgba(255,248,231,.92)";g.beginPath();g.roundRect((512-w)/2,14,w,68,34);g.fill();g.fillStyle="#3B2F1A";g.textAlign="center";g.textBaseline="middle";g.fillText(t,256,50);
-const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true}));s.scale.set(2.6,.49,1);s.position.set(x,y,z);s.renderOrder=9;S.add(s)};
+const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true}));s.scale.set(2.6,.49,1);s.position.set(x,y,z);s.renderOrder=9;S.add(s);labs.push(s)};
 /* забор по периметру с проёмами под ворота и калитку */
 const gates=pM().objs.filter(o=>o.side),wood=M(0x8A6440),gateM=M(0xB5482A);
 for(let i=1;i<=D.n;i++){const{a,u,L}=pSideV(i),gs=gates.filter(o=>o.side===i).map(o=>[Math.max(0,Math.min(o.at,L-o.w)),Math.min(L,Math.max(0,Math.min(o.at,L-o.w))+o.w),o]).sort((p,q)=>p[0]-q[0]);
@@ -1579,6 +1579,11 @@ if(v==="house"){const ph=1.9;[1,-1].forEach(q=>g.add(mesh(new T.BoxGeometry(.1,p
 const tri=new T.Shape([new T.Vector2(-r-.35,0),new T.Vector2(r+.35,0),new T.Vector2(0,.7)]),eg=new T.ExtrudeGeometry(tri,{depth:2*r+.5,bevelEnabled:false});eg.translate(0,0,-(r+.25));const rf=mesh(eg,M(0x7A5530),0,ph,0);rf.rotation.y=Math.PI/2;g.add(rf)}
 block.push({x:cx,z:cz,r:r+.3})}
 else if(kind==="pond"){const k=mesh(new T.CylinderGeometry(.5,.5,.04,40),M(0x5FA8C8),0,.03,0,0),r=mesh(new T.CylinderGeometry(.52,.52,.03,40),M(0xB8B4AA),0,.015,0,0);k.scale.set(o.w,1,o.h);r.scale.set(o.w+.3,1,o.h+.3);g.add(r,k)}
+else if(kind==="footbridge"){const L=o.w>=o.h,a=L?o.w:o.h,b=L?o.h:o.w,n=Math.max(6,Math.round(a/.25)),wd=M(0xB88A5A),rl=M(0x8A6440),y=t=>hh*Math.sin(Math.PI*t);  /* мостик-арка через ручей или пруд: доски поперёк, перила по краям */
+for(let i=0;i<n;i++){const t=(i+.5)/n,k=mesh(new T.BoxGeometry(L?a/n*.86:b,.06,L?b:a/n*.86),wd,L?(t-.5)*a:0,y(t)+.06,L?0:(t-.5)*a);if(L)k.rotation.z=-Math.atan(hh*Math.PI/a*Math.cos(Math.PI*t));else k.rotation.x=Math.atan(hh*Math.PI/a*Math.cos(Math.PI*t));g.add(k)}
+for(const sd of[-1,1])for(let i=0;i<=4;i++){const t=.1+.2*i,px=L?(t-.5)*a:sd*(b/2-.05),pz=L?sd*(b/2-.05):(t-.5)*a;g.add(mesh(new T.BoxGeometry(.07,.9,.07),rl,px,y(t)+.45,pz));
+if(i<4){const t2=t+.2,dx=L?.2*a:0,dz=L?0:.2*a,dy=y(t2)-y(t),len=Math.hypot(dx+dz,dy),k=mesh(new T.BoxGeometry(L?len:.06,.06,L?.06:len),rl,L?(t+.1-.5)*a:px,(y(t)+y(t2))/2+.88,L?pz:(t+.1-.5)*a);
+if(L)k.rotation.z=Math.atan2(dy,dx);else k.rotation.x=-Math.atan2(dy,dz);g.add(k)}}}
 else if(kind==="rock"){const k=mesh(new T.SphereGeometry(.5,10,6,0,Math.PI*2,0,Math.PI/2),M(0x8E9A6E),0,0,0);k.scale.set(o.w,hh*2,o.h);g.add(k);  /* холм с камнями */
 [[-.25,.1],[.2,-.15],[0,.25],[.3,.2],[-.1,-.3]].forEach(([a,b],i)=>{const c=mesh(new T.DodecahedronGeometry(.18+.05*(i%3)),M(0x9C978C),a*o.w,hh*(.75+.1*(i%2)),b*o.h);g.add(c)})}
 else if(K[2]==="c"){g.add(mesh(new T.CylinderGeometry(o.w/2,o.w/2,hh,20),M(col),0,hh/2,0));if(hh>.5&&o.fix)block.push({x:cx,z:cz,r:o.w/2+.3})}
@@ -1720,7 +1725,7 @@ g.add(mesh(new T.CylinderGeometry(.02,.03,.45,6),M(0x3B6D2B),0,.22,0));const top
 if(pDue(x))g.add(mesh(new T.SphereGeometry(.07,8,6),M(0x3B8BD4),.18,.62,0));g.traverse(m=>{if(m.isMesh)m.userData.seed=k});pick.push(...g.children);S.add(g)});
 /* где встать: у ворот внутри участка, иначе у угла 1; смотрим на середину */
 const g0=gates[0],st=g0?(()=>{const[a,b]=pEdgeSeg(g0),o=pGL(g0).out;return[(a[0]+b[0])/2-o[0]*1.5,(a[1]+b[1])/2-o[1]*1.5]})():[P[0][0]+(cx-P[0][0])*.15,P[0][1]+(cz-P[0][1])*.15];
-const me={x:st[0],z:st[1],yaw:Math.atan2(-(cx-st[0]),-(cz-st[1])),pitch:-.05,mv:[0,0],keys:{}};
+const me={x:st[0],z:st[1],yaw:Math.atan2(-(cx-st[0]),-(cz-st[1])),pitch:-.05,mv:[0,0],keys:{},bird:0,ba:Math.atan2(st[0]-cx,st[1]-cz),be:.8,bd:span*.9};
 const free=(x,z)=>block.every(b=>{if(b.r)return Math.hypot(x-b.x,z-b.z)>b.r;const dx=x-b.x,dz=z-b.z,c=Math.cos(b.a),s=Math.sin(b.a),lx=dx*c+dz*s,lz=-dx*s+dz*c;return Math.abs(lx)>b.w||Math.abs(lz)>b.h})&&
 x>D.X0-40&&x<D.W+40&&z>D.Y0-40&&z<D.H+40;
 const setSun=hr=>{const s=p3Sun(hr),th=pTheta()??0,v=pDir(s.az,th),el=Math.max(-5,s.el)*Math.PI/180,day=Math.max(0,Math.min(1,(s.el+4)/12));
@@ -1738,23 +1743,31 @@ const ptr=new Map(),stk=$("stk"),ray=new T.Raycaster();
 let HD={};try{HD=JSON.parse(localStorage.getItem("nunu-3dh"))||{}}catch(_){}
 const hint=(k,show)=>{const e=$({m:"hm",l:"hl",p:"hp"}[k]);if(e)e.classList.toggle("gone",!show)},done=k=>{if(HD[k])return;HD[k]=1;try{localStorage.setItem("nunu-3dh",JSON.stringify(HD))}catch(_){}hint(k,false)};
 ["m","l","p"].forEach(k=>hint(k,!HD[k]));let walked=0,looked=0;$("q3").onclick=()=>{HD={};walked=looked=0;try{localStorage.removeItem("nunu-3dh")}catch(_){}["m","l","p"].forEach(k=>hint(k,true))};
-cv.onpointerdown=e=>{const b=cv.getBoundingClientRect(),L=e.clientX-b.left<b.width*.45;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now(),L});try{cv.setPointerCapture(e.pointerId)}catch(_){}
+cv.onpointerdown=e=>{const b=cv.getBoundingClientRect(),L=!me.bird&&e.clientX-b.left<b.width*.45;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now(),L});try{cv.setPointerCapture(e.pointerId)}catch(_){}
 if(L){$("hm").style.visibility="hidden";stk.hidden=false;stk.style.left=e.clientX-b.left+"px";stk.style.top=e.clientY-b.top+"px";stk.firstChild.style.transform=""}};
 cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;if(p.L){const dx=e.clientX-p.x0,dy=e.clientY-p.y0,d=Math.hypot(dx,dy),k=Math.min(1,48/Math.max(1,d)),m=Math.min(1,d/48),c=m<.15?0:(m-.15)/.85*(m>.95?1.9:1)/Math.max(m,.01);me.mv=[dx/48*c,dy/48*c];stk.firstChild.style.transform=`translate(${dx*k}px,${dy*k}px)`}
+else if(me.bird){const k=Math.PI/cv.clientWidth,o=[...ptr.entries()].find(([id])=>id!==e.pointerId);  /* сверху: тянуть — облететь, два пальца — ближе/дальше */
+if(o){const q=o[1],d0=Math.hypot(p.x-q.x,p.y-q.y),d1=Math.hypot(e.clientX-q.x,e.clientY-q.y);if(d0>10)me.bd=Math.max(8,Math.min(span*2,me.bd*d0/d1))}
+else{me.ba-=(e.clientX-p.x)*k*1.5;me.be=Math.max(.25,Math.min(1.45,me.be+(e.clientY-p.y)*k))}}
 else{const k=Math.PI/cv.clientWidth;me.yaw-=(e.clientX-p.x)*k;me.pitch=Math.max(-1.3,Math.min(1.3,me.pitch-(e.clientY-p.y)*k));looked+=Math.abs(e.clientX-p.x)*k;if(looked>.5)done("l")}p.x=e.clientX;p.y=e.clientY};  /* полный экран по ширине = пол-оборота */
 cv.onpointerup=cv.onpointercancel=e=>{const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(!p)return;if(p.L){me.mv=[0,0];stk.hidden=true;$("hm").style.visibility=""}
 if(Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<8&&performance.now()-p.t<350){const b=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),cam);
-const h=ray.intersectObjects(pick,false).find(h=>h.distance<40);info(h&&h.object.userData);if(h)done("p")}};
+const h=ray.intersectObjects(pick,false).find(h=>h.distance<(me.bird?600:40));info(h&&h.object.userData);if(h)done("p")}};
 /* клавиши по коду (раскладка не важна); отпускание теряется при уходе фокуса — тогда сбрасываем всё */
 const KC={KeyW:"w",KeyA:"a",KeyS:"s",KeyD:"d",ArrowUp:"arrowup",ArrowDown:"arrowdown",ArrowLeft:"arrowleft",ArrowRight:"arrowright"},
 kd=e=>{const k=KC[e.code];if(!k||e.target.closest&&e.target.closest("input,select,textarea"))return;e.preventDefault();me.keys[k]=performance.now()},ku=e=>{const k=KC[e.code];if(k)me.keys[k]=0},
 kx=()=>{me.keys={};me.mv=[0,0]},rs=()=>{const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+/* вид сверху наискосок (29.11): весь участок как на ландшафтном плане; нажатие на предмет работает и тут */
+const bird=on=>{me.bird=on;me.mv=[0,0];stk.hidden=true;S.fog.far=on?4000:260;$("b3").textContent=on?"🚶":"🦅";$("b3").setAttribute("aria-label",on?"Пройтись по участку":"Вид сверху");
+$("ch3").style.display=on?"none":"";["hm","hl","hp"].forEach(id=>{const e=$(id);if(e)e.style.display=on?"none":""});if(!on){cam.rotation.order="YXZ";labs.k=1;labs.forEach(s=>s.scale.set(2.6,.49,1))}};
+$("b3").onclick=()=>bird(!me.bird);cv.onwheel=e=>{if(!me.bird)return;e.preventDefault();me.bd=Math.max(8,Math.min(span*2,me.bd*Math.exp(e.deltaY*.001)))};
 addEventListener("keydown",kd);addEventListener("keyup",ku);addEventListener("resize",rs);addEventListener("blur",kx);document.addEventListener("visibilitychange",kx);rs();
 t3.addEventListener("change",()=>t3.blur());
 let last=performance.now();const st3={r,kd,ku,rs,kx,raf:0,me,S,cam};
 const loop=n=>{const dt=Math.min(.05,(n-last)/1000);last=n;const K=me.keys;for(const k in K)if(K[k]&&n-K[k]>1500)K[k]=0;  /* нет повторов 1,5 с — клавишу отпустили, но событие потерялось */let f=-me.mv[1]+(K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0),s=me.mv[0]+(K.d?1:0)-(K.a?1:0);
 if(K.arrowleft)me.yaw+=1.8*dt;if(K.arrowright)me.yaw-=1.8*dt;const sp=1.6*dt,sy=Math.sin(me.yaw),cy=Math.cos(me.yaw),nx=me.x+(-sy*f+cy*s)*sp,nz=me.z+(-cy*f-sy*s)*sp;
-const ox=me.x,oz=me.z;if(free(nx,me.z))me.x=nx;if(free(me.x,nz))me.z=nz;if(!HD.m&&(walked+=Math.hypot(me.x-ox,me.z-oz))>1.5)done("m");cam.position.set(me.x,1.65,me.z);cam.rotation.set(me.pitch,me.yaw,0);r.render(S,cam);st3.raf=requestAnimationFrame(loop)};
+const ox=me.x,oz=me.z;if(free(nx,me.z))me.x=nx;if(free(me.x,nz))me.z=nz;if(!HD.m&&(walked+=Math.hypot(me.x-ox,me.z-oz))>1.5)done("m");if(me.bird){const c=Math.cos(me.be);cam.position.set(cx+Math.sin(me.ba)*c*me.bd,Math.sin(me.be)*me.bd,cz+Math.cos(me.ba)*c*me.bd);cam.lookAt(cx,0,cz);const k=Math.max(1,me.bd/18);if(labs.k!==k){labs.k=k;labs.forEach(s=>s.scale.set(2.6*k,.49*k,1))}}  /* подписи читаются и издалека */
+else{cam.position.set(me.x,1.65,me.z);cam.rotation.set(me.pitch,me.yaw,0)}r.render(S,cam);st3.raf=requestAnimationFrame(loop)};
 st3.raf=requestAnimationFrame(loop);$("o3").innerHTML="";return st3}
 
 /* паспорт для 3D (13.11): чем точнее данные, тем больше двойник похож на настоящий участок */
