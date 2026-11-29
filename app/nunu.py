@@ -309,6 +309,9 @@ async def forget(uid: int) -> None:
         nunu_admin.unsign(idxs, "Автор удалил свои данные: подпись снята")
     with closing(_db()) as c, c:
         have = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        if "offer_photos" in have:
+            from . import obmen
+            obmen.drop_photos(c, uid)
         for q in FORGET:
             if q.split()[2] in have:  # таблицы обмена, настроения и ситуаций создают свои модули
                 c.execute(q, {"u": uid})
