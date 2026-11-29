@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import collections
+import html
 import json
 import logging
 import sqlite3
@@ -16,7 +17,7 @@ from contextlib import closing
 from pathlib import Path
 
 from fastapi import APIRouter, Header, HTTPException, Request
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from starlette.background import BackgroundTask
 
 from . import nunu, nunu_admin
@@ -120,17 +121,32 @@ def obmen_act(oid: int, act: str, req: Request, x_admin_key: str | None = Header
     return {"ok": True}
 
 
-@admin.put("/obmen/cfg")
-async def obmen_cfg(req: Request, x_admin_key: str | None = Header(default=None)):
-    _a(req, x_admin_key)
-    b, d = await req.json(), get("obmen")
+def _obmen_cfg(b: dict) -> dict:
+    d = get("obmen")
     hows = [h for h in b.get("hows", []) if h in DEFAULTS["obmen"]["hows"]]
     types = [t for t in b.get("types", []) if t in DEFAULTS["obmen"]["types"]]
     if not hows or not types:
         raise HTTPException(422, "Нужен хотя бы один способ обмена и хотя бы один вид")
     d.update(hows=hows, types=types, max_open=max(1, min(200, int(b.get("max_open") or 20))),
              h1=str(b.get("h1") or DEFAULTS["obmen"]["h1"])[:80], lead=str(b.get("lead") or DEFAULTS["obmen"]["lead"])[:400])
-    return _put("obmen", d)
+    return d
+
+
+@admin.put("/obmen/cfg")
+async def obmen_cfg(req: Request, x_admin_key: str | None = Header(default=None)):
+    _a(req, x_admin_key)
+    return _put("obmen", _obmen_cfg(await req.json()))
+
+
+@admin.post("/obmen/preview")
+async def obmen_preview(req: Request, x_admin_key: str | None = Header(default=None)):
+    """Превью /obmen с черновиком настроек — до сохранения."""
+    _a(req, x_admin_key)
+    from . import obmen
+    try:
+        return obmen.page(_obmen_cfg(await req.json()))
+    except HTTPException as e:
+        return HTMLResponse(f"<body style='font:16px system-ui;padding:24px;color:#B5452F'>{html.escape(e.detail)}</body>")
 
 
 # ---------- 2. Путь игрока ----------
@@ -293,6 +309,20 @@ async def remind_put(req: Request, x_admin_key: str | None = Header(default=None
 
 
 # ---------- 6. Страницы сайта ----------
+def _page_over(slug: str, b: dict) -> dict:
+    from . import pages
+    return {f: str(b.get(f) or "")[:20000 if f == "body" else 300] for f in ("title", "desc", "h1", "body")
+            if str(b.get(f) or "").strip() and str(b.get(f)) != pages.BASE[slug][f]}
+
+
+@admin.post("/pages/{slug}/preview")
+async def pages_preview(slug: str, req: Request, x_admin_key: str | None = Header(default=None)):
+    """Превью страницы с черновиком полей — до сохранения. Пустое поле — текст из кода."""
+    _a(req, x_admin_key)
+    from . import pages
+    if slug not in pages.BASE:
+        raise HTTPException(404)
+    return pages.render(slug, _page_over(slug, await req.json()))
 @admin.get("/pages")
 def pages_get(req: Request, x_admin_key: str | None = Header(default=None)):
     _a(req, x_admin_key)
@@ -310,8 +340,7 @@ async def pages_put(slug: str, req: Request, x_admin_key: str | None = Header(de
     if slug not in pages.BASE:
         raise HTTPException(404)
     b, over = await req.json(), get("pages")
-    over[slug] = {f: str(b.get(f) or "")[:20000 if f == "body" else 300] for f in ("title", "desc", "h1", "body")
-                  if str(b.get(f) or "").strip() and str(b.get(f)) != pages.BASE[slug][f]}
+    over[slug] = _page_over(slug, b)
     if not over[slug]:
         over.pop(slug)
     _put("pages", over)

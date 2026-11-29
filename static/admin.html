@@ -166,7 +166,7 @@ function texts(){const m=$("#m");m.innerHTML=`<h1>Названия</h1><p class=
 ${Object.keys(TEXTS).map(k=>`<label>${esc(TL[k]||k)}</label><input data-t="${k}" value="${esc(W.T[k]||"")}" placeholder="${esc(TEXTS[k])}" maxlength="40">`).join("")}</div>`;
 m.oninput=e=>{const k=e.target.dataset.t;if(!k)return;const v=e.target.value.trim();if(v)W.T[k]=v;else delete W.T[k];touch()}}
 /* ---------- лендинг: главная сайта ---------- */
-const LB={hero:"Первый экран",how:"Как это работает",author:"От автора",features:"Возможности",science:"На чём это держится",cta:"Призыв",faq:"Вопросы"};let pvT=null,pvW="pc",upP=null;
+const LB={hero:"Первый экран",how:"Как это работает",author:"От автора",features:"Возможности",science:"На чём это держится",cta:"Призыв",faq:"Вопросы"};let pvT=null,pvW="pc",upP=null,pgK="";
 function lpSec(){const D=B.LP;for(const k in LB)if(!W.LP[k])W.LP[k]=clone(D[k]);W.LP.order=[...W.LP.order.filter(k=>LB[k]),...D.order.filter(k=>!W.LP.order.includes(k))];const P=W.LP,m=$("#m"),F=(p,l,v,o={})=>`<label>${l}</label>${o.ta?`<textarea data-l="${p}" maxlength="${o.max||600}" style="min-height:${o.h||70}px">${esc(v)}</textarea>`:`<input data-l="${p}" value="${esc(v)}" maxlength="${o.max||120}" placeholder="${esc(o.ph||"")}">`}`,
 img=(p,v,hint)=>`<label>Картинка</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${v?`<img src="${esc(v)}" alt="" style="height:54px;border-radius:8px;border:1px solid var(--line)">`:`<span class="hint" style="margin:0">${hint}</span>`}
 <button class="s" data-up="${p}">${v?"Заменить":"Загрузить"}</button>${v?`<button class="s d" data-rm="${p}">Убрать</button>`:""}</div>`,
@@ -190,13 +190,12 @@ ${F("seo.gsc","Код подтверждения Google Search Console (толь
 <div class="box"><h3>Блоки и порядок</h3><table>${P.order.map((k,i)=>`<tr><td style="width:40%">${LB[k]}</td><td><label class="chk" style="margin:0"><input type="checkbox" data-on="${k}"${P.off.includes(k)?"":" checked"}> показывать</label></td>
 <td style="text-align:right;white-space:nowrap"><button class="s" data-ord="${i}:-1"${i?"":" disabled"} aria-label="Выше">↑</button> <button class="s" data-ord="${i}:1"${i<P.order.length-1?"":" disabled"} aria-label="Ниже">↓</button></td></tr>`).join("")}</table></div>
 ${P.order.map(k=>`<div class="box"${P.off.includes(k)?' style="opacity:.55"':""}><h3>${LB[k]}${P.off.includes(k)?" · скрыт":""}</h3>${blk[k]()}</div>`).join("")}<input type="file" id="lpf" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div>
-<div class="pv"><div style="display:flex;gap:6px;margin-bottom:8px;align-items:center"><button class="s" data-pw="pc"${pvW==="pc"?' style="background:var(--acc2)"':""}>Компьютер</button><button class="s" data-pw="ph"${pvW==="ph"?' style="background:var(--acc2)"':""}>Телефон</button><span class="hint" style="margin:0 0 0 auto">Превью черновика</span></div>
-<div class="pvf"><iframe id="pvi" title="Превью лендинга" style="width:${pvW==="ph"?"390px":"100%"}"></iframe></div></div></div>`;
+${pvBox("Превью лендинга")}</div>`;
 const set=(p,v)=>{const a=p.split("."),l=a.pop();a.reduce((o,k)=>o[k],P)[l]=v};
 m.oninput=e=>{const t=e.target;if(t.dataset.l){set(t.dataset.l,t.value);touch();pvSoon()}};
 m.onchange=e=>{const t=e.target;if(t.dataset.on){P.off=t.checked?P.off.filter(k=>k!==t.dataset.on):[...P.off,t.dataset.on];touch();lpSec()}};
 m.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-if(d.pw){pvW=d.pw;lpSec();return}if(d.ord){const[i,s2]=d.ord.split(":").map(Number);const o=P.order;[o[i],o[i+s2]]=[o[i+s2],o[i]];touch();lpSec();return}
+if(d.ord){const[i,s2]=d.ord.split(":").map(Number);const o=P.order;[o[i],o[i+s2]]=[o[i+s2],o[i]];touch();lpSec();return}
 if(d.mv){const[k,i,s2]=d.mv.split(":");const a=P[k].items,j=+i+ +s2;[a[+i],a[j]]=[a[j],a[+i]];touch();lpSec();return}
 if(d.del){const[k,i]=d.del.split(":");if(!confirm("Удалить пункт?"))return;P[k].items.splice(+i,1);touch();lpSec();return}
 if(d.add){P[d.add].items.push(d.add==="faq"?{q:"Новый вопрос",a:""}:d.add==="features"?{t:"Новая возможность",d:"",img:""}:{t:d.add==="science"?"Новый пункт":"Новый шаг",d:""});touch();lpSec();return}
@@ -207,10 +206,16 @@ c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d
 const blob=(t,q)=>new Promise(r=>c.toBlob(r,t,q));let b=await blob("image/webp",.85);if(!b||b.type!=="image/webp")b=await blob("image/jpeg",.85);return b&&b.size<f.size?b:f}
 $("#lpf").onchange=async e=>{const f0=e.target.files[0];if(!f0||!upP)return;try{const f=await shrink(f0).catch(()=>f0),r=await fetch("/nunu/admin/api/upload",{method:"POST",headers:{"X-Admin-Key":KEY,"Content-Type":f.type||"application/octet-stream"},body:f});
 const j=await r.json().catch(()=>({detail:r.status===413?"Картинка слишком большая для сервера — возьми поменьше":"Сервер ответил ошибкой "+r.status}));if(!r.ok)throw new Error(j.detail||"Не загрузилось");set(upP,j.url);touch();lpSec()}catch(x){alert(x.message)}};
-pv()}
+pvOn("/nunu/admin/api/preview",()=>W.LP)}
+/* превью черновика справа от полей — общее для всех разделов, где правится видимое на сайте */
+let pvU="",pvB=null;
+const pvBox=t=>`<div class="pv"><div style="display:flex;gap:6px;margin-bottom:8px;align-items:center"><button class="s" data-pw="pc">Компьютер</button><button class="s" data-pw="ph">Телефон</button><span class="hint" style="margin:0 0 0 auto">Превью черновика</span></div>
+<div class="pvf"><iframe id="pvi" title="${t}"></iframe></div></div>`;
+function pvOn(u,b){pvU=u;pvB=b;document.querySelectorAll("[data-pw]").forEach(x=>x.onclick=()=>{pvW=x.dataset.pw;pvSize()});pvSize();pv()}
+function pvSize(){const f=$("#pvi");if(f)f.style.width=pvW==="ph"?"390px":"100%";document.querySelectorAll("[data-pw]").forEach(x=>x.style.background=x.dataset.pw===pvW?"var(--acc2)":"")}
 function pvSoon(){clearTimeout(pvT);pvT=setTimeout(pv,500)}
 async function pv(){const f=$("#pvi");if(!f)return;let y=0;try{y=f.contentWindow.scrollY}catch(e){}
-try{const r=await fetch("/nunu/admin/api/preview",{method:"POST",headers:{"X-Admin-Key":KEY,"Content-Type":"application/json"},body:J(W.LP)});
+try{const r=await fetch(pvU,{method:"POST",headers:{"X-Admin-Key":KEY,"Content-Type":"application/json"},body:J(pvB())});
 f.srcdoc=(await r.text()).replace("</body>",`<script>addEventListener("load",()=>{document.querySelectorAll(".rv").forEach(e=>e.classList.add("in"));scrollTo(0,${y|0})});document.addEventListener("click",e=>{if(e.target.closest("a"))e.preventDefault()})<\/script></body>`)}catch(e){}}
 /* ---------- ситуации участников: правило и очередь ---------- */
 async function subSec(){const m=$("#m");m.innerHTML=`<h1>Ситуации участников</h1><p class="sub">Игроки, прошедшие все ситуации, предлагают свои. ИИ проверяет, бот публикует в канале с опросом и сам считает голоса. Принятая ситуация сразу попадает в игру новой версией.</p><div id="sb" class="empty">Загружаю…</div>`;
@@ -274,13 +279,15 @@ $("#pq").oninput=draw;draw()}
 async function obmSec(){const m=$("#m");m.innerHTML=`<h1>Обмен</h1><p class="sub">Предложения на <a href="/obmen" target="_blank" rel="noopener">/obmen</a>. Настройки сохраняются сразу, без «Публикации». Выключенный способ или вид пропадает из формы, а старые предложения с ним остаются.</p><div id="ob" class="empty">Загружаю…</div>`;
 const d=await xload("ob","obmen","OBM");if(!d)return;const c=d.cfg,HW={gift:"Дарю",swap:"Меняю на…",hours:"Часами"},TP={food:"Продукты",thing:"Вещь",service:"Услуга"},KD={give:"Отдам",seek:"Ищу",skill:"Умею"},CR={bridge:"мостам",fof:"друзьям друзей",all:"всем"},ST=["открыто","закрыл автор","закрыто тобой"];
 const ck=(id,M,on)=>Object.entries(M).map(([k,l])=>`<label class="chk" style="display:inline-flex;margin-right:14px"><input type="checkbox" data-${id}="${k}"${on.includes(k)?" checked":""}> ${l}</label>`).join("");
-$("#ob").outerHTML=`<div class="box"><h3>Настройки</h3><label>Способы обмена</label><div>${ck("h",HW,c.hows)}</div><label style="margin-top:12px">Виды</label><div>${ck("t",TP,c.types)}</div>
+$("#ob").outerHTML=`<div class="lp"><div class="box"><h3>Настройки</h3><label>Способы обмена</label><div>${ck("h",HW,c.hows)}</div><label style="margin-top:12px">Виды</label><div>${ck("t",TP,c.types)}</div>
 <div class="g3"><div><label>Открытых предложений на человека, не больше</label><input id="omx" type="number" min="1" max="200" value="${c.max_open}"></div></div>
 <label>Заголовок страницы</label><input id="oh1" value="${esc(c.h1)}" maxlength="80"><label>Текст под заголовком</label><textarea id="old" rows="3" maxlength="400">${esc(c.lead)}</textarea>
-<div class="bar"><button class="p" id="osv">Сохранить</button></div></div>
+<div class="bar"><button class="p" id="osv">Сохранить</button></div></div>${pvBox("Превью обмена")}</div>
 <div class="box"><h3>Предложения (${d.offers.length})</h3>${d.offers.length?tbl(["Что","Кто · кому видно","Как","Откликов","",""],d.offers.map(o=>`<tr${o.closed?' style="opacity:.55"':""}><td><b>${esc(o.title)}</b><br><span class="hint" style="margin:0">${KD[o.kind]||o.kind} · ${TP[o.type]||o.type} · ${esc(o.text||"")}</span></td><td>${esc(o.name)}<br><span class="hint" style="margin:0">${CR[o.circle]} · ${dt(o.created_at)}</span></td><td>${HW[o.how]||o.how}${o.how_note?" · "+esc(o.how_note):""}</td><td>${o.replies}</td><td>${ST[o.closed]||""}</td><td>${o.closed===2?`<button class="s" data-oo="${o.id}">Вернуть</button>`:o.closed?"":`<button class="s d" data-oh="${o.id}">Закрыть</button>`}</td></tr>`)):`<p class="hint">Пока никто ничего не предложил.</p>`}</div>
 <div class="box"><h3>Последние отклики</h3>${d.replies.length?tbl(["Кто","На что","Слова","Когда"],d.replies.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td>${esc(r.text||"—")}</td><td>${dt(r.created_at)}</td></tr>`)):`<p class="hint">Откликов пока нет.</p>`}</div>`;
-$("#osv").onclick=async()=>{try{await api(X("obmen/cfg"),{method:"PUT",body:J({hows:[...m.querySelectorAll("[data-h]:checked")].map(x=>x.dataset.h),types:[...m.querySelectorAll("[data-t]:checked")].map(x=>x.dataset.t),max_open:+$("#omx").value,h1:$("#oh1").value,lead:$("#old").value})});obmSec()}catch(e){alert(e.message)}};
+const ocf=()=>({hows:[...m.querySelectorAll("[data-h]:checked")].map(x=>x.dataset.h),types:[...m.querySelectorAll("[data-t]:checked")].map(x=>x.dataset.t),max_open:+$("#omx").value,h1:$("#oh1").value,lead:$("#old").value});
+m.oninput=m.onchange=e=>{if(e.target.closest(".lp .box"))pvSoon()};pvOn("/nunu/admin/api/x/obmen/preview",ocf);
+$("#osv").onclick=async()=>{try{await api(X("obmen/cfg"),{method:"PUT",body:J(ocf())});obmSec()}catch(e){alert(e.message)}};
 m.querySelectorAll("[data-oh],[data-oo]").forEach(b=>b.onclick=async()=>{if(b.dataset.oh&&!confirm("Закрыть это предложение? Автор его больше не увидит в ленте."))return;b.disabled=true;try{await api(X(`obmen/${b.dataset.oh||b.dataset.oo}/${b.dataset.oh?"hide":"open"}`),{method:"POST"})}catch(e){alert(e.message)}obmSec()})}
 async function bcSec(){const m=$("#m");m.innerHTML=`<h1>Рассылка</h1><p class="sub">Одно сообщение от бота с кнопкой «Открыть». Сначала пришли пробное себе. Анонсы — только когда сам сыграл и одобрил. Тем, у кого доступ закрыт по жалобам, не уходит.</p><div id="bb" class="empty">Загружаю…</div>`;
 const d=await xload("bb","bc","BC");if(!d)return;
@@ -297,13 +304,19 @@ $("#rb2").outerHTML=`<div class="box"><label class="chk"><input type="checkbox" 
 <div class="g3"><div><label>Утренние — в час по Киеву</label><input id="rh" type="number" min="3" max="23" value="${d.hour}"></div><div><label>Про сад — не чаще раза в, дней</label><input id="rg" type="number" min="1" max="60" value="${d.garden_every}"></div></div>
 <div class="bar"><button class="p" id="rsv2">Сохранить</button></div></div>`;
 $("#rsv2").onclick=async()=>{try{await api(X("remind"),{method:"PUT",body:J({on:$("#ron").checked,hour:+$("#rh").value,garden_every:+$("#rg").value})});remSec()}catch(e){alert(e.message)}}}
-async function pgSec(){const m=$("#m");m.innerHTML=`<h1>Страницы сайта</h1><p class="sub">Статьи для поиска Google. Сохраняется сразу. Пустое поле — вернётся текст из кода. Текст статьи — HTML, как в коде (абзацы &lt;p&gt;, заголовки &lt;h2&gt;). Заголовок и текст обмена — в разделе «Обмен». Свод правил меняется через Claude: игроки его принимают, и смена сути требует новой версии.</p><div id="gb" class="empty">Загружаю…</div>`;
+async function pgSec(){const m=$("#m");m.innerHTML=`<h1>Страницы сайта</h1><p class="sub">Статьи для поиска Google. Справа — превью черновика, «Сохранить» делает его живым. Пустое поле — вернётся текст из кода. Текст статьи — HTML, как в коде (абзацы &lt;p&gt;, заголовки &lt;h2&gt;). Заголовок и текст обмена — в разделе «Обмен». Свод правил меняется через Claude: игроки его принимают, и смена сути требует новой версии.</p><div id="gb" class="empty">Загружаю…</div>`;
 const d=await xload("gb","pages","PG");if(!d)return;
-$("#gb").outerHTML=Object.entries(d.pages).map(([k,p])=>`<div class="box"><h3>/${k}${d.changed.includes(k)?' <span class="tag ch">изменено</span>':""} <a class="s" href="/${k}" target="_blank" rel="noopener">открыть</a></h3>
+const ks=Object.keys(d.pages);if(!ks.includes(pgK))pgK=ks[0];const k=pgK,p=d.pages[k];let dirty=false;
+$("#gb").outerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${ks.map(x=>`<button class="s" data-pg="${x}"${x===k?' style="background:var(--acc2)"':""}>/${x}${d.changed.includes(x)?" · изменено":""}</button>`).join("")}</div>
+<div class="lp"><div class="box"><h3>/${k}${d.changed.includes(k)?' <span class="tag ch">изменено</span>':""} <a class="s" href="/${k}" target="_blank" rel="noopener">открыть</a></h3>
 <label>Заголовок в поиске (title)</label><input data-f="title" data-p="${k}" value="${esc(p.title)}"><label>Описание в поиске</label><textarea data-f="desc" data-p="${k}" rows="2">${esc(p.desc)}</textarea>
 <label>Заголовок на странице</label><input data-f="h1" data-p="${k}" value="${esc(p.h1)}"><label>Текст статьи (HTML)</label><textarea data-f="body" data-p="${k}" rows="12" style="font-family:monospace;font-size:12px">${esc(p.body)}</textarea>
-<div class="bar"><button class="p" data-sv="${k}">Сохранить /${k}</button></div></div>`).join("");
-m.querySelectorAll("[data-sv]").forEach(b=>b.onclick=async()=>{const k=b.dataset.sv,o={};m.querySelectorAll(`[data-p="${k}"]`).forEach(e=>o[e.dataset.f]=e.value);try{await api(X("pages/"+k),{method:"PUT",body:J(o)});pgSec()}catch(e){alert(e.message)}})}
+<div class="bar"><button class="p" data-sv="${k}">Сохранить /${k}</button></div></div>${pvBox("Превью страницы")}</div>`;
+const val=()=>{const o={};m.querySelectorAll(`[data-p="${k}"]`).forEach(e=>o[e.dataset.f]=e.value);return o};
+m.oninput=m.onchange=e=>{if(e.target.dataset.p){dirty=true;pvSoon()}};
+m.querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{if(b.dataset.pg===k||dirty&&!confirm("Правки этой страницы не сохранены. Перейти без них?"))return;pgK=b.dataset.pg;pgSec()});
+pvOn(`/nunu/admin/api/x/pages/${k}/preview`,val);
+m.querySelector("[data-sv]").onclick=async()=>{try{await api(X("pages/"+k),{method:"PUT",body:J(val())});pgSec()}catch(e){alert(e.message)}}}
 async function sysSec(){const m=$("#m");m.innerHTML=`<h1>Копия базы</h1><p class="sub">Все данные игры, обмена и админки — в одном файле nunu.db. Скачай копию перед большими изменениями и время от времени. Храни её у себя: в ней личные данные игроков.</p><div id="yb" class="empty">Загружаю…</div>`;
 const d=await xload("yb","sys","SYS");if(!d)return;
 $("#yb").outerHTML=`<div class="tiles"><div class="tile"><b>${d.db_mb} МБ</b><span>база</span></div><div class="tile"><b>${d.tiles_mb} МБ</b><span>снимки спутника (кэш)</span></div><div class="tile"><b>${d.up_h} ч</b><span>работает без перезапуска</span></div></div>

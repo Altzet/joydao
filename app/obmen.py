@@ -92,17 +92,18 @@ def _visible(o, rel: str) -> bool:
     return rel == "me" or CIRCLES.index(rel) <= CIRCLES.index(o["circle"])
 
 
-def _page_cfg() -> str:
-    c = admin_more.get("obmen")
+def _page_cfg(c: dict | None = None) -> str:
+    c = c or admin_more.get("obmen")
     return json.dumps({k: c[k] for k in ("hows", "types", "h1", "lead")}, ensure_ascii=False).replace("</", "<\\/")
 
 
 @router.get("/obmen")
-def page():
-    """Вне Telegram — вход виджетом Telegram (домен сайта задан боту в @BotFather → /setdomain)."""
+def page(cfg: dict | None = None):
+    """Вне Telegram — вход виджетом Telegram (домен сайта задан боту в @BotFather → /setdomain).
+    cfg — черновик настроек для превью в админке."""
     return HTMLResponse(PAGE.read_text(encoding="utf-8").replace("{{PLAY}}", nunu.link("obmen"))
                         .replace("{{BOT}}", config.BOT_USERNAME)
-                        .replace("{{CFG}}", _page_cfg())
+                        .replace("{{CFG}}", _page_cfg(cfg))
                         .replace("{{HEADER}}", landing.header("/obmen")).replace("{{HEADER_CSS}}", landing.HEADER_CSS)
                         .replace("{{TG_JS}}", landing.tg_js()).replace("{{SITE}}", landing.SITE),
                         headers={"Cache-Control": "no-cache"})

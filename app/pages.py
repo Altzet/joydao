@@ -165,11 +165,13 @@ PAGES = {
 BASE = PAGES  # для админки: встроенный текст
 
 
-def render(slug: str) -> HTMLResponse:
+def render(slug: str, draft: dict | None = None) -> HTMLResponse:
+    """draft — черновик из админки для превью; без него — сохранённые правки из админки."""
     if slug not in PAGES:
         raise HTTPException(404)
     from . import admin_more, rules
-    p = {**PAGES[slug], **admin_more.get("pages").get(slug, {})}  # правки из админки поверх текста из кода
+    over = admin_more.get("pages").get(slug, {}) if draft is None else draft
+    p = {**PAGES[slug], **over}  # правки из админки поверх текста из кода
     E, url, play = html.escape, f"{landing.SITE}/{slug}", "/nunu"
     faq = "".join(f"<h3>{E(q)}</h3><p>{E(a)}</p>" for q, a in p["faq"])
     faq = f"<h2>Вопросы</h2>{faq}" if faq else ""
