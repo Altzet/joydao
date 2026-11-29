@@ -267,6 +267,67 @@ def put_state(body: StateIn, x_init_data: str | None = Header(default=None)):
     return {"ok": True, "rev": rev + 1}
 
 
+class ForgetIn(BaseModel):
+    sure: str = ""
+
+
+# ponytail: sanctions остаются — иначе «удалил и пришёл заново» снимало бы ограничение за нарушение правил
+FORGET = ("DELETE FROM state WHERE tg_id=:u", "DELETE FROM users WHERE tg_id=:u",
+          "DELETE FROM plays WHERE player=:u OR game_id IN (SELECT id FROM games WHERE owner=:u)",
+          "DELETE FROM games WHERE owner=:u", "DELETE FROM invites WHERE owner=:u",
+          "DELETE FROM friends WHERE a=:u OR b=:u", "DELETE FROM wishes WHERE a=:u OR b=:u",
+          "DELETE FROM deeds WHERE a=:u OR b=:u", "DELETE FROM deed_calls WHERE by=:u OR to_id=:u",
+          "DELETE FROM plot_comments WHERE owner=:u OR author=:u", "DELETE FROM plot_visits WHERE owner=:u OR guest=:u",
+          "DELETE FROM inbox WHERE tg_id=:u", "DELETE FROM meets WHERE by=:u OR a=:u OR b=:u",
+          "DELETE FROM reminders WHERE tg_id=:u", "DELETE FROM reports WHERE by=:u",
+          "DELETE FROM invited WHERE guest=:u OR inviter=:u",
+          "DELETE FROM offer_replies WHERE by=:u OR offer IN (SELECT id FROM offers WHERE owner=:u)",
+          "DELETE FROM offers WHERE owner=:u", "DELETE FROM mood_ask WHERE tg_id=:u", "DELETE FROM mood_no WHERE tg_id=:u",
+          "DELETE FROM subs WHERE uid=:u")
+
+
+async def forget(uid: int) -> None:
+    """Стереть всё о человеке: сад, участок, мосты (у друзей они тоже исчезают), партии, обмен, ситуации.
+    Посты ситуаций на голосовании удаляются из канала, подпись под принятыми снимается."""
+    from . import db as old, nunu_admin, nunu_subs
+    with closing(_db()) as c:
+        subs = c.execute("SELECT * FROM subs WHERE uid=?", (uid,)).fetchall() if c.execute(
+            "SELECT 1 FROM sqlite_master WHERE name='subs'").fetchone() else []
+    posts = [m for r in subs if r["status"] in nunu_subs.OPEN for m in (r["poll"], r["post"]) if m]
+    if posts and config.CHANNEL_ID:
+        bot = nunu_subs._bot()
+        try:
+            for m in posts:
+                try:
+                    await bot.delete_message(config.CHANNEL_ID, m)
+                except Exception:
+                    pass
+        finally:
+            await bot.session.close()
+    idxs = [r["idx"] for r in subs if r["idx"] is not None]
+    if idxs:
+        nunu_admin.unsign(idxs, "Автор удалил свои данные: подпись снята")
+    with closing(_db()) as c, c:
+        have = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        for q in FORGET:
+            if q.split()[2] in have:  # таблицы обмена, настроения и ситуаций создают свои модули
+                c.execute(q, {"u": uid})
+    try:
+        old.delete_user(uid)  # старая часть бота (анкета, лайки) в suisai.db
+    except Exception as e:
+        log.warning("forget: suisai.db: %s", e)
+
+
+@router.post("/forget")
+async def post_forget(body: ForgetIn, x_init_data: str | None = Header(default=None)):
+    """Кнопка «Удалить мои данные» в Настройках. Защита от случайного нажатия — слово «удалить»."""
+    u = _user(x_init_data)
+    if body.sure.strip().lower() not in ("удалить", "видалити", "delete"):  # слово на языке игры
+        raise HTTPException(400, "Напиши «удалить», чтобы подтвердить")
+    await forget(u.id)
+    return {"ok": True}
+
+
 @router.post("/game")
 async def new_game(body: GameIn, x_init_data: str | None = Header(default=None)):
     u = _user(x_init_data)

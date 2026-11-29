@@ -2818,5 +2818,19 @@
 "Мы видим в людях людей, без баллов и делений на богатых и бедных. У каждого есть что дать.": "We see people as people, with no scores and no dividing into rich and poor. Everyone has something to give.",
 "Деньги — инструмент.": "Money is a tool.",
 "Когда деньги снова станут честной мерой труда, мы им обрадуемся. А пока мы мерим ценность тем, что создано по-настоящему.": "When money becomes an honest measure of work again, we will welcome it. Meanwhile we measure value by what is truly created.",
-"Новую меру ценности строят люди, по одному мосту за раз.": "A new measure of value is built by people, one bridge at a time."
+"Новую меру ценности строят люди, по одному мосту за раз.": "A new measure of value is built by people, one bridge at a time.",
+", приглушённое выросло раньше.": ", the muted ones grew earlier.",
+"В этой партии друг угадал": "In this round your friend guessed",
+"За все партии: сад": "Across all rounds: garden",
+"За все партии: сад {} · лес {} · скалы {}. {}": "Across all rounds: garden {} · forest {} · rocks {}. {}",
+"Всё, что игра знала о тебе, стёрто. Если захочешь вернуться, «Ну-ну» начнётся с чистого острова.": "Everything the game knew about you is erased. If you come back, «Ну-ну» starts with a clean island.",
+"Данные удалены": "Data erased",
+"Можно стереть всё, что игра знает о тебе: цели, сад, участок, мосты, партии, предложения обмена и свои ситуации. Мосты исчезнут и у друзей. Ситуации, принятые голосованием, остаются в игре уже без твоей подписи.": "You can erase everything the game knows about you: goals, garden, plot, bridges, rounds, exchange offers and your own situations. Bridges disappear for your friends too. Situations accepted by vote stay in the game without your signature.",
+"Мои данные": "My data",
+"Не получилось. Попробовать ещё раз": "That didn't work. Try again",
+"Стереть навсегда": "Erase for good",
+"Стираю…": "Erasing…",
+"Удалить мои данные": "Delete my data",
+"Это навсегда. Чтобы подтвердить, напиши слово «удалить».": "This is for good. To confirm, type the word «delete».",
+"удалить": "delete"
 }

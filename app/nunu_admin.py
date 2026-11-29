@@ -203,6 +203,24 @@ def _bump_deck(c, d: dict) -> str | None:
     return deck
 
 
+def unsign(idxs: list, note: str) -> None:
+    """Автор удалил данные: его подпись под принятыми ситуациями снимается (сама ситуация остаётся в игре)."""
+    keys = {str(i) for i in idxs}
+    with closing(_c()) as c, c:
+        _, d = _live(c)
+        if not keys & set(d.get("AU", {})):
+            return
+        d = json.loads(json.dumps(d))
+        d["AU"] = {k: v for k, v in d["AU"].items() if k not in keys}
+        c.execute("INSERT INTO admin_versions(data, note) VALUES(?, ?)", (json.dumps(d, ensure_ascii=False), note[:200]))
+        r = c.execute("SELECT v FROM admin_kv WHERE k='draft'").fetchone()
+        if r:
+            dr = json.loads(r["v"])
+            dr["AU"] = {k: v for k, v in dr.get("AU", {}).items() if k not in keys}
+            c.execute("UPDATE admin_kv SET v=? WHERE k='draft'", (json.dumps(dr, ensure_ascii=False),))
+    _cache.pop("cfg", None)
+
+
 def add_scene(scene: list, by: str, note: str) -> int:
     """Ситуация участника, принятая голосованием, — сразу в игру новой версией. Черновик владельца
     получает её тоже, иначе его следующая публикация «удалила» бы карточку."""
