@@ -51,7 +51,7 @@ def _brand(b: str) -> str:
     return html.escape(a) + (f"<span> · {html.escape(c)}</span>" if sep else "")
 
 
-def header(cur: str, brand: str = "JoyDAO · Ну-ну") -> str:
+def header(cur: str, brand: str = "JoyDAO") -> str:
     """Шапка с меню: одна на весь сайт, текущая страница отмечена."""
     nav = "".join(f'<a href="{u}"{" aria-current=page" if u == cur else ""}>{t}</a>' for u, t in MENU)
     return (f'<header class="site"><div class="sw"><a class="logo" href="/">{LOGO}{_brand(brand)}</a>'
