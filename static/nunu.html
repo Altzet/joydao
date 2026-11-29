@@ -112,7 +112,8 @@ body.guest #pmode,body.guest #pu,body.guest #pvw,body.guest .pslope{display:none
 .isl b{font:500 1.75rem var(--disp);display:block;font-variant-numeric:tabular-nums}
 .note{font-size:0.8125rem;color:var(--muted)}
 .aura{transition:fill 2.6s ease,opacity 2.6s ease}
-@media (prefers-reduced-motion:no-preference){.breathe{animation:br 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes br{50%{transform:scale(1.035)}}}
+@media (prefers-reduced-motion:no-preference){.breathe{animation:br 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.mill{animation:mill 9s linear infinite}@keyframes mill{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.mill{animation:none}}@keyframes br{50%{transform:scale(1.035)}}}
 @media (prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{transform:translateY(6px)}to{transform:none}}
 /* карта живёт: волны плывут, бутылка качается, «твой ход» пульсирует; кто просил меньше движения — всё стоит */
 .wv{animation:wv 14s linear infinite}@keyframes wv{to{transform:translateX(92px)}}
@@ -936,20 +937,34 @@ const artFlowerB=(x,y,s)=>`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x)}" y2="$
 const artTreeB=(x,y,s)=>artTree(x,y,s)+[[-2.6,0],[2.4,-1.4],[0,-4.6]].map(([dx,dy])=>`<circle cx="${f1(x+dx*s)}" cy="${f1(y+dy*s)}" r="${f1(1.4*s)}" fill="#F08A3C"/>`).join("");
 const artRockB=(x,y,s)=>artRock(x,y,s)+`<line x1="${f1(x+1*s)}" y1="${f1(y-6*s)}" x2="${f1(x+1*s)}" y2="${f1(y-3*s)}" stroke="#4E8A2E" stroke-width="${f1(1*s)}"/><circle cx="${f1(x+1*s)}" cy="${f1(y-7*s)}" r="${f1(2*s)}" fill="#E0709A"/><circle cx="${f1(x+1*s)}" cy="${f1(y-7*s)}" r="${f1(.8*s)}" fill="#FAD27A"/>`;
 const artTuft=(x,y,s)=>`<path d="M${f1(x-3*s)} ${f1(y+2*s)}q${f1(1*s)} ${f1(-4*s)} ${f1(2*s)} ${f1(-5*s)}M${f1(x)} ${f1(y+2*s)}v${f1(-6*s)}M${f1(x+3*s)} ${f1(y+2*s)}q${f1(-1*s)} ${f1(-4*s)} ${f1(-2*s)} ${f1(-5*s)}" stroke="#6FA34A" stroke-width="${f1(1.2*s)}" fill="none" stroke-linecap="round"/>`;
+/* остров на скале (29.11): срез берега — земля и камень, чтобы карта читалась как острова в море, а не пятна */
+const cliffs=(cx,cy,R,ph)=>{let d="";for(let i=0;i<9;i++){const a=(.12+i*.095)*Math.PI,q=R*(1+.13*Math.sin(3*a+ph[0])+.08*Math.sin(5*a+ph[1])+.05*Math.sin(2*a+ph[2])),x=cx+q*Math.cos(a)*.96,y=cy+q*.72*Math.sin(a);
+d+=`M${f1(x)} ${f1(y+R*.03)}v${f1(R*.1*(.6+.4*Math.sin(i*2.1)))}`}return`<path d="${d}" stroke="#7A5A38" stroke-width="1.2" opacity=".6" stroke-linecap="round"/>`};
+/* дом растёт от сделанного в жизни (взошедших семян): 1 — хижина, 5 — дом, 15 — дом с мельницей */
+const artHouse=(x,y,s,lv)=>{const w=(lv>1?11:8)*s,h=(lv>1?8:6)*s,rf=lv>1?"#B5482A":"#A0703F";
+let g=`<ellipse cx="${f1(x)}" cy="${f1(y+h*.5+1.5*s)}" rx="${f1(w*.75)}" ry="${f1(2.2*s)}" fill="#5E8F45" opacity=".45"/><rect x="${f1(x-w/2)}" y="${f1(y-h/2)}" width="${f1(w)}" height="${f1(h)}" fill="#F4E4C1" stroke="#8A6440" stroke-width=".8"/>
+<polygon points="${f1(x-w/2-2*s)},${f1(y-h/2)} ${f1(x)},${f1(y-h/2-(lv>1?7:5.5)*s)} ${f1(x+w/2+2*s)},${f1(y-h/2)}" fill="${rf}"/><rect x="${f1(x-1.4*s)}" y="${f1(y+h/2-4*s)}" width="${f1(2.8*s)}" height="${f1(4*s)}" fill="#7A4E2A"/>`;
+if(lv>1)g+=`<rect x="${f1(x+w/2-3.6*s)}" y="${f1(y-h/2+1.6*s)}" width="${f1(2.4*s)}" height="${f1(2.2*s)}" fill="#86C3D4"/><rect x="${f1(x+w/4)}" y="${f1(y-h/2-6*s)}" width="${f1(1.6*s)}" height="${f1(3.5*s)}" fill="#8A6440"/>`;
+if(lv>2){const mx=x-w/2-5*s,my=y-h/2;g+=`<polygon points="${f1(mx-2.4*s)},${f1(y+h/2)} ${f1(mx-1.2*s)},${f1(my-5*s)} ${f1(mx+1.2*s)},${f1(my-5*s)} ${f1(mx+2.4*s)},${f1(y+h/2)}" fill="#E9DCC0" stroke="#8A6440" stroke-width=".7"/>
+<g class="mill" style="transform-origin:${f1(mx)}px ${f1(my-5*s)}px">${[0,90,180,270].map(a=>`<rect x="${f1(mx-.8*s)}" y="${f1(my-5*s-8*s)}" width="${f1(1.6*s)}" height="${f1(8*s)}" fill="#FFF8E7" stroke="#8A6440" stroke-width=".5" transform="rotate(${a} ${f1(mx)} ${f1(my-5*s)})"/>`).join("")}</g>`}
+return g};
 /* растения из ответов: сад — цветы (к людям), лес — деревья (пауза), скалы — камни (на своём) */
 function artIsland(cx,cy,R,id,z,name,badge,on,bl=[0,0,0],mine){const r=rnd(id*7919+13),ph=[r()*6,r()*6,r()*6],B=(k,dy=0)=>blob(cx,cy+dy,R,ph,k),s=Math.max(1,Math.min(R/40,1.2))*1.25,col=mine?["#F6DFA0","#A9D872","#93C955"]:["#E8DDBF","#A9C692","#9ABA83"];
 if(on==="halo")return`<path d="${B(1.75)}" fill="#86C3D4"/><path d="${B(1.34)}" fill="#BCE4EC"/>`;
 if(on==="aura")return`<g class="breathe"><path class="aura"${mine?` id="aura-me"`:""} d="${B(1.62)}" style="fill:${bl.c};opacity:${bl.o}"/></g>`;
-let g=`<path d="${B(1.04,4)}" fill="#4F8FA3" opacity=".35"/><path d="${B(1.08)}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".75"/>
+let g=`<path d="${B(1.04,R*.2+4)}" fill="#4F8FA3" opacity=".3"/><path d="${B(1.08,R*.1)}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".75"/>
+<path d="${B(.99,R*.16)}" fill="#8C6A44"/><path d="${B(.995,R*.08)}" fill="#B08A5C"/>${cliffs(cx,cy,R,ph)}
 <path d="${B(1)}" fill="${col[0]}"/><path d="${B(.84,-1)}" fill="${col[1]}"/><path d="${blob(cx,cy-R*.1,R,ph,.5)}" fill="${col[2]}"/>`;
 /* первые bl[k] растений каждого вида — взошедшие в жизни («так и сделал») */
 /* остров растёт с садом: растений помещается больше — площадь растёт как R² */
 const cap=k=>Math.min(z[k],Math.max(1,Math.floor(3*(R/46)**2))),kinds=[0,1,2].flatMap(k=>Array.from({length:cap(k)},(_,j)=>j<Math.min(bl[k]||0,cap(k))?k+4:k)),pts=[];
 if(!kinds.length)for(let i=0;i<3;i++)kinds.push(3);
+const done=(bl[0]||0)+(bl[1]||0)+(bl[2]||0),hl=done>=15?3:done>=5?2:done?1:0,hx=cx+R*.12,hy=cy-R*.12;if(hl)pts.push([hx,hy,-1],[hx+8*s,hy+2*s,-1]);  /* место под дом */
 kinds.forEach(k=>{for(let t=0;t<40;t++){const a=r()*2*Math.PI,q=Math.sqrt(r())*.68,x=cx+q*R*Math.cos(a),y=cy+q*R*.5*Math.sin(a);
 if(pts.every(p=>Math.hypot(p[0]-x,(p[1]-y)*1.4)>10*s)){pts.push([x,y,k]);break}}});
-pts.sort((a,b)=>a[1]-b[1]).forEach(([x,y,k])=>g+=[artFlower,artTree,artRock,artTuft,artFlowerB,artTreeB,artRockB][k](x,y,s));
-const w=name.length*7+16,ty=cy+R*.72+14;
+if(hl)g+=`<path d="M${f1(cx)} ${f1(cy+R*.66)} Q${f1(cx-R*.25)} ${f1(cy+R*.3)} ${f1(hx)} ${f1(hy+6*s)}" stroke="#E9D3A0" stroke-width="${f1(2.6*s)}" fill="none" stroke-linecap="round" opacity=".9"/>`;  /* тропинка от причала к дому */
+pts.sort((a,b)=>a[1]-b[1]).forEach(([x,y,k])=>{if(k===-1){if(x===hx)g+=artHouse(x,y,s,hl);return}g+=[artFlower,artTree,artRock,artTuft,artFlowerB,artTreeB,artRockB][k](x,y,s)});
+const w=name.length*7+16,ty=cy+R*.88+12;
 g+=`<rect x="${f1(cx-w/2)}" y="${f1(ty-10)}" width="${w}" height="20" rx="10" fill="#FFF8E7" stroke="${on?"#1D7A5C":"#D9C9A3"}" stroke-width="${on?2:1}"/><text x="${f1(cx)}" y="${f1(ty+4)}" text-anchor="middle" font-size="12" fill="#3B2F1A" font-family="Golos Text,system-ui">${esc(name)}</text>`;
 if(badge==="me")g+=`<g class="pulse"><circle cx="${f1(cx+R*.85)}" cy="${f1(cy-R*.55)}" r="9" fill="#D85A30" stroke="#fff" stroke-width="2"/><text x="${f1(cx+R*.85)}" y="${f1(cy-R*.55+4)}" text-anchor="middle" font-size="12" fill="#fff" font-family="Golos Text,system-ui">!</text></g>`;
 if(badge==="them")g+=`<circle cx="${f1(cx+R*.85)}" cy="${f1(cy-R*.55)}" r="9" fill="#fff" stroke="#9DADA6"/><text x="${f1(cx+R*.85)}" y="${f1(cy-R*.55+3)}" text-anchor="middle" font-size="12" fill="#5D6B65">…</text>`;
@@ -980,7 +995,7 @@ N.forEach((m,j)=>{const a=a0+(j-(N.length-1)/2)*sp,d=pr+40+(j%2)*18,cx=px+d*Math
 for(let k=0;k<M;k++){const b=a+(k-(M-1)/2)*.55;netP.push([cx+24*Math.cos(b),cy+24*.82*Math.sin(b),7,f.id*97+j*7+k,cx,cy])}})});
 /* туман: чужие острова — бледные силуэты по краю моря, без имён; ponytail: рисуем до 40, число в подписи — настоящее */
 const nf=Math.min(w.fog||0,40),fr0=Math.max(...[...pos,...netP,inv,bot].map(p=>Math.hypot(p[0]-200,(p[1]-190)/.82)),DI)+70,fogP=Array.from({length:nf},(_,i)=>{const r=rnd(i*104729+7),a=i*2.39996+r()*.5,d=fr0+(i%3)*34+r()*20;return[200+d*Math.cos(a),190+d*.82*Math.sin(a),14+r()*10,i]});
-const all=[me,...pos,[...inv,30],[...bot,30],...fogP,...netP];let x0=Math.min(...all.map(p=>p[0]-p[2]*1.4))-6,x1=Math.max(...all.map(p=>p[0]+p[2]*1.4))+6,y0=Math.min(...all.map(p=>p[1]-p[2]))-14,y1=Math.max(...all.map(p=>p[1]+p[2]*.72+30));
+const all=[me,...pos,[...inv,30],[...bot,30],...fogP,...netP];let x0=Math.min(...all.map(p=>p[0]-p[2]*1.4))-6,x1=Math.max(...all.map(p=>p[0]+p[2]*1.4))+6,y0=Math.min(...all.map(p=>p[1]-p[2]))-14,y1=Math.max(...all.map(p=>p[1]+p[2]*.9+30));
 const fy=y1+6;if(w.fog)y1+=26;  /* подпись тумана — под всей картой */
 const pw=Math.max(0,400-(x1-x0))/2,ph=Math.max(0,320-(y1-y0))/2;x0-=pw;x1+=pw;y0-=ph;y1+=ph;
 let g=`<svg viewBox="${f1(x0)} ${f1(y0)} ${f1(x1-x0)} ${f1(y1-y0)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Карта: твой остров и острова друзей. Двигай пальцем, щипком приближай">
