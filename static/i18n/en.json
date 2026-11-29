@@ -2835,5 +2835,15 @@
 "удалить": "delete",
 "Вид сверху": "View from above",
 "Мостик": "Footbridge",
-"Пройтись по участку": "Walk around the plot"
+"Пройтись по участку": "Walk around the plot",
+"Картина сада:": "Garden picture:",
+"Общие дела": "Shared deeds",
+"Общие дела с друзьями:": "Shared deeds with friends:",
+"Общие дела с друзьями: {} сделано{}": "Shared deeds with friends: {} done{}",
+"Посади первое семя — здесь вырастет сад": "Plant your first seed and a garden will grow here",
+"впереди": "ahead",
+"дерева": "trees",
+"дерево": "tree",
+"сделано": "done",
+"На картине сада деревья — твои большие цели, розовые цветы — то, что взошло, синие — проросло иначе, ростки — семена, которые ждут, а кувшинки в пруду — общие дела с друзьями.": "In the garden picture, trees are your big goals, pink flowers are what sprouted, blue ones sprouted differently, shoots are seeds still waiting, and water lilies in the pond are shared deeds with friends."
 }
