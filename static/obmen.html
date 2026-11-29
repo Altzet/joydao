@@ -80,7 +80,8 @@ main.w{max-width:1440px}
 .topbar{display:flex;gap:10px;align-items:center;padding:14px 0 10px;position:sticky;top:0;z-index:5;background:var(--bg)}
 .search.big{min-height:52px;border:2px solid var(--acc);border-radius:14px;font-size:1.0625rem}
 .fbtn{display:none}
-.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.strip{display:flex;flex-wrap:wrap;gap:10px 4px;padding:4px 0 12px}  /* на компьютере все разделы видны сразу, в несколько рядов */
+@media(max-width:900px){.strip{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.strip::-webkit-scrollbar{display:none}}  /* на телефоне — листается пальцем, край тает: видно, что дальше есть ещё */
 .st{flex:none;width:92px;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:4px 2px;font-size:.75rem;line-height:1.2;text-align:center;cursor:pointer;color:var(--ink)}
 .st .ic{width:60px;height:60px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;transition:transform .15s}
 .st:hover .ic{transform:translateY(-2px)}.st.on .ic{box-shadow:0 0 0 2px var(--acc)}.st.on{font-weight:600}
