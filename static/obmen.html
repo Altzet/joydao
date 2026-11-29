@@ -139,7 +139,7 @@ function load(){API("/list").then(r=>{D=r;if(r.prefs&&r.prefs.theme)theme(r.pref
 
 function chips(key,opts){return opts.map(([v,l])=>`<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${F[key]===v}">${l}</button>`).join("")}
 function list(){
-$("app").innerHTML=`<div class="hero"><div><h1>${esc(CFG.h1)}</h1>
+$("app").innerHTML=`<img class="ill" src="/img/obmen-hero.svg" alt="Четверо друзей вместе держат корзину с урожаем" width="1200" height="560"><div class="hero"><div><h1>${esc(CFG.h1)}</h1>
 <p>${esc(CFG.lead)}</p></div>
 <button class="btn" id="add">${svg("M12 5v14M5 12h14",18)}Предложить</button></div>
 <div class="panel">
