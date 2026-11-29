@@ -22,7 +22,7 @@ def test_rules(tmp_path, monkeypatch):
     r = c.get("/rules", follow_redirects=False)
     assert r.status_code == 301 and r.headers["location"] == "/manifest#rules"  # правила — часть манифеста
     p = c.get("/manifest")
-    assert "Мы не против денег" in p.text and 'id="rules"' in p.text and "Жалобы и нарушения" in p.text and 'id="r4"' in p.text
+    assert "Мы за честную меру ценности" in p.text and 'id="rules"' in p.text and "Жалобы и нарушения" in p.text and 'id="r4"' in p.text
     assert "window.NUNU_RULES=" in c.get("/nunu").text
     assert 'href="/manifest"' in c.get("/").text and 'href="/rules"' not in c.get("/").text
 
@@ -68,7 +68,7 @@ def test_seo_pages(tmp_path, monkeypatch):
         assert f"/{slug}</loc>" in c.get("/sitemap.xml").text
     assert c.get("/img/uchastok-3d.webp").status_code == 200 and c.get("/img/../app/config.py").status_code == 404
     assert 'href="/uchastok"' in c.get("/").text and 'href="/manifest"' in c.get("/").text
-    assert "Мы не против денег" in c.get("/manifest").text
+    assert "Мы за честную меру ценности" in c.get("/manifest").text
 
 
 def test_head():
