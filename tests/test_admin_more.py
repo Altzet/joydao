@@ -59,6 +59,11 @@ def test_admin_more(tmp_path, monkeypatch):
     assert "Мой участок онлайн" in c.get("/uchastok").text
     c.put("/nunu/admin/api/x/pages/uchastok", json={}, headers=K)
     assert "Мой участок онлайн" not in c.get("/uchastok").text
+    # превью черновика: видно в админке, на сайте — нет
+    assert "Черновик заголовка" in c.post("/nunu/admin/api/x/pages/manifest/preview", json={"h1": "Черновик заголовка"}, headers=K).text
+    assert "Черновик заголовка" not in c.get("/manifest").text
+    assert c.post("/nunu/admin/api/x/pages/manifest/preview", json={}).status_code == 401
+    assert "Обмен черновик" in c.post("/nunu/admin/api/x/obmen/preview", json={"hows": ["gift"], "types": ["food"], "h1": "Обмен черновик"}, headers=K).text
 
     # напоминания: частота сада идёт в reminders_due
     assert c.put("/nunu/admin/api/x/remind", json={"hour": 9, "garden_every": 3, "on": True}, headers=K).json()["garden_every"] == 3
