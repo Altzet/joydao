@@ -115,7 +115,7 @@ def test_pages_load_translator(monkeypatch):
     assert js.status_code == 200 and "I18N_SET" in js.text and 'window.I18N_V||""' not in js.text
     assert c.get("/i18n/en.js").text.startswith("I18N_SET({")
     assert c.get("/i18n/xx.js").text == "I18N_SET({})"
-    for path in ("/manifest", "/uchastok", "/nunu", "/obmen", "/nope"):
+    for path in ("/manifest", "/ot-avtora", "/uchastok", "/nunu", "/obmen", "/nope"):
         assert '<script src="/i18n.js"></script>' in c.get(path).text, path
     assert 'data-lang="uk"' in c.get("/manifest").text  # переключатель в шапке сайта
 
