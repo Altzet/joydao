@@ -124,3 +124,11 @@ def test_bot_language():
     from app import pause
     assert [pause.lang_of(x) for x in (None, "ru", "uk", "en-US", "de", "be")] == ["ru", "ru", "uk", "en", "en", "ru"]
     assert pause.TEXTS.keys() == pause.BTN.keys() == {"ru", "uk", "en"}
+
+
+def test_landing_defaults_translated():
+    """Тексты главной по умолчанию (app/landing.py) — с переводом."""
+    from app import landing
+    en = _dict("en")
+    missing = sorted(p for p in _phrases(landing.render(landing.default())) if p not in en)
+    assert not missing, f"главная: нет перевода для {missing}"

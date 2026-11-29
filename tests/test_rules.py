@@ -46,7 +46,7 @@ def test_seo(tmp_path, monkeypatch):
     assert "Disallow: /nunu" in r and "sitemap.xml" in r
     assert "/manifest</loc>" in c.get("/sitemap.xml").text and "/rules</loc>" not in c.get("/sitemap.xml").text
     h = c.get("/").text
-    assert 'rel="canonical"' in h and '"@type": "SoftwareApplication"' in h and '"FAQPage"' in h
+    assert 'rel="canonical"' in h and '"@type": "Organization"' in h and '"FAQPage"' in h
     assert c.get("/chto-ugodno").status_code == 404 and c.get("/").status_code == 200
     assert 'name="robots" content="noindex"' in c.get("/nunu").text
 

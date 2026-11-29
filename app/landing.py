@@ -67,47 +67,49 @@ def absu(u: str) -> str:
     return SITE + u if u.startswith("/") else u
 
 
-BLOCKS = {"hero": "Первый экран", "how": "Как это работает", "author": "От автора", "features": "Возможности",
-          "science": "На чём это держится", "cta": "Призыв", "faq": "Вопросы"}
+BLOCKS = {"hero": "Первый экран", "how": "Ценности", "author": "От автора", "features": "Инструменты",
+          "science": "Куда мы идём", "cta": "Призыв", "faq": "Вопросы"}
 
 
 def default() -> dict:
     ch = config.CHANNEL_ID.lstrip("@") if config.CHANNEL_ID.startswith("@") else "joydao"
     return {
-        "brand": "Ну-ну",
-        "seo": {"title": "Ну-ну — каждое намерение вырастает",
-                "desc": "Приложение для саморазвития в Telegram: цель, план на неделю «если помеха — то действие» и сад, где каждое намерение вырастает."},
+        "brand": "JoyDAO",
+        "seo": {"title": "JoyDAO — сообщество, где ценность создают люди",
+                "desc": "JoyDAO — сообщество людей, которые строят мосты доверия и делятся излишками без денег. Наши инструменты: игра «Ну-ну», Обмен, Участок, «Х → У». Наша цель — экономика на ресурсах."},
         "links": {"play": f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", "channel": f"https://t.me/{ch}",
                   "chat": config.COMMUNITY_CHAT_URL},
-        "order": ["hero", "how", "author", "features", "science", "faq", "cta"],
+        "order": ["hero", "how", "features", "author", "science", "faq", "cta"],
         "off": [],
-        "hero": {"kicker": "Приложение для друзей в Telegram", "title": "Пусть ваш сад\nцветёт",
-                 "sub": "Отвечайте на вопросы друг друга, стройте мосты, сажайте семена намерений — пусть ваш сад цветёт и радует вас и ваше окружение.",
-                 "cta": "Играть", "cta2": "Как это работает", "img": ""},
-        "how": {"title": "Как намерение вырастает", "items": [
-            {"t": "Цель", "d": "Большая цель на месяцы — ствол твоего дерева. Запиши её и ответь себе, зачем она тебе."},
-            {"t": "План «если — то»", "d": "Каждую неделю — одно дело. Заранее подумай, что может помешать, и реши, что сделаешь тогда."},
-            {"t": "Поступок", "d": "Сделал — отметь. Каждое сделанное дело — новый шаг, а в саду появляется растение."},
-            {"t": "Урожай", "d": "Шаг за шагом цель становится реальностью, и ты видишь, какой путь уже прошёл."}]},
-        "author": {"title": "От автора", "text": "Привет! Ты на моём детище. Это приложение я создавал буквально для своих нужд: мне хотелось сделать что-то полезное и что-то весёлое.\n\nИ знаешь, оно действительно начало помогать. Когда вырастают по-настоящему классные семена намерений, моя жизнь становится счастливее. Поэтому пользуюсь сам и делюсь с вами, дорогие друзья.\n\nБудьте счастливы, до встречи в приложении!",
-                   "sign": "Автор «Ну-ну»", "img": ""},
-        "features": {"title": "Вместе легче", "items": [
-            {"t": "Обмен излишками", "d": "Урожай, вещи и умения, которых у тебя в избытке, — друзьям по мостам, их друзьям или всем. Без денег: даришь, меняешь или часами.", "img": ""},
-            {"t": "Попутчики", "d": "Дело можно сделать вдвоём: друг получит его в свой сад, а мост между вами станет крепче.", "img": ""},
-            {"t": "Узнай, как тебя видят", "d": "Ответь на карточки о себе — друг угадает. Так лучше понимаешь, кто ты и чего хочешь.", "img": ""},
-            {"t": "Мой участок", "d": "Если твоя цель — свой дом и земля, нарисуй участок поверх снимка со спутника и пройдись по нему в 3D.", "img": ""}]},
-        "science": {"title": "На чём это держится", "items": [
-            {"t": "План «если — то»", "d": "Исследования Петера Гольвитцера: заранее продуманный ответ на помеху заметно повышает шанс довести дело до конца."},
-            {"t": "Сначала помеха, потом план", "d": "Метод Габриэле Эттинген: честно посмотреть на то, что мешает, — и мечта превращается в действие."},
-            {"t": "От лёгкого к личному", "d": "Вопросы для друзей идут, как в исследованиях Артура Арона: от простого к важному — так люди становятся ближе."}]},
-        "cta": {"title": "Посади своё первое намерение", "sub": "На сайте или в Telegram, без установки.", "btn": "Начать"},
+        "hero": {"kicker": "Сообщество JoyDAO", "title": "Ценность создают\nлюди",
+                 "sub": "Мы меряем ценность доверием и настоящим делом. Строим мосты между людьми, делимся излишками без денег и вместе идём к экономике, где важны реальные ресурсы.",
+                 "cta": "Присоединиться", "cta2": "Во что мы верим", "img": ""},
+        "how": {"title": "Во что мы верим", "items": [
+            {"t": "Доверие впереди сделки", "d": "Сначала мост, потом обмен. Доверие растёт понемногу: из сдержанных слов и дел, сделанных вместе."},
+            {"t": "Ценность создают дела", "d": "Время, руки, умения, урожай и излишки — вот настоящее богатство. Час жизни одного человека равен часу другого."},
+            {"t": "Решения — на науке", "d": "Лучший ответ рождается из проверки: исследования, данные, опыт. Где опоры мало, честно говорим «гипотеза» и проверяем её."},
+            {"t": "Каждый ценен", "d": "Мы видим в людях людей. У каждого есть что дать, и каждый здесь нужен."}]},
+        "author": {"title": "От автора", "text": "Мне близка идея, что большие изменения начинаются с малого. Одного честного разговора. Одного выполненного обещания. Одного посаженного дерева. Одного поступка, который делает чей-то день лучше.\n\nJoyDAO — это эксперимент, который развивается вместе с людьми. Мне хочется, чтобы он стал местом, где виртуальное помогает настоящему. Где знакомство может перерасти в дружбу, намерение — в поступок, а маленькое действие — в большое изменение.",
+                   "sign": "С теплом, автор JoyDAO", "img": ""},
+        "features": {"title": "Наши инструменты", "items": [
+            {"t": "Игра «Ну-ну»", "d": "У каждого свой остров. Отвечайте на вопросы друг друга, делайте общие дела, и между островами растут мосты доверия, а в саду — ваши намерения.", "img": "", "u": "/nunu"},
+            {"t": "Обмен", "d": "Библиотека товаров и услуг. Урожай, вещи и умения — друзьям по мостам, их друзьям или всем: дарю, меняю или часами. Обмен с другом — общее дело, он достраивает мост.", "img": "", "u": "/obmen"},
+            {"t": "Участок", "d": "Если твоя цель — свой дом и земля, нарисуй участок поверх снимка со спутника и пройдись по нему в 3D.", "img": "", "u": "/uchastok"},
+            {"t": "Х → У", "d": "План «если — то»: заранее реши, что сделаешь, когда появится помеха. Так намерение доходит до дела.", "img": "", "u": "/esli-to"}]},
+        "science": {"title": "Куда мы идём", "items": [
+            {"t": "Сегодня", "d": "Делимся излишками своего участка и меняемся с друзьями по мостам доверия."},
+            {"t": "Завтра", "d": "Общая база, к которой подключаются сообщества, готовые делиться излишками и своей продукцией."},
+            {"t": "Цель — РОЭ", "d": "Ресурсо-ориентированная экономика: ценность меряют реальными ресурсами — что есть, сколько, где и кому нужно. Решения принимаем по данным и научному методу."}]},
+        "cta": {"title": "Начни с одного моста", "sub": "Позови друга, положите первые доски и поделитесь тем, что есть в избытке. В Telegram или на сайте, без установки.", "btn": "Присоединиться"},
         "faq": {"title": "Вопросы", "items": [
-            {"q": "Это игра или работа над собой?", "a": "И то и другое. Весёлое помогает не бросить, полезное — дойти до цели."},
-            {"q": "Чем это отличается от трекера привычек?", "a": "Трекер считает галочки. Здесь у каждого дела есть план на случай помехи, у цели — смысл, а результат растёт у тебя на глазах."},
-            {"q": "А если я брошу через неделю?", "a": "Семя подождёт. Не вышло — отметь «сделал иначе» и посади новое. Ничего не сгорает."},
-            {"q": "Кто видит мои цели?", "a": "Только ты. Друг видит лишь те дела, которые вы делаете вдвоём."},
-            {"q": "Нужно ли что-то устанавливать?", "a": "Нет. Приложение работает внутри Telegram."}]},
-        "footer": "Ну-ну · JoyDAO",
+            {"q": "Что такое JoyDAO?", "a": "Сообщество людей, которые решают вместе и держатся на истинных ценностях: доверии, честном труде и том, что выросло своими руками. ДАО — значит, правила открыты и общие для всех."},
+            {"q": "А «Ну-ну» — это и есть JoyDAO?", "a": "«Ну-ну» — наша игра и первый инструмент: в ней знакомятся и строят мосты доверия. Рядом с ней растут Обмен, Участок и «Х → У»."},
+            {"q": "Как устроен обмен без денег?", "a": "Делишься тем, что есть в избытке: дарю, меняю или часами. Сначала с друзьями по мостам, потом с их друзьями, потом со всеми. Ценность вещи определяют два человека, которые ею меняются."},
+            {"q": "Как принимаются решения?", "a": "Научным подходом: исследования, данные, проверка. Каждую идею проверяем, гипотезу честно называем гипотезой. Обсуждаем в клубе @joydao_club."},
+            {"q": "Кто видит мои цели?", "a": "Только ты. Друг видит те дела, которые вы делаете вдвоём, а твои предложения в обмене — те, кому ты их открыл(а)."},
+            {"q": "Что нужно, чтобы начать?", "a": "Только Telegram. Всё работает внутри него и здесь, на сайте."},
+            {"q": "Где прочитать подробнее?", "a": "В манифесте JoyDAO: в нём наши ценности, путь к РОЭ и свод правил."}]},
+        "footer": "JoyDAO · сообщество",
     }
 
 
@@ -167,7 +169,7 @@ def check(lp) -> list[str]:
         for i, it in enumerate(items):
             a, z = ("q", "a") if k == "faq" else ("t", "d")
             if not isinstance(it, dict) or not (_str(it.get(a), 120) and it[a].strip()) or not _str(it.get(z), 600) \
-                    or not _url(it.get("img", "")):
+                    or not _url(it.get("img", "")) or not _url(it.get("u", "")):
                 e.append(f"Лендинг, «{BLOCKS[k]}» №{i + 1}: заполни заголовок")
     c = lp["cta"]
     if not all(_str(c.get(k), n) for k, n in (("title", 120), ("sub", 300), ("btn", 40))):
@@ -194,7 +196,7 @@ GROW = """<div class="grow" aria-hidden="true"><svg viewBox="0 0 360 380" width=
 <circle cx="150" cy="112" r="26" fill="#3FA07E"/><circle cx="212" cy="100" r="24" fill="#3FA07E"/></g>
 <g class="g4"><circle cx="160" cy="140" r="7" fill="#E0709A"/><circle cx="214" cy="128" r="7" fill="#F2B544"/><circle cx="128" cy="190" r="6" fill="#F2B544"/><circle cx="244" cy="148" r="6" fill="#E0709A"/><circle cx="190" cy="104" r="5" fill="#E0709A"/></g>
 <g class="lbl" font-family="Golos Text,system-ui,sans-serif" font-size="13" fill="#5E655C">
-<text class="l0" x="200" y="330">намерение</text><text class="l1" x="190" y="262">план</text><text class="l2" x="80" y="232">поступок</text><text class="l3" x="268" y="96">рост</text></g></svg></div>"""
+<text class="l0" x="200" y="330">доверие</text><text class="l1" x="190" y="262">общее дело</text><text class="l2" x="80" y="232">обмен</text><text class="l3" x="262" y="96">урожай</text></g></svg></div>"""
 
 PHONE = """<div class="phone" aria-hidden="true"><div class="scr"><div class="ph-top"><b>Ну-ну</b><span>4 / 10</span></div>
 <div class="ph-bar"><i style="width:40%"></i></div><div class="ph-c">Друзья</div>
@@ -225,7 +227,7 @@ h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.015em;line-height:1.15;marg
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:36px}.steps .n{font-size:15px;font-weight:700;color:var(--acc);margin-bottom:14px}
 .steps h3,.cards h3{font-size:20px;font-weight:600;margin:0 0 8px}.steps p,.cards p{margin:0;color:var(--muted)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}.card{background:var(--card);border-radius:16px;padding:24px;border:1px solid var(--line)}.alt .card{background:var(--bg)}
-.card img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:18px;display:block}
+.card .more{display:inline-block;margin-top:14px;color:var(--acc);font-weight:600;text-decoration:none}.card .more:after{content:" →"}.card img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:18px;display:block}
 .cta{text-align:center}.cta h2{margin-bottom:14px}.cta p{color:var(--muted);margin:0 0 30px;font-size:19px}
 .faq{max-width:760px}details{border-bottom:1px solid var(--line);padding:20px 0}summary{cursor:pointer;font-weight:600;font-size:19px;list-style:none;display:flex;justify-content:space-between;gap:16px}
 summary::-webkit-details-marker{display:none}summary:after{content:"+";font-weight:400;color:var(--muted);font-size:24px;line-height:1}details[open] summary:after{content:"–"}details p{color:var(--muted);margin:12px 0 0}
@@ -270,11 +272,12 @@ def render(lp: dict) -> str:
                                    for i, x in enumerate(b["items"])) + "</div></div></section>")
         elif k == "features" and b["items"]:
             parts.append(f'<section id="features" class="alt"><div class="w"><h2 class="rv">{E(b["title"])}</h2><div class="cards">'
-                         + "".join('<div class="card rv">%s<h3>%s</h3><p>%s</p></div>' % (
-                             '<img src="%s" alt="%s" loading="lazy">' % (E(x["img"]), E(x["t"])) if x.get("img") else "", E(x["t"]), _p(x["d"]))
+                         + "".join('<div class="card rv">%s<h3>%s</h3><p>%s</p>%s</div>' % (
+                             '<img src="%s" alt="%s" loading="lazy">' % (E(x["img"]), E(x["t"])) if x.get("img") else "", E(x["t"]), _p(x["d"]),
+                             '<a class="more" href="%s">Открыть</a>' % E(x["u"]) if x.get("u") else "")
                                    for x in b["items"]) + "</div></div></section>")
         elif k == "author" and b.get("text", "").strip():
-            ph = '<img class="ava" src="%s" alt="Автор приложения">' % E(b["img"]) if b.get("img") else '<div class="ava">%s</div>' % LEAF
+            ph = '<img class="ava" src="%s" alt="Автор JoyDAO">' % E(b["img"]) if b.get("img") else '<div class="ava">%s</div>' % LEAF
             parts.append(f'<section id="author"><div class="w author rv">{ph}<div><h2>{E(b["title"])}</h2>'
                          + "".join(f"<p>{E(x)}</p>" for x in b["text"].split("\n") if x.strip())
                          + (f'<p class="sign">{E(b["sign"])}</p>' if b.get("sign") else "")
@@ -296,9 +299,8 @@ def render(lp: dict) -> str:
     seo = lp["seo"]
     title, desc, img = seo["title"] or lp["brand"], seo["desc"], absu(seo.get("img") or "/og.png")
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": lp["brand"], "url": SITE + "/", "inLanguage": "ru"},
-          {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": lp["brand"], "description": desc,
-           "applicationCategory": "LifestyleApplication", "operatingSystem": "Web, Telegram", "url": absu(play), "inLanguage": "ru",
-           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}]
+          {"@context": "https://schema.org", "@type": "Organization", "name": lp["brand"], "description": desc, "url": SITE + "/",
+           "logo": SITE + "/favicon.svg", "sameAs": [L[k] for k in ("channel", "chat") if L.get(k)]}]
     if "faq" not in off and lp["faq"].get("items"):
         ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": x["q"], "acceptedAnswer": {"@type": "Answer", "text": x["a"]}} for x in lp["faq"]["items"]]})
