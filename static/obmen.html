@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Обмен излишками · Ну-ну</title>
-<meta name="description" content="Обмен излишками между друзьями: отдам, ищу, умею. Продукты, вещи и услуги без денег.">
-<meta property="og:title" content="Обмен излишками · Ну-ну"><meta property="og:description" content="Отдам, ищу, умею: продукты, вещи и услуги между друзьями."><meta property="og:image" content="{{SITE}}/img/obmen-og.png">
+<title>Обмен излишками — библиотека товаров и услуг · Ну-ну</title>
+<meta name="description" content="Библиотека товаров и услуг для обмена между друзьями: отдам, ищу, умею. Продукты, вещи и услуги без денег.">
+<meta name="keywords" content="библиотека товаров и услуг, обмен излишками, отдам даром, обмен вещами, обмен услугами, банк времени">
+<meta property="og:title" content="Обмен излишками — библиотека товаров и услуг"><meta property="og:description" content="Отдам, ищу, умею: продукты, вещи и услуги между друзьями."><meta property="og:image" content="{{SITE}}/img/obmen-og.png">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -214,7 +215,7 @@ $("app").innerHTML=`<div class="topbar"><button class="btn o fbtn" id="flt">${sv
 <div class="strip" role="list"${home?"":` style="display:none"`}>${Object.entries(GRP).filter(([t])=>TYPEF[t]).map(([t,[l,ic]])=>`<button class="st${F.type===t?" on":""}" data-k="type" data-v="${t}"><span class="ic ${t}">${ic}</span>${l}</button>`).join("")}
 ${Object.entries(CAT).filter(([,c])=>TYPEF[c[0]]&&(F.type==="all"||c[0]===F.type)).map(([k,c])=>`<button class="st${F.cat===k?" on":""}" data-k="cat" data-v="${k}"><span class="ic ${c[0]}">${c[2]}</span>${c[1]}</button>`).join("")}</div>
 <div class="lib"><aside id="side">${aside()}</aside><section>
-<nav class="crumbs"><button class="lnk" data-k="type" data-v="all">Библиотека</button>${F.type!=="all"?` › <button class="lnk" data-k="type" data-v="${F.type}">${GRP[F.type][0]}</button>`:""}${F.cat?` › <span>${CAT[F.cat][1]}</span>`:""}</nav>
+<nav class="crumbs"><button class="lnk" data-k="type" data-v="all">Обмен</button>${F.type!=="all"?` › <button class="lnk" data-k="type" data-v="${F.type}">${GRP[F.type][0]}</button>`:""}${F.cat?` › <span>${CAT[F.cat][1]}</span>`:""}</nav>
 ${home?`<div class="promo"><div><h1>${esc(CFG.h1)}</h1><p>${esc(CFG.lead)}</p><p class="pr2">Обмен — общее дело: откликнулся, сделали вместе — мосту +3 доски.</p></div><img src="/img/obmen-hero.svg" alt="Четверо друзей вместе держат корзину с урожаем" width="1200" height="560"></div>`:""}
 <div class="tb"><h2>${esc(title)} <span class="n" id="count"></span></h2><div class="row">
 <div class="seg2" role="group" aria-label="Что">${[["all","Всё"],["give","Отдам"],["seek","Ищу"],["skill","Умею"]].map(([v,l])=>`<button class="chip" data-k="kind" data-v="${v}" aria-pressed="${F.kind===v}">${l}</button>`).join("")}</div>
