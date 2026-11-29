@@ -9,14 +9,16 @@ from __future__ import annotations
 
 import asyncio
 import html
+import io
+import re
 import secrets
 import json
 from datetime import date
 from contextlib import closing
 from pathlib import Path
 
-from fastapi import APIRouter, Header, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
 from . import admin_more, config, landing, nunu
@@ -33,7 +35,19 @@ CREATE TABLE IF NOT EXISTS offers (id INTEGER PRIMARY KEY AUTOINCREMENT, owner I
     created_at TEXT DEFAULT (datetime('now')));
 CREATE TABLE IF NOT EXISTS offer_replies (offer INTEGER NOT NULL, by INTEGER NOT NULL, text TEXT NOT NULL DEFAULT '',
     created_at TEXT DEFAULT (datetime('now')), PRIMARY KEY (offer, by));
+CREATE TABLE IF NOT EXISTS offer_photos (id TEXT PRIMARY KEY, owner INTEGER NOT NULL, created_at TEXT DEFAULT (datetime('now')));
 """
+MIGRATE = ("ALTER TABLE offers ADD COLUMN cat TEXT NOT NULL DEFAULT ''",     # раздел каталога (29.11, «Библиотека»)
+           "ALTER TABLE offers ADD COLUMN photos TEXT NOT NULL DEFAULT ''")  # id фото через запятую
+# каталог: раздел → вид. Подписи и значки — в static/obmen.html (CAT), здесь только проверка
+CATS = {"veg": "food", "fruit": "food", "honey": "food", "bake": "food", "dairy": "food", "seeds": "food",
+        "tools": "thing", "garden": "thing", "home": "thing", "kids": "thing", "clothes": "thing", "books": "thing",
+        "tech": "thing", "sport": "thing",
+        "repair": "service", "gardenwork": "service", "teach": "service", "help": "service", "move": "service",
+        "art": "service", "digital": "service", "care": "service"}
+MEDIA = Path(__file__).resolve().parent.parent / "media" / "obmen"
+PHOTO_ID = re.compile(r"^[0-9a-f]{16}$")
+MAX_PHOTOS, PHOTOS_DAY, PHOTO_BYTES = 4, 40, 8_000_000
 
 
 def _who(init_data: str | None, tg_login: str | None):
@@ -44,7 +58,19 @@ def _who(init_data: str | None, tg_login: str | None):
 def _db():
     c = nunu._db()
     c.executescript(SCHEMA)
+    for m in MIGRATE:
+        try:
+            c.execute(m)
+        except Exception:
+            pass  # колонка уже есть
     return c
+
+
+def drop_photos(c, uid: int) -> None:
+    """Удаление данных (nunu.forget): файлы фото человека тоже стираются."""
+    for (pid,) in c.execute("SELECT id FROM offer_photos WHERE owner=?", (uid,)).fetchall():
+        (MEDIA / f"{pid}.jpg").unlink(missing_ok=True)
+    c.execute("DELETE FROM offer_photos WHERE owner=?", (uid,))
 
 
 def _circles(c, me: int) -> tuple[set, set]:
@@ -99,8 +125,9 @@ def offers(x_init_data: str | None = Header(default=None),
         for o in rows:
             rel = _rel(o["owner"], u.id, fr, fof)
             if _visible(o, rel):
-                out.append({k: o[k] for k in ("id", "kind", "type", "title", "text", "place", "how", "how_note",
+                out.append({k: o[k] for k in ("id", "kind", "type", "cat", "title", "text", "place", "how", "how_note",
                                               "circle", "username", "name", "created_at")}
+                           | {"photos": [p for p in o["photos"].split(",") if p]}
                            | {"rel": rel, "replied": bool(o["replied"]),
                               "replies": o["replies"] if rel == "me" else None})
         st = c.execute("SELECT data FROM state WHERE tg_id=?", (u.id,)).fetchone()
@@ -118,6 +145,47 @@ class OfferIn(BaseModel):
     how: str
     how_note: str = Field(default="", max_length=80)
     circle: str
+    cat: str = ""
+    photos: list[str] = Field(default_factory=list, max_length=MAX_PHOTOS)
+
+
+@router.post("/obmen/api/photo")
+async def photo(req: Request, x_init_data: str | None = Header(default=None),
+                x_tg_login: str | None = Header(default=None)):
+    """Фото к предложению: тело запроса — картинка. Пересохраняем сами (JPEG до 1280 px):
+    так пропадают метаданные (место съёмки) и в папку не попадает ничего, кроме картинки."""
+    from PIL import Image, ImageOps
+    u = _who(x_init_data, x_tg_login)
+    raw = await req.body()
+    if not raw or len(raw) > PHOTO_BYTES:
+        raise HTTPException(413, "Фото слишком большое")
+    with closing(_db()) as c:
+        nunu._muted(c, u.id)
+        if c.execute("SELECT COUNT(*) FROM offer_photos WHERE owner=? AND created_at >= datetime('now','-1 day')",
+                     (u.id,)).fetchone()[0] >= PHOTOS_DAY:
+            raise HTTPException(429, "На сегодня фото достаточно, продолжим завтра")
+        try:
+            im = Image.open(io.BytesIO(raw))
+            im.draft("RGB", (2560, 2560))
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            im.thumbnail((1280, 1280))
+        except Exception:
+            raise HTTPException(415, "Это не похоже на фото")
+        pid = secrets.token_hex(8)
+        MEDIA.mkdir(parents=True, exist_ok=True)
+        im.save(MEDIA / f"{pid}.jpg", "JPEG", quality=82, optimize=True)
+        with c:
+            c.execute("INSERT INTO offer_photos(id, owner) VALUES(?, ?)", (pid, u.id))
+    return {"id": pid}
+
+
+@router.get("/obmen/img/{pid}.jpg")
+def photo_file(pid: str):
+    """ponytail: фото открыто по ссылке — id из 16 случайных знаков не угадать; круг видимости решает список, а не файл."""
+    f = MEDIA / f"{pid}.jpg"
+    if not PHOTO_ID.match(pid) or not f.is_file():
+        raise HTTPException(404)
+    return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=2592000, immutable"})
 
 
 @router.post("/obmen/api/offer")
@@ -125,19 +193,24 @@ async def create(body: OfferIn, x_init_data: str | None = Header(default=None),
            x_tg_login: str | None = Header(default=None)):
     u = _who(x_init_data, x_tg_login)
     cfg = admin_more.get("obmen")  # какие виды и способы включены, лимит — из админки
-    if body.kind not in KINDS or body.type not in cfg["types"] or body.how not in cfg["hows"] or body.circle not in CIRCLES:
+    if body.kind not in KINDS or body.type not in cfg["types"] or body.how not in cfg["hows"] or body.circle not in CIRCLES \
+            or (body.cat and CATS.get(body.cat) != body.type):
         raise HTTPException(422, "Неверный выбор")
     with closing(_db()) as c:
         nunu._muted(c, u.id)
+        ph = [p for p in dict.fromkeys(body.photos) if PHOTO_ID.match(p)]
+        if ph and c.execute(f"SELECT COUNT(*) FROM offer_photos WHERE owner=? AND id IN ({','.join('?' * len(ph))})",
+                            (u.id, *ph)).fetchone()[0] != len(ph):
+            raise HTTPException(422, "Фото не найдено, добавь его ещё раз")
         nunu._seen(c, u)
         if c.execute("SELECT COUNT(*) FROM offers WHERE owner=? AND closed=0", (u.id,)).fetchone()[0] >= cfg["max_open"]:
             raise HTTPException(429, f"Открыто уже {cfg['max_open']} предложений — закрой старые")
         with c:
-            cur = c.execute("INSERT INTO offers(owner, kind, type, title, text, place, how, how_note, circle, username) "
-                            "VALUES(?,?,?,?,?,?,?,?,?,?)",
-                            (u.id, body.kind, body.type, body.title.strip(), body.text.strip(), body.place.strip(),
+            cur = c.execute("INSERT INTO offers(owner, kind, type, cat, title, text, place, how, how_note, circle, username, photos) "
+                            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                            (u.id, body.kind, body.type, body.cat, body.title.strip(), body.text.strip(), body.place.strip(),
                              body.how, body.how_note.strip() if body.how != "gift" else "", body.circle,
-                             u.username or ""))
+                             u.username or "", ",".join(ph)))
         to = _tell_bridges(c, u, body.kind, body.title.strip())
     if to:
         nunu._bg(_send_all(to))

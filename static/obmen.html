@@ -75,6 +75,51 @@ label.f input,label.f textarea{min-height:44px;padding:10px 14px;border:1px soli
 .opt small{display:block;color:var(--muted);font-size:0.8125rem}
 .err{color:var(--err);font-size:0.875rem;margin:0}
 .ok{background:var(--leaf);color:var(--leaf-fg);border-radius:12px;padding:12px 14px;font-size:0.9375rem}
+/* Библиотека: каталог как у маркетплейсов */
+main.w{max-width:1440px}
+.topbar{display:flex;gap:10px;align-items:center;padding:14px 0 10px;position:sticky;top:0;z-index:5;background:var(--bg)}
+.search.big{min-height:52px;border:2px solid var(--acc);border-radius:14px;font-size:1.0625rem}
+.fbtn{display:none}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.st{flex:none;width:92px;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:4px 2px;font-size:.75rem;line-height:1.2;text-align:center;cursor:pointer;color:var(--ink)}
+.st .ic{width:60px;height:60px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;transition:transform .15s}
+.st:hover .ic{transform:translateY(-2px)}.st.on .ic{box-shadow:0 0 0 2px var(--acc)}.st.on{font-weight:600}
+.ic.food,.ph.food{background:var(--sand)}.ic.thing,.ph.thing{background:var(--sea)}.ic.service,.ph.service{background:var(--leaf)}
+.lib{display:grid;grid-template-columns:260px 1fr;gap:24px;align-items:start;padding-bottom:40px}
+aside{position:sticky;top:84px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 100px);overflow:auto}
+.sb{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column}
+.sb h4{margin:4px 8px 6px;font-size:.8125rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:38px;padding:6px 10px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer;font-size:.9375rem}
+.li:hover{background:var(--bg)}.li.on{background:var(--acc-soft);color:var(--acc);font-weight:600}.li.grp{font-weight:600}.li.sub{padding-left:30px;font-size:.875rem}
+.n{color:var(--muted);font-size:.8125rem;font-weight:400}
+.crumbs{font-size:.875rem;color:var(--muted);margin:2px 0 10px}.crumbs .lnk{font-size:.875rem}
+.promo{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:16px;background:linear-gradient(110deg,var(--acc-soft),var(--sand));border-radius:20px;padding:20px 24px;margin-bottom:18px;overflow:hidden}
+.promo p{margin:8px 0 0;color:var(--muted)}.promo .pr2{color:var(--ink);font-weight:500}.promo img{width:100%;height:auto;border-radius:14px}
+.tb{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tb h2{margin:0;font:500 1.375rem/1.3 Unbounded,sans-serif}
+.seg2{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}.seg2 .chip{min-height:34px;border-radius:9px;background:none}.seg2 .chip[aria-pressed=true]{background:var(--acc);color:var(--acc-fg)}
+.sel select{min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:inherit}
+.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.pc{display:flex;flex-direction:column;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;cursor:pointer;transition:box-shadow .15s,transform .15s}
+.pc:hover{box-shadow:0 10px 28px rgba(31,42,36,.12);transform:translateY(-2px)}.pc.ex{border-style:dashed;cursor:default;opacity:.9}.pc.ex:hover{box-shadow:none;transform:none}
+.ph{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}.emo{font-size:64px;filter:saturate(.9)}.emo.big{font-size:80px}
+.ph .tag{position:absolute;left:10px;top:10px}.ph .exb,.ph .pn{position:absolute;right:10px;top:10px}
+.pn{display:flex;align-items:center;gap:4px;font-size:.75rem;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:2px 8px}
+.pb{display:flex;flex-direction:column;gap:5px;padding:12px 14px 14px;flex:1}
+.pc h3{margin:0;font-size:1rem;line-height:1.3;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.price{font-size:1.125rem;font-weight:700;color:var(--acc)}
+.pl{display:flex;align-items:center;gap:4px}
+.pc .who{margin-top:auto}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}.gal img{flex:none;width:100%;max-height:60vh;object-fit:contain;border-radius:14px;background:var(--card);scroll-snap-align:center}
+.phs{display:flex;flex-wrap:wrap;gap:8px}.phs .pt{position:relative;width:76px;height:76px;border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+.phs .pt img{width:100%;height:100%;object-fit:cover}.phs .x{position:absolute;right:2px;top:2px;width:24px;height:24px}
+.phs .add{display:flex;align-items:center;justify-content:center;cursor:pointer;border-style:dashed;color:var(--acc)}
+label.f select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:400}
+.f{display:flex;flex-direction:column;gap:6px;font-size:.875rem;font-weight:500}
+.side-m{display:flex;flex-direction:column;gap:12px}
+@media(max-width:900px){.lib{grid-template-columns:1fr}aside{display:none}.fbtn{display:inline-flex;padding:0 14px}.promo{grid-template-columns:1fr;padding:14px 16px}.promo img{order:-1;max-height:150px;object-fit:contain}.promo p:not(.pr2){display:none}.promo h1{font-size:22px}
+ .topbar{flex-wrap:wrap}.topbar .search{order:3;flex-basis:100%}.topbar #add{margin-left:auto}.strip{display:flex!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.emo{font-size:48px}.pb{padding:10px}.price{font-size:1rem}.tb h2{font-size:1.125rem}}
 footer{position:sticky;top:100vh;border-top:1px solid var(--line);background:var(--card);font-size:0.875rem;color:var(--muted)}
 footer .w{padding:18px 16px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -115,13 +160,13 @@ const KIND={give:"Отдам",seek:"Ищу",skill:"Умею"},TYPE={food:"Про
 /* в форме и фильтре — только включённое; у старых предложений подписи остаются */
 const HOWF=Object.fromEntries(Object.entries(HOW).filter(([k])=>CFG.hows.includes(k))),TYPEF=Object.fromEntries(Object.entries(TYPE).filter(([k])=>CFG.types.includes(k)));
 const svg=(d,w=42)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-let D={me:null,offers:[]},F={kind:"all",type:"all",circle:"all",q:""};
+let D={me:null,offers:[]};
 /* Примеры (23.11): пока предложений мало, показываем, как они выглядят — с пометкой «Пример», нажать нельзя.
 Пример понятнее объяснения: люди учатся по образцу (worked examples — Sweller & Cooper 1985) */
-const EX=[{kind:"give",type:"food",title:"Кабачки, 10 кг",text:"Свежие, со своей грядки. Заберёшь сам.",how:"gift"},
-{kind:"seek",type:"thing",title:"Дрель на выходные",text:"Повесить полки. Верну в понедельник.",how:"swap",how_note:"банку мёда"},
-{kind:"skill",type:"service",title:"Помогу с ремонтом крыши",text:"Есть опыт и свои инструменты.",how:"hours",how_note:"3 часа"},
-{kind:"give",type:"thing",title:"Детские вещи 2–4 года",text:"Пакет: куртка, штаны, кофты.",how:"gift"}];
+const EX=[{kind:"give",type:"food",cat:"veg",title:"Кабачки, 10 кг",text:"Свежие, со своей грядки. Заберёшь сам.",how:"gift"},
+{kind:"seek",type:"thing",cat:"tools",title:"Дрель на выходные",text:"Повесить полки. Верну в понедельник.",how:"swap",how_note:"банку мёда"},
+{kind:"skill",type:"service",cat:"repair",title:"Помогу с ремонтом крыши",text:"Есть опыт и свои инструменты.",how:"hours",how_note:"3 часа"},
+{kind:"give",type:"thing",cat:"kids",title:"Детские вещи 2–4 года",text:"Пакет: куртка, штаны, кофты.",how:"gift"}];
 const howText=o=>o.how==="gift"?"Дарю":o.how==="swap"?"Меняю"+(o.how_note?" на "+o.how_note:""):"Часами"+(o.how_note?" · "+o.how_note:"");
 const relText=o=>o.rel==="me"?"Твоё предложение":o.rel==="bridge"?"Мост: ты и "+o.name:o.rel==="fof"?o.name+" · друг друга":o.name+" · новый человек";
 
@@ -137,38 +182,58 @@ function logout(){try{localStorage.removeItem("obmen-login")}catch(e){}outside()
 
 function load(){API("/list").then(r=>{D=r;if(r.prefs&&r.prefs.theme)theme(r.prefs);$("me").innerHTML=esc(r.me.name+" · мостов: "+r.me.bridges)+(TG?"":` · <a href="#" id="out">Выйти</a>`);if(!TG)$("out").onclick=e=>{e.preventDefault();logout()};list()},e=>{if(!TG&&!LOGIN())return;$("app").innerHTML=`<p class="empty">${esc(e)}</p>`})}
 
-function chips(key,opts){return opts.map(([v,l])=>`<button class="chip" data-k="${key}" data-v="${v}" aria-pressed="${F[key]===v}">${l}</button>`).join("")}
-function list(){
-$("app").innerHTML=`<img class="ill" src="/img/obmen-hero.svg" alt="Четверо друзей вместе держат корзину с урожаем" width="1200" height="560"><div class="hero"><div><h1>${esc(CFG.h1)}</h1>
-<p>${esc(CFG.lead)}</p></div>
+/* Библиотека (29.11): обмен в виде каталога, как у больших маркетплейсов — разделы слева, поиск сверху, карточки с фото.
+Вместо цены — способ обмена: денег между участниками нет. Разделы сверяет сервер (obmen.CATS) */
+const GRP={food:["Продукты","🧺"],thing:["Вещи","📦"],service:["Услуги","🤝"]},
+CAT={veg:["food","Овощи и зелень","🥕"],fruit:["food","Фрукты и ягоды","🍎"],honey:["food","Мёд и заготовки","🍯"],bake:["food","Выпечка и хлеб","🍞"],dairy:["food","Молочное и яйца","🥚"],seeds:["food","Семена и рассада","🌱"],
+tools:["thing","Инструменты","🛠️"],garden:["thing","Для сада и дачи","🪴"],home:["thing","Для дома","🏠"],kids:["thing","Детское","🧸"],clothes:["thing","Одежда и обувь","👕"],books:["thing","Книги","📚"],tech:["thing","Техника","💻"],sport:["thing","Спорт и отдых","⚽"],
+repair:["service","Ремонт и стройка","🔨"],gardenwork:["service","Сад и огород","🌿"],teach:["service","Обучение и уроки","🎓"],help:["service","Помощь по дому","🧹"],move:["service","Перевозка","🚚"],art:["service","Творчество и фото","🎨"],digital:["service","Цифровое и IT","💡"],care:["service","Забота о детях, старших, животных","🐾"]};
+const catOf=o=>CAT[o.cat]?o.cat:"",catName=o=>CAT[o.cat]?CAT[o.cat][1]:"Другое",catIcon=o=>CAT[o.cat]?CAT[o.cat][2]:GRP[o.type][1];
+const SORT={new:"Сначала новые",near:"Сначала друзья"};
+let F={kind:"all",type:"all",cat:"",circle:"all",how:"all",q:"",sort:"new"};
+const R0={me:-1,bridge:0,fof:1,all:2};
+/* что подходит под фильтр; skip — какой фильтр не учитывать (чтобы считать числа в каталоге) */
+function pass(o,skip){const q=F.q.trim().toLowerCase();return(skip==="kind"||F.kind==="all"||(F.kind==="mine"?o.rel==="me":o.kind===F.kind))
+ &&(skip==="cat"||(F.type==="all"||o.type===F.type)&&(!F.cat||catOf(o)===F.cat))&&(F.how==="all"||o.how===F.how)&&R0[o.rel]<=R0[F.circle]
+ &&(!q||(o.title+" "+o.text+" "+o.place+" "+catName(o)+" "+(o.how_note||"")).toLowerCase().includes(q))}
+const go=(k,v)=>{F[k]=v;if(k==="type")F.cat="";if(k==="cat"&&v)F.type=CAT[v][0];closeSheet();list();scrollTo({top:0,behavior:"smooth"})};
+const opt=(k,v,l,n)=>`<button class="li${F[k]===v?" on":""}" data-k="${k}" data-v="${v}">${l}${n!=null?`<span class="n">${n}</span>`:""}</button>`;
+function aside(){const base=D.offers.filter(o=>pass(o,"cat")),cnt=f=>base.filter(f).length;
+let h=`<div class="sb"><h4>Каталог</h4>${opt("type","all","Все разделы",base.length)}`;
+for(const[t,[l,ic]]of Object.entries(GRP)){if(!TYPEF[t])continue;h+=`<button class="li grp${F.type===t&&!F.cat?" on":""}" data-k="type" data-v="${t}"><span>${ic} ${l}</span><span class="n">${cnt(o=>o.type===t)}</span></button>`;
+ if(F.type===t)h+=Object.entries(CAT).filter(([,c])=>c[0]===t).map(([k,c])=>`<button class="li sub${F.cat===k?" on":""}" data-k="cat" data-v="${k}"><span>${c[1]}</span><span class="n">${cnt(o=>catOf(o)===k)}</span></button>`).join("")}
+h+=`</div><div class="sb"><h4>Что</h4>${[["all","Всё"],["give","Отдам"],["seek","Ищу"],["skill","Умею"],["mine","Моё"]].map(([v,l])=>opt("kind",v,l)).join("")}</div>`;
+if(Object.keys(HOWF).length>1)h+=`<div class="sb"><h4>Как обмен</h4>${opt("how","all","Любой")}${Object.entries(HOWF).map(([v,[l]])=>opt("how",v,l)).join("")}</div>`;
+return h+`<div class="sb"><h4>Чей круг</h4>${opt("circle","bridge","Мосты")}${opt("circle","fof","Друзья друзей")}${opt("circle","all","Все")}</div>`}
+const wire=root=>root.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>go(b.dataset.k,b.dataset.v));
+function list(){const home=F.type==="all"&&!F.cat&&!F.q&&F.kind==="all",title=F.cat?CAT[F.cat][1]:F.type!=="all"?GRP[F.type][0]:F.q?"Поиск: «"+F.q+"»":"Все предложения";
+$("app").innerHTML=`<div class="topbar"><button class="btn o fbtn" id="flt">${svg("M4 6h16M7 12h10M10 18h4",18)}Каталог</button>
+<label class="search big">${svg(ICON.seek,20)}<span class="sr">Поиск</span><input id="q" type="search" placeholder="Кабачки, дрель, уроки гитары…" value="${esc(F.q)}"></label>
 <button class="btn" id="add">${svg("M12 5v14M5 12h14",18)}Предложить</button></div>
-<div class="panel">
-<div class="row" role="group" aria-label="Что">${chips("kind",[["all","Всё"],["give","Отдам"],["seek","Ищу"],["skill","Умею"],["mine","Моё"]])}</div>
-<div class="row" role="group" aria-label="Тип">${chips("type",[["all","Все виды"],["food","Продукты"],["thing","Вещи"],["service","Услуги"]].filter(([k])=>k==="all"||TYPEF[k]))}</div>
-<div class="row"><span class="lbl">Чей круг:</span>${chips("circle",[["bridge","Мосты"],["fof","Друзья друзей"],["all","Все"]])}
-<label class="search">${svg(ICON.seek,18)}<span class="sr">Поиск</span><input id="q" type="search" placeholder="Кабачки, дрель, хлеб…" value="${esc(F.q)}"></label></div>
-</div><p class="count" id="count"></p><div class="grid" id="grid"></div>`;
-$("add").onclick=form;
-document.querySelectorAll(".chip[data-k]").forEach(b=>b.onclick=()=>{F[b.dataset.k]=b.dataset.v;list()});
-$("q").oninput=e=>{F.q=e.target.value;cards()};cards()}
-
-function cards(){const R={me:-1,bridge:0,fof:1,all:2},q=F.q.trim().toLowerCase();
-const xs=D.offers.filter(o=>(F.kind==="all"||(F.kind==="mine"?o.rel==="me":o.kind===F.kind))&&(F.type==="all"||o.type===F.type)
- &&R[o.rel]<=R[F.circle]&&(!q||(o.title+" "+o.text+" "+o.place).toLowerCase().includes(q)));
-$("count").textContent=xs.length?"Найдено: "+xs.length:"";
-$("grid").innerHTML=xs.length?xs.map(o=>`<button class="card" data-id="${o.id}">
-<div class="tile ${o.kind}">${svg(ICON[o.kind])}</div>
-<div><span class="tag ${o.kind}">${KIND[o.kind]}</span> <span class="sub">${TYPE[o.type]}</span></div>
-<h3>${esc(o.title)}</h3><p>${esc(o.text)}</p>
-<div class="how"><i>Как: </i>${esc(howText(o))}</div>
-<div class="who"><span class="av">${esc(o.name[0])}</span><span>${esc(relText(o))}</span></div></button>`).join("")
- :`<p class="empty" style="grid-column:1/-1">${D.offers.length?"Ничего не нашлось — попробуй круг пошире.":"Пока пусто. Предложи первым: что у тебя в избытке?"}</p>`;
-const ex=D.offers.length<6?EX.filter(o=>(F.kind==="all"||o.kind===F.kind)&&(F.type==="all"||o.type===F.type)):[];
-if(ex.length)$("grid").insertAdjacentHTML("beforeend",`<p class="count" style="grid-column:1/-1;margin:8px 0 0">Примеры — так выглядят предложения</p>`+ex.map(o=>`<div class="card ex" aria-label="Пример предложения">
-<div class="tile ${o.kind}" style="position:relative">${svg(ICON[o.kind])}<span class="exb">Пример</span></div>
-<div><span class="tag ${o.kind}">${KIND[o.kind]}</span> <span class="sub">${TYPE[o.type]}</span></div>
-<h3>${esc(o.title)}</h3><p>${esc(o.text)}</p><div class="how"><i>Как: </i>${esc(howText(o))}</div></div>`).join(""));
-document.querySelectorAll("button.card").forEach(b=>b.onclick=()=>item(D.offers.find(o=>o.id==b.dataset.id)))}
+<div class="strip" role="list"${home?"":` style="display:none"`}>${Object.entries(GRP).filter(([t])=>TYPEF[t]).map(([t,[l,ic]])=>`<button class="st${F.type===t?" on":""}" data-k="type" data-v="${t}"><span class="ic ${t}">${ic}</span>${l}</button>`).join("")}
+${Object.entries(CAT).filter(([,c])=>TYPEF[c[0]]&&(F.type==="all"||c[0]===F.type)).map(([k,c])=>`<button class="st${F.cat===k?" on":""}" data-k="cat" data-v="${k}"><span class="ic ${c[0]}">${c[2]}</span>${c[1]}</button>`).join("")}</div>
+<div class="lib"><aside id="side">${aside()}</aside><section>
+<nav class="crumbs"><button class="lnk" data-k="type" data-v="all">Библиотека</button>${F.type!=="all"?` › <button class="lnk" data-k="type" data-v="${F.type}">${GRP[F.type][0]}</button>`:""}${F.cat?` › <span>${CAT[F.cat][1]}</span>`:""}</nav>
+${home?`<div class="promo"><div><h1>${esc(CFG.h1)}</h1><p>${esc(CFG.lead)}</p><p class="pr2">Обмен — общее дело: откликнулся, сделали вместе — мосту +3 доски.</p></div><img src="/img/obmen-hero.svg" alt="Четверо друзей вместе держат корзину с урожаем" width="1200" height="560"></div>`:""}
+<div class="tb"><h2>${esc(title)} <span class="n" id="count"></span></h2><div class="row">
+<div class="seg2" role="group" aria-label="Что">${[["all","Всё"],["give","Отдам"],["seek","Ищу"],["skill","Умею"]].map(([v,l])=>`<button class="chip" data-k="kind" data-v="${v}" aria-pressed="${F.kind===v}">${l}</button>`).join("")}</div>
+<label class="sel"><span class="sr">Порядок</span><select id="sort">${Object.entries(SORT).map(([k,l])=>`<option value="${k}"${F.sort===k?" selected":""}>${l}</option>`).join("")}</select></label></div></div>
+<div class="grid" id="grid"></div></section></div>`;
+wire($("app"));$("add").onclick=form;$("flt").onclick=()=>{sheet(`${close("Каталог и фильтры")}<div class="side-m">${aside()}</div>`);wire($("sheet"))};
+$("sort").onchange=e=>{F.sort=e.target.value;cards()};
+$("q").oninput=e=>{F.q=e.target.value;clearTimeout(list.t);list.t=setTimeout(()=>{cards();$("side").innerHTML=aside();wire($("side"))},180)};cards()}
+const pic=(o,big)=>o.photos&&o.photos.length?`<img src="/obmen/img/${o.photos[0]}.jpg" alt="" loading="lazy">`:`<span class="emo${big?" big":""}">${catIcon(o)}</span>`;
+function card(o,ex){return`<${ex?"div":"button"} class="pc${ex?" ex":""}" ${ex?"":`data-id="${o.id}"`}>
+<div class="ph ${o.type}">${pic(o)}<span class="tag ${o.kind}">${KIND[o.kind]}</span>${ex?`<span class="exb">Пример</span>`:o.photos&&o.photos.length>1?`<span class="pn">${svg("M4 7h3l2-3h6l2 3h3v13H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z",14)}${o.photos.length}</span>`:""}</div>
+<div class="pb"><span class="sub">${esc(catName(o))}</span><h3>${esc(o.title)}</h3>
+<div class="price">${esc(howText(o))}</div>${o.place?`<div class="sub pl">${svg("M12 21s-6-5.5-6-10a6 6 0 1 1 12 0c0 4.5-6 10-6 10zM12 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",14)}${esc(o.place)}</div>`:""}
+${ex?"":`<div class="who"><span class="av">${esc(o.name[0])}</span><span>${esc(relText(o))}</span></div>`}</div></${ex?"div":"button"}>`}
+function cards(){let xs=D.offers.filter(o=>pass(o));if(F.sort==="near")xs=[...xs].sort((a,b)=>R0[a.rel]-R0[b.rel]||b.id-a.id);
+$("count").textContent=xs.length?xs.length:"";
+$("grid").innerHTML=xs.length?xs.map(o=>card(o)).join(""):`<p class="empty" style="grid-column:1/-1">${D.offers.length?"Здесь пока пусто. Загляни в соседний раздел или предложи своё.":"Библиотека ждёт первых полок. Что у тебя в избытке?"}</p>`;
+const ex=D.offers.length<6?EX.filter(o=>(F.kind==="all"||o.kind===F.kind)&&(F.type==="all"||o.type===F.type)&&(!F.cat||o.cat===F.cat)):[];
+if(ex.length)$("grid").insertAdjacentHTML("beforeend",`<p class="count" style="grid-column:1/-1;margin:8px 0 0">Примеры — так выглядят предложения</p>`+ex.map(o=>card(o,1)).join(""));
+document.querySelectorAll("button.pc").forEach(b=>b.onclick=()=>item(D.offers.find(o=>o.id==b.dataset.id)))}
 
 function sheet(h){$("sheet").innerHTML=`<div class="sheet" id="sh"><div role="dialog" aria-modal="true">${h}</div></div>`;
 $("sh").onclick=e=>{if(e.target.id==="sh")closeSheet()};document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeSheet)}
@@ -176,8 +241,8 @@ function closeSheet(){$("sheet").innerHTML=""}
 const close=t=>`<div class="top"><span class="sub">${t}</span><button class="x" data-close aria-label="Закрыть">${svg("M6 6l12 12M18 6L6 18",20)}</button></div>`;
 
 function item(o){const mine=o.rel==="me";
-sheet(`${close("Предложение")}<div class="tile ${o.kind}" style="height:150px">${svg(ICON[o.kind],60)}</div>
-<div><span class="tag ${o.kind}">${KIND[o.kind]}</span> <span class="sub">${TYPE[o.type]}</span></div>
+sheet(`${close("Предложение")}${o.photos&&o.photos.length?`<div class="gal">${o.photos.map(p=>`<img src="/obmen/img/${p}.jpg" alt="">`).join("")}</div>`:`<div class="ph ${o.type}" style="height:160px;border-radius:14px">${pic(o,1)}</div>`}
+<div><span class="tag ${o.kind}">${KIND[o.kind]}</span> <span class="sub">${GRP[o.type][0]} › ${esc(catName(o))}</span></div>
 <h2>${esc(o.title)}</h2>${o.text?`<p style="margin:0;color:var(--muted)">${esc(o.text)}</p>`:""}
 <div class="info">${o.place?`<div><span>Где и когда</span><span>${esc(o.place)}</span></div>`:""}<div><span>Как</span><span><b>${esc(howText(o))}</b></span></div>
 ${mine?`<div><span>Видят</span><span>${CIRC[o.circle]}</span></div><div><span>Откликов</span><span>${o.replies}</span></div>`:""}</div>
@@ -192,6 +257,12 @@ if(!mine)$("rpb").onclick=()=>{$("rep").innerHTML=`<p class="sub" style="margin:
 if(mine)$("cl").onclick=()=>API("/offer/"+o.id+"/close","POST").then(()=>{closeSheet();load()},e=>alertMsg(e));
 else if(!o.replied)$("rp").onclick=()=>{$("rp").disabled=true;API("/offer/"+o.id+"/reply","POST",{text:$("rt").value})
  .then(()=>{o.replied=true;item(o)},e=>{$("rp").disabled=false;$("er").textContent=e})}}
+/* фото: сжимаем на телефоне (до 1280 px, чтобы пролезло в лимит nginx 1 МБ), сервер пересохранит ещё раз и уберёт метаданные */
+function shrink(f){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");
+c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no("Не получилось прочитать фото"),"image/jpeg",.85)};
+im.onerror=()=>no("Это не похоже на фото");im.src=URL.createObjectURL(f)})}
+const upload=b=>fetch("/obmen/api/photo",{method:"POST",headers:{...(TG?{"X-Init-Data":TG.initData}:{"X-Tg-Login":LOGIN()}),"Content-Type":"image/jpeg"},body:b})
+ .then(async r=>{if(r.ok)return r.json();let t="Фото не загрузилось";try{t=(await r.json()).detail||t}catch(e){}throw t});
 function alertMsg(e){try{TG.showAlert(String(e))}catch(_){}}
 
 function form(){const v={kind:"give",type:Object.keys(TYPEF)[0],how:Object.keys(HOWF)[0],circle:"bridge"};
@@ -199,6 +270,8 @@ const seg=(k,o)=>`<div class="seg" role="group">${Object.entries(o).map(([x,l])=
 sheet(`${close("Новое предложение")}<h2>Что у тебя?</h2>
 <div style="display:flex;flex-direction:column;gap:6px"><span class="sub" style="font-size:0.875rem;font-weight:500;color:var(--ink)">Что делаешь</span>${seg("kind",KIND)}</div>
 <div style="display:flex;flex-direction:column;gap:6px"><span class="sub" style="font-size:0.875rem;font-weight:500;color:var(--ink)">Это</span>${seg("type",TYPEF)}</div>
+<label class="f">Раздел каталога<select id="ct"></select></label>
+<div class="f"><span>Фото <span class="sub">до 4, по желанию</span></span><div class="phs" id="phs"></div><p class="err" id="per"></p></div>
 <label class="f">Название<input id="ti" maxlength="80" placeholder="Например: кабачки, 10 кг"></label>
 <label class="f">Пара слов<textarea id="tx" rows="3" maxlength="500" placeholder="Сколько, какое, на сколько времени"></textarea></label>
 <label class="f">Где и когда<input id="pl" maxlength="80" placeholder="Забрать самому, после 17:00"></label>
@@ -209,11 +282,17 @@ ${Object.entries(HOWF).map(([k,[l,h]])=>`<label class="opt"><input type="radio" 
 <button class="btn" id="pub">Опубликовать</button><p class="err" id="er"></p>`);
 const hint={bridge:"Увидят только друзья, с кем у тебя мост.",fof:"Увидят друзья и их друзья.",all:"Увидят все участники «Ну-ну»."};
 const sync=()=>{document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",v[b.dataset.f]===b.dataset.v));$("ch").textContent=hint[v.circle];
- $("hnw").hidden=v.how==="gift";$("hnl").textContent=v.how==="swap"?"На что меняешь":"Сколько часов";$("hn").placeholder=v.how==="swap"?"Банка мёда, овощи…":"Около 2 ч"};
+ $("hnw").hidden=v.how==="gift";if($("ct").dataset.t!==v.type){$("ct").dataset.t=v.type;$("ct").innerHTML=Object.entries(CAT).filter(([,c])=>c[0]===v.type).map(([k,c])=>`<option value="${k}">${c[2]} ${c[1]}</option>`).join("")+`<option value="">Другое</option>`}$("hnl").textContent=v.how==="swap"?"На что меняешь":"Сколько часов";$("hn").placeholder=v.how==="swap"?"Банка мёда, овощи…":"Около 2 ч"};
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{v[b.dataset.f]=b.dataset.v;sync()});
 document.querySelectorAll("input[name=how]").forEach(r=>r.onchange=()=>{v.how=r.value;sync()});sync();
+const PH=[],drawPh=()=>{$("phs").innerHTML=PH.map((p,i)=>`<div class="pt"><img src="${p.url}" alt=""${p.id?"":' style="opacity:.45"'}><button type="button" class="x" data-rm="${i}" aria-label="Убрать фото">${svg("M6 6l12 12M18 6L6 18",14)}</button></div>`).join("")+
+ (PH.length<4?`<label class="pt add">${svg("M12 5v14M5 12h14",22)}<span class="sr">Добавить фото</span><input type="file" accept="image/*" multiple hidden id="pf"></label>`:"");
+ $("phs").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{PH.splice(+b.dataset.rm,1);drawPh()});
+ if($("pf"))$("pf").onchange=e=>{[...e.target.files].slice(0,4-PH.length).forEach(f=>{const p={url:URL.createObjectURL(f)};PH.push(p);
+  shrink(f).then(b=>upload(b)).then(r=>{p.id=r.id;drawPh()},er=>{PH.splice(PH.indexOf(p),1);$("per").textContent=er;drawPh()})});drawPh()}};drawPh();
 $("pub").onclick=()=>{const t=$("ti").value.trim();if(t.length<2){$("er").textContent="Напиши название";return}$("pub").disabled=true;
- API("/offer","POST",{...v,title:t,text:$("tx").value,place:$("pl").value,how_note:$("hn").value})
+ if(PH.some(p=>!p.id)){$("er").textContent="Дождись, пока загрузятся фото";$("pub").disabled=false;return}
+ API("/offer","POST",{...v,cat:$("ct").value,photos:PH.map(p=>p.id),title:t,text:$("tx").value,place:$("pl").value,how_note:$("hn").value})
  .then(()=>{closeSheet();F.kind="mine";load()},e=>{$("pub").disabled=false;$("er").textContent=e})}}
 
 TG||LOGIN()?load():outside();

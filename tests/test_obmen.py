@@ -82,3 +82,31 @@ def test_site_login(tmp_path, monkeypatch):
     game = {"X-Init-Data": nunu.SITE + login(7, "Мирослава")["X-Tg-Login"]}
     assert c.get("/nunu/api/state", headers=game).status_code == 200
     assert c.get("/nunu/api/state", headers={"X-Init-Data": nunu.SITE + bad["X-Tg-Login"]}).status_code == 401
+
+
+def test_catalog_and_photos(tmp_path, monkeypatch):
+    """Библиотека: раздел каталога сверяется с видом; фото пересохраняется без метаданных и видно в списке."""
+    import io
+    from PIL import Image
+    from app import obmen
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    monkeypatch.setattr(obmen, "MEDIA", tmp_path / "media")
+    monkeypatch.setattr(nunu, "_bg", lambda coro: coro.close())
+    c, me, other = TestClient(pause.app), init_data(1, "Антон"), init_data(2, "Боря")
+    buf = io.BytesIO()
+    Image.new("RGB", (3000, 2000), "orange").save(buf, "PNG")
+    pid = c.post("/obmen/api/photo", content=buf.getvalue(), headers=me).json()["id"]
+    assert Image.open(tmp_path / "media" / f"{pid}.jpg").size == (1280, 853)
+    assert c.post("/obmen/api/photo", content=b"not an image", headers=me).status_code == 415
+    assert c.get(f"/obmen/img/{pid}.jpg").status_code == 200 and c.get("/obmen/img/..%2Fx.jpg").status_code == 404
+
+    offer = {"kind": "give", "type": "food", "cat": "veg", "title": "Тыквы", "how": "gift", "circle": "all"}
+    assert c.post("/obmen/api/offer", json=offer | {"cat": "tools"}, headers=me).status_code == 422  # инструменты — не продукты
+    assert c.post("/obmen/api/offer", json=offer | {"photos": [pid]}, headers=other).status_code == 422  # чужое фото
+    c.post("/obmen/api/offer", json=offer | {"photos": [pid]}, headers=me)
+    o = c.get("/obmen/api/list", headers=other).json()["offers"][0]
+    assert o["cat"] == "veg" and o["photos"] == [pid]
+
+    import asyncio
+    asyncio.run(nunu.forget(1))
+    assert not (tmp_path / "media" / f"{pid}.jpg").exists()  # удалил данные — фото тоже стёрто
