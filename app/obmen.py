@@ -78,7 +78,7 @@ def page():
                         .replace("{{BOT}}", config.BOT_USERNAME)
                         .replace("{{CFG}}", _page_cfg())
                         .replace("{{HEADER}}", landing.header("/obmen")).replace("{{HEADER_CSS}}", landing.HEADER_CSS)
-                        .replace("{{TG_JS}}", landing.tg_js()),
+                        .replace("{{TG_JS}}", landing.tg_js()).replace("{{SITE}}", landing.SITE),
                         headers={"Cache-Control": "no-cache"})
 
 
