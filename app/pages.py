@@ -168,6 +168,6 @@ def render(slug: str) -> HTMLResponse:
 
 def img(name: str) -> FileResponse:
     f = IMG / name
-    if "/" in name or not f.is_file() or f.suffix not in (".webp", ".png", ".jpg"):
+    if "/" in name or not f.is_file() or f.suffix not in (".webp", ".png", ".jpg", ".svg"):
         raise HTTPException(404)
     return FileResponse(f, headers={"Cache-Control": "public, max-age=604800"})

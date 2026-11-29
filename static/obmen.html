@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Обмен излишками · Ну-ну</title>
 <meta name="description" content="Обмен излишками между друзьями: отдам, ищу, умею. Продукты, вещи и услуги без денег.">
+<meta property="og:title" content="Обмен излишками · Ну-ну"><meta property="og:description" content="Отдам, ищу, умею: продукты, вещи и услуги между друзьями."><meta property="og:image" content="{{SITE}}/img/obmen-og.png">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="/i18n.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,6 +22,7 @@ button,input,textarea{font:inherit;color:inherit}
 a{color:var(--acc)}
 .w{margin:0 auto;padding:0 clamp(16px,3vw,48px)}
 h1{font:500 clamp(26px,4vw,38px)/1.2 Unbounded,sans-serif;margin:0}
+.ill{display:block;width:100%;max-width:720px;height:auto;border-radius:20px;margin-top:20px}
 .hero{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;padding:28px 0 20px}
 .hero p{margin:10px 0 0;max-width:620px;color:var(--muted);font-size:1.0625rem}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border:0;border-radius:12px;
@@ -123,7 +125,7 @@ const EX=[{kind:"give",type:"food",title:"Кабачки, 10 кг",text:"Све�
 const howText=o=>o.how==="gift"?"Дарю":o.how==="swap"?"Меняю"+(o.how_note?" на "+o.how_note:""):"Часами"+(o.how_note?" · "+o.how_note:"");
 const relText=o=>o.rel==="me"?"Твоё предложение":o.rel==="bridge"?"Мост: ты и "+o.name:o.rel==="fof"?o.name+" · друг друга":o.name+" · новый человек";
 
-function outside(){$("me").textContent="";$("app").innerHTML=`<div class="hero"><div><h1>${esc(CFG.h1)}</h1>
+function outside(){$("me").textContent="";$("app").innerHTML=`<img class="ill" src="/img/obmen-hero.svg" alt="Четверо друзей вместе держат корзину с урожаем" width="1200" height="560"><div class="hero"><div><h1>${esc(CFG.h1)}</h1>
 <p>То, что у тебя в избытке — урожай, вещи, умения, — кому-то рядом как раз нужно. Войди через Telegram — увидишь, что предлагают друзья по мостам, их друзья и все участники «Ну-ну».</p></div></div>
 <div class="panel" style="align-items:flex-start;padding:20px"><div id="tgw"></div>
 <p class="sub" style="font-size:.875rem;margin:0">Или <a href="${esc(PLAY)}">открой обмен в приложении «Ну-ну»</a> в Telegram.</p></div>`;

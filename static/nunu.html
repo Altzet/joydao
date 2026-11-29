@@ -112,7 +112,8 @@ body.guest #pmode,body.guest #pu,body.guest #pvw,body.guest .pslope{display:none
 .isl b{font:500 1.75rem var(--disp);display:block;font-variant-numeric:tabular-nums}
 .note{font-size:0.8125rem;color:var(--muted)}
 .aura{transition:fill 2.6s ease,opacity 2.6s ease}
-@media (prefers-reduced-motion:no-preference){.breathe{animation:br 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes br{50%{transform:scale(1.035)}}}
+@media (prefers-reduced-motion:no-preference){.breathe{animation:br 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.mill{animation:mill 9s linear infinite}@keyframes mill{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.mill{animation:none}}@keyframes br{50%{transform:scale(1.035)}}}
 @media (prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{transform:translateY(6px)}to{transform:none}}
 /* карта живёт: волны плывут, бутылка качается, «твой ход» пульсирует; кто просил меньше движения — всё стоит */
 .wv{animation:wv 14s linear infinite}@keyframes wv{to{transform:translateX(92px)}}
@@ -265,6 +266,12 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
    сервер узнаёт его по метке «tglogin:» в том же заголовке (app/nunu.py _user) */
 const SITE=TG?"":(()=>{try{return localStorage.getItem("obmen-login")||""}catch(e){return""}})();
 const AUTH=TG?TG.initData:SITE&&"tglogin:"+SITE;
+function forgetAsk(){const w=$("fgw"),i=$("fgi"),go=$("fgo");w.style.display="flex";$("fgb").remove();i.focus();
+i.oninput=()=>{go.disabled=i.value.trim().toLowerCase()!==i.placeholder.toLowerCase()  /* слово-подсказка уже на языке игры */};
+go.onclick=()=>{go.disabled=true;go.textContent="Стираю…";API("/forget","POST",{sure:i.value}).then(()=>{
+sync.rev=null;clearTimeout(pushT);try{localStorage.clear()}catch(e){}  /* дальше ни одно сохранение не уйдёт на сервер */
+app.innerHTML=`<h1>Данные удалены</h1><div class="card"><p style="margin:0">Всё, что игра знала о тебе, стёрто. Если захочешь вернуться, «Ну-ну» начнётся с чистого острова.</p><button class="main-btn" id="fgx" style="align-self:flex-start">Закрыть</button></div>`;
+$("fgx").onclick=()=>{try{if(TG&&TG.close){TG.close();return}}catch(e){}location.href="/"}}).catch(()=>{go.disabled=false;go.textContent="Не получилось. Попробовать ещё раз"})}}
 function siteOut(){try{localStorage.removeItem("obmen-login")}catch(e){}location.reload()}
 const API=AUTH?(p,m="GET",d)=>fetch("/nunu/api"+p,{method:m,headers:{"X-Init-Data":AUTH,"Content-Type":"application/json"},body:d&&JSON.stringify(d)}).then(r=>r.ok?r.json():Promise.reject(r.status)):null;
 let pushT,tgName="";
@@ -304,8 +311,10 @@ ${window.I18N?`<div class="card"><h2>Язык</h2><div class="row" translate="no
 <div class="zone">Пускать друзей в гости</div><div class="row">${b("go-on","Да",!prefs.visitClosed)}${b("go-off","Нет, участок закрыт",!!prefs.visitClosed)}</div>
 ${prefs.visitClosed?`<p class="note" style="margin:0">Участок закрыт: друзья увидят, что ты пока не пускаешь гостей.</p>`:`<div class="zone">Сообщать, когда друг зашёл</div><div class="row">${b("gv-on","Да",!prefs.visitOff)}${b("gv-off","Не надо",!!prefs.visitOff)}</div>
 <div class="zone">Сообщать о комментариях</div><div class="row">${b("gc-on","Да",!prefs.commOff)}${b("gc-off","Не надо",!!prefs.commOff)}</div>`}</div>
-${HS.ok()?`<div class="card"><h2>Ярлык на рабочем столе</h2><p style="margin:0" id="hsst">«Ну-ну» открывается в один тап, как обычное приложение.</p><button class="n" id="hsset" style="align-self:flex-start">📌 Добавить ярлык</button></div>`:""}${API?`<div class="card"><h2>Свои ситуации</h2><p style="margin:0">Пройдено ситуаций: ${scenePool().filter(k=>seen.includes(k)).length} из ${scenePool().length}. Когда пройдёшь все, сможешь предложить свою — её опубликуют в канале на голосование.</p><button class="n" id="sbm" style="align-self:flex-start">Мои ситуации</button></div>`:""}${SITE?`<div class="card"><h2>Вход на сайте</h2><p style="margin:0">Вход через Telegram сохранён на этом устройстве. На чужом компьютере лучше выйти.</p><button class="n" id="sout" style="align-self:flex-start">Выйти</button></div>`:""}`;
-if($("sout"))$("sout").onclick=siteOut;if($("sbm"))$("sbm").onclick=()=>subForm(settings);$("rlset").onclick=openRules;if($("hsset")){$("hsset").onclick=HS.add;HS.st(st=>{if(st==="added"&&$("hsset")){$("hsset").remove();$("hsst").textContent="Ярлык уже на рабочем столе ✓"}})}
+${HS.ok()?`<div class="card"><h2>Ярлык на рабочем столе</h2><p style="margin:0" id="hsst">«Ну-ну» открывается в один тап, как обычное приложение.</p><button class="n" id="hsset" style="align-self:flex-start">📌 Добавить ярлык</button></div>`:""}${API?`<div class="card"><h2>Свои ситуации</h2><p style="margin:0">Пройдено ситуаций: ${scenePool().filter(k=>seen.includes(k)).length} из ${scenePool().length}. Когда пройдёшь все, сможешь предложить свою — её опубликуют в канале на голосование.</p><button class="n" id="sbm" style="align-self:flex-start">Мои ситуации</button></div>`:""}${SITE?`<div class="card"><h2>Вход на сайте</h2><p style="margin:0">Вход через Telegram сохранён на этом устройстве. На чужом компьютере лучше выйти.</p><button class="n" id="sout" style="align-self:flex-start">Выйти</button></div>`:""}${API?`<div class="card"><h2>Мои данные</h2><p style="margin:0">Можно стереть всё, что игра знает о тебе: цели, сад, участок, мосты, партии, предложения обмена и свои ситуации. Мосты исчезнут и у друзей. Ситуации, принятые голосованием, остаются в игре уже без твоей подписи.</p>
+<div id="fgw" style="display:none;flex-direction:column;gap:8px"><p class="note" style="margin:0">Это навсегда. Чтобы подтвердить, напиши слово «удалить».</p><input id="fgi" autocomplete="off" placeholder="удалить" style="font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#ccc);background:transparent;color:inherit"><button class="n" id="fgo" disabled style="align-self:flex-start">Стереть навсегда</button></div>
+<button class="n" id="fgb" style="align-self:flex-start">Удалить мои данные</button></div>`:""}`;
+if($("sout"))$("sout").onclick=siteOut;if($("fgb"))$("fgb").onclick=forgetAsk;if($("sbm"))$("sbm").onclick=()=>subForm(settings);$("rlset").onclick=openRules;if($("hsset")){$("hsset").onclick=HS.add;HS.st(st=>{if(st==="added"&&$("hsset")){$("hsset").remove();$("hsst").textContent="Ярлык уже на рабочем столе ✓"}})}
 const save2=()=>{ls.set("nunu-prefs",prefs);applyPrefs();settings()};
 ["ru","uk","en"].forEach(l=>{if($("lg-"+l))$("lg-"+l).onclick=()=>{if(I18N.lang!==l)I18N.set(l)}});
 ["auto","light","dark"].forEach(k=>$("th-"+k).onclick=()=>{prefs.theme=k;save2()});GNK.forEach(([k])=>$("gn-"+k).onclick=()=>{prefs.gn=k;save2()});
@@ -530,12 +539,60 @@ function fold(k,open,sum,body){return`<details class="card fold" data-fold="${k}
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||!d.dataset.fold)return;const f=prefs.fold||{};if(f[d.dataset.fold]===d.open)return;prefs.fold={...f,[d.dataset.fold]:d.open};ls.set("nunu-prefs",prefs)},true);
 function gardenGoals(){const A=gAct(),past=goals.filter(x=>x.done).length;if(!A.length&&!past)return"";
 return fold("goals",0,`<span class="who">Большие цели</span><span class="note">${A.length}${past?" · 🍎 "+past:""}</span>`,`${A.map(g=>{const n=gSteps(g);return`<button class="n" data-gg="${g.id}" style="display:flex;gap:10px;align-items:center;text-align:left;width:100%;justify-content:flex-start;padding:6px 10px"><span style="flex:none;width:56px;height:56px;display:block" aria-hidden="true">${goalTree(n.done).replace('width="120" height="120"','width="56" height="56"')}</span><span style="flex:1;min-width:0"><b style="font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(g.t)}</b><span class="note" style="margin:0">${gStage(n.done)} · сделано шагов: ${n.done}${n.all>n.done?" · в пути: "+(n.all-n.done):""}</span></span><span aria-hidden="true" style="color:var(--muted)">✎</span></button>`}).join("")}${past?`<p class="note" style="margin:0">Достигнуто целей: ${past} 🍎</p>`:""}`)}
+/* картина сада (29.11): акварель из данных игрока. Цели — деревья (растут по шагам, сбывшиеся — с яблоками),
+взошедшие семена — розовые цветы, проросшие иначе — синие, ждущие — ростки в земле, общие дела с друзьями — кувшинки в пруду.
+Раскладка из хэша id семени: картина та же при каждом открытии, новое семя добавляет цветок, остальные стоят на местах. */
+function gardenScene(){const G=seeds.filter(inGarden),A=gAct(),past=goals.filter(x=>x.done&&!x.gone),hs=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0)/4294967296},
+f1=v=>v.toFixed(1),out=[],W=360,PX=96,PY=176,PR=[46,17],inPond=(x,y)=>((x-PX)/(PR[0]+14))**2+((y-PY)/(PR[1]+10))**2<1,
+shared=G.filter(x=>x.with),lil=shared.filter(x=>x.life&&x.life.same).length,bud=shared.filter(x=>!x.life).length;
+/* небо, холмы, забор */
+out.push(`<rect width="${W}" height="220" fill="url(#gsk)"/><path d="M-12 92 C60 62 120 70 180 84 S300 60 372 78 V232 H-12Z" fill="#9CC48A" opacity=".75" filter="url(#gwc)"/>
+${[20,64,110,158,204,246,292,334].map((x,i)=>`<ellipse cx="${x}" cy="${100+i%3*2}" rx="${18+i%3*5}" ry="${9+i%2*3}" fill="${i%2?"#6FA35A":"#86B96A"}" opacity=".8" filter="url(#gwc)"/>`).join("")}
+<path d="M-12 112 C80 92 170 102 230 96 S320 92 372 104 V232 H-12Z" fill="#7DB06A" filter="url(#gwc)"/>
+${Array.from({length:34},(_,i)=>{const x=6+hs("t"+i)*348,y=116+hs("u"+i)*100;return`<path d="M${f1(x-3)} ${f1(y)} q2 -6 3 -7 M${f1(x)} ${f1(y)} q0 -7 1 -9 M${f1(x+3)} ${f1(y)} q-1 -5 2 -6" stroke="#5E9A4A" stroke-width="1" fill="none" opacity=".6"/>`}).join("")}`);
+for(let x=6;x<W;x+=14){const y=98+Math.sin(x/37)*4;out.push(`<path d="M${x} ${f1(y+12)} V${f1(y)}" stroke="#8A6440" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>`)}
+out.push(`<path d="M0 ${f1(102)} ${Array.from({length:26},(_,i)=>`L${i*14+6} ${f1(98+Math.sin((i*14+6)/37)*4+4)}`).join(" ")}" stroke="#8A6440" stroke-width="1.6" fill="none" opacity=".7"/>`);
+/* деревья целей: в ряд у забора, высота — по ступени роста */
+const T=[...A.map(g=>[g.id,GST.filter(x=>gSteps(g).done>=x[0]).length-1,g.t]),...past.slice(-4).map(g=>[g.id,5,g.t])].slice(0,7);
+T.forEach(([id,lv,t],i)=>{const x=T.length===1?250:40+i*(280/Math.max(1,T.length-1))+(hs(id)-.5)*14,y=118+hs(id+"y")*6,h=[8,18,30,42,52,56][lv],r=[0,7,12,17,22,24][lv];
+let g=`<g aria-label="${esc(t)}"><title>${esc(t)} · ${lv===5?"Урожай":GST[lv][1]}</title><ellipse cx="${f1(x)}" cy="${f1(y+2)}" rx="${8+r*.6}" ry="3" fill="#5E8A4A" opacity=".45"/>`;
+if(!lv)g+=`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="6" ry="3.5" fill="#8A5A2B" opacity=".85"/>`;
+else{g+=`<path d="M${f1(x)} ${f1(y)} Q${f1(x-1)} ${f1(y-h*.5)} ${f1(x)} ${f1(y-h)}" stroke="#7A4E2A" stroke-width="${lv>=3?3.2:2}" fill="none" stroke-linecap="round"/>`;
+const cy=y-h-r*.35,cc=lv===5?"#6FAE5A":["","#8DC46C","#7DBA62","#5FA352","#4E9446"][lv];
+g+=`<g filter="url(#gwc)"><circle cx="${f1(x)}" cy="${f1(cy)}" r="${r}" fill="${cc}" opacity=".85"/><circle cx="${f1(x-r*.4)}" cy="${f1(cy+r*.25)}" r="${f1(r*.7)}" fill="${cc}" opacity=".6"/><circle cx="${f1(x+r*.45)}" cy="${f1(cy+r*.2)}" r="${f1(r*.65)}" fill="#A9D872" opacity=".5"/></g>`;
+if(lv===5)for(let k=0;k<6;k++){const a=k*2.4+hs(id)*6;g+=`<circle cx="${f1(x+Math.cos(a)*r*.6)}" cy="${f1(cy+Math.sin(a)*r*.55)}" r="2.6" fill="#E2533F"/>`}}
+out.push(g+"</g>")});
+/* пруд общих дел: появляется с первым делом вместе с другом */
+if(shared.length){out.push(`<g aria-label="Общие дела"><title>Общие дела с друзьями: ${lil} сделано${bud?", "+bud+" впереди":""}</title>`);
+for(let k=0;k<22;k++){const a=k/22*Math.PI*2;out.push(`<ellipse cx="${f1(PX+Math.cos(a)*(PR[0]+5))}" cy="${f1(PY+Math.sin(a)*(PR[1]+4))}" rx="${f1(4+hs("st"+k)*2)}" ry="3" fill="#B8B0A2" opacity=".9"/>`)}
+out.push(`<ellipse cx="${PX}" cy="${PY}" rx="${PR[0]}" ry="${PR[1]}" fill="#6FB3D2" filter="url(#gwc)"/><ellipse cx="${PX-8}" cy="${PY-4}" rx="${PR[0]*.6}" ry="${PR[1]*.45}" fill="#BFE3F2" opacity=".55"/>`);
+const nl=Math.min(9,lil+bud);for(let k=0;k<nl;k++){const a=k/nl*Math.PI*2+.6,rr=nl<3?.3:.55+(k%2)*.15,x=PX+Math.cos(a)*PR[0]*rr,y=PY+Math.sin(a)*PR[1]*rr;
+out.push(`<path d="M${f1(x)} ${f1(y)} m-8 0 a8 4.2 0 1 0 16 0 a8 4.2 0 1 0 -16 0 M${f1(x)} ${f1(y)} l7 -3" fill="#3F8A4E" stroke="#6FB3D2" stroke-width=".8"/>`+
+(k<lil?[0,1,2,3,4].map(p=>`<ellipse cx="${f1(x+Math.cos(p*1.2566)*2.4)}" cy="${f1(y-3+Math.sin(p*1.2566)*1.4)}" rx="2.6" ry="1.8" fill="#F2A7C3"/>`).join("")+`<circle cx="${f1(x)}" cy="${f1(y-3)}" r="1.5" fill="#F7D66A"/>`:`<ellipse cx="${f1(x)}" cy="${f1(y-3)}" rx="1.8" ry="2.6" fill="#E9A0BC"/>`))}
+out.push(`</g>`)}
+/* цветы и ростки: середина и низ картины, мимо пруда */
+const F=G.filter(x=>!x.with||!(x.life&&x.life.same)).slice(-60),fl=[];F.forEach((s,i)=>{const id=s.pid||(s.q||"")+(s.r||"")+(s.d||"")+i;let x,y,n=0;
+do{x=14+hs(id+"x"+n)*(W-28);y=130+hs(id+"y"+n)*80;n++}while(shared.length&&inPond(x,y)&&n<8);
+const L=s.life,c=L?(L.same?["#E0709A","#F2A7C3","#D4537E"]:["#5B8FD9","#8DB7F0","#378ADD"])[Math.floor(hs(id)*3)]:null,k=1.1+(y-130)/80*.6;
+let g=`<path d="M${f1(x)} ${f1(y)} q-1 ${f1(-8*k)} 0 ${f1(-12*k)}" stroke="#4E8A3E" stroke-width="1.2" fill="none"/><path d="M${f1(x)} ${f1(y-4*k)} q-6 -3 -7 -1 q4 3 7 1 M${f1(x)} ${f1(y-6*k)} q6 -3 7 -1 q-4 3 -7 1" fill="#6FAE4A"/>`;
+if(L)g+=L.same?[0,1,2,3,4].map(p=>{const a=p*1.2566+hs(id)*2;return`<circle cx="${f1(x+Math.cos(a)*3.2*k)}" cy="${f1(y-12*k+Math.sin(a)*3.2*k)}" r="${f1(2.6*k)}" fill="${c}" opacity=".9"/>`}).join("")+`<circle cx="${f1(x)}" cy="${f1(y-12*k)}" r="${f1(1.6*k)}" fill="#F7D66A"/>`
+:[0,1,2,3].map(p=>`<ellipse cx="${f1(x)}" cy="${f1(y-11*k-p*3.4*k)}" rx="${f1((3.2-p*.5)*k)}" ry="${f1(2*k)}" fill="${c}" opacity="${.95-p*.12}"/>`).join("");
+else g=`<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(5*k)}" ry="${f1(2*k)}" fill="#8A5A2B" opacity=".7"/><path d="M${f1(x)} ${f1(y)} v${f1(-4*k)} M${f1(x)} ${f1(y-4*k)} q-3 -2 -4 0 q2 2 4 0 q3 -2 4 0 q-2 2 -4 0" stroke="#4E8A3E" stroke-width="1" fill="#7DBA62"/>`;
+fl.push([y,`<g>${g}</g>`])});fl.sort((a,b)=>a[0]-b[0]).forEach(z=>out.push(z[1]));  /* дальние раньше ближних */
+/* передний план: тёмная трава по углам, как рамка */
+if(!G.length&&!T.length)out.push(`<text x="180" y="168" text-anchor="middle" font-size="12" fill="#2F4A2A" opacity=".8">Посади первое семя — здесь вырастет сад</text>`);
+out.push(`<path d="M-10 230 V176 q18 10 22 -4 q4 14 10 2 q5 12 10 -2 q6 14 12 4 q6 10 10 20Z M360 220 V170 q-8 12 -12 -2 q-5 14 -10 0 q-6 14 -12 4 q-6 12 -10 18Z" fill="#2F4A2A" opacity=".85" filter="url(#gwc)"/>`);
+return`<svg class="gscene" viewBox="0 0 ${W} 220" role="img" aria-label="Картина сада: ${T.length} ${pl(T.length,["дерево","дерева","деревьев"])}, ${G.length} ${pl(G.length,["семя","семени","семян"])}" style="display:block;width:100%;height:auto;border-radius:14px">
+<defs><linearGradient id="gsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE0EE"/><stop offset=".55" stop-color="#F6E6D2"/><stop offset="1" stop-color="#F3E8CF"/></linearGradient>
+<filter id="gwc" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/><feGaussianBlur stdDeviation=".5"/></filter>
+<filter id="gpp"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .09 0"/></filter></defs>
+${out.join("")}<rect width="${W}" height="220" filter="url(#gpp)" pointer-events="none"/></svg>`}
 function garden(){setNav("garden");const mineN=seeds.filter(x=>x.mine&&inView(x)).length,inN=seeds.filter(inView).length;
 const G=seeds.filter(inGarden),up=G.filter(x=>x.life&&x.life.same).length,other=G.filter(x=>x.life&&!x.life.same).length,tile=v=>`data-v="${v}" role="button" tabindex="0" aria-pressed="${gview===v}"`;
-const ins0=insight();let h=`<h1>Сад добрых дел</h1>${ins0?fold("ins",0,`<span class="who">Что показал твой остров</span>`,`<p style="margin:0">${ins0}</p>`):""}${gardenGoals()}<div class="card fold"><div class="isl"><div ${tile("bloom")} style="background:var(--sad);color:var(--sad-fg)"><span class="note" style="color:inherit"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${GC[0]};margin-right:5px;vertical-align:-1px"></i>Взошло</span><b>${up}</b>${lc(SAME())}</div>
+const ins0=insight();let h=`<h1>Сад добрых дел</h1><div class="card" style="padding:0;overflow:hidden">${gardenScene()}</div>${ins0?fold("ins",0,`<span class="who">Что показал твой остров</span>`,`<p style="margin:0">${ins0}</p>`):""}${gardenGoals()}<div class="card fold"><div class="isl"><div ${tile("bloom")} style="background:var(--sad);color:var(--sad-fg)"><span class="note" style="color:inherit"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${GC[0]};margin-right:5px;vertical-align:-1px"></i>Взошло</span><b>${up}</b>${lc(SAME())}</div>
 <div ${tile("other")} style="background:var(--sk);color:var(--sk-fg)"><span class="note" style="color:inherit"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${GC[1]};margin-right:5px;vertical-align:-1px"></i>Проросло иначе</span><b>${other}</b>в жизни по-другому</div>
 <div ${tile("wait")} style="background:var(--sand);color:var(--sand-fg)"><span class="note" style="color:inherit"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${GC[2]};margin-right:5px;vertical-align:-1px"></i>Ждут в земле</span><b>${G.length-up-other}</b>${pl(G.length-up-other,["семя","семени","семян"])}</div></div>${gardenChart(up,other)}
-</div>${fold("how",0,`<span class="note">Как это работает</span>`,`<p class="note" style="margin:0">Здесь растут семена твоих намерений: дела из «Удиви себя» и ситуации из партий, где ты отметил «Это было со мной». Когда в жизни поступишь так же, отметь, и семя взойдёт. Остальные ответы в сад не попадают, но по-прежнему складываются в портрет острова.</p><p class="note" style="margin:0">По исследованиям, задуманное чаще сбывается, если заранее решить: «когда случится X, я сделаю Y» (Голльвитцер). А разница между «хотел» и «сделал» показывает, куда расти.</p>`)}`;
+</div>${fold("how",0,`<span class="note">Как это работает</span>`,`<p class="note" style="margin:0">Здесь растут семена твоих намерений: дела из «Удиви себя» и ситуации из партий, где ты отметил «Это было со мной». Когда в жизни поступишь так же, отметь, и семя взойдёт. Остальные ответы в сад не попадают, но по-прежнему складываются в портрет острова.</p><p class="note" style="margin:0">На картине сада деревья — твои большие цели, розовые цветы — то, что взошло, синие — проросло иначе, ростки — семена, которые ждут, а кувшинки в пруду — общие дела с друзьями.</p><p class="note" style="margin:0">По исследованиям, задуманное чаще сбывается, если заранее решить: «когда случится X, я сделаю Y» (Голльвитцер). А разница между «хотел» и «сделал» показывает, куда расти.</p>`)}`;
 h+=`<h2 id="gv" style="scroll-margin-top:12px">${{wait:"Ждут в земле",bloom:"Взошло",other:"Проросло иначе"}[gview]}</h2><div class="row" id="gf">${GF.map(([k,l])=>[k,l,seeds.filter(x=>inView(x)&&gfOk[k](x)).length]).filter(([k,,n])=>n||k==="all"||k===gf).map(([k,l,n])=>`<button class="${gf===k?"p":"n"}" data-f="${k}">${l}: ${n}</button>`).join("")}</div>`;
 if(!G.length)h+=`<div class="card"><p style="margin:0">Сад пока пуст. Посади семя в «Удиви себя» или отметь в партии «Это было со мной».</p></div>`;
 else if(!inN)h+=`<p class="note" style="margin:0">${{wait:"Все семена уже проросли. Посади новое в «Удиви себя».",bloom:"Пока ничего не взошло. Когда в жизни поступишь так, как ответил в игре, отметь «"+SAME()+"».",other:"Пока ничего. Здесь будет то, что в жизни вышло по-другому."}[gview]}</p>`;
@@ -880,20 +937,34 @@ const artFlowerB=(x,y,s)=>`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x)}" y2="$
 const artTreeB=(x,y,s)=>artTree(x,y,s)+[[-2.6,0],[2.4,-1.4],[0,-4.6]].map(([dx,dy])=>`<circle cx="${f1(x+dx*s)}" cy="${f1(y+dy*s)}" r="${f1(1.4*s)}" fill="#F08A3C"/>`).join("");
 const artRockB=(x,y,s)=>artRock(x,y,s)+`<line x1="${f1(x+1*s)}" y1="${f1(y-6*s)}" x2="${f1(x+1*s)}" y2="${f1(y-3*s)}" stroke="#4E8A2E" stroke-width="${f1(1*s)}"/><circle cx="${f1(x+1*s)}" cy="${f1(y-7*s)}" r="${f1(2*s)}" fill="#E0709A"/><circle cx="${f1(x+1*s)}" cy="${f1(y-7*s)}" r="${f1(.8*s)}" fill="#FAD27A"/>`;
 const artTuft=(x,y,s)=>`<path d="M${f1(x-3*s)} ${f1(y+2*s)}q${f1(1*s)} ${f1(-4*s)} ${f1(2*s)} ${f1(-5*s)}M${f1(x)} ${f1(y+2*s)}v${f1(-6*s)}M${f1(x+3*s)} ${f1(y+2*s)}q${f1(-1*s)} ${f1(-4*s)} ${f1(-2*s)} ${f1(-5*s)}" stroke="#6FA34A" stroke-width="${f1(1.2*s)}" fill="none" stroke-linecap="round"/>`;
+/* остров на скале (29.11): срез берега — земля и камень, чтобы карта читалась как острова в море, а не пятна */
+const cliffs=(cx,cy,R,ph)=>{let d="";for(let i=0;i<9;i++){const a=(.12+i*.095)*Math.PI,q=R*(1+.13*Math.sin(3*a+ph[0])+.08*Math.sin(5*a+ph[1])+.05*Math.sin(2*a+ph[2])),x=cx+q*Math.cos(a)*.96,y=cy+q*.72*Math.sin(a);
+d+=`M${f1(x)} ${f1(y+R*.03)}v${f1(R*.1*(.6+.4*Math.sin(i*2.1)))}`}return`<path d="${d}" stroke="#7A5A38" stroke-width="1.2" opacity=".6" stroke-linecap="round"/>`};
+/* дом растёт от сделанного в жизни (взошедших семян): 1 — хижина, 5 — дом, 15 — дом с мельницей */
+const artHouse=(x,y,s,lv)=>{const w=(lv>1?11:8)*s,h=(lv>1?8:6)*s,rf=lv>1?"#B5482A":"#A0703F";
+let g=`<ellipse cx="${f1(x)}" cy="${f1(y+h*.5+1.5*s)}" rx="${f1(w*.75)}" ry="${f1(2.2*s)}" fill="#5E8F45" opacity=".45"/><rect x="${f1(x-w/2)}" y="${f1(y-h/2)}" width="${f1(w)}" height="${f1(h)}" fill="#F4E4C1" stroke="#8A6440" stroke-width=".8"/>
+<polygon points="${f1(x-w/2-2*s)},${f1(y-h/2)} ${f1(x)},${f1(y-h/2-(lv>1?7:5.5)*s)} ${f1(x+w/2+2*s)},${f1(y-h/2)}" fill="${rf}"/><rect x="${f1(x-1.4*s)}" y="${f1(y+h/2-4*s)}" width="${f1(2.8*s)}" height="${f1(4*s)}" fill="#7A4E2A"/>`;
+if(lv>1)g+=`<rect x="${f1(x+w/2-3.6*s)}" y="${f1(y-h/2+1.6*s)}" width="${f1(2.4*s)}" height="${f1(2.2*s)}" fill="#86C3D4"/><rect x="${f1(x+w/4)}" y="${f1(y-h/2-6*s)}" width="${f1(1.6*s)}" height="${f1(3.5*s)}" fill="#8A6440"/>`;
+if(lv>2){const mx=x-w/2-5*s,my=y-h/2;g+=`<polygon points="${f1(mx-2.4*s)},${f1(y+h/2)} ${f1(mx-1.2*s)},${f1(my-5*s)} ${f1(mx+1.2*s)},${f1(my-5*s)} ${f1(mx+2.4*s)},${f1(y+h/2)}" fill="#E9DCC0" stroke="#8A6440" stroke-width=".7"/>
+<g class="mill" style="transform-origin:${f1(mx)}px ${f1(my-5*s)}px">${[0,90,180,270].map(a=>`<rect x="${f1(mx-.8*s)}" y="${f1(my-5*s-8*s)}" width="${f1(1.6*s)}" height="${f1(8*s)}" fill="#FFF8E7" stroke="#8A6440" stroke-width=".5" transform="rotate(${a} ${f1(mx)} ${f1(my-5*s)})"/>`).join("")}</g>`}
+return g};
 /* растения из ответов: сад — цветы (к людям), лес — деревья (пауза), скалы — камни (на своём) */
 function artIsland(cx,cy,R,id,z,name,badge,on,bl=[0,0,0],mine){const r=rnd(id*7919+13),ph=[r()*6,r()*6,r()*6],B=(k,dy=0)=>blob(cx,cy+dy,R,ph,k),s=Math.max(1,Math.min(R/40,1.2))*1.25,col=mine?["#F6DFA0","#A9D872","#93C955"]:["#E8DDBF","#A9C692","#9ABA83"];
 if(on==="halo")return`<path d="${B(1.75)}" fill="#86C3D4"/><path d="${B(1.34)}" fill="#BCE4EC"/>`;
 if(on==="aura")return`<g class="breathe"><path class="aura"${mine?` id="aura-me"`:""} d="${B(1.62)}" style="fill:${bl.c};opacity:${bl.o}"/></g>`;
-let g=`<path d="${B(1.04,4)}" fill="#4F8FA3" opacity=".35"/><path d="${B(1.08)}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".75"/>
+let g=`<path d="${B(1.04,R*.2+4)}" fill="#4F8FA3" opacity=".3"/><path d="${B(1.08,R*.1)}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".75"/>
+<path d="${B(.99,R*.16)}" fill="#8C6A44"/><path d="${B(.995,R*.08)}" fill="#B08A5C"/>${cliffs(cx,cy,R,ph)}
 <path d="${B(1)}" fill="${col[0]}"/><path d="${B(.84,-1)}" fill="${col[1]}"/><path d="${blob(cx,cy-R*.1,R,ph,.5)}" fill="${col[2]}"/>`;
 /* первые bl[k] растений каждого вида — взошедшие в жизни («так и сделал») */
 /* остров растёт с садом: растений помещается больше — площадь растёт как R² */
 const cap=k=>Math.min(z[k],Math.max(1,Math.floor(3*(R/46)**2))),kinds=[0,1,2].flatMap(k=>Array.from({length:cap(k)},(_,j)=>j<Math.min(bl[k]||0,cap(k))?k+4:k)),pts=[];
 if(!kinds.length)for(let i=0;i<3;i++)kinds.push(3);
+const done=(bl[0]||0)+(bl[1]||0)+(bl[2]||0),hl=done>=15?3:done>=5?2:done?1:0,hx=cx+R*.12,hy=cy-R*.12;if(hl)pts.push([hx,hy,-1],[hx+8*s,hy+2*s,-1]);  /* место под дом */
 kinds.forEach(k=>{for(let t=0;t<40;t++){const a=r()*2*Math.PI,q=Math.sqrt(r())*.68,x=cx+q*R*Math.cos(a),y=cy+q*R*.5*Math.sin(a);
 if(pts.every(p=>Math.hypot(p[0]-x,(p[1]-y)*1.4)>10*s)){pts.push([x,y,k]);break}}});
-pts.sort((a,b)=>a[1]-b[1]).forEach(([x,y,k])=>g+=[artFlower,artTree,artRock,artTuft,artFlowerB,artTreeB,artRockB][k](x,y,s));
-const w=name.length*7+16,ty=cy+R*.72+14;
+if(hl)g+=`<path d="M${f1(cx)} ${f1(cy+R*.66)} Q${f1(cx-R*.25)} ${f1(cy+R*.3)} ${f1(hx)} ${f1(hy+6*s)}" stroke="#E9D3A0" stroke-width="${f1(2.6*s)}" fill="none" stroke-linecap="round" opacity=".9"/>`;  /* тропинка от причала к дому */
+pts.sort((a,b)=>a[1]-b[1]).forEach(([x,y,k])=>{if(k===-1){if(x===hx)g+=artHouse(x,y,s,hl);return}g+=[artFlower,artTree,artRock,artTuft,artFlowerB,artTreeB,artRockB][k](x,y,s)});
+const w=name.length*7+16,ty=cy+R*.88+12;
 g+=`<rect x="${f1(cx-w/2)}" y="${f1(ty-10)}" width="${w}" height="20" rx="10" fill="#FFF8E7" stroke="${on?"#1D7A5C":"#D9C9A3"}" stroke-width="${on?2:1}"/><text x="${f1(cx)}" y="${f1(ty+4)}" text-anchor="middle" font-size="12" fill="#3B2F1A" font-family="Golos Text,system-ui">${esc(name)}</text>`;
 if(badge==="me")g+=`<g class="pulse"><circle cx="${f1(cx+R*.85)}" cy="${f1(cy-R*.55)}" r="9" fill="#D85A30" stroke="#fff" stroke-width="2"/><text x="${f1(cx+R*.85)}" y="${f1(cy-R*.55+4)}" text-anchor="middle" font-size="12" fill="#fff" font-family="Golos Text,system-ui">!</text></g>`;
 if(badge==="them")g+=`<circle cx="${f1(cx+R*.85)}" cy="${f1(cy-R*.55)}" r="9" fill="#fff" stroke="#9DADA6"/><text x="${f1(cx+R*.85)}" y="${f1(cy-R*.55+3)}" text-anchor="middle" font-size="12" fill="#5D6B65">…</text>`;
@@ -924,7 +995,7 @@ N.forEach((m,j)=>{const a=a0+(j-(N.length-1)/2)*sp,d=pr+40+(j%2)*18,cx=px+d*Math
 for(let k=0;k<M;k++){const b=a+(k-(M-1)/2)*.55;netP.push([cx+24*Math.cos(b),cy+24*.82*Math.sin(b),7,f.id*97+j*7+k,cx,cy])}})});
 /* туман: чужие острова — бледные силуэты по краю моря, без имён; ponytail: рисуем до 40, число в подписи — настоящее */
 const nf=Math.min(w.fog||0,40),fr0=Math.max(...[...pos,...netP,inv,bot].map(p=>Math.hypot(p[0]-200,(p[1]-190)/.82)),DI)+70,fogP=Array.from({length:nf},(_,i)=>{const r=rnd(i*104729+7),a=i*2.39996+r()*.5,d=fr0+(i%3)*34+r()*20;return[200+d*Math.cos(a),190+d*.82*Math.sin(a),14+r()*10,i]});
-const all=[me,...pos,[...inv,30],[...bot,30],...fogP,...netP];let x0=Math.min(...all.map(p=>p[0]-p[2]*1.4))-6,x1=Math.max(...all.map(p=>p[0]+p[2]*1.4))+6,y0=Math.min(...all.map(p=>p[1]-p[2]))-14,y1=Math.max(...all.map(p=>p[1]+p[2]*.72+30));
+const all=[me,...pos,[...inv,30],[...bot,30],...fogP,...netP];let x0=Math.min(...all.map(p=>p[0]-p[2]*1.4))-6,x1=Math.max(...all.map(p=>p[0]+p[2]*1.4))+6,y0=Math.min(...all.map(p=>p[1]-p[2]))-14,y1=Math.max(...all.map(p=>p[1]+p[2]*.9+30));
 const fy=y1+6;if(w.fog)y1+=26;  /* подпись тумана — под всей картой */
 const pw=Math.max(0,400-(x1-x0))/2,ph=Math.max(0,320-(y1-y0))/2;x0-=pw;x1+=pw;y0-=ph;y1+=ph;
 let g=`<svg viewBox="${f1(x0)} ${f1(y0)} ${f1(x1-x0)} ${f1(y1-y0)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Карта: твой остров и острова друзей. Двигай пальцем, щипком приближай">
@@ -1054,7 +1125,7 @@ const PK={house:["Дом","🏠","r",8,6,6,1,"b","house"],gazebo:["Беседк�
 shed:["Сарай","🛖","r",3,2.5,2.5,1,"b","roof"],workshop:["Мастерская","🛠️","r",5,4,3.2,1,"b","roof"],greenhouse:["Теплица","🌱","r",6,3,2.5,1,"b","glass"],canopy:["Навес","⛺","r",4,3,2.5,1,"b","roof"],
 wc:["Туалет","🚽","r",1.2,1.2,2.2,1,"b","roof"],garage:["Гараж","🚗","r",6,4,3,1,"b","roof"],
 well:["Колодец","💧","c",1.2,1.2,.8,1,"w","water"],septic:["Септик","⚫","r",2,2,0,1,"w","septic"],barrel:["Бочка для воды","🛢️","c",.8,.8,1,0,"w","water"],
-solar:["Солнечная панель","☀️","r",1.7,1,1,1,"w","solar"],
+solar:["Солнечная панель","☀️","r",1.7,1,1,1,"w","solar"],footbridge:["Мостик","🌉","r",3,1.2,.5,1,"w","footbridge"],
 bed:["Грядка","🥬","r",4,1.2,.2,1,"g","bed"],warmbed:["Тёплая грядка","🥕","r",4,1.2,.5,1,"g","bed"],raised:["Высокая грядка","🍅","r",3,1,.8,1,"g","bed"],
 flowers:["Клумба","🌷","c",2,2,.4,1,"g","flowers"],rockery:["Альпийская горка","⛰️","c",3,2,.8,1,"g","rock"],compost:["Компост","🍂","r",1.5,1.5,1,1,"g","compost"],
 tree:["Дерево","🌳","c",4,4,6,1,"t","tree"],fruit:["Плодовое дерево","🍎","c",3,3,4,1,"t","tree"],bush:["Куст","🫐","c",1.2,1.2,1.2,1,"t","bush"],
@@ -1068,7 +1139,7 @@ own:["Своё","✳️","r",1,1,1,0,"m","own"],ownc:["Своё","✳️","c",1,
 const PG=[["z","Покрытия земли"],["e","Въезд и калитка"],["b","Постройки"],["w","Вода и энергия"],["g","Грядки и компост"],["t","Деревья и кусты"],["m","Переносное"],["l","Линии"]];
 const PC={house:["#EBCDA4","#8A5A2B"],roof:["#DDBE92","#7A5530"],oven:["#D27A57","#6B2E1A"],glass:["#D5ECF1","#4A8BA0"],water:["#A5D5EA","#2E7FA3"],
 septic:["#C4C0B6","#5F5E5A"],solar:["#3E5486","#1E2A48"],bed:["#8E6C46","#5A4128"],flowers:["#F5CADA","#B0567A"],compost:["#A07F52","#5F4526"],
-tree:["#6FAE5A","#3B6D2B"],bush:["#86C470","#3B6D2B"],mob:["#EFE4CC","#7A6A4E"],wood:["#C9A06F","#6B4A2B"],own:["#E5E0F7","#5A4FC4"],
+tree:["#6FAE5A","#3B6D2B"],bush:["#86C470","#3B6D2B"],mob:["#EFE4CC","#7A6A4E"],wood:["#C9A06F","#6B4A2B"],footbridge:["#C9A06F","#6B4A2B"],own:["#E5E0F7","#5A4FC4"],
 path:["#DCCBA3","#B19C70"],wallL:["#B9B2A6","#6E6A63"],postsL:["#8A6440","#6B4A2B"],lawn:["#86C466","#5E9E45"],gravel:["#CFC8BA","#8C857A"],tiles:["#DCD2C2","#9A8E7A"],garden:["#7A5A3A","#5A4128"],fence:["#6B4A2B","#6B4A2B"],pipe:["#2E7FA3","#2E7FA3"],stream:["#8CCBE3","#3E8FB5"],pond:["#8CCBE3","#3E8FB5"],rock:["#B8B4AA","#6E6A63"]};
 const PS={sel:null,seed:null,tool:"move",unlock:false,draft:null,meas:null,rect:null,pal:false,own:null,place:null,sun:"",hr:12,hideMob:false,hist:[],fresh:null};
 let pv=null;
@@ -1479,8 +1550,8 @@ for(let i=1;i<=pN();i++){const e=$("es-"+i);if(e)e.disabled=true}}
 function pLock(o){pHist();o.lk=o.lk?0:1;try{TG.HapticFeedback.impactOccurred("light")}catch(e){}pSave();pDraw();pPanel()}
 async function plot3d(){setNav("plot");nav.back=()=>plotMap();document.body.classList.add("on-map");
 app.innerHTML=`<div id="mapw" class="pw" style="background:#BFE3F2;touch-action:none"><canvas id="c3" style="width:100%;height:100%;display:block;touch-action:none"></canvas>
-<div class="mctl"><button id="x3" aria-label="Назад к карте">✕</button><button id="q3" aria-label="Показать подсказки">?</button>${fsBtn()}</div><div id="stk" hidden style="position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.18);pointer-events:none"><i style="position:absolute;left:34px;top:34px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9)"></i></div>
-<div style="position:absolute;left:50%;top:45%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none"></div>
+<div class="mctl"><button id="x3" aria-label="Назад к карте">✕</button><button id="b3" aria-label="Вид сверху">🦅</button><button id="q3" aria-label="Показать подсказки">?</button>${fsBtn()}</div><div id="stk" hidden style="position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.18);pointer-events:none"><i style="position:absolute;left:34px;top:34px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9)"></i></div>
+<div id="ch3" style="position:absolute;left:50%;top:45%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none"></div>
 <div class="h3" id="hm" style="left:14px;bottom:96px"><span class="r3"><i></i></span>Тяни здесь —<br>идти</div>
 <div class="h3" id="hl" style="right:14px;bottom:96px;text-align:right"><span class="r3 sw">👆</span>Веди здесь —<br>смотреть</div>
 <div class="h3" id="hp" style="left:50%;top:calc(45% + 14px);transform:translateX(-50%);text-align:center">Нажми на дом,<br>дерево или грядку</div>
@@ -1510,9 +1581,9 @@ else for(let i=0;i<500;i++){q.fillStyle=`rgba(0,0,0,${Math.random()*.07})`;q.fil
 const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(Math.max(.2,rx),Math.max(.2,ry));t.colorSpace=T.SRGBColorSpace;return t},TM=(mat,col,rx,ry,o)=>M(0xffffff,{map:tex(mat,col,rx,ry),...o});
 const ground=mesh(new T.PlaneGeometry(800,800),M(0xA9BF8A),cx,0,cz,0);ground.rotation.x=-Math.PI/2;S.add(ground);
 const sh=new T.Shape(P.map(p=>new T.Vector2(p[0],p[1]))),lawn=mesh(new T.ShapeGeometry(sh),M(0x8FBF6A),0,.01,0,0);lawn.rotation.x=Math.PI/2;S.add(lawn);
-const pick=[],block=[],lab=(t,x,y,z)=>{const c=document.createElement("canvas");c.width=512;c.height=96;const g=c.getContext("2d");g.font="500 44px Golos Text,system-ui";const w=Math.min(500,g.measureText(t).width+40);
+const pick=[],block=[],labs=[],lab=(t,x,y,z)=>{const c=document.createElement("canvas");c.width=512;c.height=96;const g=c.getContext("2d");g.font="500 44px Golos Text,system-ui";const w=Math.min(500,g.measureText(t).width+40);
 g.fillStyle="rgba(255,248,231,.92)";g.beginPath();g.roundRect((512-w)/2,14,w,68,34);g.fill();g.fillStyle="#3B2F1A";g.textAlign="center";g.textBaseline="middle";g.fillText(t,256,50);
-const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true}));s.scale.set(2.6,.49,1);s.position.set(x,y,z);s.renderOrder=9;S.add(s)};
+const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),depthTest:false,transparent:true}));s.scale.set(2.6,.49,1);s.position.set(x,y,z);s.renderOrder=9;S.add(s);labs.push(s)};
 /* забор по периметру с проёмами под ворота и калитку */
 const gates=pM().objs.filter(o=>o.side),wood=M(0x8A6440),gateM=M(0xB5482A);
 for(let i=1;i<=D.n;i++){const{a,u,L}=pSideV(i),gs=gates.filter(o=>o.side===i).map(o=>[Math.max(0,Math.min(o.at,L-o.w)),Math.min(L,Math.max(0,Math.min(o.at,L-o.w))+o.w),o]).sort((p,q)=>p[0]-q[0]);
@@ -1571,6 +1642,11 @@ if(v==="house"){const ph=1.9;[1,-1].forEach(q=>g.add(mesh(new T.BoxGeometry(.1,p
 const tri=new T.Shape([new T.Vector2(-r-.35,0),new T.Vector2(r+.35,0),new T.Vector2(0,.7)]),eg=new T.ExtrudeGeometry(tri,{depth:2*r+.5,bevelEnabled:false});eg.translate(0,0,-(r+.25));const rf=mesh(eg,M(0x7A5530),0,ph,0);rf.rotation.y=Math.PI/2;g.add(rf)}
 block.push({x:cx,z:cz,r:r+.3})}
 else if(kind==="pond"){const k=mesh(new T.CylinderGeometry(.5,.5,.04,40),M(0x5FA8C8),0,.03,0,0),r=mesh(new T.CylinderGeometry(.52,.52,.03,40),M(0xB8B4AA),0,.015,0,0);k.scale.set(o.w,1,o.h);r.scale.set(o.w+.3,1,o.h+.3);g.add(r,k)}
+else if(kind==="footbridge"){const L=o.w>=o.h,a=L?o.w:o.h,b=L?o.h:o.w,n=Math.max(6,Math.round(a/.25)),wd=M(0xB88A5A),rl=M(0x8A6440),y=t=>hh*Math.sin(Math.PI*t);  /* мостик-арка через ручей или пруд: доски поперёк, перила по краям */
+for(let i=0;i<n;i++){const t=(i+.5)/n,k=mesh(new T.BoxGeometry(L?a/n*.86:b,.06,L?b:a/n*.86),wd,L?(t-.5)*a:0,y(t)+.06,L?0:(t-.5)*a);if(L)k.rotation.z=-Math.atan(hh*Math.PI/a*Math.cos(Math.PI*t));else k.rotation.x=Math.atan(hh*Math.PI/a*Math.cos(Math.PI*t));g.add(k)}
+for(const sd of[-1,1])for(let i=0;i<=4;i++){const t=.1+.2*i,px=L?(t-.5)*a:sd*(b/2-.05),pz=L?sd*(b/2-.05):(t-.5)*a;g.add(mesh(new T.BoxGeometry(.07,.9,.07),rl,px,y(t)+.45,pz));
+if(i<4){const t2=t+.2,dx=L?.2*a:0,dz=L?0:.2*a,dy=y(t2)-y(t),len=Math.hypot(dx+dz,dy),k=mesh(new T.BoxGeometry(L?len:.06,.06,L?.06:len),rl,L?(t+.1-.5)*a:px,(y(t)+y(t2))/2+.88,L?pz:(t+.1-.5)*a);
+if(L)k.rotation.z=Math.atan2(dy,dx);else k.rotation.x=-Math.atan2(dy,dz);g.add(k)}}}
 else if(kind==="rock"){const k=mesh(new T.SphereGeometry(.5,10,6,0,Math.PI*2,0,Math.PI/2),M(0x8E9A6E),0,0,0);k.scale.set(o.w,hh*2,o.h);g.add(k);  /* холм с камнями */
 [[-.25,.1],[.2,-.15],[0,.25],[.3,.2],[-.1,-.3]].forEach(([a,b],i)=>{const c=mesh(new T.DodecahedronGeometry(.18+.05*(i%3)),M(0x9C978C),a*o.w,hh*(.75+.1*(i%2)),b*o.h);g.add(c)})}
 else if(K[2]==="c"){g.add(mesh(new T.CylinderGeometry(o.w/2,o.w/2,hh,20),M(col),0,hh/2,0));if(hh>.5&&o.fix)block.push({x:cx,z:cz,r:o.w/2+.3})}
@@ -1712,7 +1788,7 @@ g.add(mesh(new T.CylinderGeometry(.02,.03,.45,6),M(0x3B6D2B),0,.22,0));const top
 if(pDue(x))g.add(mesh(new T.SphereGeometry(.07,8,6),M(0x3B8BD4),.18,.62,0));g.traverse(m=>{if(m.isMesh)m.userData.seed=k});pick.push(...g.children);S.add(g)});
 /* где встать: у ворот внутри участка, иначе у угла 1; смотрим на середину */
 const g0=gates[0],st=g0?(()=>{const[a,b]=pEdgeSeg(g0),o=pGL(g0).out;return[(a[0]+b[0])/2-o[0]*1.5,(a[1]+b[1])/2-o[1]*1.5]})():[P[0][0]+(cx-P[0][0])*.15,P[0][1]+(cz-P[0][1])*.15];
-const me={x:st[0],z:st[1],yaw:Math.atan2(-(cx-st[0]),-(cz-st[1])),pitch:-.05,mv:[0,0],keys:{}};
+const me={x:st[0],z:st[1],yaw:Math.atan2(-(cx-st[0]),-(cz-st[1])),pitch:-.05,mv:[0,0],keys:{},bird:0,ba:Math.atan2(st[0]-cx,st[1]-cz),be:.8,bd:span*.9};
 const free=(x,z)=>block.every(b=>{if(b.r)return Math.hypot(x-b.x,z-b.z)>b.r;const dx=x-b.x,dz=z-b.z,c=Math.cos(b.a),s=Math.sin(b.a),lx=dx*c+dz*s,lz=-dx*s+dz*c;return Math.abs(lx)>b.w||Math.abs(lz)>b.h})&&
 x>D.X0-40&&x<D.W+40&&z>D.Y0-40&&z<D.H+40;
 const setSun=hr=>{const s=p3Sun(hr),th=pTheta()??0,v=pDir(s.az,th),el=Math.max(-5,s.el)*Math.PI/180,day=Math.max(0,Math.min(1,(s.el+4)/12));
@@ -1730,23 +1806,31 @@ const ptr=new Map(),stk=$("stk"),ray=new T.Raycaster();
 let HD={};try{HD=JSON.parse(localStorage.getItem("nunu-3dh"))||{}}catch(_){}
 const hint=(k,show)=>{const e=$({m:"hm",l:"hl",p:"hp"}[k]);if(e)e.classList.toggle("gone",!show)},done=k=>{if(HD[k])return;HD[k]=1;try{localStorage.setItem("nunu-3dh",JSON.stringify(HD))}catch(_){}hint(k,false)};
 ["m","l","p"].forEach(k=>hint(k,!HD[k]));let walked=0,looked=0;$("q3").onclick=()=>{HD={};walked=looked=0;try{localStorage.removeItem("nunu-3dh")}catch(_){}["m","l","p"].forEach(k=>hint(k,true))};
-cv.onpointerdown=e=>{const b=cv.getBoundingClientRect(),L=e.clientX-b.left<b.width*.45;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now(),L});try{cv.setPointerCapture(e.pointerId)}catch(_){}
+cv.onpointerdown=e=>{const b=cv.getBoundingClientRect(),L=!me.bird&&e.clientX-b.left<b.width*.45;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:performance.now(),L});try{cv.setPointerCapture(e.pointerId)}catch(_){}
 if(L){$("hm").style.visibility="hidden";stk.hidden=false;stk.style.left=e.clientX-b.left+"px";stk.style.top=e.clientY-b.top+"px";stk.firstChild.style.transform=""}};
 cv.onpointermove=e=>{const p=ptr.get(e.pointerId);if(!p)return;if(p.L){const dx=e.clientX-p.x0,dy=e.clientY-p.y0,d=Math.hypot(dx,dy),k=Math.min(1,48/Math.max(1,d)),m=Math.min(1,d/48),c=m<.15?0:(m-.15)/.85*(m>.95?1.9:1)/Math.max(m,.01);me.mv=[dx/48*c,dy/48*c];stk.firstChild.style.transform=`translate(${dx*k}px,${dy*k}px)`}
+else if(me.bird){const k=Math.PI/cv.clientWidth,o=[...ptr.entries()].find(([id])=>id!==e.pointerId);  /* сверху: тянуть — облететь, два пальца — ближе/дальше */
+if(o){const q=o[1],d0=Math.hypot(p.x-q.x,p.y-q.y),d1=Math.hypot(e.clientX-q.x,e.clientY-q.y);if(d0>10)me.bd=Math.max(8,Math.min(span*2,me.bd*d0/d1))}
+else{me.ba-=(e.clientX-p.x)*k*1.5;me.be=Math.max(.25,Math.min(1.45,me.be+(e.clientY-p.y)*k))}}
 else{const k=Math.PI/cv.clientWidth;me.yaw-=(e.clientX-p.x)*k;me.pitch=Math.max(-1.3,Math.min(1.3,me.pitch-(e.clientY-p.y)*k));looked+=Math.abs(e.clientX-p.x)*k;if(looked>.5)done("l")}p.x=e.clientX;p.y=e.clientY};  /* полный экран по ширине = пол-оборота */
 cv.onpointerup=cv.onpointercancel=e=>{const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(!p)return;if(p.L){me.mv=[0,0];stk.hidden=true;$("hm").style.visibility=""}
 if(Math.hypot(e.clientX-p.x0,e.clientY-p.y0)<8&&performance.now()-p.t<350){const b=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1),cam);
-const h=ray.intersectObjects(pick,false).find(h=>h.distance<40);info(h&&h.object.userData);if(h)done("p")}};
+const h=ray.intersectObjects(pick,false).find(h=>h.distance<(me.bird?600:40));info(h&&h.object.userData);if(h)done("p")}};
 /* клавиши по коду (раскладка не важна); отпускание теряется при уходе фокуса — тогда сбрасываем всё */
 const KC={KeyW:"w",KeyA:"a",KeyS:"s",KeyD:"d",ArrowUp:"arrowup",ArrowDown:"arrowdown",ArrowLeft:"arrowleft",ArrowRight:"arrowright"},
 kd=e=>{const k=KC[e.code];if(!k||e.target.closest&&e.target.closest("input,select,textarea"))return;e.preventDefault();me.keys[k]=performance.now()},ku=e=>{const k=KC[e.code];if(k)me.keys[k]=0},
 kx=()=>{me.keys={};me.mv=[0,0]},rs=()=>{const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+/* вид сверху наискосок (29.11): весь участок как на ландшафтном плане; нажатие на предмет работает и тут */
+const bird=on=>{me.bird=on;me.mv=[0,0];stk.hidden=true;S.fog.far=on?4000:260;$("b3").textContent=on?"🚶":"🦅";$("b3").setAttribute("aria-label",on?"Пройтись по участку":"Вид сверху");
+$("ch3").style.display=on?"none":"";["hm","hl","hp"].forEach(id=>{const e=$(id);if(e)e.style.display=on?"none":""});if(!on){cam.rotation.order="YXZ";labs.k=1;labs.forEach(s=>s.scale.set(2.6,.49,1))}};
+$("b3").onclick=()=>bird(!me.bird);cv.onwheel=e=>{if(!me.bird)return;e.preventDefault();me.bd=Math.max(8,Math.min(span*2,me.bd*Math.exp(e.deltaY*.001)))};
 addEventListener("keydown",kd);addEventListener("keyup",ku);addEventListener("resize",rs);addEventListener("blur",kx);document.addEventListener("visibilitychange",kx);rs();
 t3.addEventListener("change",()=>t3.blur());
 let last=performance.now();const st3={r,kd,ku,rs,kx,raf:0,me,S,cam};
 const loop=n=>{const dt=Math.min(.05,(n-last)/1000);last=n;const K=me.keys;for(const k in K)if(K[k]&&n-K[k]>1500)K[k]=0;  /* нет повторов 1,5 с — клавишу отпустили, но событие потерялось */let f=-me.mv[1]+(K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0),s=me.mv[0]+(K.d?1:0)-(K.a?1:0);
 if(K.arrowleft)me.yaw+=1.8*dt;if(K.arrowright)me.yaw-=1.8*dt;const sp=1.6*dt,sy=Math.sin(me.yaw),cy=Math.cos(me.yaw),nx=me.x+(-sy*f+cy*s)*sp,nz=me.z+(-cy*f-sy*s)*sp;
-const ox=me.x,oz=me.z;if(free(nx,me.z))me.x=nx;if(free(me.x,nz))me.z=nz;if(!HD.m&&(walked+=Math.hypot(me.x-ox,me.z-oz))>1.5)done("m");cam.position.set(me.x,1.65,me.z);cam.rotation.set(me.pitch,me.yaw,0);r.render(S,cam);st3.raf=requestAnimationFrame(loop)};
+const ox=me.x,oz=me.z;if(free(nx,me.z))me.x=nx;if(free(me.x,nz))me.z=nz;if(!HD.m&&(walked+=Math.hypot(me.x-ox,me.z-oz))>1.5)done("m");if(me.bird){const c=Math.cos(me.be);cam.position.set(cx+Math.sin(me.ba)*c*me.bd,Math.sin(me.be)*me.bd,cz+Math.cos(me.ba)*c*me.bd);cam.lookAt(cx,0,cz);const k=Math.max(1,me.bd/18);if(labs.k!==k){labs.k=k;labs.forEach(s=>s.scale.set(2.6*k,.49*k,1))}}  /* подписи читаются и издалека */
+else{cam.position.set(me.x,1.65,me.z);cam.rotation.set(me.pitch,me.yaw,0)}r.render(S,cam);st3.raf=requestAnimationFrame(loop)};
 st3.raf=requestAnimationFrame(loop);$("o3").innerHTML="";return st3}
 
 /* паспорт для 3D (13.11): чем точнее данные, тем больше двойник похож на настоящий участок */
