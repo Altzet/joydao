@@ -1550,7 +1550,7 @@ for(let i=1;i<=pN();i++){const e=$("es-"+i);if(e)e.disabled=true}}
 function pLock(o){pHist();o.lk=o.lk?0:1;try{TG.HapticFeedback.impactOccurred("light")}catch(e){}pSave();pDraw();pPanel()}
 async function plot3d(){setNav("plot");nav.back=()=>plotMap();document.body.classList.add("on-map");
 app.innerHTML=`<div id="mapw" class="pw" style="background:#BFE3F2;touch-action:none"><canvas id="c3" style="width:100%;height:100%;display:block;touch-action:none"></canvas>
-<div class="mctl"><button id="x3" aria-label="Назад к карте">✕</button><button id="b3" aria-label="Вид сверху">🦅</button><button id="q3" aria-label="Показать подсказки">?</button>${fsBtn()}</div><div id="stk" hidden style="position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.18);pointer-events:none"><i style="position:absolute;left:34px;top:34px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9)"></i></div>
+<div class="mctl"><button id="x3" aria-label="Назад к карте">✕</button><button id="b3" aria-label="Вид сверху">🦅</button><button id="l3" aria-label="Скрыть подписи" style="font-size:15px">🏷</button><button id="q3" aria-label="Показать подсказки">?</button>${fsBtn()}</div><div id="stk" hidden style="position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.18);pointer-events:none"><i style="position:absolute;left:34px;top:34px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9)"></i></div>
 <div id="ch3" style="position:absolute;left:50%;top:45%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none"></div>
 <div class="h3" id="hm" style="left:14px;bottom:96px"><span class="r3"><i></i></span>Тяни здесь —<br>идти</div>
 <div class="h3" id="hl" style="right:14px;bottom:96px;text-align:right"><span class="r3 sw">👆</span>Веди здесь —<br>смотреть</div>
@@ -1823,7 +1823,10 @@ kx=()=>{me.keys={};me.mv=[0,0]},rs=()=>{const w=cv.clientWidth,h=cv.clientHeight
 /* вид сверху наискосок (29.11): весь участок как на ландшафтном плане; нажатие на предмет работает и тут */
 const bird=on=>{me.bird=on;me.mv=[0,0];stk.hidden=true;S.fog.far=on?4000:260;$("b3").textContent=on?"🚶":"🦅";$("b3").setAttribute("aria-label",on?"Пройтись по участку":"Вид сверху");
 $("ch3").style.display=on?"none":"";["hm","hl","hp"].forEach(id=>{const e=$(id);if(e)e.style.display=on?"none":""});if(!on){cam.rotation.order="YXZ";labs.k=1;labs.forEach(s=>s.scale.set(2.6,.49,1))}};
-$("b3").onclick=()=>bird(!me.bird);cv.onwheel=e=>{if(!me.bird)return;e.preventDefault();me.bd=Math.max(8,Math.min(span*2,me.bd*Math.exp(e.deltaY*.001)))};
+$("b3").onclick=()=>bird(!me.bird);
+/* подписи предметов можно убрать (30.11), выбор помнится */
+const labOn=on=>{labs.forEach(s=>s.visible=on);$("l3").setAttribute("aria-pressed",String(!on));$("l3").style.opacity=on?"":".55";$("l3").setAttribute("aria-label",on?"Скрыть подписи":"Показать подписи");try{localStorage.setItem("nunu-3dl",on?"1":"0")}catch(_){}};
+let lv=true;try{lv=localStorage.getItem("nunu-3dl")!=="0"}catch(_){}labOn(lv);$("l3").onclick=()=>labOn(lv=!lv);cv.onwheel=e=>{if(!me.bird)return;e.preventDefault();me.bd=Math.max(8,Math.min(span*2,me.bd*Math.exp(e.deltaY*.001)))};
 addEventListener("keydown",kd);addEventListener("keyup",ku);addEventListener("resize",rs);addEventListener("blur",kx);document.addEventListener("visibilitychange",kx);rs();
 t3.addEventListener("change",()=>t3.blur());
 let last=performance.now();const st3={r,kd,ku,rs,kx,raf:0,me,S,cam};
