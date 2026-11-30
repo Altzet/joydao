@@ -3,7 +3,7 @@
 /uchastok — «планировщик участка онлайн, 3D» (раздел «Мой участок»);
 /esli-to  — «план если — то, как достичь цели» (на чём держится «Удиви себя»);
 /ot-avtora — письмо автора «Почему появился JoyDAO»;
-/manifest — манифест JoyDAO, а под ним свод правил «Ну-ну» (app/rules.py; ссылка в меню сайта).
+/manifest — манифест JoyDAO (ссылка в меню сайта); /rules — свод правил «Ну-ну» (app/rules.py), отдельно с 30.11.
 Текст здесь, в коде; меняется вместе с приложением. Картинки — static/img (снимки экрана приложения).
 """
 import html
@@ -163,15 +163,21 @@ PAGES = {
 
 
 BASE = PAGES  # для админки: встроенный текст
+# конец манифеста: ссылка на правила; старые ссылки /manifest#rules и #r0…#r6 уводят на /rules (якорь до сервера не доходит)
+MANIFEST_END = ('<p><a href="/rules">Свод правил «Ну-ну»</a>: как эти ценности живут в игре и в обмене.</p>'
+                '<script>if(/^#r(ules|\\d+)$/.test(location.hash))location.replace("/rules"+(location.hash==="#rules"?"":location.hash))</script>')
 
 
 def render(slug: str, draft: dict | None = None) -> HTMLResponse:
     """draft — черновик из админки для превью; без него — сохранённые правки из админки."""
-    if slug not in PAGES:
-        raise HTTPException(404)
     from . import admin_more, rules
-    over = admin_more.get("pages").get(slug, {}) if draft is None else draft
-    p = {**PAGES[slug], **over}  # правки из админки поверх текста из кода
+    if slug == "rules":  # текст правил — только в коде (app/rules.py), админка его не правит
+        p = {**rules.PAGE, "body": rules.part()}
+    elif slug in PAGES:
+        over = admin_more.get("pages").get(slug, {}) if draft is None else draft
+        p = {**PAGES[slug], **over}  # правки из админки поверх текста из кода
+    else:
+        raise HTTPException(404)
     E, url, play = html.escape, f"{landing.SITE}/{slug}", "/nunu"
     faq = "".join(f"<h3>{E(q)}</h3><p>{E(a)}</p>" for q, a in p["faq"])
     faq = f"<h2>Вопросы</h2>{faq}" if faq else ""
@@ -187,9 +193,9 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
 <meta property="og:type" content="article"><meta property="og:title" content="{E(p["h1"])}"><meta property="og:description" content="{E(p["desc"])}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{landing.absu(p["img"])}"><meta property="og:locale" content="ru_RU"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{ldj}</script>
-{landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{CSS}{rules.CSS if slug == "manifest" else ""}</style></head><body>
+{landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{CSS}{rules.CSS if slug == "rules" else ""}</style></head><body>
 {landing.header("/" + slug)}
-<main class="r"><h1>{E(p["h1"])}</h1>{p["body"]}{rules.part() if slug == "manifest" else ""}<p><a class="btn go" href="{play}">Играть в «Ну-ну»</a></p>
+<main class="r"><h1>{E(p["h1"])}</h1>{p["body"]}{MANIFEST_END if slug == "manifest" else ""}<p><a class="btn go" href="{play}">Играть в «Ну-ну»</a></p>
 {faq}<h2>Ещё</h2><p>{other}</p></main>
 <footer><div class="w"><span>JoyDAO · Ну-ну</span><a class="sp" href="{play}">Играть →</a></div></footer>{landing.tg_js()}</body></html>""")
 

@@ -19,10 +19,12 @@ def test_rules(tmp_path, monkeypatch):
     monkeypatch.setattr(nunu, "_notify", note)
     monkeypatch.setattr(rules.asyncio, "sleep", lambda s: __import__("asyncio").sleep(0))
     c = TestClient(pause.app)
-    r = c.get("/rules", follow_redirects=False)
-    assert r.status_code == 301 and r.headers["location"] == "/manifest#rules"  # правила — часть манифеста
+    r = c.get("/rules", follow_redirects=False)  # с 30.11 правила — своя страница, манифест ссылается на неё
+    assert r.status_code == 200 and "<h1>Свод правил «Ну-ну»</h1>" in r.text and "Жалобы и нарушения" in r.text and 'id="r4"' in r.text
+    assert 'href="/manifest"' in r.text and 'rel="canonical" href="https://' in r.text and r.text.count("<h1>") == 1
     p = c.get("/manifest")
-    assert "Мы за честную меру ценности" in p.text and 'id="rules"' in p.text and "Жалобы и нарушения" in p.text and 'id="r4"' in p.text
+    assert "Мы за честную меру ценности" in p.text and 'href="/rules"' in p.text and "Жалобы и нарушения" not in p.text
+    assert 'location.replace("/rules"' in p.text  # старые ссылки /manifest#rules, #r6 уводят на /rules
     assert "window.NUNU_RULES=" in c.get("/nunu").text
     assert 'href="/manifest"' in c.get("/").text and 'href="/rules"' not in c.get("/").text
 
@@ -44,7 +46,7 @@ def test_seo(tmp_path, monkeypatch):
     c = TestClient(pause.app)
     r = c.get("/robots.txt").text
     assert "Disallow: /nunu" in r and "sitemap.xml" in r
-    assert "/manifest</loc>" in c.get("/sitemap.xml").text and "/rules</loc>" not in c.get("/sitemap.xml").text
+    assert "/manifest</loc>" in c.get("/sitemap.xml").text and "/rules</loc>" in c.get("/sitemap.xml").text
     h = c.get("/").text
     assert 'rel="canonical"' in h and '"@type": "Organization"' in h and '"FAQPage"' in h
     assert c.get("/chto-ugodno").status_code == 404 and c.get("/").status_code == 200
