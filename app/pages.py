@@ -163,9 +163,10 @@ PAGES = {
 
 
 BASE = PAGES  # для админки: встроенный текст
-# конец манифеста: ссылка на правила; старые ссылки /manifest#rules и #r0…#r6 уводят на /rules (якорь до сервера не доходит)
+# конец манифеста: ссылка на правила; старые ссылки /manifest#rules и #r0…#r6 уводят на /rules (якорь до сервера не доходит).
+# Ведём на /rules?m=1: у кого браузер запомнил старый 301 /rules → /manifest#rules, иначе ходил бы по кругу.
 MANIFEST_END = ('<p><a href="/rules">Свод правил «Ну-ну»</a>: как эти ценности живут в игре и в обмене.</p>'
-                '<script>if(/^#r(ules|\\d+)$/.test(location.hash))location.replace("/rules"+(location.hash==="#rules"?"":location.hash))</script>')
+                '<script>if(/^#r(ules|\\d+)$/.test(location.hash))location.replace("/rules?m=1"+(location.hash==="#rules"?"":location.hash))</script>')
 
 
 def render(slug: str, draft: dict | None = None) -> HTMLResponse:

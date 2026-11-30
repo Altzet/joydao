@@ -24,7 +24,8 @@ def test_rules(tmp_path, monkeypatch):
     assert 'href="/manifest"' in r.text and 'rel="canonical" href="https://' in r.text and r.text.count("<h1>") == 1
     p = c.get("/manifest")
     assert "Мы за честную меру ценности" in p.text and 'href="/rules"' in p.text and "Жалобы и нарушения" not in p.text
-    assert 'location.replace("/rules"' in p.text  # старые ссылки /manifest#rules, #r6 уводят на /rules
+    assert 'location.replace("/rules?m=1"' in p.text  # старые ссылки уводят на /rules, мимо запомненного браузером 301
+    assert c.get("/rules?m=1").status_code == 200
     assert "window.NUNU_RULES=" in c.get("/nunu").text
     assert 'href="/manifest"' in c.get("/").text and 'href="/rules"' not in c.get("/").text
 
