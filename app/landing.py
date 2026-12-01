@@ -288,7 +288,7 @@ def render(lp: dict) -> str:
         elif k == "cta":
             sub = "<p>%s</p>" % _p(b["sub"]) if b.get("sub") else ""
             parts.append(f'<section class="cta"><div class="w rv"><h2>{_p(b["title"])}</h2>{sub}'
-                         f'<a class="btn" href="{play}">{E(b["btn"] or "Играть")} →</a></div></section>')
+                         f'<a class="btn" href="{play}">{E(b["btn"] or "К мостам")} →</a></div></section>')
         elif k == "faq" and b["items"]:
             parts.append(f'<section id="faq" class="alt"><div class="w faq"><h2 class="rv">{E(b["title"])}</h2>'
                          + "".join(f'<details class="rv"><summary>{E(x["q"])}</summary><p>{_p(x["a"])}</p></details>' for x in b["items"])
@@ -314,6 +314,6 @@ def render(lp: dict) -> str:
 <meta name="theme-color" content="#FBF7EE">{ICON}<script>document.documentElement.className="js"</script><style>{CSS}{HEADER_CSS}</style></head><body>
 {header("/")}
 <main>{"".join(parts)}</main>
-<footer><div class="w"><span>{E(lp["footer"])}</span>{foot}<a class="sp" href="{play}">Играть →</a></div></footer>
+<footer><div class="w"><span>{E(lp["footer"])}</span>{foot}<a class="sp" href="{play}">К мостам →</a></div></footer>
 <script>(()=>{{const o=new IntersectionObserver(es=>es.forEach(e=>{{if(e.isIntersecting){{e.target.classList.add("in");o.unobserve(e.target)}}}}),{{rootMargin:"0px 0px -8% 0px"}});
 document.querySelectorAll(".rv").forEach(e=>o.observe(e))}})()</script>{tg_js()}</body></html>"""
