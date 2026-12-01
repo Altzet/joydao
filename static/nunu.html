@@ -2422,13 +2422,13 @@ $("zi").onclick=()=>{const[c,d]=mid();flyTo(c,d,Math.max(mv.w/1.6,base.w/5))};$(
 $("zm").onclick=()=>focus(0)}
 function world(pick){pick=typeof pick==="string"?pick:null;busy("Плыву к твоему острову…");API("/world").then(w=>{W=w;w.friends.forEach(f=>bridges["id:"+f.id]=f.boards);ls.set("nunu-bridges",bridges);const fi=focus?W.friends.findIndex(f=>f.id===focus):-1;focus=null;if(pick)return drawW(pick);const s=(fi>=0?fi:W.friends.findIndex(f=>f.turn==="me"||f.mark))+1;drawW(s,s?String(s):undefined)},()=>oops(world))}
 function drawW(sel,fly){setNav("map");document.body.classList.add("on-map");const z=W.me.island,fs=TG&&TG.requestFullscreen&&TG.isVersionAtLeast&&TG.isVersionAtLeast("8.0");
-app.innerHTML=`<div id="mapw">${artWorld(W,sel)}<div class="mctl"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button><button id="zm" aria-label="К моему острову">◎</button>${fs?`<button id="fs" aria-label="Во весь экран">⛶</button>`:""}</div>
+app.innerHTML=`<div id="mapw">${artWorld(W,sel)}<div class="mctl"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button><button id="zm" aria-label="К моему острову">◎</button><button id="mpl" aria-label="Мой участок" title="Мой участок">🏡</button>${fs?`<button id="fs" aria-label="Во весь экран">⛶</button>`:""}</div>
 <div class="card" id="sh"><button id="grab" aria-label="Свернуть или развернуть"></button><div id="pn" style="display:flex;flex-direction:column;gap:12px"></div></div></div>`;
 if(sel===0&&fly==null)$("sh").classList.add("min");  /* открыли карту: видно всё море, карточка свёрнута */
 {const el=$("aura-me"),nw=el&&{c:el.style.fill,o:el.style.opacity},from=auraPrev||(nw&&{c:nw.c,o:"0"});  /* цвет перетекает от прошлого к новому */
 if(el&&from&&(from.c!==nw.c||from.o!==nw.o)){el.style.transition="none";el.style.fill=from.c;el.style.opacity=from.o;el.getBoundingClientRect();el.style.transition="";requestAnimationFrame(()=>{el.style.fill=nw.c;el.style.opacity=nw.o})}
 auraPrev=nw||null}
-fitMap();const sv=app.querySelector("#mapw>svg");try{mapCtl(sv,sel,fly)}catch(e){}  /* нет жестов — острова всё равно нажимаются */
+fitMap();const sv=app.querySelector("#mapw>svg");try{mapCtl(sv,sel,fly)}catch(e){}$("mpl").onclick=()=>{guestExit();plotPick()};  /* нет жестов — острова всё равно нажимаются */
 if(!sv.onclick)sv.onclick=e=>{const g=e.target.closest("[data-i]");if(g){const i=g.dataset.i;drawW(i==="inv"||i==="bottle"?i:+i)}};
 $("grab").onclick=()=>$("sh").classList.toggle("min");if(fs)$("fs").onclick=()=>{try{TG.isFullscreen?TG.exitFullscreen():TG.requestFullscreen()}catch(e){}};
 const pn=$("pn"),btn=(id,t,main)=>`<button class="${main?"main-btn":"n"}" id="${id}">${t}</button>`,f=sel>0?W.friends[sel-1]:null;
