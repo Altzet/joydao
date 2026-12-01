@@ -184,7 +184,7 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
         p = {**PAGES[slug], **over}  # правки из админки поверх текста из кода
     else:
         raise HTTPException(404)
-    E, url, play = html.escape, f"{landing.SITE}/{slug}", "/nunu"
+    E, url, play = html.escape, f"{landing.SITE}/{slug}", "/nunu?to=map"
     faq = "".join(f"<h3>{E(q)}</h3><p>{E(a)}</p>" for q, a in p["faq"])
     faq = f"<h2>Вопросы</h2>{faq}" if faq else ""
     ld = [{"@context": "https://schema.org", "@type": "Article", "headline": p["h1"], "description": p["desc"], "inLanguage": "ru",

@@ -261,7 +261,7 @@ def render(lp: dict) -> str:
     lp = norm(lp)
     L, off = lp["links"], set(lp.get("off") or [])
     # игра теперь и на сайте (вход через Telegram): ссылка на игру в Telegram ведёт на /nunu, своя ссылка из админки — как есть
-    play = "/nunu" if L["play"].startswith(f"https://t.me/{config.BOT_USERNAME}/") else E(L["play"])
+    play = "/nunu?to=map" if L["play"].startswith(f"https://t.me/{config.BOT_USERNAME}/") else E(L["play"])
     parts = []
     for k in lp["order"]:
         if k in off:
