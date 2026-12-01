@@ -18,6 +18,9 @@ body{background:var(--bg);color:var(--fg);font:1rem/1.6 var(--body);padding-bloc
 main{margin:0 auto;display:flex;flex-direction:column;gap:16px}
 /* постоянное меню внизу, как в приложениях: карта, сад, удиви себя, бутылка */
 body.has-nav{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+/* 01.12 ширина на компьютере: текст и карточки — одна колонка до 640px (строка 45–75 знаков, Bringhurst; Baymard),
+   как у приложения на телефоне; карта и участок — шире, им нужен простор */
+#app{max-width:640px;margin-inline:auto}body[data-scr=map] #app,body[data-scr=plot] #app,body[data-scr=bottle] #app{max-width:1100px}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
 #nav div{display:flex;width:100%;max-width:560px;justify-content:space-around}
 #nav button{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 4px;min-width:0;flex:1;text-align:center;line-height:1.2;white-space:nowrap}
@@ -2232,7 +2235,7 @@ const NAV=[["map","Карта","M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15
 ["obmen","Обмен","M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8",()=>{location.href="/obmen"}],
 ["settings","Настройки","M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM19 13.5l2-1.5-2-3.5-2.3.9a7 7 0 0 0-1.6-.9L14.7 6h-4l-.4 2.5a7 7 0 0 0-1.6.9L6.4 8.5 4.4 12l2 1.5a7 7 0 0 0 0 1.8l-2 1.5 2 3.5 2.3-.9a7 7 0 0 0 1.6.9l.4 2.5h4l.4-2.5a7 7 0 0 0 1.6-.9l2.3.9 2-3.5-2-1.5a7 7 0 0 0 0-1.8z",()=>settings()]];NAV.forEach(n=>{if(TX["nav."+n[0]])n[1]=TX["nav."+n[0]]});
 const nav={cur:undefined};
-function setNav(s){nav.back=null;if(s!=="plot"&&typeof PS==="object"&&PS.guest)guestExit();if(typeof p3Stop==="function")p3Stop();if(s!=="plot"&&document.body.classList.contains("full"))setFull(false);if(!API)return;if(s!=="map"&&s!=="bottle")document.body.classList.remove("on-map");if(s!==nav.cur||s===null)scrollTo(0,0);nav.cur=s;let el=$("nav");
+function setNav(s){nav.back=null;document.body.dataset.scr=s||"";if(s!=="plot"&&typeof PS==="object"&&PS.guest)guestExit();if(typeof p3Stop==="function")p3Stop();if(s!=="plot"&&document.body.classList.contains("full"))setFull(false);if(!API)return;if(s!=="map"&&s!=="bottle")document.body.classList.remove("on-map");if(s!==nav.cur||s===null)scrollTo(0,0);nav.cur=s;let el=$("nav");
 if(!el){el=document.createElement("nav");el.id="nav";el.setAttribute("aria-label","Меню");document.body.appendChild(el);document.body.classList.add("has-nav");
 el.innerHTML=`<div>${NAV.map(([k,l,d])=>`<button data-n="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>${l}</button>`).join("")}</div>`;
 el.onclick=e=>{const b=e.target.closest("button");if(b)NAV.find(x=>x[0]===b.dataset.n)[3]()};
