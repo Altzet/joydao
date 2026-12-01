@@ -22,7 +22,12 @@ main.r figure{margin:1.6em 0}main.r figure img{width:100%;height:auto;border-rad
 main.r figcaption{color:var(--muted);font-size:14px;margin-top:6px}main.r .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:640px){main.r .two{grid-template-columns:1fr}}main.r table{border-collapse:collapse;width:100%;font-size:15px}
 main.r td,main.r th{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;text-align:left;vertical-align:top}
-main.r .go{display:inline-block;margin:1.4em 0 .4em}main.r .src{color:var(--muted);font-size:14px}main.r .src li{font-size:14px}"""
+main.r .go{display:inline-block;margin:1.4em 0 .4em}main.r .demo3d img{display:block;width:100%;max-width:760px;height:auto;margin:0 auto}main.r .src{color:var(--muted);font-size:14px}main.r .src li{font-size:14px}"""
+
+# пример участка в 3D (01.12): снимок макета ведёт в /nunu?demo — крутить, приближать, менять время года, без входа.
+# Стоит вне body, чтобы правки текста в админке его не убирали.
+DEMO3D = """<a class="demo3d" href="/nunu?demo"><img src="/img/uchastok-maket.webp" alt="Пример участка в 3D: дом, дорожки из плитки, пруд в камнях, грядки, теплицы, клумбы и деревья" width="1260" height="1120"></a>
+<p style="text-align:center"><a class="btn" href="/nunu?demo">Открыть пример в 3D</a><br><span class="src">Покрутить, приблизить, выбрать время года и пройтись по дорожкам. Без входа и регистрации.</span></p>"""
 
 PAGES = {
     "uchastok": {
@@ -196,7 +201,7 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
 <script type="application/ld+json">{ldj}</script>
 {landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{CSS}{rules.CSS if slug == "rules" else ""}</style></head><body>
 {landing.header("/" + slug)}
-<main class="r"><h1>{E(p["h1"])}</h1>{p["body"]}{MANIFEST_END if slug == "manifest" else ""}<p><a class="btn go" href="{play}">Открыть JoyDAO</a></p>
+<main class="r"><h1>{E(p["h1"])}</h1>{DEMO3D if slug == "uchastok" else ""}{p["body"]}{MANIFEST_END if slug == "manifest" else ""}<p><a class="btn go" href="{play}">Открыть JoyDAO</a></p>
 {faq}<h2>Ещё</h2><p>{other}</p></main>
 <footer><div class="w"><span>JoyDAO</span><a class="sp" href="{play}">К мостам →</a></div></footer>{landing.tg_js()}</body></html>""")
 
