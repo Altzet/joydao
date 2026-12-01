@@ -733,7 +733,7 @@ plot:"Дело в своём месте на участке: отметь точ
 /* «Удиви себя» по шагам (23.11): одна карточка за раз, заполнил — следующая; необязательное — «Пропустить».
 Сделанные шаги — строки сверху, нажал — вернулся. Опоры: меньше выбора на экране — меньше отказов (Hick 1952; Iyengar & Lepper 2000);
 видимый прогресс тянет дойти до конца (Kivetz и др. 2006) */
-const TIT={goal:"Цель",what:"Дело",when:"Когда",where:"Где",obs:"Помеха",friend:"С кем",plan:"План"},OPT={when:1,where:1,friend:1,pic:1},
+const TIT={goal:"Цель",what:"Дело",when:"Когда",where:"Где",obs:"Помеха",friend:"С кем",plan:"План"},
 dueTxt=()=>own.due?fmtD(own.due)+(own.at?" в "+own.at:""):own.at?"в "+own.at:"без напоминания",
 SUM={goal:()=>goalNow()?goalNow().t:"…",what:()=>w===0?own.what.trim()||"…":W[w],when:dueTxt,
 where:()=>[own.where.trim()||"не указано",own.sky?"🌦 по погоде":""].filter(Boolean).join(" · "),obs:()=>obs(),
@@ -741,6 +741,8 @@ friend:()=>tg?"вдвоём: "+(mate()||"друг"):"сам",pic:()=>picData?"�
 keys=()=>[kind==="goal"&&"goal","what","when",w===0&&"where","obs",!fr&&"friend",API&&"pic","plan"].filter(Boolean),
 need=k=>k==="goal"&&!goalNow()?"Поставь цель или выбери другой вид дела":k==="friend"&&kind==="friend"&&!mate()?"Выбери друга или впиши имя":k==="what"&&w===0&&!own.what.trim()?"Напиши, что сделаешь":k==="where"&&own.sky?wxMiss(own)
 :k==="obs"?(o===SO.length&&!own.obs.trim()?"Напиши, что может помешать":ownAct()&&!own.act.trim()?"Напиши, что сделаешь, если помешает":""):"",
+ASK=k=>({goal:"К какой цели?",what:"Что сделаешь?",when:"Напомнить?",where:"Указать место?",obs:"Что может помешать?",friend:kind==="friend"?"С кем?":"Позвать друга?",pic:"Добавить картинку?",plan:"Показать план"})[k],
+NO={when:"Без напоминаний",where:"Без места",friend:"Сделаю сам",pic:"Без картинки"},canNo=k=>NO[k]&&!(k==="friend"&&kind==="friend"),
 step=d=>{const K=keys(),i=Math.max(0,K.indexOf(cur));cur=K[Math.min(K.length-1,Math.max(0,i+d))];if(d>0)focus=true;draw();scrollTo(0,0)};
 /* 25.11: картинка к напоминанию — своё фото (камера или галерея) или картинка по умолчанию */
 const picStep=()=>`<h2>Картинка к напоминанию</h2><p class="note" style="margin:0">Бот пришлёт её вместе с напоминанием. Фото своего места помогает вспомнить, что задумано.</p>
@@ -763,7 +765,7 @@ ${loc?`<span class="tag open" style="align-self:flex-start">📍 На участ
 <div class="card wz" id="wz"><div style="display:flex;gap:4px" aria-label="Шаг ${i+1} из ${K.length}">${K.map((k,j)=>`<i style="flex:1;height:4px;border-radius:2px;background:${j<=i?"var(--acc)":"var(--line)"}"></i>`).join("")}</div>
 ${K.slice(0,i).map(k=>`<button class="n" data-go="${k}" style="display:flex;gap:10px;align-items:center;text-align:left;width:100%;justify-content:flex-start"><span class="note" style="margin:0;flex:none;min-width:64px">${TIT[k]}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(SUM[k]())}</span><span aria-hidden="true" style="color:var(--muted)">✎</span></button>`).join("")}
 ${H[cur](G)}<div class="err" id="er"></div>
-<div class="row">${cur==="plan"?`<button class="main-btn" id="pt">Посадить в сад</button>`:`<button class="main-btn" id="nx">Дальше</button>`}${OPT[cur]?`<button class="n" id="sk">Пропустить</button>`:""}<button class="n" id="pv">${i?"← Назад":"Выйти"}</button></div></div>
+<div class="row">${cur==="plan"?`<button class="main-btn" id="pt">Посадить в сад</button>`:`<button class="main-btn" id="nx">${ASK(K[i+1])}</button>`}${canNo(K[i+1])?`<button class="n" id="sk">${NO[K[i+1]]}</button>`:""}<button class="n" id="pv">← Назад</button></div></div>
 ${cur==="plan"?`<p class="note">${own.sky?"Когда прогноз подойдёт, бот напишет накануне вечером. ":""}${own.due?(own.at?"В этот день в "+own.at+" бот напомнит о деле.":"В этот день утром бот напомнит о деле. Хочешь в своё время — поставь час."):own.at?"Бот напомнит в "+own.at+" — сегодня, а если время уже прошло, завтра.":"Через неделю загляни в сад и отметь: «"+lc(SAME())+"» или «"+lc(DIFF())+"»."} Не вышло — ничего страшного, семя подождёт.</p>`:""}`;
 const redraw=()=>stepWeek(fr,own.what,loc);app.querySelectorAll("[data-gs]").forEach(b=>b.onclick=()=>{gSel(b.dataset.gs);draw()});
 const back2=()=>{setNav("week");draw()};
@@ -775,7 +777,8 @@ app.querySelectorAll("[data-kd]").forEach(b=>b.onclick=()=>{const k=b.dataset.kd
 kind=k;picked=true;toGoal=k==="goal";tg=k==="friend"||(!!fr&&k!=="own");cur=k==="goal"?"goal":"what";draw()});if($("gnew"))$("gnew").onclick=()=>goalEdit(redraw);if($("ged"))$("ged").onclick=()=>goalEdit(back2);if($("gwx"))$("gwx").onclick=()=>goalEdit(redraw,true);
 app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{cur=b.dataset.go;draw()});
 if($("nx"))$("nx").onclick=()=>{const m=need(cur);if(m){$("er").textContent=m;return}step(1)};
-if($("sk"))$("sk").onclick=()=>{if(cur==="when"){own.due="";own.at=""}if(cur==="where"){own.where="";own.sky=false}if(cur==="friend"){tg=false;mateSel=null}step(1)};
+if($("sk"))$("sk").onclick=()=>{const m=need(cur);if(m){$("er").textContent=m;return}const k=keys()[i+1];  /* «Без напоминаний» и т. п.: следующий шаг пустой, идём через него */
+if(k==="when"){own.due="";own.at=""}if(k==="where"){own.where="";own.sky=false}if(k==="friend"){tg=false;mateSel=null}if(k==="pic")picData="";step(2)};
 $("pv").onclick=()=>i?step(-1):loc?plotMap():st.started?go():home();
 if($("co"))$("co").onchange=e=>{o=+e.target.value;if(w===0&&SO[o]==="Испортится погода"&&!own.sky){own.sky=true;if(!own.act)own.act="перенесу на первый подходящий день"}ownAct()?draw():step(1)};  /* помеха-погода → погодное семя */
 app.querySelectorAll("[data-dd]").forEach(b=>b.onclick=()=>{own.due=own.due===b.dataset.dd?"":b.dataset.dd;draw()});
