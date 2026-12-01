@@ -112,6 +112,8 @@ def page(cfg: dict | None = None):
 @router.get("/obmen/api/list")
 def offers(x_init_data: str | None = Header(default=None),
            x_tg_login: str | None = Header(default=None)):
+    if not x_init_data and not x_tg_login:
+        return _guest_list()
     u = _who(x_init_data, x_tg_login)
     with closing(_db()) as c:
         nunu._seen(c, u)
@@ -135,6 +137,18 @@ def offers(x_init_data: str | None = Header(default=None),
         prefs = (json.loads(st["data"]) if st else {}).get("nunu-prefs") or {}  # тема из настроек игры, с любого устройства
         return {"me": {"id": u.id, "name": u.first_name, "bridges": len(fr)}, "offers": out,
                 "prefs": {k: prefs.get(k) for k in ("theme", "acc", "fs")}}
+
+
+def _guest_list() -> dict:
+    """Гость (01.12, «сначала польза»): видит предложения, открытые всем, но без имени, ника и места —
+    это для участников. Откликнуться и предложить своё — после входа через Telegram."""
+    with closing(_db()) as c:
+        rows = c.execute("""SELECT * FROM offers WHERE closed = 0 AND circle = 'all'
+            AND owner NOT IN (SELECT uid FROM sanctions WHERE level >= 3) ORDER BY id DESC LIMIT 500""").fetchall()
+    return {"me": None, "prefs": {}, "offers": [
+        {k: o[k] for k in ("id", "kind", "type", "cat", "title", "text", "how", "how_note", "circle", "created_at")}
+        | {"photos": [p for p in o["photos"].split(",") if p], "name": "Участник", "username": "", "place": "",
+           "rel": "all", "replied": False, "replies": None} for o in rows]}
 
 
 class OfferIn(BaseModel):

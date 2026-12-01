@@ -33,6 +33,10 @@ def test_obmen(tmp_path, monkeypatch):
     assert seen(boria) == {"bridge", "fof", "all"}
     assert seen(olia) == {"fof", "all"}
     assert seen(chuzhoy) == {"all"}
+    guest = c.get("/obmen/api/list").json()  # гость без входа: только «всем», без имени, ника и места
+    assert guest["me"] is None and [o["circle"] for o in guest["offers"]] == ["all"]
+    assert guest["offers"][0]["name"] == "Участник" and not guest["offers"][0]["username"] and not guest["offers"][0]["place"]
+    assert c.post(f"/obmen/api/offer/{ids['all']}/reply", json={}).status_code == 401
     assert c.post("/obmen/api/offer", json=offer | {"circle": "x"}, headers=anton).status_code == 422
 
     assert c.post(f"/obmen/api/offer/{ids['bridge']}/reply", json={}, headers=olia).status_code == 404  # не её круг
@@ -76,7 +80,7 @@ def test_site_login(tmp_path, monkeypatch):
     bad["X-Tg-Login"] = bad["X-Tg-Login"].replace("7", "8", 1)
     assert c.get("/obmen/api/list", headers=bad).status_code == 401
     assert c.get("/obmen/api/list", headers=login(7, "М", ago=31 * 86400)).status_code == 401
-    assert c.get("/obmen/api/list").status_code == 401
+    assert c.get("/obmen/api/list").json()["me"] is None  # без входа — гостевой каталог
     assert "{{BOT}}" not in c.get("/obmen").text
     # тот же вход открывает и игру на сайте: nunu.html шлёт его в X-Init-Data с меткой «tglogin:»
     game = {"X-Init-Data": nunu.SITE + login(7, "Мирослава")["X-Tg-Login"]}
