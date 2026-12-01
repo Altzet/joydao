@@ -116,10 +116,10 @@ async def _clean(uid: int) -> list[str]:
 
 async def _apply(uid: int, old: int, new: int, pct: float) -> None:
     left = await _clean(uid)
-    txt = {1: "По жалобам участников убрано то, что нарушало правила «Ну-ну».",
+    txt = {1: "По жалобам участников убрано то, что нарушало правила JoyDAO.",
            2: "По жалобам участников убрано то, что нарушало правила, и пока нельзя предлагать ситуации, "
               "писать комментарии и звать на общие дела.",
-           3: "По жалобам участников доступ к «Ну-ну» закрыт."}[new]
+           3: "По жалобам участников доступ к JoyDAO закрыт."}[new]
     await nunu._notify(uid, txt + " Если это ошибка — напиши автору игры.", nunu.link())
     if config.ADMIN_CHAT_ID:
         with closing(nunu._db()) as c:
@@ -207,5 +207,5 @@ async def clear(uid: int, req: Request, x_admin_key: str | None = Header(default
     with closing(nunu._db()) as c, c:
         c.execute("DELETE FROM sanctions WHERE uid=?", (uid,))
         c.execute("UPDATE reports SET status='rejected' WHERE uid=?", (uid,))
-    await nunu._notify(uid, "Ограничения в «Ну-ну» сняты. Рады, что ты снова с нами.", nunu.link())
+    await nunu._notify(uid, "Ограничения в JoyDAO сняты. Рады, что ты снова с нами.", nunu.link())
     return {"ok": True}

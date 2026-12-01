@@ -20,7 +20,7 @@ def test_rules(tmp_path, monkeypatch):
     monkeypatch.setattr(rules.asyncio, "sleep", lambda s: __import__("asyncio").sleep(0))
     c = TestClient(pause.app)
     r = c.get("/rules", follow_redirects=False)  # с 30.11 правила — своя страница, манифест ссылается на неё
-    assert r.status_code == 200 and "<h1>Свод правил «Ну-ну»</h1>" in r.text and "Жалобы и нарушения" in r.text and 'id="r4"' in r.text
+    assert r.status_code == 200 and "<h1>Свод правил JoyDAO</h1>" in r.text and "Жалобы и нарушения" in r.text and 'id="r4"' in r.text
     assert 'href="/manifest"' in r.text and 'rel="canonical" href="https://' in r.text and r.text.count("<h1>") == 1
     p = c.get("/manifest")
     assert "Мы за честную меру ценности" in p.text and 'href="/rules"' in p.text and "Жалобы и нарушения" not in p.text

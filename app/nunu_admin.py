@@ -1,4 +1,4 @@
-"""Комната администратора «Ну-ну»: правка ситуаций, карточек, дел и названий из браузера.
+"""Комната администратора JoyDAO: правка ситуаций, карточек, дел и названий из браузера.
 
 Видна только владельцу: вход по ключу NUNU_ADMIN_KEY из .env (нет ключа — комнаты нет, 404).
 Правки копятся в черновике, «Опубликовать» делает их живыми и пишет версию в историю.
@@ -27,7 +27,7 @@ STATIC = Path(__file__).resolve().parent.parent / "static"
 router = APIRouter(prefix="/nunu/admin")
 KEYS = ("S", "C0", "C1", "C3", "DEEP", "SW", "SO", "SP")
 TEXTS = {"nav.map": "Карта", "nav.garden": "Сад", "nav.week": "Удиви себя", "nav.plot": "Участок",
-         "nav.settings": "Настройки", "lv0": "Разминка", "lv1": "Кто я, по-твоему?", "title": "Ну-ну"}
+         "nav.settings": "Настройки", "lv0": "Разминка", "lv1": "Кто я, по-твоему?", "title": "JoyDAO"}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS admin_versions (v INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL,
     note TEXT NOT NULL DEFAULT '', at TEXT DEFAULT (datetime('now')));
@@ -265,7 +265,7 @@ def page() -> HTMLResponse:
         s = s.replace("<script>\n", f"<script>window.NUNU_CFG={js}</script>\n<script>\n", 1)
         t = (c.get("T") or {}).get("title")
         if t:
-            s = s.replace("<title>Ну-ну</title>", f"<title>{t.replace('<', '').replace('&', '')}</title>", 1)
+            s = s.replace("<title>JoyDAO</title>", f"<title>{t.replace('<', '').replace('&', '')}</title>", 1)
     return HTMLResponse(s, headers={"Cache-Control": "no-cache"})  # Telegram не держит старую игру: проверяет обновление при каждом открытии
 
 

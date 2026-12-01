@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script><script src="/i18n.js"></script>
-<title>Ну-ну</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%228%20-1%2048%2059%22%3E%3Cpath%20d%3D%22M32%2058V30M32%2044c-5-2-9-6-11-11M32%2038c5-2%208-6%2010-11%22%20stroke%3D%22%23A0703C%22%20stroke-width%3D%225%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2220%22%20r%3D%2214%22%20fill%3D%22%231D7A5C%22/%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2230%22%20r%3D%229%22%20fill%3D%22%232E8F6E%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2224%22%20r%3D%2210%22%20fill%3D%22%232E8F6E%22/%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2214%22%20r%3D%228%22%20fill%3D%22%233FA07E%22/%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2212%22%20r%3D%227%22%20fill%3D%22%233FA07E%22/%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2222%22%20r%3D%223.2%22%20fill%3D%22%23E2533F%22/%3E%3Ccircle%20cx%3D%2241%22%20cy%3D%2221%22%20r%3D%223.2%22%20fill%3D%22%23E2533F%22/%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2231%22%20r%3D%223%22%20fill%3D%22%23E2533F%22/%3E%3C/svg%3E">
+<title>JoyDAO</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%228%20-1%2048%2059%22%3E%3Cpath%20d%3D%22M32%2058V30M32%2044c-5-2-9-6-11-11M32%2038c5-2%208-6%2010-11%22%20stroke%3D%22%23A0703C%22%20stroke-width%3D%225%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2220%22%20r%3D%2214%22%20fill%3D%22%231D7A5C%22/%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2230%22%20r%3D%229%22%20fill%3D%22%232E8F6E%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2224%22%20r%3D%2210%22%20fill%3D%22%232E8F6E%22/%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2214%22%20r%3D%228%22%20fill%3D%22%233FA07E%22/%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2212%22%20r%3D%227%22%20fill%3D%22%233FA07E%22/%3E%3Ccircle%20cx%3D%2227%22%20cy%3D%2222%22%20r%3D%223.2%22%20fill%3D%22%23E2533F%22/%3E%3Ccircle%20cx%3D%2241%22%20cy%3D%2221%22%20r%3D%223.2%22%20fill%3D%22%23E2533F%22/%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2231%22%20r%3D%223%22%20fill%3D%22%23E2533F%22/%3E%3C/svg%3E">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500&family=Golos+Text:wght@400;500&display=swap">
 <style>
@@ -270,7 +270,7 @@ function forgetAsk(){const w=$("fgw"),i=$("fgi"),go=$("fgo");w.style.display="fl
 i.oninput=()=>{go.disabled=i.value.trim().toLowerCase()!==i.placeholder.toLowerCase()  /* слово-подсказка уже на языке игры */};
 go.onclick=()=>{go.disabled=true;go.textContent="Стираю…";API("/forget","POST",{sure:i.value}).then(()=>{
 sync.rev=null;clearTimeout(pushT);try{localStorage.clear()}catch(e){}  /* дальше ни одно сохранение не уйдёт на сервер */
-app.innerHTML=`<h1>Данные удалены</h1><div class="card"><p style="margin:0">Всё, что игра знала о тебе, стёрто. Если захочешь вернуться, «Ну-ну» начнётся с чистого острова.</p><button class="main-btn" id="fgx" style="align-self:flex-start">Закрыть</button></div>`;
+app.innerHTML=`<h1>Данные удалены</h1><div class="card"><p style="margin:0">Всё, что игра знала о тебе, стёрто. Если захочешь вернуться, JoyDAO начнётся с чистого острова.</p><button class="main-btn" id="fgx" style="align-self:flex-start">Закрыть</button></div>`;
 $("fgx").onclick=()=>{try{if(TG&&TG.close){TG.close();return}}catch(e){}location.href="/"}}).catch(()=>{go.disabled=false;go.textContent="Не получилось. Попробовать ещё раз"})}}
 function siteOut(){try{localStorage.removeItem("obmen-login")}catch(e){}location.reload()}
 const API=AUTH?(p,m="GET",d)=>fetch("/nunu/api"+p,{method:m,headers:{"X-Init-Data":AUTH,"Content-Type":"application/json"},body:d&&JSON.stringify(d)}).then(r=>r.ok?r.json():Promise.reject(r.status)):null;
@@ -311,7 +311,7 @@ ${window.I18N?`<div class="card"><h2>Язык</h2><div class="row" translate="no
 <div class="zone">Пускать друзей в гости</div><div class="row">${b("go-on","Да",!prefs.visitClosed)}${b("go-off","Нет, участок закрыт",!!prefs.visitClosed)}</div>
 ${prefs.visitClosed?`<p class="note" style="margin:0">Участок закрыт: друзья увидят, что ты пока не пускаешь гостей.</p>`:`<div class="zone">Сообщать, когда друг зашёл</div><div class="row">${b("gv-on","Да",!prefs.visitOff)}${b("gv-off","Не надо",!!prefs.visitOff)}</div>
 <div class="zone">Сообщать о комментариях</div><div class="row">${b("gc-on","Да",!prefs.commOff)}${b("gc-off","Не надо",!!prefs.commOff)}</div>`}</div>
-${HS.ok()?`<div class="card"><h2>Ярлык на рабочем столе</h2><p style="margin:0" id="hsst">«Ну-ну» открывается в один тап, как обычное приложение.</p><button class="n" id="hsset" style="align-self:flex-start">📌 Добавить ярлык</button></div>`:""}${API?`<div class="card"><h2>Свои ситуации</h2><p style="margin:0">Пройдено ситуаций: ${scenePool().filter(k=>seen.includes(k)).length} из ${scenePool().length}. Когда пройдёшь все, сможешь предложить свою — её опубликуют в канале на голосование.</p><button class="n" id="sbm" style="align-self:flex-start">Мои ситуации</button></div>`:""}${SITE?`<div class="card"><h2>Вход на сайте</h2><p style="margin:0">Вход через Telegram сохранён на этом устройстве. На чужом компьютере лучше выйти.</p><button class="n" id="sout" style="align-self:flex-start">Выйти</button></div>`:""}${API?`<div class="card"><h2>Мои данные</h2><p style="margin:0">Можно стереть всё, что игра знает о тебе: цели, сад, участок, мосты, партии, предложения обмена и свои ситуации. Мосты исчезнут и у друзей. Ситуации, принятые голосованием, остаются в игре уже без твоей подписи.</p>
+${HS.ok()?`<div class="card"><h2>Ярлык на рабочем столе</h2><p style="margin:0" id="hsst">JoyDAO открывается в один тап, как обычное приложение.</p><button class="n" id="hsset" style="align-self:flex-start">📌 Добавить ярлык</button></div>`:""}${API?`<div class="card"><h2>Свои ситуации</h2><p style="margin:0">Пройдено ситуаций: ${scenePool().filter(k=>seen.includes(k)).length} из ${scenePool().length}. Когда пройдёшь все, сможешь предложить свою — её опубликуют в канале на голосование.</p><button class="n" id="sbm" style="align-self:flex-start">Мои ситуации</button></div>`:""}${SITE?`<div class="card"><h2>Вход на сайте</h2><p style="margin:0">Вход через Telegram сохранён на этом устройстве. На чужом компьютере лучше выйти.</p><button class="n" id="sout" style="align-self:flex-start">Выйти</button></div>`:""}${API?`<div class="card"><h2>Мои данные</h2><p style="margin:0">Можно стереть всё, что игра знает о тебе: цели, сад, участок, мосты, партии, предложения обмена и свои ситуации. Мосты исчезнут и у друзей. Ситуации, принятые голосованием, остаются в игре уже без твоей подписи.</p>
 <div id="fgw" style="display:none;flex-direction:column;gap:8px"><p class="note" style="margin:0">Это навсегда. Чтобы подтвердить, напиши слово «удалить».</p><input id="fgi" autocomplete="off" placeholder="удалить" style="font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line,#ccc);background:transparent;color:inherit"><button class="n" id="fgo" disabled style="align-self:flex-start">Стереть навсегда</button></div>
 <button class="n" id="fgb" style="align-self:flex-start">Удалить мои данные</button></div>`:""}`;
 if($("sout"))$("sout").onclick=siteOut;if($("fgb"))$("fgb").onclick=forgetAsk;if($("sbm"))$("sbm").onclick=()=>subForm(settings);$("rlset").onclick=openRules;if($("hsset")){$("hsset").onclick=HS.add;HS.st(st=>{if(st==="added"&&$("hsset")){$("hsset").remove();$("hsst").textContent="Ярлык уже на рабочем столе ✓"}})}
@@ -418,7 +418,7 @@ const u=a.getAttribute("href").replace(/&amp;/g,"&");if(new URL(u,location.href)
 const RL=window.NUNU_RULES||{v:1,main:[]},rulesOk=()=>!RL.main.length||!!(prefs.rules&&prefs.rules.v===RL.v),
 openRules=()=>{location.href="/rules"};  /* страница сайта открывается здесь же, в игре: наверху «← В игру» */
 function rulesGate(done){const nv=$("nav"),re=prefs.rules&&prefs.rules.v;if(nv)nv.hidden=true;
-card(`<h2>${re?"Правила обновились":"Правила «Ну-ну»"}</h2><p style="margin:0">Прежде чем играть — пять главных правил. Полный свод — по ссылке ниже.</p>
+card(`<h2>${re?"Правила обновились":"Правила JoyDAO"}</h2><p style="margin:0">Прежде чем играть — пять главных правил. Полный свод — по ссылке ниже.</p>
 <ol style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px">${RL.main.map(([t,x])=>`<li><b style="font-weight:500">${esc(t)}.</b> ${esc(x)}</li>`).join("")}</ol>
 <button class="n" id="rlf" style="align-self:flex-start">📜 Полный свод правил</button>
 <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="rlc" style="width:22px;height:22px;flex:none;margin:0"><span>Я прочитал правила и принимаю их</span></label>
@@ -776,9 +776,9 @@ if(picData&&API)API("/seedpic/"+pid,"PUT",{data:picData}).then(()=>{const x=seed
 const gd=guestDeed&&guestDeed.fid===fid?guestDeed.o:null;guestDeed=null;if(fid&&API)API("/friend/"+fid+"/plan","POST",{obj:gd,pid,text:r.split(". Если ")[0],due:own.due||null,at:own.due&&own.at||null,tz:new Date().getTimezoneOffset()}).catch(()=>{});loc?plotMap({fresh:seeds.length-1}):garden()}};draw()}
 /* вне Telegram: игра живёт в Telegram — там аккаунт, карта, друзья и сад на любом устройстве */
 function home(){if(API)return world();
-app.innerHTML=`<h1>Ну-ну</h1><div class="card"><p style="margin:0">Игра о том, знаешь ли ты друга. И знает ли он тебя.</p>
+app.innerHTML=`<h1>JoyDAO</h1><div class="card"><p style="margin:0">Игра о том, знаешь ли ты друга. И знает ли он тебя.</p>
 <p style="margin:0">Войди через Telegram — и здесь будут твой остров, мосты к друзьям и сад, те же, что в приложении.</p>
-<div id="tgw"></div><p class="note" style="margin:0">Или <a href="https://t.me/JOYDAO_bot/nunu">открой «Ну-ну» в Telegram</a>.</p></div>
+<div id="tgw"></div><p class="note" style="margin:0">Или <a href="https://t.me/JOYDAO_bot/nunu">открой JoyDAO в Telegram</a>.</p></div>
 <p class="note">Компас, а не рентген: игра показывает, как ты видишь себя и как тебя видят другие. В основе — окно Джохари (Лафт и Ингэм, 1955).</p>`;
 const sc=document.createElement("script");sc.async=true;sc.src="https://telegram.org/js/telegram-widget.js?22";
 [["data-telegram-login","JOYDAO_bot"],["data-size","large"],["data-radius","12"],["data-request-access","write"],["data-onauth","onTgAuth(user)"]].forEach(([k,v])=>sc.setAttribute(k,v));$("tgw").appendChild(sc)}
@@ -851,7 +851,7 @@ let h=B?`<h1>Твоя бутылка в море</h1><div class="card"><p style=
 <button class="n" id="rf" style="align-self:flex-start">Обновить</button></div>`;
 h+=`${storyHero(G)}<div class="card"><h2>Твой остров</h2>${island(st.s,st.s,ops)}<p class="note" style="margin:0">${G.length?"Чем ярче растение, тем больше друзей угадали этот ответ.":"Остров проявится, когда придут ответы друзей."}</p></div>
 <button class="n" id="nw" style="align-self:flex-start">Новая игра</button>`;
-app.innerHTML=h;$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};if(!B)wireLink("Угадай, как я поступлю, в игре «Ну-ну»");$("rf").onclick=go;
+app.innerHTML=h;$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};if(!B)wireLink("Угадай, как я поступлю, в игре «Угадай друга»");$("rf").onclick=go;
 wireWish(st.gid,w=>go());
 app.querySelectorAll("button[data-p]").forEach(b=>b.onclick=()=>{const f=G.find(x=>x.id===+b.dataset.p),m=+b.dataset.m;API("/game/"+st.gid+"/mark","POST",{player:f.id,mark:m}).then(()=>{f.mark=m;save();heroShare()},()=>oops(go))})}
 function guessResult(){
@@ -868,7 +868,7 @@ app.innerHTML=h;if(B){wireWish(st.join,w=>{st.wish=w;save();go()});wireReport(st
 /* только своя ситуация: без карточек и острова, одна история и догадки */
 function onlyShare(G){app.innerHTML=`<h1>${esc(st.name)}: угадайте мою ситуацию</h1>${st.to?`<div class="card"><p style="margin:0">Ушло: ${esc(st.toName)}. Бот уже прислал сообщение.</p></div>`:`<div class="card"><h2>Ссылка</h2>${linkBox("Кинь ссылку другу или в общий чат — каждый угадает у себя в телефоне.")}</div>`}
 ${storyHero(G)||""}${G.length?"":`<p class="note">Пока никто не угадывал.</p>`}<div class="row"><button class="n" id="rf">Обновить</button><button class="n" id="nw">Новая игра</button></div>`;
-if(!st.to)wireLink("Угадай, как я поступил, в игре «Ну-ну»");$("rf").onclick=go;$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};
+if(!st.to)wireLink("Угадай, как я поступил, в игре «Угадай друга»");$("rf").onclick=go;$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};
 app.querySelectorAll("button[data-p]").forEach(b=>b.onclick=()=>{const f=G.find(x=>x.id===+b.dataset.p),m=+b.dataset.m;API("/game/"+st.gid+"/mark","POST",{player:f.id,mark:m}).then(()=>{f.mark=m;save();heroShare()},()=>oops(go))})}
 /* мост вместо счёта: кооперация сближает, соревнование отдаляет. Доска = карточка, где вы поняли друг друга */
 function bridge(v,max){let g=`<svg viewBox="0 0 320 76" style="width:100%;max-width:520px;display:block;margin:0 auto" role="img" aria-label="Мост из ${v.filter(x=>x>0).length} досок">
@@ -903,7 +903,7 @@ function bridgeBtns(name){$("brd").onclick=()=>stepWeek(name);$("brp").onclick=(
 function result(){
 const f=st.friend,fn=esc(f.name),L=[cap1(MKf(f.gn)[0]),cap1(MKf(f.gn)[1]),"Точно в цель"];
 const v=[...Array(GN())].map((_,k)=>hit(sit(k),f.s[k],st.g[k])+hit(sit(k),st.s[k],f.g[k]));
-let h=`<h1>Ну-ну: ${esc(st.name)} и ${fn}</h1>${bridgeCard(v,4,f.name,"Ваш мост")}${storyBlock()}<div class="card"><h2>По ситуациям</h2>`;
+let h=`<h1>${esc(st.name)} и ${fn}</h1>${bridgeCard(v,4,f.name,"Ваш мост")}${storyBlock()}<div class="card"><h2>По ситуациям</h2>`;
 for(let k=0;k<GN();k++){const s=sit(k),a=hit(s,st.s[k],f.g[k]),b=hit(s,f.s[k],st.g[k]);
 h+=`<div class="res"><div class="s">${k+1}. ${s.q}</div>
 <div>Ты: ${esc(opt(s,st.s[k]))} <span class="tag ${a?"open":"fog"}">${fn}: ${L[lb(s,a)].toLowerCase()}</span></div>
@@ -2387,7 +2387,7 @@ card(`<span class="who">Готово</span><h2>Позови друга</h2><p st
 ${linkBox("Когда друг ответит, бот пришлёт тебе сообщение.")}
 <div class="zone">Уже ответили</div>${P.length?`<div class="row">${P.map((p,k)=>`<button class="t" data-k="${k}">${esc(p.name)}</button>`).join("")}</div>`:`<p class="note" style="margin:0">Пока никто.</p>`}
 <div class="row"><button class="n" id="rf">Обновить</button><button class="n" id="rs">Начать заново</button></div>`);
-wireLink("Сыграй со мной в «Ну-ну»");$("rf").onclick=go;$("rs").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};
+wireLink("Сыграй со мной в JoyDAO");$("rf").onclick=go;$("rs").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};
 app.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{st.friend=fp(P[+b.dataset.k],st.seed);save();go()});tail(M)},()=>oops(go))}
 /* друг пришёл по ссылке: его ответы уходят на сервер, в ответ приходят ответы хозяина */
 function sendPlay(){busy("Отправляю ответы…");API("/game/"+st.join+"/play","POST",{name:st.name,s:st.mode==="guess"?[]:st.s,g:st.g,guess:st.sg||null})
@@ -2406,13 +2406,13 @@ const HS={ok:()=>!!(TG&&TG.addToHomeScreen&&TG.isVersionAtLeast&&TG.isVersionAtL
  get:()=>{try{return JSON.parse(localStorage.getItem("nunu-hs"))||{}}catch(e){return{}}},
  put:d=>{try{localStorage.setItem("nunu-hs",JSON.stringify(d))}catch(e){}},
  add:()=>{const d=HS.get();d.asked=9;HS.put(d);try{TG.addToHomeScreen()}catch(e){}}};
-if(TG&&TG.onEvent)try{TG.onEvent("homeScreenAdded",()=>{const b=$("hsbar");if(b)b.remove();try{TG.showAlert("Готово: «Ну-ну» теперь на рабочем столе 📌")}catch(e){}})}catch(e){}
+if(TG&&TG.onEvent)try{TG.onEvent("homeScreenAdded",()=>{const b=$("hsbar");if(b)b.remove();try{TG.showAlert("Готово: JoyDAO теперь на рабочем столе 📌")}catch(e){}})}catch(e){}
 function hsMaybe(){const d=HS.get(),t=new Date().toISOString().slice(0,10);d.days=d.days||[];
 if(!d.days.includes(t))d.days=[...d.days.slice(-6),t];HS.put(d);
 if((d.asked||0)>=2||d.days.length<3||(d.next&&t<d.next)||$("hsbar"))return;
 HS.st(s=>{if(s!=="missed")return;const b=document.createElement("div");b.id="hsbar";b.className="card";b.setAttribute("role","dialog");b.setAttribute("aria-label","Ярлык на рабочем столе");
 b.style.cssText="position:fixed;left:8px;right:8px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:30;max-width:520px;margin:0 auto;box-shadow:0 6px 24px rgba(0,0,0,.18)";
-b.innerHTML=`<p style="margin:0"><b style="font-weight:600">📌 Ярлык на рабочем столе</b><br>«Ну-ну» будет открываться в один тап — без поиска бота в чатах.</p><div class="row"><button class="main-btn" id="hsadd">Добавить</button><button class="n" id="hsno">Не сейчас</button></div>`;
+b.innerHTML=`<p style="margin:0"><b style="font-weight:600">📌 Ярлык на рабочем столе</b><br>JoyDAO будет открываться в один тап — без поиска бота в чатах.</p><div class="row"><button class="main-btn" id="hsadd">Добавить</button><button class="n" id="hsno">Не сейчас</button></div>`;
 document.body.appendChild(b);$("hsadd").onclick=()=>{b.remove();HS.add()};
 $("hsno").onclick=()=>{b.remove();const x=HS.get();x.asked=(x.asked||0)+1;x.next=new Date(Date.now()+14*864e5).toISOString().slice(0,10);HS.put(x)}})}
 async function boot(){if(!API)return home();setTimeout(hsMaybe,6000);busy("Загружаю твой остров…");

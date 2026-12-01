@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Обмен излишками — библиотека товаров и услуг · Ну-ну</title>
+<title>Обмен излишками — библиотека товаров и услуг · JoyDAO</title>
 <meta name="description" content="Библиотека товаров и услуг для обмена между друзьями: отдам, ищу, умею. Продукты, вещи и услуги без денег.">
 <meta name="keywords" content="библиотека товаров и услуг, обмен излишками, отдам даром, обмен вещами, обмен услугами, банк времени">
 <meta property="og:title" content="Обмен излишками — библиотека товаров и услуг"><meta property="og:description" content="Отдам, ищу, умею: продукты, вещи и услуги между друзьями."><meta property="og:image" content="{{SITE}}/img/obmen-og.png">
@@ -173,9 +173,9 @@ const howText=o=>o.how==="gift"?"Дарю":o.how==="swap"?"Меняю"+(o.how_no
 const relText=o=>o.rel==="me"?"Твоё предложение":o.rel==="bridge"?"Мост: ты и "+o.name:o.rel==="fof"?o.name+" · друг друга":o.name+" · новый человек";
 
 function outside(){$("me").textContent="";$("app").innerHTML=`<img class="ill" src="/img/obmen-hero.svg" alt="Четверо друзей вместе держат корзину с урожаем" width="1200" height="560"><div class="hero"><div><h1>${esc(CFG.h1)}</h1>
-<p>То, что у тебя в избытке — урожай, вещи, умения, — кому-то рядом как раз нужно. Войди через Telegram — увидишь, что предлагают друзья по мостам, их друзья и все участники «Ну-ну».</p></div></div>
+<p>То, что у тебя в избытке — урожай, вещи, умения, — кому-то рядом как раз нужно. Войди через Telegram — увидишь, что предлагают друзья по мостам, их друзья и все участники JoyDAO.</p></div></div>
 <div class="panel" style="align-items:flex-start;padding:20px"><div id="tgw"></div>
-<p class="sub" style="font-size:.875rem;margin:0">Или <a href="${esc(PLAY)}">открой обмен в приложении «Ну-ну»</a> в Telegram.</p></div>`;
+<p class="sub" style="font-size:.875rem;margin:0">Или <a href="${esc(PLAY)}">открой обмен в приложении JoyDAO</a> в Telegram.</p></div>`;
 const sc=document.createElement("script");sc.async=true;sc.src="https://telegram.org/js/telegram-widget.js?22";
 sc.setAttribute("data-telegram-login","{{BOT}}");sc.setAttribute("data-size","large");sc.setAttribute("data-radius","12");
 sc.setAttribute("data-request-access","write");sc.setAttribute("data-onauth","onTgAuth(user)");$("tgw").appendChild(sc)}
@@ -282,7 +282,7 @@ ${Object.entries(HOWF).map(([k,[l,h]])=>`<label class="opt"><input type="radio" 
 <label class="f" id="hnw" hidden><span id="hnl"></span><input id="hn" maxlength="80"></label></fieldset>
 <div style="display:flex;flex-direction:column;gap:6px"><span class="sub" style="font-size:0.875rem;font-weight:500;color:var(--ink)">Кому видно</span>${seg("circle",CIRC)}<span class="sub" id="ch"></span></div>
 <button class="btn" id="pub">Опубликовать</button><p class="err" id="er"></p>`);
-const hint={bridge:"Увидят только друзья, с кем у тебя мост.",fof:"Увидят друзья и их друзья.",all:"Увидят все участники «Ну-ну»."};
+const hint={bridge:"Увидят только друзья, с кем у тебя мост.",fof:"Увидят друзья и их друзья.",all:"Увидят все участники JoyDAO."};
 const sync=()=>{document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",v[b.dataset.f]===b.dataset.v));$("ch").textContent=hint[v.circle];
  $("hnw").hidden=v.how==="gift";if($("ct").dataset.t!==v.type){$("ct").dataset.t=v.type;$("ct").innerHTML=Object.entries(CAT).filter(([,c])=>c[0]===v.type).map(([k,c])=>`<option value="${k}">${c[2]} ${c[1]}</option>`).join("")+`<option value="">Другое</option>`}$("hnl").textContent=v.how==="swap"?"На что меняешь":"Сколько часов";$("hn").placeholder=v.how==="swap"?"Банка мёда, овощи…":"Около 2 ч"};
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{v[b.dataset.f]=b.dataset.v;sync()});
