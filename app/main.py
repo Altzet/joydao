@@ -111,7 +111,7 @@ async def main() -> None:
     logging.basicConfig(level=logging.INFO)
     if not config.LEGACY:
         from . import pause
-        log.info("Бот «Ну-ну» (старый JoyDao: LEGACY=1)")
+        log.info("Бот JoyDAO (старый JoyDao: LEGACY=1)")
         await pause.main()
         return
     bot = Bot(token=config.BOT_TOKEN)

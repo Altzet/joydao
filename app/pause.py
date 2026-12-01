@@ -1,4 +1,4 @@
-"""Бот «Ну-ну» — обычный режим JoyDAO: в личке зовёт в игру, сам ставит себе имя, «О боте»,
+"""Бот JoyDAO — обычный режим JoyDAO: в личке зовёт в игру, сам ставит себе имя, «О боте»,
 описание и кнопку меню «Играть»; игра — /nunu, её сервер — app/nunu.py.
 Старый JoyDao (знакомства, нумерология, рассылки, агент канала, турниры) — LEGACY=1 в .env.
 ponytail: файл называется pause.py по истории — переименовать, когда LEGACY уйдёт совсем."""
@@ -16,15 +16,15 @@ from aiogram.filters import Command
 from aiogram.types import (CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonWebApp, Message,
                            WebAppInfo)
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
 
 from . import admin_more, config, db, landing, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, pages, rules
 from .nunu import remind_loop  # имя nunu ниже занято маршрутом /nunu
 
 TEXT = (
-    "🌱 <b>Ну-ну</b> — приложение, где каждое намерение вырастает.\n\n"
-    "Запиши большую цель, выбери дело на неделю и реши заранее, что сделаешь, если помешает. "
-    "Сделал — отметь: в твоём саду растёт дерево цели. Можно вдвоём с другом — и мост между вами крепнет.\n\n"
+    "🏝 <b>JoyDAO</b> — у каждого свой остров.\n\n"
+    "Между островами растут мосты доверия: угадывайте друг друга в «Угадай друга» и делайте общие дела. "
+    "В Саду намерений прорастают твои цели, а в Обмене делишься урожаем, вещами и умениями.\n\n"
     "Жми «Открыть» 👇"
 )
 GAME_URL = f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}"  # Direct Link: игра откроется с аккаунтом
@@ -33,18 +33,18 @@ CHANNEL_URL = f"https://t.me/{config.CHANNEL_ID.lstrip('@')}" if config.CHANNEL_
 # Украинский и английский — по языку Telegram человека; русский по умолчанию (как на сайте, static/i18n.js).
 TEXTS = {
     "ru": TEXT,
-    "uk": ("🌱 <b>Ну-ну</b> — застосунок, де кожен намір виростає.\n\n"
-           "Запиши велику мету, вибери справу на тиждень і виріши заздалегідь, що зробиш, якщо завадить. "
-           "Зробив — познач: у твоєму саду росте дерево мети. Можна удвох із другом — і міст між вами міцнішає.\n\n"
+    "uk": ("🏝 <b>JoyDAO</b> — у кожного свій острів.\n\n"
+           "Між островами ростуть мости довіри: вгадуйте одне одного у «Вгадай друга» і робіть спільні справи. "
+           "У Саду намірів проростають твої цілі, а в Обміні ділишся врожаєм, речами й умінням.\n\n"
            "Тисни «Відкрити» 👇"),
-    "en": ("🌱 <b>Nu-nu</b> is an app where every intention grows.\n\n"
-           "Write down a big goal, pick a deed for the week and decide in advance what you'll do if something gets in the way. "
-           "Done it — mark it: the tree of your goal grows in your garden. You can do it together with a friend — and the bridge between you gets stronger.\n\n"
+    "en": ("🏝 <b>JoyDAO</b>: everyone has their own island.\n\n"
+           "Bridges of trust grow between islands: guess each other in “Guess a friend” and do things together. "
+           "Your goals sprout in the Garden of intentions, and in the Exchange you share harvest, things and skills.\n\n"
            "Tap “Open” 👇"),
 }
-BTN = {"ru": ("🌱 Открыть «Ну-ну»", "📢 Канал", "💬 Общий чат", "Открыть"),
-       "uk": ("🌱 Відкрити «Ну-ну»", "📢 Канал", "💬 Спільний чат", "Відкрити"),
-       "en": ("🌱 Open Nu-nu", "📢 Channel", "💬 Group chat", "Open")}
+BTN = {"ru": ("🌱 Открыть JoyDAO", "📢 Канал", "💬 Общий чат", "Открыть"),
+       "uk": ("🌱 Відкрити JoyDAO", "📢 Канал", "💬 Спільний чат", "Відкрити"),
+       "en": ("🌱 Open JoyDAO", "📢 Channel", "💬 Group chat", "Open")}
 
 
 def lang_of(code: str | None) -> str:
@@ -234,16 +234,17 @@ if(tg){{tg.ready();tg.expand();try{{tg.setHeaderColor("#FFF7FA");tg.setBackgroun
 
 # Маршрут /nunu обязан стоять до catch-all ниже, иначе игру перехватит заглушка.
 @app.get("/nunu")
+@app.get("/ugadai")  # дверь «Угадай друга» для посевов: гость сразу в партию
 async def nunu():
-    """Игра «Ну-ну» работает и на паузе. Файл перечитывается, если изменился: обновлять без перезапуска.
+    """Игра «Угадай друга» работает и на паузе. Файл перечитывается, если изменился: обновлять без перезапуска.
     Правки из админки подставляются в страницу."""
     return nunu_admin.page()
 
 
 @app.get("/rules")
 async def rules_page():
-    """Свод правил теперь часть манифеста; старый адрес ведёт туда."""
-    return RedirectResponse("/manifest#rules", 301)
+    """Свод правил JoyDAO — своя страница (до 30.11 был частью манифеста)."""
+    return pages.render("rules")
 
 
 STATIC = Path(__file__).resolve().parent.parent / "static"
@@ -319,7 +320,7 @@ async def page_manifest():
 
 @app.get("/sitemap.xml")
 async def sitemap():
-    u = "".join(f"<url><loc>{landing.SITE}{p}</loc><priority>{w}</priority></url>" for p, w in (("/", "1.0"), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/manifest", "0.6"), ("/ot-avtora", "0.5")))
+    u = "".join(f"<url><loc>{landing.SITE}{p}</loc><priority>{w}</priority></url>" for p, w in (("/", "1.0"), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/manifest", "0.6"), ("/ugadai", "0.8"), ("/ugadai", "0.8"), ("/rules", "0.5"), ("/ot-avtora", "0.5")))
     return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                     + u + "</urlset>", media_type="application/xml")
 
@@ -330,16 +331,16 @@ async def page(path: str = ""):
     if path.strip("/") in ("", "index.html"):
         return nunu_admin.landing_page()
     return HTMLResponse(f'<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">'
-                        f'<meta name="robots" content="noindex"><title>Страница не найдена · Ну-ну</title>{landing.ICON}<style>{landing.CSS}</style></head>'
+                        f'<meta name="robots" content="noindex"><title>Страница не найдена · JoyDAO</title>{landing.ICON}<style>{landing.CSS}</style></head>'
                         f'<body><main class="w" style="padding:80px 20px"><h1>Такой страницы нет</h1><p><a href="/">На главную →</a></p></main></body></html>', 404)
 
 
 log = logging.getLogger("joydao")
 # Профиль бота. Картинки (аватарка, обложка описания) API не ставит — только @BotFather.
-NAME = "Ну-ну · JoyDao"
+NAME = "JoyDAO"
 ABOUT = "Обмен излишками без денег и игра для друзей 🌱 Пусть ваш сад цветёт."
 DESCRIPTION = (
-    "🌱 JoyDAO · Ну-ну — пусть ваш сад цветёт.\n\n"
+    "🌱 JoyDAO — пусть ваш сад цветёт.\n\n"
     "• Обмен излишками без денег: урожай, вещи, умения — дарю, меняю или часами\n"
     "• Мосты: отвечайте на вопросы друг друга — чем лучше понимаете, тем крепче мост\n"
     "• Сад добрых дел: дело с планом «если помешает — то сделаю», бот напомнит\n"
@@ -349,16 +350,16 @@ DESCRIPTION = (
 )
 # Профиль на других языках: Telegram показывает его людям с этим языком приложения.
 PROFILE = {
-    "uk": ("Ну-ну · JoyDao", "Обмін надлишками без грошей і гра для друзів 🌱 Нехай ваш сад квітне.",
-           "🌱 JoyDAO · Ну-ну — нехай ваш сад квітне.\n\n"
+    "uk": ("JoyDAO", "Обмін надлишками без грошей і гра для друзів 🌱 Нехай ваш сад квітне.",
+           "🌱 JoyDAO — нехай ваш сад квітне.\n\n"
            "• Обмін надлишками без грошей: урожай, речі, вміння — дарую, міняю або годинами\n"
            "• Мости: відповідайте на питання одне одного — що краще розумієте, то міцніший міст\n"
            "• Сад добрих справ: справа з планом «якщо завадить — то зроблю», бот нагадає\n"
            "• Велика мета: маленькі кроки ростять її дерево\n"
            "• Моя ділянка: намалюй її і пройдися в 3D\n\n"
            "Зроблено автором для себе — тепер і для тебе. Тисни «Відкрити» 👇"),
-    "en": ("Nu-nu · JoyDao", "Exchange your surplus without money, and a game for friends 🌱 Let your garden bloom.",
-           "🌱 JoyDAO · Nu-nu — let your garden bloom.\n\n"
+    "en": ("JoyDAO", "Exchange your surplus without money, and a game for friends 🌱 Let your garden bloom.",
+           "🌱 JoyDAO — let your garden bloom.\n\n"
            "• Surplus exchange without money: harvest, things, skills — give, swap or trade in hours\n"
            "• Bridges: answer each other's questions — the better you understand each other, the stronger the bridge\n"
            "• Garden of good deeds: a deed with an “if something gets in the way — then I'll do this” plan, the bot will remind you\n"

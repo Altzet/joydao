@@ -1,4 +1,4 @@
-"""«Ну-ну» на сервере: вход через Telegram (initData), игра по одной ссылке, история игрока.
+"""JoyDAO на сервере: вход через Telegram (initData), игра по одной ссылке, история игрока.
 
 Игрок ничего не вводит: Telegram сам говорит, кто он. Ссылка t.me/<бот>/<app>?startapp=<id игры>
 открывает ту же партию у друга, его ответы ложатся на сервер, хозяину приходит сообщение.
@@ -147,7 +147,7 @@ def _user(init_data: str | None):
         raise HTTPException(401, "Войди через Telegram ещё раз" if site else "Откройте игру в Telegram")
     with closing(_db()) as c:
         if _level(c, u.id) >= 3:
-            raise HTTPException(403, "Доступ к «Ну-ну» закрыт по жалобам участников. Если это ошибка — напиши автору игры.")
+            raise HTTPException(403, "Доступ к JoyDAO закрыт по жалобам участников. Если это ошибка — напиши автору игры.")
     return u
 
 
@@ -356,7 +356,7 @@ async def new_game(body: GameIn, x_init_data: str | None = Header(default=None))
         _seen(c, u)
         ga = _gn(c, u.id)
     if body.to:
-        _bg(_notify(body.to, f"{name} {gw(ga, 'прислал', 'прислала', 'шлёт')} тебе партию в «Ну-ну». Твой ход 🏝", link(gid), pic="party"))
+        _bg(_notify(body.to, f"{name} {gw(ga, 'прислал', 'прислала', 'шлёт')} тебе партию в JoyDAO. Твой ход 🏝", link(gid), pic="party"))
     return {"id": gid, "link": link(gid)}
 
 
@@ -428,9 +428,9 @@ async def play(gid: str, body: PlayIn, x_init_data: str | None = Header(default=
             else V(f"{name} угадывал твою ситуацию и {'угадал' if auto else 'не угадал'} 🌉",
                    f"{name} угадывала твою ситуацию и {'угадала' if auto else 'не угадала'} 🌉",
                    f"{name}: догадка о твоей ситуации — {'угадано' if auto else 'не угадано'} 🌉") if auto is not None
-            else f"{name} {V('ответил', 'ответила', 'отвечает')} в «Ну-ну» и {V('угадывал', 'угадывала', 'угадывает')} твою ситуацию. "
+            else f"{name} {V('ответил', 'ответила', 'отвечает')} в JoyDAO и {V('угадывал', 'угадывала', 'угадывает')} твою ситуацию. "
                  f"Отметь, {V('угадал ли', 'угадала ли', 'угадано ли')} ✍️" if guess
-            else f"{name} {V('ответил', 'ответила', 'отвечает')} в «Ну-ну». Посмотри ваш мост 🌉")
+            else f"{name} {V('ответил', 'ответила', 'отвечает')} в JoyDAO. Посмотри ваш мост 🌉")
     _bg(_notify(r["owner"], text, link(f"{gid}_{u.id}"), pic="bottle" if r["bottle"] else "party"))  # сразу мост с ответившим
     return view
 
@@ -640,7 +640,7 @@ async def accept(iid: str, x_init_data: str | None = Header(default=None)):
         n = c.execute("SELECT name FROM users WHERE tg_id=?", (r["owner"],)).fetchone()
         gr, ga = _gn(c, r["owner"]), _gn(c, u.id)
     if new:
-        _bg(_notify(r["owner"], f"{u.first_name} {gw(ga, 'пришёл на твою карту', 'пришла на твою карту', 'теперь на твоей карте')} в «Ну-ну». Между вами канатный мост — "
+        _bg(_notify(r["owner"], f"{u.first_name} {gw(ga, 'пришёл на твою карту', 'пришла на твою карту', 'теперь на твоей карте')} в JoyDAO. Между вами канатный мост — "
                                 "начните партию 🏝", f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", pic="friend"))
     return {"friend": {"id": r["owner"], "name": n["name"] if n else "Друг", "gn": gr}}
 
@@ -668,7 +668,7 @@ async def meet(fid: int, body: MeetIn, x_init_data: str | None = Header(default=
     if new:
         for me, other in ((a, b), (b, a)):
             n = names.get(other, "Друг")
-            _bg(_notify(me, f"{u.first_name} зовёт вас друг к другу в «Ну-ну»: ты и {n}. Открой приглашение — "
+            _bg(_notify(me, f"{u.first_name} зовёт вас друг к другу в JoyDAO: ты и {n}. Открой приглашение — "
                             f"когда {n} тоже откроет, между вашими островами появится канатный мост 🏝", link(mid), pic="meet"))
     return {"ok": True}
 
@@ -1089,9 +1089,9 @@ async def share(body: ShareIn, x_init_data: str | None = Header(default=None)):
         m = await bot.save_prepared_inline_message(
             user_id=u.id, allow_user_chats=True, allow_group_chats=True, allow_channel_chats=True,
             result=InlineQueryResultArticle(
-                id=secrets.token_hex(8), title="«Ну-ну»", description=body.text[:120],
+                id=secrets.token_hex(8), title="JoyDAO", description=body.text[:120],
                 input_message_content=InputTextMessageContent(message_text=f"{body.text[:900]}\n{body.url}"),
-                reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="Открыть «Ну-ну»", url=body.url)]])))
+                reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="Открыть JoyDAO", url=body.url)]])))
     except Exception as e:  # старый Telegram у бота/библиотеки — клиент откроет t.me/share как раньше
         log.info("shareMessage: %s", e)
         raise HTTPException(503, "Не получилось подготовить")
@@ -1148,7 +1148,7 @@ async def _notify(tg_id: int, text: str, url: str, html: bool = False, pic: "str
     bot, t_ = Bot(token=config.BOT_TOKEN), user_tr(tg_id)
     text = t_(text)
     kb = InlineKeyboardMarkup(inline_keyboard=([[InlineKeyboardButton(text=t_(t), callback_data=d) for t, d in btns]] if btns else [])
-                              + [[InlineKeyboardButton(text=t_("Открыть «Ну-ну»"), url=url)]])
+                              + [[InlineKeyboardButton(text=t_("Открыть JoyDAO"), url=url)]])
     f = pic if isinstance(pic, Path) else PICS / f"{pic}.png" if pic else None
     try:
         if f and f.exists() and len(text) <= 1024:  # подпись к фото — до 1024 знаков
