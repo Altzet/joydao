@@ -432,7 +432,7 @@ if(API&&(M==="hero"||M==="duo"&&!st.friend))return shareTG(M);
 if(M==="solo")soloResult();else if(M==="hero")heroShare();else if(M==="guess")guessResult();else result();tail(M)}
 function tail(M){app.insertAdjacentHTML("beforeend",`<div class="row">${API?`<button class="main-btn" id="mp">На карту</button>`:""}<button class="${API?"n":"main-btn"}" id="sw">Удиви себя</button>${M!=="guess"?`<button class="n" id="gd">Сад добрых дел: ${seeds.filter(inGarden).length}</button>`:""}</div>`);$("sw").onclick=()=>stepWeek(curFid&&st.friend?st.friend.name:"");if(M!=="guess")$("gd").onclick=garden;if(API)$("mp").onclick=world;else guestSave()}
 /* гость посадил семя — под садом предлагаем сохранить */
-{const g0=garden;garden=function(){g0();if(!API&&seeds.length&&!$("tgs"))guestSave()}}
+{const g0=garden;garden=function(){g0();if(!API&&seeds.some(inGarden)&&!$("tgs"))guestSave()}}
 function guestSave(){app.insertAdjacentHTML("beforeend",`<div class="card"><h2>Сохранить твой остров?</h2><p style="margin:0">Войди через Telegram: всё останется с тобой на любом устройстве, бот напомнит о деле, а друга можно будет позвать на мост.</p><div id="tgs"></div></div>`);tgWidget("tgs")}
 /* семя -> дневник -> цветок: ответ в игре это намерение; цветок распускается, когда так же поступил в жизни */
 let seeds=ls.get("nunu-seeds")||[];const saveSeeds=()=>ls.set("nunu-seeds",seeds);
@@ -784,7 +784,7 @@ function tgWidget(id){const sc=document.createElement("script");sc.async=true;sc
 [["data-telegram-login","JOYDAO_bot"],["data-size","large"],["data-radius","12"],["data-request-access","write"],["data-onauth","onTgAuth(user)"]].forEach(([k,v])=>sc.setAttribute(k,v));$(id).appendChild(sc)}
 function home(){if(API)return world();setNav(null);
 if(/^\/ugadai/.test(location.pathname)&&!ls.get("nunu-tried")){ls.set("nunu-tried",1);return fresh("solo")}
-if(/^\/sad/.test(location.pathname))return seeds.length?garden():stepWeek("");  /* дверь «Сад намерений»: гость сразу сажает первое семя */
+if(/^\/sad/.test(location.pathname))return seeds.some(inGarden)?garden():stepWeek("");  /* дверь «Сад намерений»: гость сразу сажает первое семя */
 app.innerHTML=`<h1>Угадай друга</h1><div class="card"><p style="margin:0">Игра о том, знаешь ли ты друга. И знает ли он тебя.</p>
 <p style="margin:0">Начни с себя: три ситуации, ответ в один тап. Прямо здесь, без анкет и паролей.</p>
 <button class="main-btn" id="try">Попробовать сразу</button></div>
