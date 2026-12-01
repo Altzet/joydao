@@ -26,6 +26,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from fastapi import APIRouter, Header, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from . import config
@@ -1082,6 +1083,15 @@ def seedpic_put(pid: str, body: PicIn, x_init_data: str | None = Header(default=
     d.mkdir(parents=True, exist_ok=True)
     (d / f"{pid}.jpg").write_bytes(raw)
     return {"ok": True}
+
+
+@router.get("/seedpic/{pid}")
+def seedpic_get(pid: str, x_init_data: str | None = Header(default=None)):
+    """Своё фото к делу — хозяину, чтобы показать его на карточке в саду."""
+    f = seed_pic(_user(x_init_data).id, pid)
+    if not f:
+        raise HTTPException(404)
+    return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "no-store"})  # фото личное: кэш браузера общий для аккаунтов
 
 
 @router.delete("/seedpic/{pid}")
