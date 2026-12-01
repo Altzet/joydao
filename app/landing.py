@@ -195,23 +195,7 @@ def _p(s: str) -> str:
 
 LEAF = '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 34V18" stroke="#1D7A5C" stroke-width="2.5" stroke-linecap="round"/><path d="M20 22c0-7 5-11 12-11 0 7-5 11-12 11zM20 26c0-5-4-8-10-8 0 5 4 8 10 8z" fill="#1D7A5C"/></svg>'
 
-GROW = """<div class="grow" aria-hidden="true"><svg viewBox="0 0 360 380" width="100%">
-<defs><filter id="hwc" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" seed="5"/><feDisplacementMap in="SourceGraphic" scale="7"/><feGaussianBlur stdDeviation=".6"/></filter>
-<radialGradient id="hgl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F6C86A" stop-opacity=".55"/><stop offset="1" stop-color="#F6C86A" stop-opacity="0"/></radialGradient>
-<radialGradient id="hcr" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#7CC28A"/><stop offset=".55" stop-color="#2E8F6E"/><stop offset="1" stop-color="#16614A"/></radialGradient></defs>
-<circle cx="200" cy="120" r="130" fill="url(#hgl)"/>
-<ellipse cx="180" cy="330" rx="150" ry="22" fill="#F3E8CF" filter="url(#hwc)"/>
-<ellipse class="g0" cx="180" cy="322" rx="10" ry="6" fill="#8A5A2B"/>
-<path class="g1" d="M180 322 C180 270 176 220 180 150" stroke="#5A3F28" stroke-width="7" fill="none" stroke-linecap="round"/>
-<path class="g2" d="M180 250 C150 238 130 220 118 196" stroke="#5A3F28" stroke-width="4" fill="none" stroke-linecap="round"/>
-<path class="g2" d="M179 210 C206 196 226 178 238 150" stroke="#5A3F28" stroke-width="4" fill="none" stroke-linecap="round"/>
-<g class="g3"><g filter="url(#hwc)"><circle cx="180" cy="128" r="46" fill="url(#hcr)"/><circle cx="124" cy="182" r="31" fill="url(#hcr)"/><circle cx="238" cy="138" r="34" fill="url(#hcr)"/>
-<circle cx="150" cy="110" r="28" fill="url(#hcr)"/><circle cx="212" cy="98" r="26" fill="url(#hcr)"/><circle cx="104" cy="168" r="18" fill="url(#hcr)"/><circle cx="262" cy="160" r="18" fill="url(#hcr)"/></g>
-<g opacity=".55" filter="url(#hwc)"><circle cx="160" cy="100" r="14" fill="#B6E3A0"/><circle cx="214" cy="90" r="10" fill="#B6E3A0"/><circle cx="118" cy="172" r="9" fill="#B6E3A0"/><circle cx="230" cy="126" r="11" fill="#B6E3A0"/></g></g>
-<g class="g4"><circle cx="160" cy="140" r="7" fill="#E0709A"/><circle cx="214" cy="128" r="7" fill="#F2B544"/><circle cx="128" cy="190" r="6" fill="#F2B544"/><circle cx="244" cy="148" r="6" fill="#E0709A"/><circle cx="190" cy="104" r="5" fill="#E0709A"/>
-<circle cx="96" cy="120" r="2.2" fill="#F6D27A"/><circle cx="276" cy="110" r="2" fill="#F6D27A"/><circle cx="300" cy="190" r="1.8" fill="#F6D27A"/><circle cx="70" cy="210" r="2" fill="#F6D27A"/></g>
-<g class="lbl" font-family="Golos Text,system-ui,sans-serif" font-size="13" fill="#5E655C">
-<text class="l0" x="200" y="330">доверие</text><text class="l1" x="190" y="262">общее дело</text><text class="l2" x="80" y="232">обмен</text><text class="l3" x="262" y="96">урожай</text></g></svg></div>"""
+HERO_IMG = "/img/glavnaya.webp"  # сад на парящем острове (картинка пользователя); своя из админки — поверх
 
 PHONE = """<div class="phone" aria-hidden="true"><div class="scr"><div class="ph-top"><b>JoyDAO</b><span>4 / 10</span></div>
 <div class="ph-bar"><i style="width:40%"></i></div><div class="ph-c">Друзья</div>
@@ -220,7 +204,7 @@ PHONE = """<div class="phone" aria-hidden="true"><div class="scr"><div class="ph
 <div class="ph-b">Дальше</div></div></div>"""
 
 CSS = """*{box-sizing:border-box}html{scroll-behavior:smooth}
-:root{--bg:#FBF7EE;--card:#FFFDF8;--ink:#1F2A24;--muted:#5E655C;--line:#E8DEC8;--acc:#1D7A5C;--acc-h:#17654C;--acc-fg:#fff;--acc-soft:#E3F1EA}
+:root{--bg:#FBF3E6;--card:#FFFAF1;--ink:#2B231B;--muted:#6B5F51;--line:#EEDDC2;--acc:#1F7A5C;--acc-h:#18634B;--acc-fg:#fff;--acc-soft:#E6F2EA;--amber:#E8A33D;--amber-ink:#94560F;--amber-soft:#FCEBD0}
 body{margin:0;font:17px/1.6 "Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
 a{color:inherit}.w{margin:0 auto;padding:0 clamp(24px,4vw,64px)}
 h1,h2{font-family:Unbounded,"Golos Text",system-ui,sans-serif;font-weight:500}
@@ -230,7 +214,7 @@ h1,h2{font-family:Unbounded,"Golos Text",system-ui,sans-serif;font-weight:500}
 .kick{display:inline-block;font-size:13px;font-weight:600;color:var(--acc);background:var(--acc-soft);border-radius:99px;padding:5px 12px;margin-bottom:22px}
 h1{font-size:clamp(36px,5.4vw,60px);line-height:1.08;letter-spacing:-.02em;margin:0}
 .lead{font-size:19px;color:var(--muted);max-width:540px;margin:24px 0 34px}.acts{display:flex;gap:12px;flex-wrap:wrap}
-.hero img{width:100%;border-radius:22px;display:block}
+.hero img{width:100%;height:auto;border-radius:22px;display:block}
 .phone{width:290px;margin:0 auto;border:10px solid var(--ink);border-radius:44px;background:var(--bg);padding:22px 16px 26px}
 .scr{display:flex;flex-direction:column;gap:10px}.ph-top{display:flex;justify-content:space-between;font-size:14px}.ph-top span{color:var(--muted)}
 .ph-bar{height:5px;background:var(--line);border-radius:3px}.ph-bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
@@ -250,19 +234,24 @@ h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.015em;line-height:1.15;marg
 .door h3{margin:18px 22px 6px;font-size:21px}.door h3:after{content:" →";color:var(--acc)}.door p{margin:0 22px 22px;color:var(--muted)}
 .faq{max-width:760px}details{border-bottom:1px solid var(--line);padding:20px 0}summary{cursor:pointer;font-weight:600;font-size:19px;list-style:none;display:flex;justify-content:space-between;gap:16px}
 summary::-webkit-details-marker{display:none}summary:after{content:"+";font-weight:400;color:var(--muted);font-size:24px;line-height:1}details[open] summary:after{content:"–"}details p{color:var(--muted);margin:12px 0 0}
-.grow{max-width:420px;margin:0 auto}@media(max-width:860px){.grow{max-width:300px}}.grow .g1{stroke-dasharray:200;stroke-dashoffset:200;animation:gd 1.2s .3s ease-out forwards}
-.grow .g2{stroke-dasharray:120;stroke-dashoffset:120;animation:gd .8s 1.3s ease-out forwards}.grow .g3,.grow .g4{transform-box:fill-box;transform-origin:center bottom;transform:scale(0);animation:gs .7s 1.9s cubic-bezier(.3,1.4,.5,1) forwards}
-.grow .g4{animation-delay:2.6s}.grow .lbl text{opacity:0;animation:gf .5s forwards}.grow .l0{animation-delay:.2s}.grow .l1{animation-delay:1s}.grow .l2{animation-delay:1.7s}.grow .l3{animation-delay:2.4s}
-@keyframes gd{to{stroke-dashoffset:0}}@keyframes gs{to{transform:scale(1)}}@keyframes gf{to{opacity:1}}
 .author{display:grid;grid-template-columns:96px 1fr;gap:36px;max-width:860px}.author .ava{width:96px;height:96px;border-radius:50%;object-fit:cover;background:var(--acc-soft);display:flex;align-items:center;justify-content:center}
 .author h2{margin-bottom:24px}.author p{font-size:20px;line-height:1.65;margin:0 0 18px;color:var(--ink)}.author .sign{font-size:16px;color:var(--muted);margin-top:26px}
 .sci{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:40px;border-top:1px solid var(--line);padding-top:36px}.sci h3{font-size:19px;font-weight:600;margin:0 0 8px}.sci p{margin:0;color:var(--muted)}
-@media(prefers-reduced-motion:reduce){.grow *{animation:none!important;stroke-dashoffset:0!important;transform:none!important;opacity:1!important}}
 @media(max-width:860px){.author{grid-template-columns:1fr;gap:20px}.author p{font-size:18px}}
 footer{border-top:1px solid var(--line);padding:36px 0;font-size:15px;color:var(--muted)}footer .w{display:flex;gap:24px;flex-wrap:wrap;align-items:center}footer a{text-decoration:none}footer a:hover{color:var(--ink)}footer .sp{margin-left:auto}
 .js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}.js .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
-@media(max-width:860px){.hero{padding:48px 0 64px}.hero .w{grid-template-columns:1fr;gap:48px}section{padding:72px 0}h2{margin-bottom:32px}.lead{font-size:18px}}"""
+@media(max-width:860px){.hero{padding:48px 0 64px}.hero .w{grid-template-columns:1fr;gap:48px}section{padding:72px 0}h2{margin-bottom:32px}.lead{font-size:18px}}
+body{background:radial-gradient(1100px 620px at 88% -8%,#FBDDB0 0,rgba(251,221,176,0) 62%),radial-gradient(900px 500px at -10% 30%,#F6E7CF 0,rgba(246,231,207,0) 60%),var(--bg) no-repeat}
+.kick{color:var(--amber-ink);background:var(--amber-soft)}.steps .n{color:var(--amber-ink)}
+.hero img{box-shadow:0 30px 70px -28px rgba(150,85,15,.55),0 0 0 6px rgba(255,250,241,.7)}
+.btn{box-shadow:0 10px 24px -12px rgba(31,122,92,.7)}.btn.g{background:rgba(255,250,241,.75);box-shadow:inset 0 0 0 1px var(--line)}
+.alt{background:linear-gradient(180deg,#FFF7EA,#FAEBD3);border-color:#F0DCBC}
+.door,.card{box-shadow:0 14px 34px -22px rgba(120,70,10,.45)}.door{border-color:#F0DFC4}
+.js .door.rv.in:hover,.door:hover{transform:translateY(-3px);box-shadow:0 22px 44px -18px rgba(232,163,61,.6)}.door h3:after{color:var(--amber)}
+summary:after{color:var(--amber)}
+.cta{background:linear-gradient(rgba(43,30,18,.55),rgba(43,30,18,.7)),url(/img/glavnaya.webp) center 40%/cover;color:#FFF7EA}.cta p{color:rgba(255,247,234,.88)}.cta .btn{background:var(--amber);color:#2B1A08}.cta .btn:hover{background:#F0B455}
+footer{background:var(--card)}"""
 
 
 ICON = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500&display=swap"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg">'  # постоянный адрес — иначе Google не покажет значок в выдаче
@@ -279,7 +268,7 @@ def render(lp: dict) -> str:
             continue
         b = lp[k]
         if k == "hero":
-            pic = '<img src="%s" alt="%s">' % (E(b["img"]), E(b["title"].replace("\n", " "))) if b.get("img") else GROW
+            pic = '<img src="%s" alt="" width="1100" height="825" fetchpriority="high">' % E(b.get("img") or HERO_IMG)  # картинка-настроение, смысл — в заголовке
             kick = '<span class="kick">%s</span>' % E(b["kicker"]) if b.get("kicker") else ""
             two = '<a class="btn g" href="#how">%s</a>' % E(b["cta2"]) if b.get("cta2") and "how" not in off else ""
             parts.append(f'<section class="hero"><div class="w"><div class="rv">{kick}<h1>{_p(b["title"])}</h1>'
