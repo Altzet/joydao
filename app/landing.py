@@ -67,7 +67,7 @@ def absu(u: str) -> str:
     return SITE + u if u.startswith("/") else u
 
 
-BLOCKS = {"hero": "Первый экран", "how": "Ценности", "author": "От автора", "features": "Инструменты",
+BLOCKS = {"hero": "Первый экран", "doors": "Двери", "how": "Ценности", "author": "От автора", "features": "Инструменты",
           "science": "Куда мы идём", "cta": "Призыв", "faq": "Вопросы"}
 
 
@@ -76,14 +76,19 @@ def default() -> dict:
     return {
         "brand": "JoyDAO",
         "seo": {"title": "JoyDAO — сообщество, где ценность создают люди",
-                "desc": "JoyDAO — сообщество людей, которые строят мосты доверия и делятся излишками без денег. Наши инструменты: игра «Угадай друга», Обмен, Участок, «Х → У». Наша цель — экономика на ресурсах."},
+                "desc": "JoyDAO — сообщество людей, которые строят мосты доверия и делятся излишками без денег. Попробуй сразу: Угадай друга, Узнай ближе, Сад намерений, Обмен. Наша цель — экономика на ресурсах."},
         "links": {"play": f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", "channel": f"https://t.me/{ch}",
                   "chat": config.COMMUNITY_CHAT_URL},
-        "order": ["hero", "how", "features", "author", "science", "faq", "cta"],
+        "order": ["hero", "doors", "how", "features", "author", "science", "faq", "cta"],
         "off": [],
         "hero": {"kicker": "Сообщество JoyDAO", "title": "Ценность создают\nлюди",
                  "sub": "Мы меряем ценность доверием и настоящим делом. Строим мосты между людьми, делимся излишками без денег и вместе идём к экономике, где важны реальные ресурсы.",
                  "cta": "Присоединиться", "cta2": "Во что мы верим", "img": ""},
+        "doors": {"title": "Попробуй сразу", "sub": "Открой дверь и начни сразу. Результат сохранишь потом, одним входом через Telegram.", "items": [
+            {"t": "Угадай друга", "d": "Ответь на вопросы о себе и угадай ответы друзей. Игра для компании и группового чата.", "img": "/img/dver-drug.webp", "u": "/ugadai"},
+            {"t": "Узнай ближе", "d": "Вопросы для двоих: о себе и о том, как ответит близкий человек. Сравните и поговорите.", "img": "/img/dver-para.webp", "u": "/blizhe"},
+            {"t": "Сад намерений", "d": "Посади намерение на неделю и вырасти его делами, в своём темпе.", "img": "/img/dver-sad.webp", "u": "/sad"},
+            {"t": "Обмен", "d": "Урожай, вещи и умения: отдай излишки и найди нужное у соседей и друзей.", "img": "/img/dver-obmen.webp", "u": "/obmen"}]},
         "how": {"title": "Во что мы верим", "items": [
             {"t": "Доверие впереди сделки", "d": "Сначала мост, потом обмен. Доверие растёт понемногу: из сдержанных слов и дел, сделанных вместе."},
             {"t": "Ценность создают дела", "d": "Время, руки, умения, урожай и излишки — вот настоящее богатство. Час жизни одного человека равен часу другого."},
@@ -92,8 +97,7 @@ def default() -> dict:
         "author": {"title": "От автора", "text": "Мне близка идея, что большие изменения начинаются с малого. Одного честного разговора. Одного выполненного обещания. Одного посаженного дерева. Одного поступка, который делает чей-то день лучше.\n\nJoyDAO — это эксперимент, который развивается вместе с людьми. Мне хочется, чтобы он стал местом, где виртуальное помогает настоящему. Где знакомство может перерасти в дружбу, намерение — в поступок, а маленькое действие — в большое изменение.",
                    "sign": "С теплом, автор JoyDAO", "img": ""},
         "features": {"title": "Наши инструменты", "items": [
-            {"t": "Игра «Угадай друга»", "d": "У каждого свой остров. Отвечайте на вопросы друг друга, делайте общие дела, и между островами растут мосты доверия, а в саду — ваши намерения.", "img": "", "u": "/nunu"},
-            {"t": "Обмен", "d": "Библиотека товаров и услуг. Урожай, вещи и умения — друзьям по мостам, их друзьям или всем: дарю, меняю или часами. Обмен с другом — общее дело, он достраивает мост.", "img": "", "u": "/obmen"},
+            {"t": "Мосты", "d": "У каждого свой остров. Отвечайте на вопросы друг друга, делайте общие дела, и между островами растут мосты доверия, а в саду — ваши намерения.", "img": "", "u": "/nunu"},
             {"t": "Участок", "d": "Если твоя цель — свой дом и земля, нарисуй участок поверх снимка со спутника и пройдись по нему в 3D.", "img": "", "u": "/uchastok"},
             {"t": "Х → У", "d": "План «если — то»: заранее реши, что сделаешь, когда появится помеха. Так намерение доходит до дела.", "img": "", "u": "/esli-to"}]},
         "science": {"title": "Куда мы идём", "items": [
@@ -121,7 +125,11 @@ def norm(lp) -> dict:
         if k not in lp:
             lp[k] = d[k]
     if isinstance(lp.get("order"), list):
-        lp["order"] = [k for k in lp["order"] if k in BLOCKS] + [k for k in d["order"] if k not in lp["order"]]
+        o = [k for k in lp["order"] if k in BLOCKS]
+        for k in d["order"]:
+            if k not in o:  # новый блок встаёт туда, где он стоит по умолчанию
+                o.insert(d["order"].index(k), k)
+        lp["order"] = o
     return lp
 
 
@@ -160,7 +168,9 @@ def check(lp) -> list[str]:
     a = lp["author"]
     if not all(_str(a.get(k), n) for k, n in (("title", 80), ("text", 2000), ("sign", 80))) or not _url(a.get("img", "")):
         e.append("Лендинг, «От автора»: текст до 2000 знаков")
-    for k, mx in (("how", 6), ("features", 8), ("science", 6), ("faq", 20)):
+    if not _str(lp["doors"].get("sub", ""), 300):
+        e.append("Лендинг, «Двери»: текст до 300 знаков")
+    for k, mx in (("doors", 6), ("how", 6), ("features", 8), ("science", 6), ("faq", 20)):
         b, items = lp[k], lp[k].get("items")
         if not _str(b.get("title"), 80) or not isinstance(items, list) or len(items) > mx:
             e.append(f"Лендинг, «{BLOCKS[k]}»: до {mx} пунктов")
@@ -228,6 +238,10 @@ h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.015em;line-height:1.15;marg
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}.card{background:var(--card);border-radius:16px;padding:24px;border:1px solid var(--line)}.alt .card{background:var(--bg)}
 .card .more{display:inline-block;margin-top:14px;color:var(--acc);font-weight:600;text-decoration:none}.card .more:after{content:" →"}.card img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:18px;display:block}
 .cta{text-align:center}.cta h2{margin-bottom:14px}.cta p{color:var(--muted);margin:0 0 30px;font-size:19px}
+#doors .lead{margin:-28px 0 36px;max-width:640px}.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.door{display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+.door:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(40,30,10,.08)}.door img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+.door h3{margin:18px 22px 6px;font-size:21px}.door h3:after{content:" →";color:var(--acc)}.door p{margin:0 22px 22px;color:var(--muted)}
 .faq{max-width:760px}details{border-bottom:1px solid var(--line);padding:20px 0}summary{cursor:pointer;font-weight:600;font-size:19px;list-style:none;display:flex;justify-content:space-between;gap:16px}
 summary::-webkit-details-marker{display:none}summary:after{content:"+";font-weight:400;color:var(--muted);font-size:24px;line-height:1}details[open] summary:after{content:"–"}details p{color:var(--muted);margin:12px 0 0}
 .grow{max-width:420px;margin:0 auto}@media(max-width:860px){.grow{max-width:300px}}.grow .g1{stroke-dasharray:200;stroke-dashoffset:200;animation:gd 1.2s .3s ease-out forwards}
@@ -263,8 +277,14 @@ def render(lp: dict) -> str:
             kick = '<span class="kick">%s</span>' % E(b["kicker"]) if b.get("kicker") else ""
             two = '<a class="btn g" href="#how">%s</a>' % E(b["cta2"]) if b.get("cta2") and "how" not in off else ""
             parts.append(f'<section class="hero"><div class="w"><div class="rv">{kick}<h1>{_p(b["title"])}</h1>'
-                         f'<p class="lead">{_p(b["sub"])}</p><div class="acts"><a class="btn" href="{play}">{E(b["cta"])} →</a>'
+                         f'<p class="lead">{_p(b["sub"])}</p><div class="acts"><a class="btn" href="{"#doors" if "doors" not in off and lp["doors"].get("items") else play}">{E(b["cta"])} →</a>'
                          f'{two}</div></div><div class="rv">{pic}</div></div></section>')
+        elif k == "doors" and b["items"]:
+            sub = '<p class="lead rv">%s</p>' % _p(b["sub"]) if b.get("sub") else ""
+            parts.append(f'<section id="doors"><div class="w"><h2 class="rv">{E(b["title"])}</h2>{sub}<div class="doors">'
+                         + "".join('<a class="door rv" href="%s">%s<h3>%s</h3><p>%s</p></a>' % (
+                             E(x.get("u") or play), '<img src="%s" alt="" loading="lazy" width="840" height="560">' % E(x["img"]) if x.get("img") else "",
+                             E(x["t"]), _p(x["d"])) for x in b["items"]) + "</div></div></section>")
         elif k == "how" and b["items"]:
             parts.append(f'<section id="how"><div class="w"><h2 class="rv">{E(b["title"])}</h2><div class="steps">'
                          + "".join(f'<div class="rv"><div class="n">0{i + 1}</div><h3>{E(x["t"])}</h3><p>{_p(x["d"])}</p></div>'
