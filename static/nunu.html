@@ -1477,7 +1477,7 @@ if(!pv||pv.K!==key)pv={...fit(),K:key};
 const set=v=>{const cx=Math.min(Math.max(v.x+v.w/2,base.x),base.x+base.w),cy=Math.min(Math.max(v.y+v.h/2,base.y),base.y+base.h);
 pv={x:cx-v.w/2,y:cy-v.h/2,w:v.w,h:v.h,K:key};svg.setAttribute("viewBox",`${pv.x.toFixed(2)} ${pv.y.toFixed(2)} ${pv.w.toFixed(2)} ${pv.h.toFixed(2)}`);pLbl()};
 const toSvg=(x,y)=>{const p=new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse());return[p.x,p.y]};
-const zoomAt=(px,py,k)=>{const w=Math.min(Math.max(pv.w/k,2.5),base.w*1.6);k=pv.w/w;set({x:px-(px-pv.x)/k,y:py-(py-pv.y)/k,w,h:pv.h/k})};
+const zoomAt=(px,py,k)=>{const w=Math.min(Math.max(pv.w/k,2.5),Math.max(base.w,base.h*pv.w/pv.h)*1.6);  /* длинный участок на широком экране: отдалить до всей высоты */k=pv.w/w;set({x:px-(px-pv.x)/k,y:py-(py-pv.y)/k,w,h:pv.h/k})};
 let anim=0;const flyTo=(cx,cy,w)=>{const a={...pv},h=w*a.h/a.w,z={x:cx-w/2,y:cy-h/2,w,h},t0=performance.now(),D=matchMedia("(prefers-reduced-motion: reduce)").matches?0:380,id=++anim;
 const step=n=>{if(id!==anim)return;const p=D?1:Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);set({x:a.x+(z.x-a.x)*e,y:a.y+(z.y-a.y)*e,w:a.w+(z.w-a.w)*e,h:a.h+(z.h-a.h)*e});if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
 set(pv);
