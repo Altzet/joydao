@@ -632,7 +632,7 @@ app.querySelectorAll("button[data-wx]").forEach(b=>b.onclick=()=>wxEdit(+b.datas
 app.querySelectorAll("[data-gg]").forEach(b=>b.onclick=()=>{gSel(b.dataset.gg);goalEdit(garden)});
 app.querySelectorAll("[data-v]").forEach(d=>d.onclick=d.onkeydown=e=>{if(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ")return;gview=gview===d.dataset.v?"wait":d.dataset.v;garden();const v=$("gv");v&&v.scrollIntoView&&v.scrollIntoView({block:"start",behavior:"smooth"})});
 $("gf").onclick=e=>{const b=e.target.closest("button[data-f]");if(b){gf=b.dataset.f;garden()}};
-$("bk").onclick=()=>st.started?go():home()}
+$("bk").onclick=goBack}
 /* дело на неделю: план «если помеха — то действие» (Gollwitzer & Sheeran 2006) после мысли о помехе (Oettingen, MCII).
 Шаг выбирает сам игрок: план работает только для ценной ему цели. После «то» всегда действие, не «вспомню» */
 const SW=["Первым заговорить с незнакомым","Сказать вслух «мне это важно»","Позвать друга сделать что-то вместе"],SO=["Испортится погода","Забуду","Не будет повода"];
@@ -786,7 +786,7 @@ app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{cur=b.dataset.go;dra
 if($("nx"))$("nx").onclick=()=>{const m=need(cur);if(m){$("er").textContent=m;return}step(1)};
 if($("sk"))$("sk").onclick=()=>{const m=need(cur);if(m){$("er").textContent=m;return}const k=keys()[i+1];  /* «Без напоминаний» и т. п.: следующий шаг пустой, идём через него */
 if(k==="when"){own.due="";own.at=""}if(k==="where"){own.where="";own.sky=false}if(k==="friend"){tg=false;mateSel=null}step(2)};
-$("pv").onclick=()=>i?step(-1):loc?plotMap():st.started?go():home();
+$("pv").onclick=()=>i?step(-1):goBack();nav.back=i?()=>step(-1):null;hSync();
 if($("co"))$("co").onchange=e=>{o=+e.target.value;if(w===0&&SO[o]==="Испортится погода"&&!own.sky){own.sky=true;if(!own.act)own.act="перенесу на первый подходящий день"}ownAct()?draw():step(1)};  /* помеха-погода → погодное семя */
 app.querySelectorAll("[data-dd]").forEach(b=>b.onclick=()=>{own.due=own.due===b.dataset.dd?"":b.dataset.dd;draw()});
 if($("od"))$("od").onchange=$("od").oninput=()=>{own.due=$("od").value&&$("od").value>=today()?$("od").value:"";$("er").textContent=""};if($("ot"))$("ot").onchange=()=>{own.at=$("ot").value||"";draw()};
@@ -2355,9 +2355,33 @@ function setNav(s){nav.back=null;document.body.dataset.scr=s||"";if(s!=="plot"&&
 if(!el){el=document.createElement("nav");el.id="nav";el.setAttribute("aria-label","Меню");document.body.appendChild(el);document.body.classList.add("has-nav");
 el.innerHTML=`<div>${NAV.map(([k,l,d])=>`<button data-n="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>${l}</button>`).join("")}</div>`;
 el.onclick=e=>{const b=e.target.closest("button");if(b)NAV.find(x=>x[0]===b.dataset.n)[3]()};
-try{TG.BackButton.onClick(()=>{const f=nav.back;nav.back=null;f?f():world()})}catch(e){}}
+try{TG.BackButton.onClick(goBack)}catch(e){}}
 el.querySelectorAll("button").forEach(b=>b.dataset.n===s?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
-try{s==="map"?TG.BackButton.hide():TG.BackButton.show()}catch(e){}}
+hSync()}
+/* «Назад» (01.12): стрелка «← Назад» в игре, кнопка Telegram и «назад» браузера ведут туда, откуда человек пришёл.
+Каждый экран запоминается вместе с тем, с чем его открыли; карта (у гостя — первый экран) — корень, на ней история пуста.
+Экран, открытый внутри другого (go → home), занимает его место. Колбэк экрана (goalEdit(back), subForm(settings)…) возвращает
+историю вызвавшего. nav.back — шаг внутри экрана (мастер «Удиви себя», анкета участка): он идёт первым.
+Ушли на страницу сайта (/rules, /obmen) и вернулись — открываем тот же экран. ponytail: внутренние панели (выбор на участке) — не экраны */
+let hist=[],hNow=null,hIn=0,hArmed=false;const HSCR=new Set();
+function hScreen(n,root){const f=window[n];HSCR.add(n);window[n]=function(...a){const snap=[hist.slice(),hNow];
+a=a.map(x=>typeof x!=="function"?x:function(){hist=snap[0].slice();hNow=snap[1];return x.apply(this,arguments)});
+if(!hIn){if(root)hist=[];else{const k=hist.findIndex(x=>x.n===n);if(k>=0)hist.length=k;else if(hNow&&hNow.n!==n&&!hNow.root)hist.push(hNow)}}
+hNow={n,a,root};hIn++;try{return f.apply(this,a)}finally{hIn--;hSync()}}}
+["world","drawW","home"].forEach(n=>hScreen(n,1));
+["go","settings","garden","stepWeek","moodScreen","goalEdit","subForm","wxEdit","proMe","plotHome","plotSec","plotPick","plotMap","plot3d","catchBottle","bottleNew","invite","storyWrite","storyGuess"].forEach(n=>hScreen(n));
+const canBack=()=>!!(nav.back||hist.length||API&&(nav.cur!=="map"||hNow&&!hNow.root));
+function hSync(){try{canBack()?TG.BackButton.show():TG.BackButton.hide()}catch(e){}if(!TG&&!hArmed&&canBack()){history.pushState({nunu:1},"");hArmed=true}}
+function goBack(){const f=nav.back;nav.back=null;if(f){f();return hSync()}const p=hist.pop();
+if(p){hIn++;try{window[p.n](...p.a)}finally{hIn--;hSync()}return}
+if(API)return world();
+history.length>1?history.back():location.href="/"}  /* гость на первом экране: назад — на страницу сайта, откуда пришёл */
+/* браузер: пока есть куда вернуться внутри, держим одну лишнюю запись истории; «назад» снимает её — делаем шаг и ставим снова */
+addEventListener("popstate",e=>{if(TG)return;if(e.state&&e.state.nunu){hArmed=true;return}hArmed=false;canBack()?goBack():history.back()});
+addEventListener("pagehide",()=>{try{sessionStorage.setItem("nunu-back",JSON.stringify({t:Date.now(),h:[...hist,hNow].filter(x=>x&&!x.root&&!x.a.some(v=>typeof v==="function"))}))}catch(e){}});
+function hRestore(){let r=null,same=false;try{r=JSON.parse(sessionStorage.getItem("nunu-back")||"null");sessionStorage.removeItem("nunu-back");same=new URL(document.referrer).origin===location.origin}catch(e){}
+if(!r||!r.h.length||Date.now()-r.t>36e5)return false;try{if(!same&&performance.getEntriesByType("navigation")[0].type!=="back_forward")return false}catch(e){return false}
+const now=r.h.pop();hist=r.h.filter(x=>HSCR.has(x.n));hIn++;try{window[now.n](...now.a)}catch(e){hIn--;hist=[];return false}hIn--;hSync();return true}
 /* бутылка: случайная чужая, не друга, ещё не выловленная мной */
 function catchBottle(){busy("Закидываю сеть…");API("/bottle").then(r=>{if(r.gid)return join(r.gid).then(go);
 card(`<h2>Море пока пустое</h2><p style="margin:0">Все бутылки уже выловлены. Брось свою — её выловит кто-нибудь, кого ты ещё не знаешь.</p><div class="row"><button class="main-btn" id="bt">Бросить свою</button><button class="n" id="mp">На карту</button></div>`);
@@ -2367,7 +2391,7 @@ function bottleNew(){card(`<span class="who">Бутылка в море</span><h
 <p style="margin:0">Незнакомцам — только лёгкие вопросы, как в разминке. Меньше — быстрее ответят, больше — лучше узнают тебя.</p>
 <div class="duo" role="group" aria-label="Сколько вопросов" style="grid-template-columns:repeat(4,1fr)">${[3,4,5,6,7,8,9].map(n=>`<button class="n" data-bn="${n}" style="min-height:64px;padding:10px 4px;font:500 1.25rem var(--disp)">${n}</button>`).join("")}</div>
 <button class="g" id="bx" style="align-self:flex-start">Назад</button>`);
-app.querySelectorAll("[data-bn]").forEach(b=>b.onclick=()=>fresh("hero",{bottle:1,n:+b.dataset.bn}));$("bx").onclick=world}
+app.querySelectorAll("[data-bn]").forEach(b=>b.onclick=()=>fresh("hero",{bottle:1,n:+b.dataset.bn}));$("bx").onclick=goBack}
 /* взаимная бутылка: мост, только если оба захотели (договорённость 07.11) */
 function wishBox(w,name,id){const n=esc(name);if(!w)return"";
 if(w.friends)return`<p style="margin:0"><b style="font-weight:500">Взаимная бутылка!</b> Ваши острова теперь рядом — загляни на карту.</p>`;
@@ -2562,7 +2586,8 @@ else if(window.I18N&&prefs.lang!==I18N.lang){prefs.lang=I18N.lang;ls.set("nunu-p
 if(dirty)flush();
 if(!rulesOk())await new Promise(res=>rulesGate(res));
 const sp0=TG?(TG.initDataUnsafe||{}).start_param:new URLSearchParams(location.search).get("startapp"),sp=(sp0&&sp0.indexOf("src_")!==0?sp0:null)||(/^\/sad/.test(location.pathname)?"garden":null);
-if(sp==="obmen"){location.href="/obmen";return}
+if(hRestore())return;  /* вернулись со страницы сайта — на тот же экран */
+if(sp==="obmen"){let d;try{d=sessionStorage.getItem("nunu-ob");sessionStorage.setItem("nunu-ob",1)}catch(e){}if(d)return world();location.href="/obmen";return}  /* назад из обмена, открытого ссылкой, — на карту, а не снова в обмен */
 if(sp==="garden")return garden();if(sp==="plot")return SITE?plotMap():plotPick();  /* ссылки бота: напоминания — в сад, гости и общее дело на участке — на участок */
 const meetGo=async id=>{const r=await API("/meet/"+id+"/accept","POST");if(r.bridge){focus=r.friend.id;return world()}
 card(`<h2>Приглашение принято</h2><p style="margin:0">Мост появится, когда ${esc(r.friend.name)} тоже откроет приглашение. Бот напишет тебе.</p><button class="main-btn" id="mp">На карту</button>`);$("mp").onclick=world};

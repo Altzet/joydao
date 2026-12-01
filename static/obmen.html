@@ -155,7 +155,7 @@ R.dataset.theme=dark?"dark":"light";R.style.setProperty("--acc",dark?A[2]:A[0]);
 try{const bg=getComputedStyle(R).getPropertyValue("--bg").trim();TG.setHeaderColor(bg);TG.setBackgroundColor(bg)}catch(e){}}
 try{theme(JSON.parse(localStorage.getItem("nunu-prefs")))}catch(e){theme()}  /* сразу — из памяти этого устройства, потом — с сервера */
 if(TG){TG.ready();TG.expand();try{theme(JSON.parse(localStorage.getItem("nunu-prefs")));
- TG.BackButton.show();TG.BackButton.onClick(()=>{$("sheet").innerHTML?closeSheet():location.href="/nunu"})}catch(e){}}
+ TG.BackButton.show();TG.BackButton.onClick(()=>back()||out())}catch(e){}}
 /* на сайте — вход виджетом Telegram: данные с подписью храним на этом устройстве и шлём с каждым запросом */
 const LOGIN=()=>{try{return localStorage.getItem("obmen-login")||""}catch(e){return""}};
 const API=(p,m="GET",d)=>fetch("/obmen/api"+p,{method:m,headers:{"X-Src":SRC,...(TG?{"X-Init-Data":TG.initData}:{"X-Tg-Login":LOGIN()}),"Content-Type":"application/json"},body:d&&JSON.stringify(d)})
@@ -201,12 +201,19 @@ repair:["service","Ремонт и стройка","🔨"],gardenwork:["service"
 const catOf=o=>CAT[o.cat]?o.cat:"",catName=o=>CAT[o.cat]?CAT[o.cat][1]:"Другое",catIcon=o=>CAT[o.cat]?CAT[o.cat][2]:GRP[o.type][1];
 const SORT={new:"Сначала новые",near:"Сначала друзья"};
 let F={kind:"all",type:"all",cat:"",circle:"all",how:"all",q:"",sort:"new"};
+/* «Назад» (01.12): закрывает открытое окно, потом возвращает прежний раздел каталога, и только потом уводит со страницы —
+туда, откуда пришёл (в игре — на тот же экран). На сайте так же работает «назад» браузера: держим одну лишнюю запись истории */
+const FH=[];let armed=false;
+function back(){if($("sheet").innerHTML){closeSheet();return 1}if(FH.length){F=FH.pop();list();scrollTo(0,0);return 1}return 0}
+function out(){let same=false;try{same=new URL(document.referrer).origin===location.origin}catch(e){}same&&history.length>1?history.back():location.href="/nunu"}
+function arm(){if(!TG&&!armed){history.pushState({ob:1},"");armed=true}}
+addEventListener("popstate",e=>{if(TG)return;if(e.state&&e.state.ob){armed=true;return}armed=false;if(back()){if($("sheet").innerHTML||FH.length)arm()}else history.back()});
 const R0={me:-1,bridge:0,fof:1,all:2};
 /* что подходит под фильтр; skip — какой фильтр не учитывать (чтобы считать числа в каталоге) */
 function pass(o,skip){const q=F.q.trim().toLowerCase();return(skip==="kind"||F.kind==="all"||(F.kind==="mine"?o.rel==="me":o.kind===F.kind))
  &&(skip==="cat"||(F.type==="all"||o.type===F.type)&&(!F.cat||catOf(o)===F.cat))&&(F.how==="all"||o.how===F.how)&&R0[o.rel]<=R0[F.circle]
  &&(!q||(o.title+" "+o.text+" "+o.place+" "+catName(o)+" "+(o.how_note||"")).toLowerCase().includes(q))}
-const go=(k,v)=>{F[k]=v;if(k==="type")F.cat="";if(k==="cat"&&v)F.type=CAT[v][0];closeSheet();list();scrollTo({top:0,behavior:"smooth"})};
+const go=(k,v)=>{FH.push({...F});arm();F[k]=v;if(k==="type")F.cat="";if(k==="cat"&&v)F.type=CAT[v][0];closeSheet();list();scrollTo({top:0,behavior:"smooth"})};
 const opt=(k,v,l,n)=>`<button class="li${F[k]===v?" on":""}" data-k="${k}" data-v="${v}">${l}${n!=null?`<span class="n">${n}</span>`:""}</button>`;
 function aside(){const base=D.offers.filter(o=>pass(o,"cat")),cnt=f=>base.filter(f).length;
 let h=`<div class="sb"><h4>Каталог</h4>${opt("type","all","Все разделы",base.length)}`;
@@ -245,7 +252,7 @@ const ex=D.offers.length<6?EX.filter(o=>(F.kind==="all"||o.kind===F.kind)&&(F.ty
 if(ex.length)$("grid").insertAdjacentHTML("beforeend",`<p class="count" style="grid-column:1/-1;margin:8px 0 0">Примеры — так выглядят предложения</p>`+ex.map(o=>card(o,1)).join(""));
 document.querySelectorAll("button.pc").forEach(b=>b.onclick=()=>item(D.offers.find(o=>o.id==b.dataset.id)))}
 
-function sheet(h){$("sheet").innerHTML=`<div class="sheet" id="sh"><div role="dialog" aria-modal="true">${h}</div></div>`;
+function sheet(h){arm();$("sheet").innerHTML=`<div class="sheet" id="sh"><div role="dialog" aria-modal="true">${h}</div></div>`;
 $("sh").onclick=e=>{if(e.target.id==="sh")closeSheet()};document.querySelectorAll("[data-close]").forEach(b=>b.onclick=closeSheet)}
 function closeSheet(){$("sheet").innerHTML=""}
 const close=t=>`<div class="top"><span class="sub">${t}</span><button class="x" data-close aria-label="Закрыть">${svg("M6 6l12 12M18 6L6 18",20)}</button></div>`;
