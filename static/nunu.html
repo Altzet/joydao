@@ -79,7 +79,7 @@ input,textarea,select{font:inherit;padding:9px 12px;border-radius:10px;border:1p
 .pmode{position:absolute;left:10px;top:96px;display:flex;flex-direction:column;gap:var(--pg,8px)}
 .pmode button{width:var(--pb,44px);height:var(--pb,44px);border-radius:12px;border:0;background:rgba(255,248,231,.8);color:#3B2F1A;font-size:var(--pf,19px);line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
 .pmode button[aria-pressed="true"]{background:var(--acc);color:var(--acc-fg);box-shadow:0 0 0 2px #fff}
-.pw #sh.min{max-height:84px}@media(min-width:900px) and (min-height:560px){body[data-scr=plot] .pw #sh{left:66px;right:auto;width:400px;max-height:calc(100% - 150px)}}  /* большой экран: карточка сбоку, участок виден целиком */
+.pw #sh.min{max-height:84px}@media(min-width:900px) and (min-height:560px){body[data-scr=plot] .pw #sh{left:66px;right:auto;width:400px;max-height:calc(100% - 150px)}body[data-scr=plot] .pw #sh.min{max-height:84px}}  /* большой экран: карточка сбоку, участок виден целиком */
 .pi{min-width:42px;min-height:44px;text-align:center;padding:4px;flex:none}
 .pslope{position:absolute;left:60px;top:22px;display:flex;align-items:center;gap:4px;font-size:11px;color:#1F4E66;background:rgba(255,248,231,.85);border-radius:10px;padding:3px 8px 3px 4px;pointer-events:none}.pslope:empty{display:none}
 .pcomp{position:absolute;left:10px;top:10px;pointer-events:none}.pscale{position:absolute;left:10px;top:60px;font-size:11px;color:#3B2F1A;background:rgba(255,248,231,.78);border-radius:6px;padding:2px 6px;pointer-events:none}
