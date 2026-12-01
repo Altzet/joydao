@@ -429,6 +429,9 @@ def test_seed_pictures(tmp_path, monkeypatch):
     assert c.put("/nunu/api/seedpic/p1abcd", json={"data": base64.b64encode(b"GIF89a").decode()}, headers=h).status_code == 422
     assert c.put("/nunu/api/seedpic/p1abcd", json={"data": jpg}, headers=h).json() == {"ok": True}
     assert nunu.seed_pic(1, "p1abcd") and nunu.seed_pic(1, "nope") is None
+    g = c.get("/nunu/api/seedpic/p1abcd", headers=h)  # фото в саду — только хозяину
+    assert g.status_code == 200 and g.content.startswith(b"\xff\xd8")
+    assert c.get("/nunu/api/seedpic/p1abcd", headers=init_data(2, "Боря")).status_code == 404
     with closing(nunu._db()) as db, db:
         seeds = [{"r": "с фото", "d": "2026-11-01", "due": "2026-11-11", "pid": "p1abcd", "life": None},
                  {"r": "без фото", "d": "2026-11-01", "due": "2026-11-11", "pid": "p2abcd", "life": None}]
