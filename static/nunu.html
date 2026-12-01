@@ -124,7 +124,8 @@ body.guest #pmode,body.guest #pu,body.guest #pvw,body.guest .pslope{display:none
 .pulse{animation:pulse 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pulse{50%{transform:scale(1.2)}}
 /* всход: семя падает в землю, стебель тянется, листья раскрываются, затем цветок (или росток «иначе») */
 .grow .seed{animation:seed .35s ease-out both}.grow .stem{stroke-dasharray:60;stroke-dashoffset:60;animation:stem .6s .3s ease-out forwards}.grow .lf,.grow .fl{transform-box:fill-box;transform:scale(0);animation:lf .4s ease-out forwards}.grow .lf{transform-origin:bottom center}.grow .l1{animation-delay:.8s}.grow .l2{animation-delay:.95s}.grow .fl{transform-origin:center;animation:lf .55s cubic-bezier(.3,1.6,.6,1) 1.15s forwards}.grow .cap{opacity:0;animation:cap .3s 1.3s forwards}@keyframes seed{from{transform:translateY(-16px);opacity:0}}@keyframes stem{to{stroke-dashoffset:0}}@keyframes lf{to{transform:scale(1)}}@keyframes cap{to{opacity:1}}}
-</style></head><body>
+
+::placeholder{color:var(--muted);opacity:.6}</style></head><body>
 <main id="app"></main>
 <script>
 const S=[
@@ -733,7 +734,7 @@ plot:"Дело в своём месте на участке: отметь точ
 /* «Удиви себя» по шагам (23.11): одна карточка за раз, заполнил — следующая; необязательное — «Пропустить».
 Сделанные шаги — строки сверху, нажал — вернулся. Опоры: меньше выбора на экране — меньше отказов (Hick 1952; Iyengar & Lepper 2000);
 видимый прогресс тянет дойти до конца (Kivetz и др. 2006) */
-const TIT={goal:"Цель",what:"Дело",when:"Когда",where:"Где",obs:"Помеха",friend:"С кем",plan:"План"},OPT={when:1,where:1,friend:1,pic:1},
+const TIT={goal:"Цель",what:"Дело",when:"Когда",where:"Где",obs:"Помеха",friend:"С кем",plan:"План"},
 dueTxt=()=>own.due?fmtD(own.due)+(own.at?" в "+own.at:""):own.at?"в "+own.at:"без напоминания",
 SUM={goal:()=>goalNow()?goalNow().t:"…",what:()=>w===0?own.what.trim()||"…":W[w],when:dueTxt,
 where:()=>[own.where.trim()||"не указано",own.sky?"🌦 по погоде":""].filter(Boolean).join(" · "),obs:()=>obs(),
@@ -741,6 +742,8 @@ friend:()=>tg?"вдвоём: "+(mate()||"друг"):"сам",pic:()=>picData?"�
 keys=()=>[kind==="goal"&&"goal","what","when",w===0&&"where","obs",!fr&&"friend",API&&"pic","plan"].filter(Boolean),
 need=k=>k==="goal"&&!goalNow()?"Поставь цель или выбери другой вид дела":k==="friend"&&kind==="friend"&&!mate()?"Выбери друга или впиши имя":k==="what"&&w===0&&!own.what.trim()?"Напиши, что сделаешь":k==="where"&&own.sky?wxMiss(own)
 :k==="obs"?(o===SO.length&&!own.obs.trim()?"Напиши, что может помешать":ownAct()&&!own.act.trim()?"Напиши, что сделаешь, если помешает":""):"",
+ASK=k=>({goal:"К какой цели?",what:"Что сделаешь?",when:"Напомнить?",where:"Указать место?",obs:"Что может помешать?",friend:kind==="friend"?"С кем?":"Позвать друга?",pic:"Добавить картинку?",plan:"Показать план"})[k],
+NO={when:"Без напоминаний",where:"Без места",friend:"Сделаю сам",pic:"Без картинки"},canNo=k=>NO[k]&&!(k==="friend"&&kind==="friend"),
 step=d=>{const K=keys(),i=Math.max(0,K.indexOf(cur));cur=K[Math.min(K.length-1,Math.max(0,i+d))];if(d>0)focus=true;draw();scrollTo(0,0)};
 /* 25.11: картинка к напоминанию — своё фото (камера или галерея) или картинка по умолчанию */
 const picStep=()=>`<h2>Картинка к напоминанию</h2><p class="note" style="margin:0">Бот пришлёт её вместе с напоминанием. Фото своего места помогает вспомнить, что задумано.</p>
@@ -748,10 +751,10 @@ ${picData?`<img src="${picData}" alt="Твоя картинка к делу" sty
 <div class="row" style="gap:6px"><label class="n" style="cursor:pointer">📷 Сфотографировать<input type="file" accept="image/*" capture="environment" id="pcam" hidden></label><label class="n" style="cursor:pointer">🖼 Из галереи<input type="file" accept="image/*" id="pgal" hidden></label>${picData?`<button class="n" id="pdel">Убрать</button>`:""}</div>
 <p class="note" style="margin:0">Не выберешь — придёт картинка по умолчанию. Фото видишь ты и друг в общем деле; через месяц после «Так и сделал» оно удаляется.</p>`;
 const H={pic:picStep,goal:G=>`<h2>К какой цели этот шаг?</h2><div class="row" style="gap:6px">${gAct().map(g=>`<button class="${g===G?"t":"n"}" data-gs="${g.id}" aria-pressed="${g===G}" style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">🎯 ${esc(g.t.length>34?g.t.slice(0,33)+"…":g.t)}</button>`).join("")}<button class="n" id="gadd">＋ Новая цель</button></div>${G?`<p class="note" style="margin:0">Сделано шагов: ${gSteps(G).done}${G.why?" · Зачем: "+esc(G.why):""} · <button class="n" id="ged" style="padding:2px 10px;min-height:0">Изменить цель</button></p>`:`<p class="note" style="margin:0">Большая цель — то, к чему идёшь месяцами. Шаги к ней растят её дерево в саду.</p>`}`,
-what:()=>`<h2>${tg?"Что сделаем вместе?":"Что сделаешь?"}</h2>${fld("ow",tg?"Что сделаем":"Что сделаю",tg?"Напиши, что сделаете":"Напиши, что сделаешь",own.what,80)}`,
+what:()=>`<h2>${tg?"Что сделаем вместе?":"Что сделаешь?"}</h2>${fld("ow",tg?"Что сделаем":"Что сделаю",tg?"Например: сходим в бассейн":"Например: позвоню маме",own.what,80)}`,
 when:()=>`<h2>Когда напомнить?</h2><div class="row" style="gap:6px;flex-wrap:wrap">${[["Сегодня",0],["Завтра",1],["В субботу",-1]].map(([l,n])=>{const v=dPlus(n);return`<button class="n" data-dd="${v}"${own.due===v?' aria-pressed="true"':""}>${l}</button>`}).join("")}</div><div class="pgrid" style="grid-template-columns:1fr 1fr;gap:8px"><label class="pf"><span class="zone">📅 День</span><input type="date" id="od" min="${today()}" value="${own.due}"></label><label class="pf"><span class="zone">🕒 Во сколько</span><input type="time" id="ot" value="${own.at}"></label></div>`,
-where:()=>`<h2>Где?</h2>${fld("on","Место или ссылка","Напиши место или вставь ссылку",own.where,500)}<label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sky" style="flex:none"${own.sky?" checked":""}> 🌦 По погоде — бот напишет, когда погода подойдёт или предупредит</label>${own.sky?wxUI(own):""}`,
-obs:()=>`<h2>Что может помешать?</h2>${chips(O,"co",o)}${o===SO.length?fld("ob","Моя помеха","Напиши, что может помешать",own.obs,80):""}${ownAct()?fld("oa","Если помешает, что я сделаю","Напиши, что сделаешь тогда",own.act,100):""}`,
+where:()=>`<h2>Где?</h2>${fld("on","Место или ссылка","Например: парк у дома или ссылка",own.where,500)}<label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sky" style="flex:none"${own.sky?" checked":""}> 🌦 По погоде — бот напишет, когда погода подойдёт или предупредит</label>${own.sky?wxUI(own):""}`,
+obs:()=>`<h2>Что может помешать?</h2>${chips(O,"co",o)}${o===SO.length?fld("ob","Моя помеха","Например: устану после работы",own.obs,80):""}${ownAct()?fld("oa","Если помешает, что я сделаю","Например: сделаю хотя бы 5 минут",own.act,100):""}`,
 friend:()=>`<h2>Вместе с другом?</h2><label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="tg" style="flex:none"${tg?" checked":""}> Сделаем вместе с другом</label>
 ${tg?(FR.length?`<select id="cf" style="width:100%"><option value="">— выбери друга —</option>${FR.map(f=>`<option value="${f.id}"${mateSel&&mateSel.id===f.id?" selected":""}>${esc(f.name)}</option>`).join("")}</select>`:"")
 +(!mateSel?`<input id="oc" maxlength="30" placeholder="${FR.length?"Или впиши имя друга":"Впиши имя друга"}" value="${esc(own.who)}">`:"")+`<p class="note" style="margin:0" id="bn">${esc(bonus())}</p>`:""}`,
@@ -763,7 +766,7 @@ ${loc?`<span class="tag open" style="align-self:flex-start">📍 На участ
 <div class="card wz" id="wz"><div style="display:flex;gap:4px" aria-label="Шаг ${i+1} из ${K.length}">${K.map((k,j)=>`<i style="flex:1;height:4px;border-radius:2px;background:${j<=i?"var(--acc)":"var(--line)"}"></i>`).join("")}</div>
 ${K.slice(0,i).map(k=>`<button class="n" data-go="${k}" style="display:flex;gap:10px;align-items:center;text-align:left;width:100%;justify-content:flex-start"><span class="note" style="margin:0;flex:none;min-width:64px">${TIT[k]}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(SUM[k]())}</span><span aria-hidden="true" style="color:var(--muted)">✎</span></button>`).join("")}
 ${H[cur](G)}<div class="err" id="er"></div>
-<div class="row">${cur==="plan"?`<button class="main-btn" id="pt">Посадить в сад</button>`:`<button class="main-btn" id="nx">Дальше</button>`}${OPT[cur]?`<button class="n" id="sk">Пропустить</button>`:""}<button class="n" id="pv">${i?"← Назад":"Выйти"}</button></div></div>
+<div class="row">${cur==="plan"?`<button class="main-btn" id="pt">Посадить в сад</button>`:`<button class="main-btn" id="nx">${ASK(K[i+1])}</button>`}${canNo(K[i+1])?`<button class="n" id="sk">${NO[K[i+1]]}</button>`:""}<button class="n" id="pv">← Назад</button></div></div>
 ${cur==="plan"?`<p class="note">${own.sky?"Когда прогноз подойдёт, бот напишет накануне вечером. ":""}${own.due?(own.at?"В этот день в "+own.at+" бот напомнит о деле.":"В этот день утром бот напомнит о деле. Хочешь в своё время — поставь час."):own.at?"Бот напомнит в "+own.at+" — сегодня, а если время уже прошло, завтра.":"Через неделю загляни в сад и отметь: «"+lc(SAME())+"» или «"+lc(DIFF())+"»."} Не вышло — ничего страшного, семя подождёт.</p>`:""}`;
 const redraw=()=>stepWeek(fr,own.what,loc);app.querySelectorAll("[data-gs]").forEach(b=>b.onclick=()=>{gSel(b.dataset.gs);draw()});
 const back2=()=>{setNav("week");draw()};
@@ -775,7 +778,8 @@ app.querySelectorAll("[data-kd]").forEach(b=>b.onclick=()=>{const k=b.dataset.kd
 kind=k;picked=true;toGoal=k==="goal";tg=k==="friend"||(!!fr&&k!=="own");cur=k==="goal"?"goal":"what";draw()});if($("gnew"))$("gnew").onclick=()=>goalEdit(redraw);if($("ged"))$("ged").onclick=()=>goalEdit(back2);if($("gwx"))$("gwx").onclick=()=>goalEdit(redraw,true);
 app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{cur=b.dataset.go;draw()});
 if($("nx"))$("nx").onclick=()=>{const m=need(cur);if(m){$("er").textContent=m;return}step(1)};
-if($("sk"))$("sk").onclick=()=>{if(cur==="when"){own.due="";own.at=""}if(cur==="where"){own.where="";own.sky=false}if(cur==="friend"){tg=false;mateSel=null}step(1)};
+if($("sk"))$("sk").onclick=()=>{const m=need(cur);if(m){$("er").textContent=m;return}const k=keys()[i+1];  /* «Без напоминаний» и т. п.: следующий шаг пустой, идём через него */
+if(k==="when"){own.due="";own.at=""}if(k==="where"){own.where="";own.sky=false}if(k==="friend"){tg=false;mateSel=null}if(k==="pic")picData="";step(2)};
 $("pv").onclick=()=>i?step(-1):loc?plotMap():st.started?go():home();
 if($("co"))$("co").onchange=e=>{o=+e.target.value;if(w===0&&SO[o]==="Испортится погода"&&!own.sky){own.sky=true;if(!own.act)own.act="перенесу на первый подходящий день"}ownAct()?draw():step(1)};  /* помеха-погода → погодное семя */
 app.querySelectorAll("[data-dd]").forEach(b=>b.onclick=()=>{own.due=own.due===b.dataset.dd?"":b.dataset.dd;draw()});
