@@ -22,9 +22,9 @@ from . import admin_more, config, db, landing, nunu, nunu_admin, obmen, nunu_moo
 from .nunu import remind_loop  # имя nunu ниже занято маршрутом /nunu
 
 TEXT = (
-    "🌱 <b>JoyDAO</b> — приложение, где каждое намерение вырастает.\n\n"
-    "Запиши большую цель, выбери дело на неделю и реши заранее, что сделаешь, если помешает. "
-    "Сделал — отметь: в твоём саду растёт дерево цели. Можно вдвоём с другом — и мост между вами крепнет.\n\n"
+    "🏝 <b>JoyDAO</b> — у каждого свой остров.\n\n"
+    "Между островами растут мосты доверия: угадывайте друг друга в «Угадай друга» и делайте общие дела. "
+    "В Саду намерений прорастают твои цели, а в Обмене делишься урожаем, вещами и умениями.\n\n"
     "Жми «Открыть» 👇"
 )
 GAME_URL = f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}"  # Direct Link: игра откроется с аккаунтом
@@ -33,18 +33,18 @@ CHANNEL_URL = f"https://t.me/{config.CHANNEL_ID.lstrip('@')}" if config.CHANNEL_
 # Украинский и английский — по языку Telegram человека; русский по умолчанию (как на сайте, static/i18n.js).
 TEXTS = {
     "ru": TEXT,
-    "uk": ("🌱 <b>JoyDAO</b> — застосунок, де кожен намір виростає.\n\n"
-           "Запиши велику мету, вибери справу на тиждень і виріши заздалегідь, що зробиш, якщо завадить. "
-           "Зробив — познач: у твоєму саду росте дерево мети. Можна удвох із другом — і міст між вами міцнішає.\n\n"
+    "uk": ("🏝 <b>JoyDAO</b> — у кожного свій острів.\n\n"
+           "Між островами ростуть мости довіри: вгадуйте одне одного у «Вгадай друга» і робіть спільні справи. "
+           "У Саду намірів проростають твої цілі, а в Обміні ділишся врожаєм, речами й умінням.\n\n"
            "Тисни «Відкрити» 👇"),
-    "en": ("🌱 <b>Nu-nu</b> is an app where every intention grows.\n\n"
-           "Write down a big goal, pick a deed for the week and decide in advance what you'll do if something gets in the way. "
-           "Done it — mark it: the tree of your goal grows in your garden. You can do it together with a friend — and the bridge between you gets stronger.\n\n"
+    "en": ("🏝 <b>JoyDAO</b>: everyone has their own island.\n\n"
+           "Bridges of trust grow between islands: guess each other in “Guess a friend” and do things together. "
+           "Your goals sprout in the Garden of intentions, and in the Exchange you share harvest, things and skills.\n\n"
            "Tap “Open” 👇"),
 }
 BTN = {"ru": ("🌱 Открыть JoyDAO", "📢 Канал", "💬 Общий чат", "Открыть"),
        "uk": ("🌱 Відкрити JoyDAO", "📢 Канал", "💬 Спільний чат", "Відкрити"),
-       "en": ("🌱 Open Nu-nu", "📢 Channel", "💬 Group chat", "Open")}
+       "en": ("🌱 Open JoyDAO", "📢 Channel", "💬 Group chat", "Open")}
 
 
 def lang_of(code: str | None) -> str:
@@ -357,8 +357,8 @@ PROFILE = {
            "• Велика мета: маленькі кроки ростять її дерево\n"
            "• Моя ділянка: намалюй її і пройдися в 3D\n\n"
            "Зроблено автором для себе — тепер і для тебе. Тисни «Відкрити» 👇"),
-    "en": ("Nu-nu · JoyDao", "Exchange your surplus without money, and a game for friends 🌱 Let your garden bloom.",
-           "🌱 JoyDAO · Nu-nu — let your garden bloom.\n\n"
+    "en": ("JoyDAO", "Exchange your surplus without money, and a game for friends 🌱 Let your garden bloom.",
+           "🌱 JoyDAO — let your garden bloom.\n\n"
            "• Surplus exchange without money: harvest, things, skills — give, swap or trade in hours\n"
            "• Bridges: answer each other's questions — the better you understand each other, the stronger the bridge\n"
            "• Garden of good deeds: a deed with an “if something gets in the way — then I'll do this” plan, the bot will remind you\n"
