@@ -47,6 +47,11 @@ CREATE TABLE IF NOT EXISTS plays (game_id TEXT NOT NULL, player INTEGER NOT NULL
     s TEXT NOT NULL, g TEXT NOT NULL, created_at TEXT DEFAULT (datetime('now')),
     PRIMARY KEY (game_id, player));
 CREATE TABLE IF NOT EXISTS users (tg_id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sources (tg_id INTEGER PRIMARY KEY, src TEXT NOT NULL, door TEXT NOT NULL,
+    at TEXT DEFAULT (datetime('now')));
+CREATE TABLE IF NOT EXISTS visit_days (tg_id INTEGER NOT NULL, day TEXT NOT NULL, PRIMARY KEY (tg_id, day));
+CREATE TABLE IF NOT EXISTS hits (day TEXT NOT NULL, src TEXT NOT NULL, door TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (day, src, door));
 CREATE TABLE IF NOT EXISTS invites (id TEXT PRIMARY KEY, owner INTEGER NOT NULL,
     created_at TEXT DEFAULT (datetime('now')));
 CREATE TABLE IF NOT EXISTS friends (a INTEGER NOT NULL, b INTEGER NOT NULL, created_at TEXT DEFAULT (datetime('now')),
@@ -114,6 +119,27 @@ def _seen(c: sqlite3.Connection, u) -> None:
     """Имя из Telegram — для подписи острова у друзей."""
     with c:
         c.execute("INSERT OR REPLACE INTO users(tg_id, name) VALUES(?, ?)", (u.id, u.first_name[:30]))
+
+
+# 01.12 метки источника: ссылка joydao.org/<дверь>?src=<метка> (в Telegram — startapp=src_<метка>, /start src_<метка>).
+# Первая метка человека запоминается на его устройстве и записывается при входе; «вернулся» — заходил в 2 разных дня.
+# ponytail: открытия без входа — просто счётчик по дням без людей; накрутить можно, для своих посевов хватит
+DOORS = {"ugadai", "blizhe", "sad", "obmen", "nunu", "site", "bot"}
+SRC_RE = re.compile(r"^[a-z0-9_-]{1,32}$")
+
+
+def src_of(v: str | None) -> tuple[str, str] | None:
+    """«метка:дверь» из заголовка X-Src → (метка, дверь) или None."""
+    src, _, door = (v or "").lower().partition(":")
+    return (src, door) if SRC_RE.match(src) and door in DOORS else None
+
+
+def mark_src(c: sqlite3.Connection, uid: int, x_src: str | None) -> None:
+    """Вошедший человек: первая метка (один раз) и день визита."""
+    with c:
+        if sv := src_of(x_src):
+            c.execute("INSERT OR IGNORE INTO sources(tg_id, src, door) VALUES(?,?,?)", (uid, *sv))
+        c.execute("INSERT OR IGNORE INTO visit_days(tg_id, day) VALUES(?, date('now'))", (uid,))
 
 
 LOGIN_DAYS = 30  # ponytail: вход на сайте через Telegram живёт месяц, потом нажать «Войти» ещё раз
@@ -221,12 +247,15 @@ class MarkIn(BaseModel):
 
 
 @router.get("/state")
-def get_state(since: int | None = None, x_init_data: str | None = Header(default=None)):
+def get_state(since: int | None = None, x_init_data: str | None = Header(default=None),
+              x_src: str | None = Header(default=None)):
     """Состояние игрока + версия + входящие семена (общие дела от друзей). Входящие отдаются один раз:
     ponytail: если клиент не успел сохранить сад, семя потеряется — друг всё равно получил сообщение от бота.
     since=версия у клиента: если не менялось, данные не шлём (опрос раз в 15 с с телефона)."""
     u = _user(x_init_data)
     with closing(_db()) as c:
+        if since is None:  # первая загрузка, а не опрос раз в 15 с
+            mark_src(c, u.id, x_src)
         r = c.execute("SELECT data, rev FROM state WHERE tg_id=?", (u.id,)).fetchone()
         inbox = [json.loads(x["seed"]) for x in c.execute("SELECT seed FROM inbox WHERE tg_id=? ORDER BY id", (u.id,))]
         meets = [{"id": m["id"], "by": m["byn"] or "Друг", "other": m["oname"] or "Друг"} for m in c.execute(
@@ -319,6 +348,23 @@ async def forget(uid: int) -> None:
         old.delete_user(uid)  # старая часть бота (анкета, лайки) в suisai.db
     except Exception as e:
         log.warning("forget: suisai.db: %s", e)
+
+
+class HitIn(BaseModel):
+    src: str
+    door: str
+
+
+@router.post("/hit")
+def hit(body: HitIn):
+    """Открыли дверь (можно без входа): +1 к счётчику метки за день. Людей не храним."""
+    sv = src_of(f"{body.src}:{body.door}")
+    if not sv:
+        raise HTTPException(422, "Неизвестная метка")
+    with closing(_db()) as c, c:
+        c.execute("""INSERT INTO hits(day, src, door, n) VALUES(date('now'),?,?,1)
+                     ON CONFLICT(day, src, door) DO UPDATE SET n = n + 1""", sv)
+    return {"ok": True}
 
 
 @router.post("/forget")

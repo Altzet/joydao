@@ -390,7 +390,15 @@ def stats(req: Request, x_admin_key: str | None = Header(default=None)):
                 "reported": one("SELECT COUNT(*) FROM games WHERE reported=1"),
                 "friends": one("SELECT COUNT(*) FROM friends"), "games7": one(
                     "SELECT COUNT(*) FROM games WHERE created_at >= datetime('now','-7 day')"),
-                "days": days, "playdays": plays}
+                "days": days, "playdays": plays, "sources": [dict(r) for r in c.execute(
+                    """WITH h AS (SELECT src, door, SUM(n) AS opened FROM hits GROUP BY 1, 2),
+                    v AS (SELECT tg_id, COUNT(*) AS d FROM visit_days GROUP BY 1),
+                    s AS (SELECT src, door, COUNT(*) AS came, SUM(COALESCE(v.d, 0) >= 2) AS back
+                          FROM sources LEFT JOIN v USING (tg_id) GROUP BY 1, 2)
+                    SELECT k.src, k.door, COALESCE(h.opened, 0) AS opened, COALESCE(s.came, 0) AS came,
+                           COALESCE(s.back, 0) AS back
+                    FROM (SELECT src, door FROM h UNION SELECT src, door FROM s) k
+                    LEFT JOIN h USING (src, door) LEFT JOIN s USING (src, door) ORDER BY back DESC, came DESC, opened DESC""")]}
 
 
 @router.post("/api/preview")
