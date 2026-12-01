@@ -1091,7 +1091,7 @@ def seedpic_get(pid: str, x_init_data: str | None = Header(default=None)):
     f = seed_pic(_user(x_init_data).id, pid)
     if not f:
         raise HTTPException(404)
-    return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
+    return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "no-store"})  # фото личное: кэш браузера общий для аккаунтов
 
 
 @router.delete("/seedpic/{pid}")
