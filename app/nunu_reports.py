@@ -120,7 +120,7 @@ async def _apply(uid: int, old: int, new: int, pct: float) -> None:
            2: "По жалобам участников убрано то, что нарушало правила, и пока нельзя предлагать ситуации, "
               "писать комментарии и звать на общие дела.",
            3: "По жалобам участников доступ к JoyDAO закрыт."}[new]
-    await nunu._notify(uid, txt + " Если это ошибка — напиши автору игры.", nunu.link())
+    await nunu._notify(uid, txt + " Если это ошибка — напиши автору JoyDAO.", nunu.link())
     if config.ADMIN_CHAT_ID:
         with closing(nunu._db()) as c:
             r = c.execute("SELECT name FROM users WHERE tg_id=?", (uid,)).fetchone()

@@ -108,7 +108,7 @@ def answer(data: str, uid: int) -> str:
     """Кнопка в чате: mood:0…3 или mood:no."""
     if data == "mood:no":
         stop(uid, datetime.now(KYIV).date())
-        return "Хорошо, больше не спрошу. Вернуть можно в игре: Настройки → Цвет вокруг острова."
+        return "Хорошо, больше не спрошу. Вернуть можно в Настройках: Цвет вокруг острова."
     q = int(data.split(":")[1])
     mark(uid, q)
     return f"Отмечено: {MOOD[q].lower()} 🌊 Вода вокруг твоего острова уже меняет цвет."
