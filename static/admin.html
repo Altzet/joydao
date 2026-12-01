@@ -168,8 +168,8 @@ function texts(){const m=$("#m");m.innerHTML=`<h1>Названия</h1><p class=
 ${Object.keys(TEXTS).map(k=>`<label>${esc(TL[k]||k)}</label><input data-t="${k}" value="${esc(W.T[k]||"")}" placeholder="${esc(TEXTS[k])}" maxlength="40">`).join("")}</div>`;
 m.oninput=e=>{const k=e.target.dataset.t;if(!k)return;const v=e.target.value.trim();if(v)W.T[k]=v;else delete W.T[k];touch()}}
 /* ---------- лендинг: главная сайта ---------- */
-const LB={hero:"Первый экран",how:"Ценности",author:"От автора",features:"Инструменты",science:"Куда мы идём",cta:"Призыв",faq:"Вопросы"};let pvT=null,pvW="pc",upP=null,pgK="";
-function lpSec(){const D=B.LP;for(const k in LB)if(!W.LP[k])W.LP[k]=clone(D[k]);W.LP.order=[...W.LP.order.filter(k=>LB[k]),...D.order.filter(k=>!W.LP.order.includes(k))];const P=W.LP,m=$("#m"),F=(p,l,v,o={})=>`<label>${l}</label>${o.ta?`<textarea data-l="${p}" maxlength="${o.max||600}" style="min-height:${o.h||70}px">${esc(v)}</textarea>`:`<input data-l="${p}" value="${esc(v)}" maxlength="${o.max||120}" placeholder="${esc(o.ph||"")}">`}`,
+const LB={hero:"Первый экран",doors:"Двери",how:"Ценности",author:"От автора",features:"Инструменты",science:"Куда мы идём",cta:"Призыв",faq:"Вопросы"};let pvT=null,pvW="pc",upP=null,pgK="";
+function lpSec(){const D=B.LP;for(const k in LB)if(!W.LP[k])W.LP[k]=clone(D[k]);{const o=W.LP.order.filter(k=>LB[k]);D.order.forEach((k,i)=>{if(!o.includes(k))o.splice(i,0,k)});W.LP.order=o}const P=W.LP,m=$("#m"),F=(p,l,v,o={})=>`<label>${l}</label>${o.ta?`<textarea data-l="${p}" maxlength="${o.max||600}" style="min-height:${o.h||70}px">${esc(v)}</textarea>`:`<input data-l="${p}" value="${esc(v)}" maxlength="${o.max||120}" placeholder="${esc(o.ph||"")}">`}`,
 img=(p,v,hint)=>`<label>Картинка</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${v?`<img src="${esc(v)}" alt="" style="height:54px;border-radius:8px;border:1px solid var(--line)">`:`<span class="hint" style="margin:0">${hint}</span>`}
 <button class="s" data-up="${p}">${v?"Заменить":"Загрузить"}</button>${v?`<button class="s d" data-rm="${p}">Убрать</button>`:""}</div>`,
 items=(k,a,b,mx,withImg)=>`${P[k].items.map((x,i)=>`<div class="grp" style="margin-top:10px"><div style="display:flex;gap:6px;align-items:center;margin-top:8px"><b style="font-size:13px">№${i+1}</b><span style="margin-left:auto"></span>
@@ -177,7 +177,8 @@ items=(k,a,b,mx,withImg)=>`${P[k].items.map((x,i)=>`<div class="grp" style="marg
 ${F(`${k}.items.${i}.${a[0]}`,a[1],x[a[0]],{max:120})}${F(`${k}.items.${i}.${b[0]}`,b[1],x[b[0]],{ta:1})}${withImg?F(`${k}.items.${i}.u`,"Ссылка «Открыть» (необязательно)",x.u||"",{max:500,ph:"/obmen"})+img(`${k}.items.${i}.img`,x.img,"без картинки"):""}</div>`).join("")}
 ${P[k].items.length<mx?`<div class="bar" style="border:0;padding-top:10px"><button data-add="${k}">＋ Добавить</button></div>`:""}`,
 blk={hero:()=>`${F("hero.kicker","Надпись над заголовком",P.hero.kicker,{max:60})}${F("hero.title","Заголовок",P.hero.title,{ta:1,max:120,h:56})}${F("hero.sub","Текст под заголовком",P.hero.sub,{ta:1,max:400})}
-<div class="g2"><div>${F("hero.cta","Главная кнопка (ведёт в игру)",P.hero.cta,{max:40})}</div><div>${F("hero.cta2","Вторая кнопка (к блоку «Ценности»)",P.hero.cta2,{max:40})}</div></div>${img("hero.img",P.hero.img,"нет — показано дерево: доверие → общее дело → обмен → урожай")}`,
+<div class="g2"><div>${F("hero.cta","Главная кнопка (ведёт к дверям; если они скрыты — в Мосты)",P.hero.cta,{max:40})}</div><div>${F("hero.cta2","Вторая кнопка (к блоку «Ценности»)",P.hero.cta2,{max:40})}</div></div>${img("hero.img",P.hero.img,"нет — показано дерево: доверие → общее дело → обмен → урожай")}`,
+doors:()=>`${F("doors.title","Заголовок блока",P.doors.title,{max:80})}${F("doors.sub","Текст под заголовком",P.doors.sub||"",{ta:1,max:300,h:56})}${items("doors",["t","Название"],["d","Описание"],6,1)}`,
 how:()=>`${F("how.title","Заголовок блока",P.how.title,{max:80})}${items("how",["t","Шаг"],["d","Пояснение"],6)}`,
 features:()=>`${F("features.title","Заголовок блока",P.features.title,{max:80})}${items("features",["t","Название"],["d","Описание"],8,1)}`,
 author:()=>`${F("author.title","Заголовок",P.author.title,{max:80})}${F("author.text","Текст (пустая строка — новый абзац)",P.author.text,{ta:1,max:2000,h:200})}${F("author.sign","Подпись",P.author.sign,{max:80})}${img("author.img",P.author.img,"нет фото — показан росток")}`,
@@ -200,7 +201,7 @@ m.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
 if(d.ord){const[i,s2]=d.ord.split(":").map(Number);const o=P.order;[o[i],o[i+s2]]=[o[i+s2],o[i]];touch();lpSec();return}
 if(d.mv){const[k,i,s2]=d.mv.split(":");const a=P[k].items,j=+i+ +s2;[a[+i],a[j]]=[a[j],a[+i]];touch();lpSec();return}
 if(d.del){const[k,i]=d.del.split(":");if(!confirm("Удалить пункт?"))return;P[k].items.splice(+i,1);touch();lpSec();return}
-if(d.add){P[d.add].items.push(d.add==="faq"?{q:"Новый вопрос",a:""}:d.add==="features"?{t:"Новая возможность",d:"",img:""}:{t:d.add==="science"?"Новый пункт":"Новый шаг",d:""});touch();lpSec();return}
+if(d.add){P[d.add].items.push(d.add==="faq"?{q:"Новый вопрос",a:""}:d.add==="features"||d.add==="doors"?{t:"Новая возможность",d:"",img:""}:{t:d.add==="science"?"Новый пункт":"Новый шаг",d:""});touch();lpSec();return}
 if(d.rm){set(d.rm,"");touch();lpSec();return}if(b.id==="lpdef"){if(!confirm("Заменить все тексты лендинга вариантом по умолчанию? Ссылки и картинки тоже сбросятся."))return;W.LP=clone(B.LP);touch();lpSec();return}if(d.up){upP=d.up;$("#lpf").click()}};
 /* фото с телефона весят 3–10 МБ, а nginx пускает до 1 МБ: уменьшаем в браузере до 1600 px (WebP/JPEG). GIF не трогаем — сломается анимация */
 async function shrink(f){if(!/^image\/(jpeg|png|webp)$/.test(f.type))return f;const im=await createImageBitmap(f),k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement("canvas");
