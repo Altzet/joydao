@@ -808,6 +808,7 @@ function tgWidget(id){const sc=document.createElement("script");sc.async=true;sc
 /* дверь по ссылке из чата открывает свой режим сразу — один раз за визит, чтобы «Назад» и перезагрузка не начинали заново */
 function doorNow(){const d=(location.pathname.match(/^\/(ugadai|blizhe)/)||[])[1];if(!d)return null;try{if(sessionStorage.getItem("jd-door"))return null;sessionStorage.setItem("jd-door",1)}catch(e){}return d}
 function home(){if(API)return world();setNav(null);
+if(new URLSearchParams(location.search).get("startapp")==="plot")return plotMap();  /* сайт (01.12): участок пробуют без входа — хранится в браузере, «Сохранить» = вход через Telegram */
 const dr=doorNow();if(dr==="ugadai")return fresh("solo");if(dr==="blizhe")return fresh("duo",{lv:1});  /* двери: «Угадай друга» — сразу партия, «Узнай ближе» — о себе и о партнёре */
 if(/^\/sad/.test(location.pathname))return seeds.some(inGarden)?garden():stepWeek("");  /* дверь «Сад намерений»: гость сразу сажает первое семя */
 if(st.started&&st.seed>=0&&st.g.length<GN())return go();  /* гость перезагрузил страницу посреди партии — продолжаем */
@@ -1442,6 +1443,13 @@ function plotSwitch(id){const cur=plot.pid||"p1";if(id===cur)return;const alt=(p
 const nx=alt.splice(i,1)[0],{alt:_a,pid:_p,pname:_n,...was}=plot;alt.push({id:cur,name:plot.pname||"Мой участок",data:was});
 seeds.forEach(x=>{if(x.loc){x.loff=x.loc;x.lp=cur;delete x.loc}else if(x.loff&&x.lp===id){x.loc=x.loff;delete x.loff;delete x.lp}});
 plot={...(nx.data||{}),pid:id,pname:nx.name,alt};PS.sel=null;PS.seed=null;PS.hist=[];saveSeeds();savePlot()}
+/* пробный участок без входа (01.12): рисуется и хранится в этом браузере; после входа через Telegram он уходит в аккаунт
+(boot сливает несохранённое с сервером). ponytail: если в аккаунте уже есть свой участок, поля сливаются — отдельный проект не заводим */
+function pTry(){const w=$("mapw");if(!w)return;const b=document.createElement("div");b.id="gsv";b.className="card";
+b.style.cssText="position:absolute;left:50%;top:10px;transform:translateX(-50%);margin:0;padding:8px 10px 8px 14px;flex-direction:row;align-items:center;gap:10px;z-index:6;width:max-content;max-width:calc(100% - 150px);box-shadow:0 4px 16px rgba(0,0,0,.12)";
+b.innerHTML=`${innerWidth<640?"":`<span style="font-size:14px">Пробный участок: он хранится в этом браузере</span>`}<button class="main-btn" id="gsvb" style="padding:6px 14px;flex:none;width:auto">💾 Сохранить</button>`;w.appendChild(b);
+$("gsvb").onclick=()=>{b.style.flexDirection="column";b.style.width="min(420px,calc(100% - 150px))";b.style.alignItems="stretch";b.innerHTML=`<p style="margin:0">Войди через Telegram — участок сохранится в аккаунте, и рисовать можно дальше с любого устройства, в том числе в JoyDAO в Telegram.</p><p class="note" style="margin:0">Уже есть участок в аккаунте? Тогда пробный объединится с ним: всё нарисованное здесь добавится к нему.</p><div id="tgw2"></div><button class="n" id="gsvx" style="align-self:flex-start">Позже</button>`;
+tgWidget("tgw2");$("gsvx").onclick=()=>{b.remove();pTry()}}}
 function plotPick(){if(typeof PS==="object"&&PS.guest)guestExit();setNav("plot");const L=plotList(),nm=n=>String(n||"").trim().slice(0,40);
 app.innerHTML=`<h1>Мой участок</h1><p class="note" style="margin:0">Можно вести до ${PMAX} проектов: свой участок, дачу родителей, участок мечты. Гости видят тот, что открыт сейчас.</p>
 ${L.map(x=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><input data-pn="${x.id}" value="${esc(x.name)}" maxlength="40" aria-label="Название проекта" style="flex:1;min-width:0">
@@ -2109,7 +2117,7 @@ sz=Math.max(30,Math.min(44,Math.floor((lim-g*(n-1))/n)));b.style.setProperty("--
 function pMode(m){PS.cmsg=null;PS.side=null;PS.doorO=null;PS.shp=PS.shv=null;PS.emo=false;const again=m!=="add"&&m!=="move"&&PS.tool===m&&!PS.pal;PS.draft=PS.meas=PS.rect=PS.own=null;PS.sel=PS.seed=PS.place=null;PS.unlock=false;const sh=$("sh");
 if(m==="add"){PS.pal=!PS.pal;PS.tool="move";if(sh)sh.classList.toggle("min",!PS.pal)}else{PS.pal=false;PS.tool=again?"move":m;if(sh)sh.classList.toggle("min",PS.tool!=="sat")}
 pDraw();pPanel()}
-function pPanel(){const pn=$("pn");if(!pn)return;pModes();if(PS.guest)return pGuestPanel(pn);const chip=(id,t,on,cls)=>`<button class="${on?"t":"n"}${cls?" "+cls:""}" id="${id}" aria-pressed="${!!on}">${t}</button>`;
+function pPanel(){const pn=$("pn");if(!pn)return;pModes();if(!API&&!PS.guest&&!$("gsv"))pTry();if(PS.guest)return pGuestPanel(pn);const chip=(id,t,on,cls)=>`<button class="${on?"t":"n"}${cls?" "+cls:""}" id="${id}" aria-pressed="${!!on}">${t}</button>`;
 let h="";
 if(PS.shp){const o=pO(PS.shp);if(!o){PS.shp=null;return pPanel()}const A=pShA(o),mn=A.cl?3:2,vi=PS.shv!=null&&A.V[PS.shv]?PS.shv:null;
 pn.innerHTML=`<div class="prow"><span style="flex:1">✏️ Форма · ${esc(o.n)}</span><button class="n pi" id="shx" aria-label="Готово">✓</button></div>
@@ -2555,7 +2563,7 @@ if(dirty)flush();
 if(!rulesOk())await new Promise(res=>rulesGate(res));
 const sp0=TG?(TG.initDataUnsafe||{}).start_param:new URLSearchParams(location.search).get("startapp"),sp=(sp0&&sp0.indexOf("src_")!==0?sp0:null)||(/^\/sad/.test(location.pathname)?"garden":null);
 if(sp==="obmen"){location.href="/obmen";return}
-if(sp==="garden")return garden();if(sp==="plot")return plotPick();  /* ссылки бота: напоминания — в сад, гости и общее дело на участке — на участок */
+if(sp==="garden")return garden();if(sp==="plot")return SITE?plotMap():plotPick();  /* ссылки бота: напоминания — в сад, гости и общее дело на участке — на участок */
 const meetGo=async id=>{const r=await API("/meet/"+id+"/accept","POST");if(r.bridge){focus=r.friend.id;return world()}
 card(`<h2>Приглашение принято</h2><p style="margin:0">Мост появится, когда ${esc(r.friend.name)} тоже откроет приглашение. Бот напишет тебе.</p><button class="main-btn" id="mp">На карту</button>`);$("mp").onclick=world};
 if(sp&&sp[0]==="m")return meetGo(sp);
