@@ -853,20 +853,46 @@ return A.some(x=>B.includes(x))||Z(s,own)>=0&&Z(s,own)===Z(s,g)?1:0};
 /* остров: каждый ответ = растение на своём участке; угадал друг -> ярко, нет -> в тумане */
 /* past — стихии ответов из прошлых партий (из сада): растут приглушённо, без тумана */
 function island(own,gs,ops,past){
-const Zx=[[30,105],[118,202],[215,290]],lab=["сад","лес","скалы"],cnt=[0,0,0],tot=[0,0,0],n9=[0,0,0],P=[];
+const Zx=[[38,112],[124,198],[210,284]],lab=["сад","лес","скалы"],cnt=[0,0,0],tot=[0,0,0],n9=[0,0,0],P=[];
 own.forEach((x,k)=>{const z=Z(sit(k),x);if(z>=0)P.push({z,op:ops?ops[k]:z===Z(sit(k),gs[k])?1:.32})});(past||[]).forEach(z=>P.push({z,op:.6,old:1}));
 P.forEach(p=>cnt[p.z]++);const show=P.filter(p=>n9[p.z]++<9);show.forEach(p=>tot[p.z]++);const at=[0,0,0];  /* ponytail: рисуем до 9 растений на участок, подпись — сколько всего */
-let g=`<svg viewBox="0 0 320 190" style="width:100%;max-width:520px;display:block;margin:0 auto" role="img" aria-label="Остров">
-<rect width="320" height="190" rx="14" fill="var(--sea)"/><ellipse cx="160" cy="100" rx="148" ry="74" fill="var(--sand)"/>
-<ellipse cx="160" cy="96" rx="134" ry="62" fill="var(--grass)"/>`;
-show.forEach(({z,op,old})=>{const n=at[z]++,col=n%3,row=Math.floor(n/3),[a,b]=Zx[z];
-const cx=a+12+col*((b-a-24)/2)+(row%2?8:0),cy=96-(Math.ceil(tot[z]/3)-1)*13+row*26,ok=old||op>=.5;
-g+=`<g opacity="${op}">`;
-if(z===0)g+=`<line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy+12}" stroke="#3B6D11" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="7" fill="#D4537E"/><circle cx="${cx}" cy="${cy}" r="2.6" fill="#FAC775"/>`;
-else if(z===1)g+=`<rect x="${cx-1.5}" y="${cy+6}" width="3" height="7" fill="#7A5230"/><polygon points="${cx},${cy-12} ${cx-10},${cy+7} ${cx+10},${cy+7}" fill="#0F6E56"/>`;
-else g+=`<polygon points="${cx-11},${cy+11} ${cx-5},${cy-6} ${cx+4},${cy-9} ${cx+11},${cy+11}" fill="#8A8880"/><polygon points="${cx-5},${cy-6} ${cx+4},${cy-9} ${cx+1},${cy+1}" fill="#B4B2A9"/>`;
-g+=`</g>`;if(!ok)g+=`<circle cx="${cx}" cy="${cy}" r="13" fill="var(--fog)"/>`});
-lab.forEach((l,z)=>g+=`<text x="${(Zx[z][0]+Zx[z][1])/2}" y="168" text-anchor="middle" font-size="11" fill="var(--sand-fg)" font-family="Golos Text,system-ui">${l} ${cnt[z]}</text>`);
+/* живопись в духе главной: остров парит над облаками на закате. u — свои id, на странице бывает два острова */
+const u="is"+(island.n=(island.n||0)+1),r=rnd(11),sm=p=>{const m=(a,b)=>f1((a[0]+b[0])/2)+" "+f1((a[1]+b[1])/2),n=p.length;let d="M"+m(p[n-1],p[0]);p.forEach((q,i)=>d+=`Q${f1(q[0])} ${f1(q[1])} ${m(q,p[(i+1)%n])}`);return d+"Z"},
+rim=Array.from({length:40},(_,i)=>{const a=i/40*2*Math.PI,q=1+.035*Math.sin(3*a+1)+.025*Math.sin(7*a+2);return[160+146*q*Math.cos(a),98+42*q*Math.sin(a)]}),
+front=rim.filter((_,i)=>i<=20),dep=x=>{const t=Math.max(0,1-((x-160)/146)**2);return 78*t**1.3},
+under=Array.from({length:22},(_,i)=>{const x=14+i*(292/21);return[x,104+dep(x)*(.82+.18*r())+(i%2?5:-2)]});
+let g=`<svg viewBox="0 0 320 200" style="width:100%;max-width:560px;display:block;margin:0 auto;border-radius:14px" role="img" aria-label="Остров">
+<defs><linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FAFD0"/><stop offset=".42" stop-color="#F2C894"/><stop offset=".7" stop-color="#F6A56C"/><stop offset="1" stop-color="#FBDDB4"/></linearGradient>
+<radialGradient id="${u}u"><stop offset="0" stop-color="#FFF8DC"/><stop offset=".18" stop-color="#FFE7A6" stop-opacity=".95"/><stop offset="1" stop-color="#FFC77A" stop-opacity="0"/></radialGradient>
+<linearGradient id="${u}c" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#9B6C45"/><stop offset=".45" stop-color="#6A4A34"/><stop offset="1" stop-color="#3B2B24"/></linearGradient>
+<linearGradient id="${u}g" x1=".9" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#D6E585"/><stop offset=".5" stop-color="#93BD5A"/><stop offset="1" stop-color="#5E8E3E"/></linearGradient>
+<linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAF7FF"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+<radialGradient id="${u}p"><stop offset="0" stop-color="#FFF1B8"/><stop offset="1" stop-color="#FFD36E" stop-opacity="0"/></radialGradient>
+<filter id="${u}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter><filter id="${u}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1"/></filter></defs>
+<rect width="320" height="200" fill="url(#${u}s)"/><circle cx="262" cy="74" r="70" fill="url(#${u}u)"/><circle cx="262" cy="74" r="9" fill="#FFFBEA"/>
+${[[34,58,.55],[292,126,.4]].map(([x,y,k])=>`<g opacity=".55" filter="url(#${u}f)"><path d="M${x-30*k} ${y}Q${x} ${y-6*k} ${x+30*k} ${y}L${x+6*k} ${y+40*k}Z" fill="#B88E78"/><ellipse cx="${x}" cy="${y}" rx="${30*k}" ry="${7*k}" fill="#9FB07A"/><circle cx="${x+6*k}" cy="${y-12*k}" r="${11*k}" fill="#8FA470"/></g>`).join("")}
+<g filter="url(#${u}b)">${Array.from({length:16},(_,i)=>`<ellipse cx="${f1(-10+i*22+r()*10)}" cy="${f1(176+r()*14)}" rx="${f1(26+r()*16)}" ry="${f1(12+r()*8)}" fill="${i%3?"#FFF1E4":"#F7D2C2"}"/>`).join("")}</g>
+<path d="${sm([...front,...under])}" fill="url(#${u}c)"/>
+${[.35,.6,.82].map(k=>`<path d="M${under.map(([x])=>f1(x)+" "+f1(104+dep(x)*k+(r()-.5)*3)).join("L")}" stroke="#2E211B" stroke-width=".8" fill="none" opacity=".35"/>`).join("")}
+<path d="${sm(front.map(([x,y])=>[x,y+7]).concat(front.slice().reverse()))}" fill="#7A5233"/>
+${[40,74,108,196,270].map(x=>{const y=98+42*Math.sqrt(Math.max(0,1-((x-160)/146)**2));return`<path d="M${x} ${f1(y)}q${f1(-3+r()*6)} 9 ${f1(-2+r()*4)} ${f1(12+r()*10)}" stroke="#4F7A35" stroke-width="1.1" fill="none" opacity=".8"/>`}).join("")}
+<rect x="229" y="133" width="7" height="58" fill="url(#${u}w)"/><rect x="231" y="133" width="1.6" height="46" fill="#fff" opacity=".7"/><ellipse cx="232" cy="186" rx="16" ry="6" fill="#fff" opacity=".8" filter="url(#${u}b)"/>
+<path d="${sm(rim)}" fill="url(#${u}g)"/><ellipse cx="190" cy="86" rx="100" ry="24" fill="#F2F0A0" opacity=".25"/><path d="${sm(rim.slice(21).map(([x,y])=>[x,y+3]).concat(rim.slice(21).reverse().map(([x,y])=>[x,y+1])))}" fill="none" stroke="#F4F2A8" stroke-width="1.6" opacity=".7"/>
+${Array.from({length:40},(_,i)=>{const a=Math.PI*(1.06+i*.022),q=3+r()*3.5,x=160+142*Math.cos(a),y=98+40*Math.sin(a)+q*.7;return`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(q)}" fill="${["#4E7F36","#5E8E3E","#6A9A44"][i%3]}"/><circle cx="${f1(x+q*.35)}" cy="${f1(y-q*.3)}" r="${f1(q*.45)}" fill="#9DC45A" opacity=".55"/>`}).join("")}
+${Array.from({length:46},()=>{const a=r()*2*Math.PI,q=Math.sqrt(r())*.9,x=160+136*q*Math.cos(a),y=100+38*q*Math.sin(a);return`<path d="M${f1(x)} ${f1(y)}q.6 -2.4 1.8 -3.4M${f1(x+1.6)} ${f1(y)}q.2 -2 1.2 -2.6" stroke="${r()<.5?"#5C8C3A":"#C3DB78"}" stroke-width=".8" fill="none" opacity=".7"/>`}).join("")}
+${front.map(([x,y],i)=>i%2?"":`<path d="M${f1(x-2)} ${f1(y+1)}l1.5 -4M${f1(x+1)} ${f1(y+1)}l-.5 -5M${f1(x+3)} ${f1(y+1)}l1 -3.5" stroke="#4E7F34" stroke-width="1" opacity=".8"/>`).join("")}`;
+const pl=[];show.forEach(({z,op,old})=>{const n=at[z]++,col=n%3,row=Math.floor(n/3),[a,b]=Zx[z],j=rnd(z*97+n*13)();
+const x=a+12+col*((b-a-24)/2)+(row%2?8:-4)+(j-.5)*6,y=80+row*19+(j-.5)*4,k=1.15+(y-80)/38*.45,ok=old||op>=.5;
+let s=`<ellipse cx="${f1(x-3*k)}" cy="${f1(y+1)}" rx="${f1(8*k)}" ry="${f1(2.4*k)}" fill="#2F4A22" opacity=".35"/>`;
+if(z===0)s+=`${ok?`<circle cx="${f1(x)}" cy="${f1(y-13*k)}" r="${f1(9*k)}" fill="url(#${u}p)"/>`:""}<path d="M${f1(x)} ${f1(y)}q-1 ${f1(-6*k)} 0 ${f1(-12*k)}" stroke="#3E6E2A" stroke-width="${f1(1.4*k)}" fill="none"/><path d="M${f1(x)} ${f1(y-4*k)}q${f1(-6*k)} ${f1(-3*k)} ${f1(-7*k)} ${f1(-1*k)}q${f1(4*k)} ${f1(3*k)} ${f1(7*k)} ${f1(1*k)}" fill="#6FA244"/>`+
+[0,1,2,3,4].map(p=>{const q=p*1.2566+j*2;return`<ellipse cx="${f1(x+Math.cos(q)*3.4*k)}" cy="${f1(y-12*k+Math.sin(q)*2.8*k)}" rx="${f1(3.2*k)}" ry="${f1(2.6*k)}" fill="${p%2?"#E7799E":"#F3A6C0"}"/>`}).join("")+`<circle cx="${f1(x)}" cy="${f1(y-12*k)}" r="${f1(1.9*k)}" fill="#FFD66B"/>`;
+else if(z===1){const h=16*k,c=y-h;s+=`<path d="M${f1(x)} ${f1(y)}Q${f1(x-1.5)} ${f1(y-h*.5)} ${f1(x)} ${f1(c)}" stroke="#6B4528" stroke-width="${f1(2.6*k)}" fill="none" stroke-linecap="round"/>`+
+[[0,2,9,"#3F7A3A"],[-5,4,6.5,"#4C8A40"],[5,3.5,6.5,"#4C8A40"],[1.5,-3,6,"#6BA64C"],[4,-1,4,"#A9CF66"]].map(([dx,dy,rr,cl])=>`<circle cx="${f1(x+dx*k)}" cy="${f1(c+dy*k)}" r="${f1(rr*k)}" fill="${cl}"/>`).join("")}
+else s+=`<path d="M${f1(x-11*k)} ${f1(y+1)}L${f1(x-7*k)} ${f1(y-8*k)}L${f1(x-1*k)} ${f1(y-12*k)}L${f1(x+7*k)} ${f1(y-8*k)}L${f1(x+11*k)} ${f1(y+1)}Z" fill="#7C746A"/><path d="M${f1(x-1*k)} ${f1(y-12*k)}L${f1(x+7*k)} ${f1(y-8*k)}L${f1(x+11*k)} ${f1(y+1)}L${f1(x+2*k)} ${f1(y+1)}Z" fill="#B7AC9C"/><path d="M${f1(x-7*k)} ${f1(y-8*k)}Q${f1(x-3*k)} ${f1(y-12.5*k)} ${f1(x-1*k)} ${f1(y-12*k)}Q${f1(x-3*k)} ${f1(y-8*k)} ${f1(x-6*k)} ${f1(y-6*k)}Z" fill="#7FA04C"/>`;
+s=`<g opacity="${op}">${s}</g>`;if(!ok)s+=`<ellipse cx="${f1(x)}" cy="${f1(y-7*k)}" rx="${f1(13*k)}" ry="${f1(11*k)}" fill="#FFF6EC" opacity=".85" filter="url(#${u}b)"/>`;pl.push([y,s])});
+pl.sort((a,b)=>a[0]-b[0]).forEach(p=>g+=p[1]);
+g+=Array.from({length:show.length?12:5},()=>`<circle cx="${f1(30+r()*260)}" cy="${f1(40+r()*80)}" r="${f1(.8+r())}" fill="#FFF0B0" opacity="${f1(.5+r()*.5)}"/>`).join("");  /* светлячки — лёгкая магия */
+lab.forEach((l,z)=>{const x=(Zx[z][0]+Zx[z][1])/2,t=`${l} ${cnt[z]}`,w=t.length*6+16;g+=`<rect x="${f1(x-w/2)}" y="179" width="${w}" height="16" rx="8" fill="#FFF8EC" opacity=".88"/><text x="${x}" y="190.5" text-anchor="middle" font-size="11" fill="#5A3B12" font-family="Golos Text,system-ui">${l} ${cnt[z]}</text>`});
 return g+`</svg>`}
 function soloResult(){
 const c=[0,0,0];st.s.forEach((x,k)=>{const z=Z(sit(k),x);if(z>=0)c[z]++});const top=["цветов: ты чаще идёшь к людям","деревьев: ты чаще берёшь паузу и отходишь","скал: ты чаще стоишь за своё"][c.indexOf(Math.max(...c))];
