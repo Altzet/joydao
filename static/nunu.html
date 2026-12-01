@@ -1515,7 +1515,7 @@ else if(G.mode==="obj"){const dx=pt[0]-G.pt0[0],dy=pt[1]-G.pt0[1],o=G.o;if(o.sid
 else{let x=psnap(G.ox+dx),y=psnap(G.oy+dy);[[0,"x",0],[W-o.w,"x",1],[0,"y",0],[H-o.h,"y",1]].forEach(([v,k])=>{if(Math.abs((k==="x"?x:y)-v)<.25)k==="x"?x=v:y=v});o.x=x;o.y=y}pDrawSoon()}
 else if(G.mode==="h"){const o=G.o;if(pK(o)[2]==="c"){const d=Math.max(.2,psnap(Math.max(pt[0]-o.x,pt[1]-o.y)));o.w=o.h=d}else{o.w=Math.max(.2,psnap(pt[0]-o.x));o.h=Math.max(.2,psnap(pt[1]-o.y))}pDrawSoon()}
 else if(G.mode==="dw"){const o=pO(PS.doorO),[a,i]=G.dw.split(":"),A=G.arr||(G.arr=a==="d"?pDoorsW(o):a==="p"?pPostsW(o):a==="c"?pChimsW(o):pWinsW(o)),q=A[+i],L=pLocal(o,pt);if(q&&a==="c"){q.x=Math.max(-o.w/2+.3,Math.min(o.w/2-.3,psnap(L.lx)));q.y=Math.max(-o.h/2+.3,Math.min(o.h/2-.3,psnap(L.ly)));pDrawSoon()}else if(q&&L.dist<3){const t2=q.f?pRoofT(o,q.f,L.k,L.t):a==="p"&&pSideT(o,L.k)==="full"?null:L.t;if(t2!=null){q.k=L.k;q.t=t2;pDrawSoon()}}}  /* вход/окно едет по стене, можно на соседнюю */
-else if(G.mode==="shp"){pShMove(pt);pDrawSoon()}
+else if(G.mode==="shp"){pShMove(pt,G);pDrawSoon()}
 else if(G.mode==="corner"){const P=(PS.Ptmp||pDim().P).map(p=>[...p]);P[G.k-1]=G.k===2?[Math.max(.5,psnap(pt[0])),0]:pt.map(psnap);PS.Ptmp=P;pDrawSoon()}
 else if(G.mode==="sat"){plot.sat.dx=Math.round((G.d0[0]+pt[0]-G.pt0[0])*100)/100;plot.sat.dy=Math.round((G.d0[1]+pt[1]-G.pt0[1])*100)/100;pSatT()}
 else if(G.mode==="rect"){const a=G.pt0.map(psnap),b=pt.map(psnap);PS.rect={x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:psnap(Math.abs(b[0]-a[0])),h:psnap(Math.abs(b[1]-a[1])),fig:PS.fig==="oval"?"oval":"rect"};pDrawSoon()}
@@ -1544,7 +1544,7 @@ function pShA(o){if(o.pts){o.bz=o.bz||[];while(o.bz.length<o.pts.length-1)o.bz.p
 const f=o.d3.fp,r=(o.rot||0)*Math.PI/180,cx=o.x+o.w/2,cy=o.y+o.h/2;f.bz=f.bz||[];while(f.bz.length<f.v.length)f.bz.push(0);f.bz.length=f.v.length;
 return{V:f.v.map(p=>[p[0]*o.w,p[1]*o.h]),B:f.bz,cl:1,loc:pt=>{const dx=pt[0]-cx,dy=pt[1]-cy;return[psnap(dx*Math.cos(r)+dy*Math.sin(r)),psnap(-dx*Math.sin(r)+dy*Math.cos(r))]},
 put:V=>{f.v=V.map(p=>[p[0]/o.w,p[1]/o.h])}}}
-function pShMove(pt){const o=pO(PS.shp);if(!o)return;const A=pShA(o),[a,i0]=G.sh.split(":"),i=+i0,p=A.loc(pt);
+function pShMove(pt,G){const o=pO(PS.shp);if(!o)return;const A=pShA(o),[a,i0]=G.sh.split(":"),i=+i0,p=A.loc(pt);
 if(a==="v"){A.V[i]=p;if(A.put)A.put(A.V);return}const P=A.V[i],Q=A.V[(i+1)%A.V.length],c=Math.hypot(Q[0]-P[0],Q[1]-P[1])||1,
 sg=((p[0]-(P[0]+Q[0])/2)*-(Q[1]-P[1])+(p[1]-(P[1]+Q[1])/2)*(Q[0]-P[0]))/c/c;A.B[i]=Math.abs(sg)<.04?0:Math.round(Math.max(-.5,Math.min(.5,sg))*1000)/1000}
 function pShTap(pt,t){const o=pO(PS.shp);if(!o){PS.shp=null;return pPanel()}const hit=t&&t.closest&&t.closest("[data-sh]");if(!hit){PS.shv=null;pDraw();return pPanel()}
