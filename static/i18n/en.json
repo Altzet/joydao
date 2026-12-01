@@ -3034,5 +3034,17 @@
 "Пробный участок: он хранится в этом браузере": "Trial plot: it is stored in this browser",
 "💾 Сохранить": "💾 Save",
 "Войди через Telegram — участок сохранится в аккаунте, и рисовать можно дальше с любого устройства, в том числе в JoyDAO в Telegram.": "Log in with Telegram — the plot will be saved to your account, and you can keep drawing on any device, including JoyDAO in Telegram.",
-"Уже есть участок в аккаунте? Тогда пробный объединится с ним: всё нарисованное здесь добавится к нему.": "Already have a plot in your account? Then the trial plot will merge with it: everything drawn here will be added to it."
+"Уже есть участок в аккаунте? Тогда пробный объединится с ним: всё нарисованное здесь добавится к нему.": "Already have a plot in your account? Then the trial plot will merge with it: everything drawn here will be added to it.",
+"Каждое нажатие ставит точку, фигура замкнётся сама. Подойдёт для пруда, клумбы, газона.": "Each tap places a point, and the shape closes by itself. Good for a pond, a flower bed, a lawn.",
+"Проведи пальцем — получится": "Drag your finger to get",
+"Ставь точки по краю фигуры": "Place points along the edge of the shape",
+"Точек:": "Points:",
+"овал": "an oval",
+"рамка": "a frame",
+"╱ Ломаная": "╱ Straight",
+"◯ Овал": "◯ Oval",
+"☁ Плавная": "☁ Smooth",
+"✓ Готово": "✓ Done",
+"〰 Плавная": "〰 Smooth",
+"⬠ По точкам": "⬠ By points"
 }
