@@ -204,7 +204,7 @@ PHONE = """<div class="phone" aria-hidden="true"><div class="scr"><div class="ph
 <div class="ph-b">Дальше</div></div></div>"""
 
 CSS = """*{box-sizing:border-box}html{scroll-behavior:smooth}
-:root{--bg:#FBF7EE;--card:#FFFDF8;--ink:#1F2A24;--muted:#5E655C;--line:#E8DEC8;--acc:#1D7A5C;--acc-h:#17654C;--acc-fg:#fff;--acc-soft:#E3F1EA}
+:root{--bg:#FBF3E6;--card:#FFFAF1;--ink:#2B231B;--muted:#6B5F51;--line:#EEDDC2;--acc:#1F7A5C;--acc-h:#18634B;--acc-fg:#fff;--acc-soft:#E6F2EA;--amber:#E8A33D;--amber-ink:#94560F;--amber-soft:#FCEBD0}
 body{margin:0;font:17px/1.6 "Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
 a{color:inherit}.w{margin:0 auto;padding:0 clamp(24px,4vw,64px)}
 h1,h2{font-family:Unbounded,"Golos Text",system-ui,sans-serif;font-weight:500}
@@ -241,7 +241,17 @@ summary::-webkit-details-marker{display:none}summary:after{content:"+";font-weig
 footer{border-top:1px solid var(--line);padding:36px 0;font-size:15px;color:var(--muted)}footer .w{display:flex;gap:24px;flex-wrap:wrap;align-items:center}footer a{text-decoration:none}footer a:hover{color:var(--ink)}footer .sp{margin-left:auto}
 .js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}.js .rv.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
-@media(max-width:860px){.hero{padding:48px 0 64px}.hero .w{grid-template-columns:1fr;gap:48px}section{padding:72px 0}h2{margin-bottom:32px}.lead{font-size:18px}}"""
+@media(max-width:860px){.hero{padding:48px 0 64px}.hero .w{grid-template-columns:1fr;gap:48px}section{padding:72px 0}h2{margin-bottom:32px}.lead{font-size:18px}}
+body{background:radial-gradient(1100px 620px at 88% -8%,#FBDDB0 0,rgba(251,221,176,0) 62%),radial-gradient(900px 500px at -10% 30%,#F6E7CF 0,rgba(246,231,207,0) 60%),var(--bg) no-repeat}
+.kick{color:var(--amber-ink);background:var(--amber-soft)}.steps .n{color:var(--amber-ink)}
+.hero img{box-shadow:0 30px 70px -28px rgba(150,85,15,.55),0 0 0 6px rgba(255,250,241,.7)}
+.btn{box-shadow:0 10px 24px -12px rgba(31,122,92,.7)}.btn.g{background:rgba(255,250,241,.75);box-shadow:inset 0 0 0 1px var(--line)}
+.alt{background:linear-gradient(180deg,#FFF7EA,#FAEBD3);border-color:#F0DCBC}
+.door,.card{box-shadow:0 14px 34px -22px rgba(120,70,10,.45)}.door{border-color:#F0DFC4}
+.js .door.rv.in:hover,.door:hover{transform:translateY(-3px);box-shadow:0 22px 44px -18px rgba(232,163,61,.6)}.door h3:after{color:var(--amber)}
+summary:after{color:var(--amber)}
+.cta{background:linear-gradient(rgba(43,30,18,.55),rgba(43,30,18,.7)),url(/img/glavnaya.webp) center 40%/cover;color:#FFF7EA}.cta p{color:rgba(255,247,234,.88)}.cta .btn{background:var(--amber);color:#2B1A08}.cta .btn:hover{background:#F0B455}
+footer{background:var(--card)}"""
 
 
 ICON = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500&display=swap"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg">'  # постоянный адрес — иначе Google не покажет значок в выдаче
