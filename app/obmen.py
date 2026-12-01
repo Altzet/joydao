@@ -111,12 +111,13 @@ def page(cfg: dict | None = None):
 
 @router.get("/obmen/api/list")
 def offers(x_init_data: str | None = Header(default=None),
-           x_tg_login: str | None = Header(default=None)):
+           x_tg_login: str | None = Header(default=None), x_src: str | None = Header(default=None)):
     if not x_init_data and not x_tg_login:
         return _guest_list()
     u = _who(x_init_data, x_tg_login)
     with closing(_db()) as c:
         nunu._seen(c, u)
+        nunu.mark_src(c, u.id, x_src)
         fr, fof = _circles(c, u.id)
         rows = c.execute("""SELECT o.*, COALESCE(n.name, 'Участник') AS name,
                 EXISTS (SELECT 1 FROM offer_replies r WHERE r.offer = o.id AND r.by = ?) AS replied,

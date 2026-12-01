@@ -111,6 +111,12 @@ async def poll_update(poll):
 # Только личка: бот — админ в общем чате и канале, там отвечать нельзя.
 @router.message(F.chat.type == "private")
 async def any_message(msg: Message):
+    t = msg.text or ""
+    if t.startswith("/start src_") and msg.from_user:  # метка источника в ссылке t.me/JOYDAO_bot?start=src_<метка>
+        from contextlib import closing
+        from . import nunu as game  # имя nunu здесь занято маршрутом
+        with closing(game._db()) as c:
+            game.mark_src(c, msg.from_user.id, t.split("src_", 1)[1][:32] + ":bot")
     await hello(msg)
 
 

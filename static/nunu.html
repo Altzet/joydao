@@ -261,6 +261,12 @@ CFG=window.NUNU_CFG||{},TX=CFG.T||{};for(const[k,a]of[["S",S],["C0",C0],["C1",C1
 const DECKS={1:DECK1,...(CFG.decks||{})},DLAST=Math.max(...Object.keys(DECKS).map(Number));
 const N=10,$=id=>document.getElementById(id),app=$("app");
 const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;if(TG){TG.ready();TG.expand();try{if(TG.isVersionAtLeast("7.7"))TG.disableVerticalSwipes()}catch(e){}}
+/* метка источника (01.12): ?src=метка или startapp=src_метка. Первая метка живёт на устройстве и уходит на сервер при входе;
+   открытие двери — счётчик по дням, без людей (app/nunu.py hit) */
+const SRC=(door=>{let v="";try{const q=new URLSearchParams(location.search),sp=(TG&&(TG.initDataUnsafe||{}).start_param)||"",
+s=(q.get("src")||(sp.indexOf("src_")===0?sp.slice(4):"")).toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,32)||"direct";
+v=localStorage.getItem("jd-src")||"";if(!v){v=s+":"+door;localStorage.setItem("jd-src",v)}
+if(!sessionStorage.getItem("jd-hit-"+door)){sessionStorage.setItem("jd-hit-"+door,1);fetch("/nunu/api/hit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({src:s,door})}).catch(()=>{})}}catch(e){}return v})((location.pathname.match(/^\/(ugadai|blizhe|sad)/)||[0,"nunu"])[1]);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}push()}};
 /* этап 2: в Telegram игрок узнаётся сам (initData), игра идёт по одной ссылке, сад и мосты живут на сервере.
@@ -276,7 +282,7 @@ sync.rev=null;clearTimeout(pushT);try{localStorage.clear()}catch(e){}  /* дал
 app.innerHTML=`<h1>Данные удалены</h1><div class="card"><p style="margin:0">Всё, что JoyDAO хранил о тебе, стёрто. Если захочешь вернуться, JoyDAO начнётся с чистого острова.</p><button class="main-btn" id="fgx" style="align-self:flex-start">Закрыть</button></div>`;
 $("fgx").onclick=()=>{try{if(TG&&TG.close){TG.close();return}}catch(e){}location.href="/"}}).catch(()=>{go.disabled=false;go.textContent="Не получилось. Попробовать ещё раз"})}}
 function siteOut(){try{localStorage.removeItem("obmen-login")}catch(e){}location.reload()}
-const API=AUTH?(p,m="GET",d)=>fetch("/nunu/api"+p,{method:m,headers:{"X-Init-Data":AUTH,"Content-Type":"application/json"},body:d&&JSON.stringify(d)}).then(r=>r.ok?r.json():Promise.reject(r.status)):null;
+const API=AUTH?(p,m="GET",d)=>fetch("/nunu/api"+p,{method:m,headers:{"X-Init-Data":AUTH,"X-Src":SRC,"Content-Type":"application/json"},body:d&&JSON.stringify(d)}).then(r=>r.ok?r.json():Promise.reject(r.status)):null;
 let pushT,tgName="";
 /* настройки: тема, цвет акцента, размер текста; живут в аккаунте вместе с садом */
 const ACC={teal:["Бирюза","#1D7A5C","#fff","#5DCAA5","#04342C"],coral:["Коралл","#B5482A","#fff","#F0997B","#4A1B0C"],blue:["Синий","#1F6FB8","#fff","#85B7EB","#042C53"],
@@ -2445,7 +2451,7 @@ if(window.I18N&&I18N.auto&&["ru","uk","en"].includes(prefs.lang)&&prefs.lang!==I
 else if(window.I18N&&prefs.lang!==I18N.lang){prefs.lang=I18N.lang;ls.set("nunu-prefs",prefs);setDirty(true)}
 if(dirty)flush();
 if(!rulesOk())await new Promise(res=>rulesGate(res));
-const sp=TG?(TG.initDataUnsafe||{}).start_param:new URLSearchParams(location.search).get("startapp")||(/^\/sad/.test(location.pathname)?"garden":null);
+const sp0=TG?(TG.initDataUnsafe||{}).start_param:new URLSearchParams(location.search).get("startapp"),sp=(sp0&&sp0.indexOf("src_")!==0?sp0:null)||(/^\/sad/.test(location.pathname)?"garden":null);
 if(sp==="obmen"){location.href="/obmen";return}
 if(sp==="garden")return garden();if(sp==="plot")return plotPick();  /* ссылки бота: напоминания — в сад, гости и общее дело на участке — на участок */
 const meetGo=async id=>{const r=await API("/meet/"+id+"/accept","POST");if(r.bridge){focus=r.friend.id;return world()}
