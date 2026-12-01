@@ -1243,6 +1243,12 @@ a0=Math.atan2(a[1]-C[1],a[0]-C[0]),dm=nr(Math.atan2((a[1]+b[1])/2+ny*s-C[1],(a[0
 if(!(Math.sign(dm)===Math.sign(d)&&Math.abs(dm)<Math.abs(d)))d-=Math.sign(d)*2*Math.PI;const n=Math.max(2,Math.ceil(Math.abs(d)*R/.35));
 return Array.from({length:n},(_,i)=>[C[0]+R*Math.cos(a0+d*(i+1)/n),C[1]+R*Math.sin(a0+d*(i+1)/n)])},
 pDens=(P,B,cl)=>{const r=[P[0]],n=cl?P.length:P.length-1;for(let i=0;i<n;i++)r.push(...pArc(P[i],P[(i+1)%P.length],(B||[])[i]));if(cl)r.pop();return r},
+pCRm=(P,cl)=>{const n=P.length,r=[];if(n<3)return P;for(let i=0;i<n;i++){r.push(P[i]);if(!cl&&i===n-1)break;const p0=P[cl?(i-1+n)%n:Math.max(0,i-1)],p1=P[i],p2=P[(i+1)%n],p3=P[cl?(i+2)%n:Math.min(n-1,i+2)];
+r.push([0,1].map(k=>Math.round((-p0[k]+9*p1[k]+9*p2[k]-p3[k])/16*100)/100))}return r},  /* точка посередине каждой стороны по кривой Катмулла–Рома: дуги проходят и S-изгибы */
+pSmB=(P,cl)=>{const n=P.length,m=cl?n:n-1,u=(a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y)||1;return[x/l,y/l]},cr=(a,b)=>a[0]*b[1]-a[1]*b[0],dt=(a,b)=>a[0]*b[0]+a[1]*b[1];
+return Array.from({length:m},(_,i)=>{const a=P[i],b=P[(i+1)%n],c=u(a,b),pa=cl||i>0?P[(i-1+n)%n]:null,nb=cl||i+2<n?P[(i+2)%n]:null,ta=pa?u(pa,b):c,tb=nb?u(a,nb):c,
+t=Math.max(-1.6,Math.min(1.6,(Math.atan2(cr(c,ta),dt(c,ta))+Math.atan2(cr(tb,c),dt(tb,c)))/2));return Math.round(Math.tan(t/2)/2*1000)/1000})},  /* плавно через точки: каждая сторона — дуга по касательным соседей */
+pFigTap=()=>PS.tool==="rect"&&(PS.fig==="poly"||PS.fig==="smooth"),pFigOK=k=>["pond","flowers","rock","lawn","gravel","tiles","garden","house","roof"].includes((PK[k]||[])[8]),
 pLP=o=>o.bz&&o.bz.some(x=>x)?pDens(o.pts,o.bz).map(p=>p.map(v=>Math.round(v*1000)/1000)):o.pts,  /* линия с изгибами — как ломаная из коротких отрезков */
 pFP=o=>{const f=(o.d3||{}).fp;return f&&f.v&&f.v.length>2?{v:f.v.map(p=>[p[0]*o.w,p[1]*o.h]),bz:f.bz||[]}:null},  /* фигурный контур: доли от w,h → метры от центра */
 pFPD=o=>{const f=pFP(o);return f&&pDens(f.v,f.bz,1)},
@@ -1385,8 +1391,8 @@ if((!sl.rot||sl.lk)&&!PS.guest)g+=`<g class="fix" data-h="1" style="transform:tr
 if(sl&&sl.pts)g+=`<polyline points="${sl.pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="3"${ve} stroke-dasharray="6 4" pointer-events="none"/>`;
 seeds.forEach((x,k)=>{g+=pSeedSvg(x,k)});
 const dot=p=>`<g class="fix" style="transform:translate(${p[0]}px,${p[1]}px) scale(var(--s))" pointer-events="none"><circle r="5" fill="#3B2F1A" stroke="#fff" stroke-width="2"/></g>`;
-if(PS.rect){const r=PS.rect;g+=`<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="var(--acc)" fill-opacity=".18" stroke="var(--acc)" stroke-width="2"${ve} stroke-dasharray="6 4" pointer-events="none"/><g class="fix" style="transform:translate(${r.x+r.w/2}px,${r.y+r.h/2}px) scale(var(--s))" pointer-events="none"><text class="lb dm">${pm1(r.w)} × ${pm1(r.h)} м</text></g>`}
-if(PS.draft&&PS.draft.length){const d=PS.draft;g+=`<polyline points="${d.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="3"${ve} stroke-linecap="round" pointer-events="none"/>`+d.map(dot).join("")}
+if(PS.rect){const r=PS.rect,q=!r.v&&r.fig!=="oval";g+=`<${q?"rect":"path"} ${q?`x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"`:`d="${r.v?"M"+pDens(r.v.map(p=>[r.x+r.w*(p[0]+.5),r.y+r.h*(p[1]+.5)]),r.bz,1).join("L")+"Z":`M${r.x} ${r.y+r.h/2}a${r.w/2} ${r.h/2} 0 1 0 ${r.w} 0a${r.w/2} ${r.h/2} 0 1 0 ${-r.w} 0Z`}"`} fill="var(--acc)" fill-opacity=".18" stroke="var(--acc)" stroke-width="2"${ve} stroke-dasharray="6 4" pointer-events="none"/><g class="fix" style="transform:translate(${r.x+r.w/2}px,${r.y+r.h/2}px) scale(var(--s))" pointer-events="none"><text class="lb dm">${pm1(r.w)} × ${pm1(r.h)} м</text></g>`}
+if(PS.draft&&PS.draft.length){const d=PS.draft,fg=pFigTap(),sm=PS.fig==="smooth"&&fg||PS.tool==="line"&&PS.smooth,D=sm&&d.length>2?(q=>pDens(q,pSmB(q,fg),fg))(pCRm(d,fg)):d;g+=`<${fg?"polygon":"polyline"} points="${D.map(p=>p.join(",")).join(" ")}" fill="${fg?"var(--acc)":"none"}" fill-opacity=".18" stroke="var(--acc)" stroke-width="3"${ve} stroke-linecap="round" pointer-events="none"/>`+d.map(dot).join("")}
 if(PS.meas){const d=PS.meas;g+=(d.length>1?`<line x1="${d[0][0]}" y1="${d[0][1]}" x2="${d[1][0]}" y2="${d[1][1]}" stroke="#B5482A" stroke-width="2.5"${ve} pointer-events="none"/><g class="fix" style="transform:translate(${(d[0][0]+d[1][0])/2}px,${(d[0][1]+d[1][1])/2}px) scale(var(--s))" pointer-events="none"><text class="lb dm" y="-8">${pm1(Math.hypot(d[1][0]-d[0][0],d[1][1]-d[0][1]))} м${(()=>{const M=pMeasure(d[0],d[1]);return M.az==null?"":" · "+dir8(M.az)})()}</text></g>`:"")+d.map(dot).join("")}
 if(PS.tool==="corners")P.forEach((p,i)=>g+=`<g class="fix" data-c="${i+1}" style="transform:translate(${f2(p[0])}px,${f2(p[1])}px) scale(var(--s))"><circle r="22" fill="transparent"/><circle r="12" fill="${i?"var(--acc)":"#B5482A"}" fill-opacity="${i?.85:.5}" stroke="#fff" stroke-width="3"/>${i===1?`<path d="M-6 0H6M-6 0l3-3M-6 0l3 3M6 0l-3-3M6 0l-3 3" stroke="#fff" stroke-width="1.8" fill="none" transform="rotate(${f1(pSideAng(1))})"/>`:i?"":`<path d="M-3-1v-3a3 3 0 0 1 6 0v3M-4.5-1h9v6h-9z" stroke="#fff" stroke-width="1.6" fill="none"/>`}</g>`);
 const lab=(s,x,y,o)=>`<g class="fix" style="transform:translate(${f2(x)}px,${f2(y)}px) scale(var(--s))" pointer-events="none"><text class="lb sd" x="${f1(o[0]*16)}" y="${f1(o[1]*16+4)}">${s}</text></g>`;
@@ -1493,7 +1499,7 @@ else if(PS.doorO&&t.closest&&t.closest("[data-dw]")){G.mode="dw";G.dw=t.closest(
 else if(PS.tool==="corners"&&t.closest&&t.closest("[data-c]")&&+t.closest("[data-c]").dataset.c>1){G.mode="corner";G.k=+t.closest("[data-c]").dataset.c;G.h=pSnap()}
 else if(t.closest&&t.closest("[data-h]")&&sl&&!PS.guest){G.mode=sl.lk?"lk":"h";G.o=sl}
 else if(o&&!o.lk&&!PS.guest&&!PS.doorO&&!PS.shp&&(sl&&o.id===sl.id||PS.tool==="move"&&!PS.place&&!(t.closest&&t.closest("[data-sd]")))){  /* ✋: любой объект тянется сразу (13.11), ↶ вернёт */G.mode="obj";G.o=o;G.ox=o.x;G.oy=o.y;G.pts=o.pts&&o.pts.map(p=>[...p])}
-else if(PS.tool==="rect"&&!PS.place)G.mode="rect";
+else if(PS.tool==="rect"&&!PS.place&&!pFigTap())G.mode="rect";
 else if(PS.tool==="sat"&&pSatOn()){G.mode="sat";G.h=pSnap();G.d0=[plot.sat.dx||0,plot.sat.dy||0]}
 else G.mode="pan";
 if(PS.tool==="move"&&!PS.guest&&!PS.place&&!PS.doorO&&!PS.shp&&!(t.closest&&t.closest("[data-sd]"))&&(G.mode==="pan"||G.mode==="obj"))lp=setTimeout(()=>{if(G&&!G.moved&&P.size===1){G.mode="done";pPlantAt(pt,o)}},550)};
@@ -1511,7 +1517,7 @@ else if(G.mode==="dw"){const o=pO(PS.doorO),[a,i]=G.dw.split(":"),A=G.arr||(G.ar
 else if(G.mode==="shp"){pShMove(pt);pDrawSoon()}
 else if(G.mode==="corner"){const P=(PS.Ptmp||pDim().P).map(p=>[...p]);P[G.k-1]=G.k===2?[Math.max(.5,psnap(pt[0])),0]:pt.map(psnap);PS.Ptmp=P;pDrawSoon()}
 else if(G.mode==="sat"){plot.sat.dx=Math.round((G.d0[0]+pt[0]-G.pt0[0])*100)/100;plot.sat.dy=Math.round((G.d0[1]+pt[1]-G.pt0[1])*100)/100;pSatT()}
-else if(G.mode==="rect"){const a=G.pt0.map(psnap),b=pt.map(psnap);PS.rect={x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:psnap(Math.abs(b[0]-a[0])),h:psnap(Math.abs(b[1]-a[1]))};pDrawSoon()}
+else if(G.mode==="rect"){const a=G.pt0.map(psnap),b=pt.map(psnap);PS.rect={x:Math.min(a[0],b[0]),y:Math.min(a[1],b[1]),w:psnap(Math.abs(b[0]-a[0])),h:psnap(Math.abs(b[1]-a[1])),fig:PS.fig==="oval"?"oval":"rect"};pDrawSoon()}
 P.set(e.pointerId,cur)};
 const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);clearTimeout(lp);if(!G)return;const g=G;
 if(g.mode==="pinch"||g.mode==="satrot"){if(!P.size){G=null;if(g.mode==="satrot"){pSave();pPanel()}}return}G=null;if(g.mode==="dw"&&g.moved){pHist(g.h);const[a,i]=g.dw.split(":");PS.doorI=a==="d"?+i:null;PS.winI=a==="w"?+i:null;PS.postI=a==="p"?+i:null;PS.chI=a==="c"?+i:null;pSave();pDraw();pPanel();return}
@@ -1554,7 +1560,7 @@ pSave();pDraw();pPanel()}
 function pTap(pt,t){if(PS.shp)return pShTap(pt,t);if(PS.doorO)return pDwTap(pt,t);if(PS.guest){const oe=t.closest&&t.closest("[data-o]");PS.sel=oe?oe.dataset.o:null;pDraw();pPanel();if(PS.sel)$("sh").classList.remove("min");return}const sp=pt.map(psnap),sd=t.closest&&t.closest("[data-sd]"),oe=t.closest&&t.closest("[data-o]");
 if(PS.place!=null){const o=oe&&pO(oe.dataset.o);if(PS.place==="new"){PS.place=null;return pPlantAt(pt,o)}const x=seeds[PS.place];x.loc=pLoc(pt,o);x.place=o?o.n:"Участок";saveSeeds();PS.seed=PS.place;PS.place=null;pDraw();pPanel();return}
 if(PS.tool==="plant"&&!sd)return pPlantAt(pt,oe&&pO(oe.dataset.o));
-if(PS.tool==="line"){(PS.draft||(PS.draft=[])).push(sp);pDraw();pPanel();return}
+if(PS.tool==="line"||pFigTap()){(PS.draft||(PS.draft=[])).push(sp);pDraw();pPanel();return}
 if(PS.tool==="measure"){PS.meas=!PS.meas||PS.meas.length>1?[sp]:[PS.meas[0],sp];pDraw();pPanel();return}
 const se=t.closest&&t.closest("[data-side]");PS.side=null;
 if(sd){PS.seed=+sd.dataset.sd;PS.sel=null;PS.pal=false}
@@ -1574,7 +1580,7 @@ const o={id:pid(),k,n:K[0],side,at,...(on?{on,seg}:{}),w:K[3],hh:0,fix:1};pM().o
 const K=PK[k]||PK.own,c=K[2]==="c",[cx,cy]=PS.mid?PS.mid():[5,5],w=box?(c?Math.max(box.w,box.h):box.w):K[3],h=box?(c?Math.max(box.w,box.h):box.h):K[4];
 pHist();let[px,py]=box?[box.x,box.y]:pFree(w,h,cx,cy);const o={id:pid(),k,n:K[0],x:px,y:py,w,h,hh:K[5],fix:K[6]};pM().objs.push(o);pLink(o);
 PS.sel=o.id;PS.seed=null;PS.pal=false;PS.rect=null;PS.tool="move";PS.unlock=!o.fix;const sh=$("sh");if(sh)sh.classList.add("min");pSave();pDraw();pPanel();return o}
-function pLineDone(k){const d=PS.draft;if(!d||d.length<2)return;pHist();const K=PK[k],o={id:pid(),k,n:K[0],pts:d,lw:K[3],hh:K[5],fix:K[6]};pM().objs.push(o);
+function pLineDone(k){let d=PS.draft;if(!d||d.length<2)return;if(PS.smooth&&d.length>2)d=pCRm(d,0);pHist();const K=PK[k],o={id:pid(),k,n:K[0],pts:d,...(PS.smooth&&d.length>2?{bz:pSmB(d,0)}:{}),lw:K[3],hh:K[5],fix:K[6]};pM().objs.push(o);
 PS.draft=null;PS.tool="move";PS.sel=o.id;pSave();pDraw();pPanel()}
 
 /* ===== 3D-участок, ступень 1 (13.11): прогулка от первого лица по сцене, собранной из чертежа. Метры: X — как x карты,
@@ -2157,24 +2163,24 @@ if(PS.place!=null){const x=PS.place==="new"?null:seeds[PS.place];h=`<div class="
 pn.innerHTML=h;$("pcx").onclick=()=>{PS.place=null;pPanel()};return}
 if(PS.pal){h=`<div class="row" style="justify-content:space-between;align-items:center"><h2>${PS.rect?"Что ты начертил?":"Добавить на участок"}</h2><button class="n" id="pcx">Отмена</button></div>
 ${PS.rect?`<p class="note" style="margin:0">${pm1(PS.rect.w)} × ${pm1(PS.rect.h)} м. Выбери, что это.</p>`:`<p class="note" style="margin:0">Появится в центре экрана — потом перетащи и задай размер.</p>`}
-${PG.filter(g=>!(PS.rect&&"le".includes(g[0]))).map(([g,t])=>`<div class="zone">${t}</div><div class="row">${Object.entries(PK).filter(([k,v])=>v[7]===g&&!k.startsWith("own")).map(([k,v])=>`<button class="n" data-pk="${k}">${v[1]} ${esc(v[0])}</button>`).join("")}</div>`).join("")}
+${PG.filter(g=>!(PS.rect&&"le".includes(g[0]))).map(([g,t])=>[g,t,Object.entries(PK).filter(([k,v])=>v[7]===g&&!k.startsWith("own")&&!(PS.rect&&PS.rect.fig!=="rect"&&!pFigOK(k)))]).filter(x=>x[2].length).map(([g,t,L])=>`<div class="zone">${t}</div><div class="row">${L.map(([k,v])=>`<button class="n" data-pk="${k}">${v[1]} ${esc(v[0])}</button>`).join("")}</div>`).join("")}
 <div class="zone">Своё</div>${PS.own?`<div class="pgrid"><div class="pf w"><label class="zone" for="own-n">Что это</label><input id="own-n" maxlength="40" placeholder="Летний душ" value="${esc(PS.own.n)}"></div></div>
 <div class="row">${chip("own-r","▭ Прямоугольник",PS.own.c===0)}${chip("own-c","○ Круг",PS.own.c===1)}</div>
 <span class="err" id="own-e"></span><button class="main-btn" id="own-ok">Добавить</button>`:`<button class="n" id="own" style="align-self:flex-start">✳️ Своё…</button>`}`;
 pn.innerHTML=h;$("pcx").onclick=()=>{PS.pal=false;PS.rect=null;PS.own=null;$("sh").classList.add("min");pDraw();pPanel()};
-pn.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const k=b.dataset.pk;if(PK[k][2]==="l"){PS.pal=false;PS.tool="line";PS.draft=[];PS.lineK=k;$("sh").classList.add("min");pPanel();return}pAdd(k,PS.rect)});
+pn.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const k=b.dataset.pk;if(PK[k][2]==="l"){PS.pal=false;PS.tool="line";PS.draft=[];PS.lineK=k;$("sh").classList.add("min");pPanel();return}const r=PS.rect,o=pAdd(k,r);if(r&&r.fig!=="rect"&&o){Object.assign(o,{x:r.x,y:r.y,w:Math.round(r.w*100)/100,h:Math.round(r.h*100)/100});const d=o.d3=o.d3||{};const E=Array.from({length:8},(_,i)=>[Math.round(Math.cos(i*Math.PI/4)*500)/1000,Math.round(Math.sin(i*Math.PI/4)*500)/1000]),v=r.v||E;d.fp={v,bz:r.v?r.bz:pSmB(E.map(p=>[p[0]*r.w,p[1]*r.h]),1)};d.fpk=r.v?"poly":"circle";pFPNorm(o);pSave();pDraw();pPanel()}});
 if($("own"))$("own").onclick=()=>{PS.own={n:"",c:0,f:0};pPanel()};
 if(PS.own){$("own-n").oninput=()=>{PS.own.n=$("own-n").value;$("own-e").textContent=""};$("own-r").onclick=()=>{PS.own.c=0;pPanel()};$("own-c").onclick=()=>{PS.own.c=1;pPanel()};
 
 $("own-ok").onclick=()=>{const n=PS.own.n.trim();if(!n){$("own-e").textContent="Напиши, что это";return}const o=pAdd("own",PS.rect);o.n=n.slice(0,40);o.fix=PS.own.f;o.k=PS.own.c?"ownc":"own";
 if(PS.own.c){o.w=o.h=Math.max(o.w,o.h)}PS.own=null;PS.unlock=!o.fix;pSave();pDraw();pPanel()}}
 return}
-if(PS.tool==="line"){const d=PS.draft||(PS.draft=[]);h=`<div class="prow"><span style="flex:1;min-width:0">╱ ${d.length<2?"Ставь точки на карте":pm1(pLen(d))+" м"}</span>${d.length>1?`<button class="main-btn" data-lk="${PS.lineK||"path"}">✓ Сохранить ${PK[PS.lineK||"path"][1]}</button>`:""}<button class="n pi" id="lnx" aria-label="Выйти из линии">✕</button></div>
+if(PS.tool==="line"){const d=PS.draft||(PS.draft=[]);h=`<div class="prow"><span style="flex:1;min-width:0">╱ ${d.length<2?"Ставь точки на карте":pm1(pLen(d))+" м"}</span>${d.length>1?`<button class="main-btn" data-lk="${PS.lineK||"path"}">✓ Сохранить ${PK[PS.lineK||"path"][1]}</button>`:""}<button class="n pi" id="lnx" aria-label="Выйти из линии">✕</button></div><div class="row"><button class="${PS.smooth?"n":"t"}" data-sm="0" aria-pressed="${!PS.smooth}">╱ Ломаная</button><button class="${PS.smooth?"t":"n"}" data-sm="1" aria-pressed="${!!PS.smooth}">〰 Плавная</button></div>
 ${d.length>1?`<div class="zone">Или сохранить как</div>`:""}
 ${d.length>1?`<div class="row">${["path","stream","fence","wall","posts","pipe"].map(k=>`<button class="n" data-lk="${k}" style="flex:1;padding-left:8px;padding-right:8px">${PK[k][1]} ${{path:"Дорожка",stream:"Ручей",fence:"Забор",wall:"Стена",posts:"Столбы",pipe:"Труба"}[k]}</button>`).join("")}</div>`:""}
 <p class="note" style="margin:0">Каждое нажатие ставит точку. Потом нажми, что это: дорожка, забор, стена, столбы или труба — и линия сохранится.</p>${d.length?`<button class="n" id="lnu" style="align-self:flex-start">↶ Убрать последнюю точку</button>`:""}`;
 pn.innerHTML=h;pn.querySelectorAll("[data-lk]").forEach(b=>b.onclick=()=>pLineDone(b.dataset.lk));
-if($("lnu"))$("lnu").onclick=()=>{d.pop();pDraw();pPanel()};$("lnx").onclick=()=>pMode("move");return}
+if($("lnu"))$("lnu").onclick=()=>{d.pop();pDraw();pPanel()};pn.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{PS.smooth=b.dataset.sm==="1";pDraw();pPanel()});$("lnx").onclick=()=>pMode("move");return}
 if(PS.tool==="measure"){const d=PS.meas||[],M=d.length>1&&pMeasure(d[0],d[1]),n=pN(),sat=pSatOn();
 h=`<div class="prow"><span style="flex:1;min-width:0">📏 ${M?`<b style="font-weight:500;font-size:1.25rem">${pm1(M.d)} м</b> <span class="note">${pMeasTxt(M)}</span>`:d.length?"Нажми вторую точку":"Нажми две точки на карте"}</span><button class="n pi" id="msx" aria-label="Выйти из рулетки">✕</button></div>
 ${M?`<div class="row" style="flex-wrap:nowrap"><input id="mnt" maxlength="80" placeholder="Что мерили: от колодца до угла дома" style="flex:1;min-width:0"><button class="n" id="mjr">В журнал</button></div>
@@ -2203,8 +2209,13 @@ pn.innerHTML=h;$("stx").onclick=()=>pMode("move");
 $("srot").onpointerdown=()=>pHist();$("srot").oninput=()=>{S.r=+$("srot").value;$("srv").textContent=pm1(S.r)+"°";pSatT()};$("srot").onchange=pSave;
 pn.querySelectorAll("[data-sr]").forEach(b=>b.onclick=()=>{pHist();S.r=Math.round(((S.r||0)+ +b.dataset.sr)*10)/10;pSatT();pSave();pPanel()});
 return}
-if(PS.tool==="rect"){h=`<div class="prow"><span style="flex:1">▭ Проведи пальцем — получится рамка</span><button class="n pi" id="rcx" aria-label="Выйти из черчения">✕</button></div>
-<p class="note" style="margin:0">Потом выбери, что это: грядка, сарай или своё.</p>`;pn.innerHTML=h;$("rcx").onclick=()=>pMode("move");return}
+if(PS.tool==="rect"){const F=PS.fig||"rect",d=PS.draft||[],pts=F==="poly"||F==="smooth",FG={rect:"▭ Прямоугольник",oval:"◯ Овал",poly:"⬠ По точкам",smooth:"☁ Плавная"};
+h=`<div class="prow"><span style="flex:1;min-width:0">${pts?(d.length<3?"Ставь точки по краю фигуры":"Точек: "+d.length):"Проведи пальцем — получится "+(F==="oval"?"овал":"рамка")}</span>${pts&&d.length>2?`<button class="main-btn" id="fgok">✓ Готово</button>`:""}<button class="n pi" id="rcx" aria-label="Выйти из черчения">✕</button></div>
+<div class="row">${Object.entries(FG).map(([k,t])=>`<button class="${F===k?"t":"n"}" data-fg="${k}" aria-pressed="${F===k}">${t}</button>`).join("")}</div>
+<p class="note" style="margin:0">${pts?"Каждое нажатие ставит точку, фигура замкнётся сама. Подойдёт для пруда, клумбы, газона.":"Потом выбери, что это: грядка, сарай или своё."}</p>${pts&&d.length?`<button class="n" id="lnu" style="align-self:flex-start">↶ Убрать последнюю точку</button>`:""}`;pn.innerHTML=h;$("rcx").onclick=()=>pMode("move");
+pn.querySelectorAll("[data-fg]").forEach(b=>b.onclick=()=>{PS.fig=b.dataset.fg;PS.draft=null;pDraw();pPanel()});if($("lnu"))$("lnu").onclick=()=>{d.pop();pDraw();pPanel()};
+if($("fgok"))$("fgok").onclick=()=>{const P=F==="smooth"?pCRm(d,1):d,xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),x=Math.min(...xs),y=Math.min(...ys),w=Math.max(.3,Math.max(...xs)-x),h2=Math.max(.3,Math.max(...ys)-y);
+PS.rect={x,y,w,h:h2,fig:"poly",bz:F==="smooth"?pSmB(P,1):P.map(()=>0),v:P.map(p=>[Math.round(((p[0]-x)/w-.5)*1000)/1000,Math.round(((p[1]-y)/h2-.5)*1000)/1000])};PS.draft=null;PS.pal=true;PS.sel=PS.seed=null;$("sh").classList.remove("min");pDraw();pPanel()};return}
 if(PS.tool==="plant"){h=`<div class="prow"><span style="flex:1">🌱 Нажми на место — там вырастет намерение</span><button class="n pi" id="plx" aria-label="Выйти из посадки">✕</button></div>
 <p class="note" style="margin:0">Можно прямо на грядку, печь или дерево — семя будет расти рядом с ними.</p>`;pn.innerHTML=h;$("plx").onclick=()=>pMode("move");return}
 if(PS.seed!=null&&seeds[PS.seed]){const k=PS.seed,x=seeds[k],L=x.life;
