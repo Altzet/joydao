@@ -15,7 +15,7 @@ SITE = re.sub(r"/nunu/?$", "", (config.WEBAPP_URL or "https://joydao.org").rstri
 # ---------- общее меню всех страниц сайта ----------
 # Сайт и игра — одно целое: что можно сделать на сайте (обмен, правила, статьи), делается на сайте;
 # игра тоже: кнопка «Играть» ведёт на /nunu (вход через Telegram). Открыли страницу внутри JoyDAO (Mini App) —
-# кнопка становится «← В игру», ссылки t.me открывает Telegram, чужие сайты — браузер.
+# кнопка становится «← К мостам», ссылки t.me открывает Telegram, чужие сайты — браузер.
 # Языки: русский — исходный; украинский и английский переводит static/i18n.js прямо в браузере.
 I18N = '<script src="/i18n.js"></script>'
 LANGS = '<span class="langs" translate="no">' + " · ".join(
@@ -38,7 +38,7 @@ LOGO = ('<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rec
         '<path d="M18.5 18.5q3.5-2.5 6.5-1" stroke="#BA7517" stroke-width="1.6" fill="none"/><ellipse cx="26" cy="19.5" rx="3" ry="1.6" fill="#F3E8CF"/></svg>')
 TG_JS = """<script>(function(){var d;try{d=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){}
 if(!d&&!/tgWebAppData/.test(location.hash))return;
-document.querySelectorAll('a[href^="https://t.me/%(bot)s/"],a[href="/nunu"]').forEach(function(a){a.href="/nunu";if(a.classList.contains("play"))a.textContent="← В игру"});
+document.querySelectorAll('a[href^="https://t.me/%(bot)s/"],a[href="/nunu"]').forEach(function(a){a.href="/nunu";if(a.classList.contains("play"))a.textContent="← К мостам"});
 function go(){if(!window.Telegram)return;var W=Telegram.WebApp;W.ready();if(document.body.dataset.back!=="own")try{W.BackButton.show();W.BackButton.onClick(function(){history.length>1?history.back():location.href="/nunu"})}catch(e){}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.origin===location.origin)return;e.preventDefault();
 /^https:\/\/t\.me\//.test(a.href)?W.openTelegramLink(a.href):W.openLink(a.href)},true)}
@@ -55,7 +55,7 @@ def header(cur: str, brand: str = "JoyDAO") -> str:
     """Шапка с меню: одна на весь сайт, текущая страница отмечена."""
     nav = "".join(f'<a href="{u}"{" aria-current=page" if u == cur else ""}>{t}</a>' for u, t in MENU)
     return (f'<header class="site"><div class="sw"><a class="logo" href="/">{LOGO}{_brand(brand)}</a>'
-            f'<nav aria-label="Разделы сайта">{nav}</nav>{LANGS}<a class="play" href="/nunu">Играть</a></div></header>')
+            f'<nav aria-label="Разделы сайта">{nav}</nav>{LANGS}<a class="play" href="/nunu">Мосты</a></div></header>')
 
 
 def tg_js() -> str:

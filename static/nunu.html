@@ -416,7 +416,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 const u=a.getAttribute("href").replace(/&amp;/g,"&");if(new URL(u,location.href).origin===location.origin){location.href=u;return}try{TG.openLink(u)}catch(er){window.open(u,"_blank")}},true);
 /* свод правил (app/rules.py → window.NUNU_RULES): прежде чем играть — прочитать и принять; поменялась версия — принять заново */
 const RL=window.NUNU_RULES||{v:1,main:[]},rulesOk=()=>!RL.main.length||!!(prefs.rules&&prefs.rules.v===RL.v),
-openRules=()=>{location.href="/rules"};  /* страница сайта открывается здесь же, в игре: наверху «← В игру» */
+openRules=()=>{location.href="/rules"};  /* страница сайта открывается здесь же, в игре: наверху «← К мостам» */
 function rulesGate(done){const nv=$("nav"),re=prefs.rules&&prefs.rules.v;if(nv)nv.hidden=true;
 card(`<h2>${re?"Правила обновились":"Правила JoyDAO"}</h2><p style="margin:0">Прежде чем играть — пять главных правил. Полный свод — по ссылке ниже.</p>
 <ol style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px">${RL.main.map(([t,x])=>`<li><b style="font-weight:500">${esc(t)}.</b> ${esc(x)}</li>`).join("")}</ol>
