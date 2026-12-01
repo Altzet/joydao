@@ -13,9 +13,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500&display=swap" rel="stylesheet">
 <style>
 /* токены JoyDAO, брендбук v2 «Цветущий сад»: на сайте всегда светлая; тёмная — только внутри Telegram по настройкам игры */
-:root{--bg:#FBF7EE;--card:#FFFDF8;--ink:#1F2A24;--muted:#5E655C;--line:#E8DEC8;--acc:#1D7A5C;--acc-fg:#FFFFFF;--acc-soft:#E3F1EA;
+:root{--bg:#FBF3E6;--card:#FFFAF1;--ink:#2B231B;--muted:#6B5F51;--line:#EEDDC2;--acc:#1D7A5C;--acc-fg:#FFFFFF;--acc-soft:#E3F1EA;
  --sand:#F3E8CF;--sand-fg:#6B4A12;--sea:#CFE6EE;--sea-fg:#1D2A25;--leaf:#DCEFE6;--leaf-fg:#145A43;--bridge:#BA7517;--err:#C0392B}
-[data-theme=dark]{--bg:#121A17;--card:#1B2521;--ink:#E6EEEA;--muted:#9DADA6;--line:#2E3B36;--acc:#5DCAA5;--acc-fg:#04342C;--acc-soft:#16352B;
+[data-theme=dark]{--bg:#17120E;--card:#221A14;--ink:#F4E8D8;--muted:#B8A691;--line:#3A2D22;--acc:#5DCAA5;--acc-fg:#04342C;--acc-soft:#16352B;
  --sand:#3A2F1A;--sand-fg:#F2D9A6;--sea:#0F2A35;--sea-fg:#CFE6EE;--leaf:#16352B;--leaf-fg:#9FE1CB;--bridge:#EF9F27;--err:#F09595}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:1rem/1.5 "Golos Text",system-ui,sans-serif}
@@ -95,7 +95,7 @@ aside{position:sticky;top:84px;display:flex;flex-direction:column;gap:12px;max-h
 .li:hover{background:var(--bg)}.li.on{background:var(--acc-soft);color:var(--acc);font-weight:600}.li.grp{font-weight:600}.li.sub{padding-left:30px;font-size:.875rem}
 .n{color:var(--muted);font-size:.8125rem;font-weight:400}
 .crumbs{font-size:.875rem;color:var(--muted);margin:2px 0 10px}.crumbs .lnk{font-size:.875rem}
-.promo{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:16px;background:linear-gradient(110deg,var(--acc-soft),var(--sand));border-radius:20px;padding:20px 24px;margin-bottom:18px;overflow:hidden}
+.promo{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:16px;background:linear-gradient(110deg,#FCEBD0,#F6E2C2);border-radius:20px;padding:20px 24px;margin-bottom:18px;overflow:hidden}
 .promo p{margin:8px 0 0;color:var(--muted)}.promo .pr2{color:var(--ink);font-weight:500}.promo img{width:100%;height:auto;border-radius:14px}
 .tb{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .tb h2{margin:0;font:500 1.375rem/1.3 Unbounded,sans-serif}
@@ -120,7 +120,7 @@ aside{position:sticky;top:84px;display:flex;flex-direction:column;gap:12px;max-h
 label.f select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:400}
 .f{display:flex;flex-direction:column;gap:6px;font-size:.875rem;font-weight:500}
 .side-m{display:flex;flex-direction:column;gap:12px}
-@media(max-width:900px){.lib{grid-template-columns:1fr}aside{display:none}.fbtn{display:inline-flex;padding:0 14px}.promo{grid-template-columns:1fr;padding:14px 16px}.promo img{order:-1;max-height:150px;object-fit:contain}.promo p:not(.pr2){display:none}.promo h1{font-size:22px}
+@media(max-width:900px){.lib{grid-template-columns:1fr}aside{display:none}.fbtn{display:inline-flex;padding:0 14px}.promo{grid-template-columns:1fr;padding:14px 16px}.promo img{order:-1;max-height:180px;object-fit:cover}.promo p:not(.pr2){display:none}.promo h1{font-size:22px}
  .topbar{flex-wrap:wrap}.topbar .search{order:3;flex-basis:100%}.topbar #add{margin-left:auto}.strip{display:flex!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.emo{font-size:48px}.pb{padding:10px}.price{font-size:1rem}.tb h2{font-size:1.125rem}}
 footer{position:sticky;top:100vh;border-top:1px solid var(--line);background:var(--card);font-size:0.875rem;color:var(--muted)}
 footer .w{padding:18px 16px}
@@ -224,7 +224,7 @@ $("app").innerHTML=`<div class="topbar"><button class="btn o fbtn" id="flt">${sv
 ${Object.entries(CAT).filter(([,c])=>TYPEF[c[0]]&&(F.type==="all"||c[0]===F.type)).map(([k,c])=>`<button class="st${F.cat===k?" on":""}" data-k="cat" data-v="${k}"><span class="ic ${c[0]}">${c[2]}</span>${c[1]}</button>`).join("")}</div>
 <div class="lib"><aside id="side">${aside()}</aside><section>
 <nav class="crumbs"><button class="lnk" data-k="type" data-v="all">Обмен</button>${F.type!=="all"?` › <button class="lnk" data-k="type" data-v="${F.type}">${GRP[F.type][0]}</button>`:""}${F.cat?` › <span>${CAT[F.cat][1]}</span>`:""}</nav>
-${home?`<div class="promo"><div><h1>${esc(CFG.h1)}</h1><p>${esc(CFG.lead)}</p><p class="pr2">Обмен — общее дело: откликнулся, сделали вместе — мосту +3 доски.</p></div><img src="/img/obmen-hero.svg" alt="Четверо друзей вместе держат корзину с урожаем" width="1200" height="560"></div>`:""}
+${home?`<div class="promo"><div><h1>${esc(CFG.h1)}</h1><p>${esc(CFG.lead)}</p><p class="pr2">Обмен — общее дело: откликнулся, сделали вместе — мосту +3 доски.</p></div><img src="/img/dver-obmen.webp" alt="Соседи меняются урожаем и вещами на мосту между островами" width="840" height="560"></div>`:""}
 <div class="tb"><h2>${esc(title)} <span class="n" id="count"></span></h2><div class="row">
 <div class="seg2" role="group" aria-label="Что">${[["all","Всё"],["give","Отдам"],["seek","Ищу"],["skill","Умею"]].map(([v,l])=>`<button class="chip" data-k="kind" data-v="${v}" aria-pressed="${F.kind===v}">${l}</button>`).join("")}</div>
 <label class="sel"><span class="sr">Порядок</span><select id="sort">${Object.entries(SORT).map(([k,l])=>`<option value="${k}"${F.sort===k?" selected":""}>${l}</option>`).join("")}</select></label></div></div>

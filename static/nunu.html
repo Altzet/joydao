@@ -7,14 +7,14 @@
 html{-webkit-text-size-adjust:100%}*{box-sizing:border-box}
 /* Layout: на всю ширину экрана, и на телефоне, и на мониторе */
 html{font-size:calc(16px * var(--fs,1))}
-:root{--bg:#EDF2EE;--card:#FFFFFF;--fg:#1D2A25;--muted:#5D6B65;--line:#D4DDD8;--sand:#F3E8CF;--sand-fg:#6B4A12;
---sad:#FBEAF0;--sad-fg:#72243E;--sad-b:#D4537E;--les:#E1F5EE;--les-fg:#085041;--les-b:#1D9E75;--sk:#F1EFE8;--sk-fg:#444441;--sk-b:#888780;--acc:#1D7A5C;--acc-fg:#fff;--sea:#CFE6EE;--grass:#DDEBC6;--fog:rgba(255,255,255,.55);
+:root{--bg:#FBF3E6;--card:#FFFAF1;--fg:#2B231B;--muted:#6B5F51;--line:#EEDDC2;--sand:#F3E8CF;--sand-fg:#6B4A12;--glow:rgba(251,221,176,.9);--shade:rgba(120,70,10,.4);
+--sad:#FBEAF0;--sad-fg:#72243E;--sad-b:#D4537E;--les:#E1F5EE;--les-fg:#085041;--les-b:#1D9E75;--sk:#F4ECDF;--sk-fg:#4A3F33;--sk-b:#A8988A;--acc:#1D7A5C;--acc-fg:#fff;--sea:#CFE6EE;--grass:#DDEBC6;--fog:rgba(255,255,255,.55);
 --disp:"Unbounded",system-ui,sans-serif;--body:"Golos Text",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121A17;--card:#1B2521;--fg:#E6EEEA;--muted:#9DADA6;--line:#2E3B36;--sand:#3A2F1A;--sand-fg:#F2D9A6;
---sad:#4B1528;--sad-fg:#F4C0D1;--les:#04342C;--les-fg:#9FE1CB;--sk:#2C2C2A;--sk-fg:#D3D1C7;--acc:#5DCAA5;--acc-fg:#04342C;--sea:#0F2A35;--grass:#2C3A1E;--fog:rgba(18,26,23,.55);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#121A17;--card:#1B2521;--fg:#E6EEEA;--muted:#9DADA6;--line:#2E3B36;--sand:#3A2F1A;--sand-fg:#F2D9A6;
---sad:#4B1528;--sad-fg:#F4C0D1;--les:#04342C;--les-fg:#9FE1CB;--sk:#2C2C2A;--sk-fg:#D3D1C7;--acc:#5DCAA5;--acc-fg:#04342C;--sea:#0F2A35;--grass:#2C3A1E;--fog:rgba(18,26,23,.55);color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font:1rem/1.6 var(--body);padding-block:24px;padding-top:calc(24px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17120E;--card:#221A14;--fg:#F4E8D8;--muted:#B8A691;--line:#3A2D22;--sand:#3A2A16;--glow:rgba(150,90,25,.28);--shade:rgba(0,0,0,.55);--sand-fg:#F2D9A6;
+--sad:#4B1528;--sad-fg:#F4C0D1;--les:#04342C;--les-fg:#9FE1CB;--sk:#2E2620;--sk-fg:#DCCFBE;--acc:#5DCAA5;--acc-fg:#04342C;--sea:#0F2A35;--grass:#2C3A1E;--fog:rgba(23,18,14,.55);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17120E;--card:#221A14;--fg:#F4E8D8;--muted:#B8A691;--line:#3A2D22;--sand:#3A2A16;--glow:rgba(150,90,25,.28);--shade:rgba(0,0,0,.55);--sand-fg:#F2D9A6;
+--sad:#4B1528;--sad-fg:#F4C0D1;--les:#04342C;--les-fg:#9FE1CB;--sk:#2E2620;--sk-fg:#DCCFBE;--acc:#5DCAA5;--acc-fg:#04342C;--sea:#0F2A35;--grass:#2C3A1E;--fog:rgba(23,18,14,.55);color-scheme:dark}
+body{background:radial-gradient(1000px 520px at 85% -10%,var(--glow),transparent 62%) no-repeat,var(--bg);color:var(--fg);font:1rem/1.6 var(--body);padding-block:24px;padding-top:calc(24px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 main{margin:0 auto;display:flex;flex-direction:column;gap:16px}
 /* постоянное меню внизу, как в приложениях: карта, сад, удиви себя, бутылка */
 body.has-nav{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
@@ -40,7 +40,8 @@ body.full #nav{display:none}
 #grab::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--line);margin:5px auto}
 h1{font:500 1.375rem/1.3 var(--disp);margin:0;text-wrap:balance}
 h2{font:500 1.125rem/1.4 var(--disp);margin:0;text-wrap:balance}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 14px 34px -26px var(--shade)}
+label.n{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:9px 13px;cursor:pointer}
 .meta{font-size:0.8125rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .ask{display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:14px;border:2px solid}
 .ask .av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 1.125rem var(--disp);flex:none}
@@ -102,7 +103,7 @@ body.guest #pmode,body.guest #pu,body.guest #pvw,body.guest .pslope{display:none
 @keyframes mfShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-1px)}75%{transform:translateX(1px)}}@keyframes mfSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.mfig g{animation:none}}
 /* план по шагам: крупные заметные кнопки — старшим так понятнее, куда нажимать */
-.wz h2{font-size:1.375rem}.wz .row{flex-direction:column;align-items:stretch;gap:10px}.wz .row button,.wz .main-btn{min-height:54px;font-size:1.0625rem;width:100%}
+.wz h2{font-size:1.375rem}.wz .row{flex-direction:column;align-items:stretch;gap:10px}.wz .row button,.wz .row label.n,.wz .main-btn{min-height:54px;font-size:1.0625rem;width:100%}
 .wz .row .n{border:2px solid var(--acc);color:var(--acc);font-weight:600;background:var(--card)}.wz .row .n[aria-pressed=true]{background:var(--acc);color:var(--acc-fg)}.wz .row button{justify-content:center;text-align:center}.wz #pv{border-color:var(--line);color:var(--muted);font-weight:500}
 .wz input,.wz select,.wz textarea{min-height:52px;font-size:1.0625rem;border-width:2px}.wz .zone{font-size:.9375rem;color:var(--fg)}.goal .gtree{flex:none}.tag{font-size:0.75rem;padding:2px 8px;border-radius:99px;display:inline-block}
 .open{background:var(--les);color:var(--les-fg)}.fog{background:var(--sk);color:var(--sk-fg)}
