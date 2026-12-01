@@ -2266,6 +2266,8 @@
 "Янтарь": "Amber",
 "Ярлык на рабочем столе": "Home screen shortcut",
 "Ярлык уже на рабочем столе ✓": "The shortcut is already on the home screen ✓",
+"JoyDAO открывается в один тап, как обычное приложение. В меню браузера (⋮ или «Поделиться» на iPhone) выбери «Добавить на главный экран».": "JoyDAO opens in one tap, like a regular app. In the browser menu (⋮, or “Share” on iPhone) choose “Add to Home screen”.",
+"Если окно не появилось: нажми ⋮ вверху справа → «Добавить на главный экран». На Xiaomi, Huawei и Honor сначала разреши Telegram ярлыки: Настройки телефона → Приложения → Telegram → Разрешения → «Ярлыки на рабочем столе».": "If no window appeared: tap ⋮ at the top right → “Add to Home Screen”. On Xiaomi, Huawei and Honor, first allow Telegram to create shortcuts: phone Settings → Apps → Telegram → Permissions → “Home screen shortcuts”.",
 "банку мёда": "a jar of honey",
 "баня": "bathhouse",
 "без ветра": "no wind",
