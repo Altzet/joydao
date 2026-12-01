@@ -196,14 +196,20 @@ def _p(s: str) -> str:
 LEAF = '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 34V18" stroke="#1D7A5C" stroke-width="2.5" stroke-linecap="round"/><path d="M20 22c0-7 5-11 12-11 0 7-5 11-12 11zM20 26c0-5-4-8-10-8 0 5 4 8 10 8z" fill="#1D7A5C"/></svg>'
 
 GROW = """<div class="grow" aria-hidden="true"><svg viewBox="0 0 360 380" width="100%">
-<ellipse cx="180" cy="330" rx="150" ry="22" fill="#F3E8CF"/>
+<defs><filter id="hwc" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" seed="5"/><feDisplacementMap in="SourceGraphic" scale="7"/><feGaussianBlur stdDeviation=".6"/></filter>
+<radialGradient id="hgl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F6C86A" stop-opacity=".55"/><stop offset="1" stop-color="#F6C86A" stop-opacity="0"/></radialGradient>
+<radialGradient id="hcr" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#7CC28A"/><stop offset=".55" stop-color="#2E8F6E"/><stop offset="1" stop-color="#16614A"/></radialGradient></defs>
+<circle cx="200" cy="120" r="130" fill="url(#hgl)"/>
+<ellipse cx="180" cy="330" rx="150" ry="22" fill="#F3E8CF" filter="url(#hwc)"/>
 <ellipse class="g0" cx="180" cy="322" rx="10" ry="6" fill="#8A5A2B"/>
 <path class="g1" d="M180 322 C180 270 176 220 180 150" stroke="#5A3F28" stroke-width="7" fill="none" stroke-linecap="round"/>
 <path class="g2" d="M180 250 C150 238 130 220 118 196" stroke="#5A3F28" stroke-width="4" fill="none" stroke-linecap="round"/>
 <path class="g2" d="M179 210 C206 196 226 178 238 150" stroke="#5A3F28" stroke-width="4" fill="none" stroke-linecap="round"/>
-<g class="g3"><circle cx="180" cy="128" r="44" fill="#1D7A5C"/><circle cx="124" cy="182" r="30" fill="#2E8F6E"/><circle cx="238" cy="138" r="32" fill="#2E8F6E"/>
-<circle cx="150" cy="112" r="26" fill="#3FA07E"/><circle cx="212" cy="100" r="24" fill="#3FA07E"/></g>
-<g class="g4"><circle cx="160" cy="140" r="7" fill="#E0709A"/><circle cx="214" cy="128" r="7" fill="#F2B544"/><circle cx="128" cy="190" r="6" fill="#F2B544"/><circle cx="244" cy="148" r="6" fill="#E0709A"/><circle cx="190" cy="104" r="5" fill="#E0709A"/></g>
+<g class="g3"><g filter="url(#hwc)"><circle cx="180" cy="128" r="46" fill="url(#hcr)"/><circle cx="124" cy="182" r="31" fill="url(#hcr)"/><circle cx="238" cy="138" r="34" fill="url(#hcr)"/>
+<circle cx="150" cy="110" r="28" fill="url(#hcr)"/><circle cx="212" cy="98" r="26" fill="url(#hcr)"/><circle cx="104" cy="168" r="18" fill="url(#hcr)"/><circle cx="262" cy="160" r="18" fill="url(#hcr)"/></g>
+<g opacity=".55" filter="url(#hwc)"><circle cx="160" cy="100" r="14" fill="#B6E3A0"/><circle cx="214" cy="90" r="10" fill="#B6E3A0"/><circle cx="118" cy="172" r="9" fill="#B6E3A0"/><circle cx="230" cy="126" r="11" fill="#B6E3A0"/></g></g>
+<g class="g4"><circle cx="160" cy="140" r="7" fill="#E0709A"/><circle cx="214" cy="128" r="7" fill="#F2B544"/><circle cx="128" cy="190" r="6" fill="#F2B544"/><circle cx="244" cy="148" r="6" fill="#E0709A"/><circle cx="190" cy="104" r="5" fill="#E0709A"/>
+<circle cx="96" cy="120" r="2.2" fill="#F6D27A"/><circle cx="276" cy="110" r="2" fill="#F6D27A"/><circle cx="300" cy="190" r="1.8" fill="#F6D27A"/><circle cx="70" cy="210" r="2" fill="#F6D27A"/></g>
 <g class="lbl" font-family="Golos Text,system-ui,sans-serif" font-size="13" fill="#5E655C">
 <text class="l0" x="200" y="330">доверие</text><text class="l1" x="190" y="262">общее дело</text><text class="l2" x="80" y="232">обмен</text><text class="l3" x="262" y="96">урожай</text></g></svg></div>"""
 

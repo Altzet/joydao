@@ -804,10 +804,12 @@ const gd=guestDeed&&guestDeed.fid===fid?guestDeed.o:null;guestDeed=null;if(fid&&
    после результата предлагаем сохранить через Telegram — при входе boot() сольёт их с сервером (mergeAll) */
 function tgWidget(id){const sc=document.createElement("script");sc.async=true;sc.src="https://telegram.org/js/telegram-widget.js?22";
 [["data-telegram-login","JOYDAO_bot"],["data-size","large"],["data-radius","12"],["data-request-access","write"],["data-onauth","onTgAuth(user)"]].forEach(([k,v])=>sc.setAttribute(k,v));$(id).appendChild(sc)}
+/* дверь по ссылке из чата открывает свой режим сразу — один раз за визит, чтобы «Назад» и перезагрузка не начинали заново */
+function doorNow(){const d=(location.pathname.match(/^\/(ugadai|blizhe)/)||[])[1];if(!d)return null;try{if(sessionStorage.getItem("jd-door"))return null;sessionStorage.setItem("jd-door",1)}catch(e){}return d}
 function home(){if(API)return world();setNav(null);
-if(/^\/ugadai/.test(location.pathname)&&!ls.get("nunu-tried")){ls.set("nunu-tried",1);return fresh("solo")}
-if(/^\/blizhe/.test(location.pathname)&&!ls.get("nunu-tried-b")){ls.set("nunu-tried-b",1);return fresh("duo",{lv:1})}  /* дверь «Узнай ближе»: о себе и о партнёре */
+const dr=doorNow();if(dr==="ugadai")return fresh("solo");if(dr==="blizhe")return fresh("duo",{lv:1});  /* двери: «Угадай друга» — сразу партия, «Узнай ближе» — о себе и о партнёре */
 if(/^\/sad/.test(location.pathname))return seeds.some(inGarden)?garden():stepWeek("");  /* дверь «Сад намерений»: гость сразу сажает первое семя */
+if(st.started&&st.seed>=0&&st.g.length<GN())return go();  /* гость перезагрузил страницу посреди партии — продолжаем */
 app.innerHTML=`<h1>Угадай друга</h1><div class="card"><p style="margin:0">Игра о том, знаешь ли ты друга. И знает ли он тебя.</p>
 <p style="margin:0">Начни с себя: три ситуации, ответ в один тап. Прямо здесь, без анкет и паролей.</p>
 <button class="main-btn" id="try">Попробовать сразу</button></div>
@@ -2479,7 +2481,7 @@ if(sp&&sp[0]==="i"){const r=await API("/invite/"+sp+"/accept","POST");if(r.frien
 а недоигранная партия продолжается с того же места */
 /* 26.11: бот пишет хозяину ссылку «партия_игрок» — сразу открываем мост с тем, кто ответил (старые ссылки — с последним ответившим) */
 if(sp){const[g,f]=sp.split("_");if(f||g===st.gid||g!==st.join)await join(g,+f||0)}
-else if(!(st.started&&st.g&&st.g.length>0&&st.g.length<GN()))return world()}catch(e){if(e===401&&SITE)return siteOut()}  /* вход на сайте протух — войти заново */
+else if(!(st.started&&st.g&&st.g.length>0&&st.g.length<GN())){const dr=doorNow();return dr==="ugadai"?fresh("solo"):dr==="blizhe"?fresh("duo",{lv:1}):world()}}catch(e){if(e===401&&SITE)return siteOut()}  /* вход на сайте протух — войти заново */
 go()}
 boot();
 </script>
