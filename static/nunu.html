@@ -2629,6 +2629,7 @@ else if(window.I18N&&prefs.lang!==I18N.lang){prefs.lang=I18N.lang;ls.set("nunu-p
 if(dirty)flush();
 if(!rulesOk())await new Promise(res=>rulesGate(res));
 const sp0=TG?(TG.initDataUnsafe||{}).start_param:new URLSearchParams(location.search).get("startapp"),sp=(sp0&&sp0.indexOf("src_")!==0?sp0:null)||(/^\/sad/.test(location.pathname)?"garden":null);
+if(new URLSearchParams(location.search).get("to")==="map"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}return world()}  /* кнопка «Мосты» / «К мостам» на сайте — всегда на карту */
 if(hRestore())return;  /* вернулись со страницы сайта — на тот же экран */
 if(sp==="obmen"){let d;try{d=sessionStorage.getItem("nunu-ob");sessionStorage.setItem("nunu-ob",1)}catch(e){}if(d)return world();location.href="/obmen";return}  /* назад из обмена, открытого ссылкой, — на карту, а не снова в обмен */
 if(sp==="garden")return garden();if(sp==="plot")return SITE?plotMap():plotPick();  /* ссылки бота: напоминания — в сад, гости и общее дело на участке — на участок */
