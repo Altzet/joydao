@@ -38,7 +38,7 @@ LOGO = ('<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rec
         '<path d="M18.5 18.5q3.5-2.5 6.5-1" stroke="#BA7517" stroke-width="1.6" fill="none"/><ellipse cx="26" cy="19.5" rx="3" ry="1.6" fill="#F3E8CF"/></svg>')
 TG_JS = """<script>(function(){var d;try{d=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){}
 if(!d&&!/tgWebAppData/.test(location.hash))return;
-document.querySelectorAll('a[href^="https://t.me/%(bot)s/"],a[href="/nunu"]').forEach(function(a){a.href="/nunu";if(a.classList.contains("play"))a.textContent="← К мостам"});
+document.querySelectorAll('a[href^="https://t.me/%(bot)s/"],a[href="/nunu"],a[href="/nunu?to=map"]').forEach(function(a){var m=a.classList.contains("play")||a.classList.contains("sp");a.href=m?"/nunu?to=map":"/nunu";if(a.classList.contains("play"))a.textContent="← К мостам"});
 function go(){if(!window.Telegram)return;var W=Telegram.WebApp;W.ready();if(document.body.dataset.back!=="own")try{W.BackButton.show();W.BackButton.onClick(function(){history.length>1?history.back():location.href="/nunu"})}catch(e){}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.origin===location.origin)return;e.preventDefault();
 /^https:\/\/t\.me\//.test(a.href)?W.openTelegramLink(a.href):W.openLink(a.href)},true)}
@@ -55,7 +55,7 @@ def header(cur: str, brand: str = "JoyDAO") -> str:
     """Шапка с меню: одна на весь сайт, текущая страница отмечена."""
     nav = "".join(f'<a href="{u}"{" aria-current=page" if u == cur else ""}>{t}</a>' for u, t in MENU)
     return (f'<header class="site"><div class="sw"><a class="logo" href="/">{LOGO}{_brand(brand)}</a>'
-            f'<nav aria-label="Разделы сайта">{nav}</nav>{LANGS}<a class="play" href="/nunu">Мосты</a></div></header>')
+            f'<nav aria-label="Разделы сайта">{nav}</nav>{LANGS}<a class="play" href="/nunu?to=map">Мосты</a></div></header>')
 
 
 def tg_js() -> str:
@@ -261,7 +261,7 @@ def render(lp: dict) -> str:
     lp = norm(lp)
     L, off = lp["links"], set(lp.get("off") or [])
     # игра теперь и на сайте (вход через Telegram): ссылка на игру в Telegram ведёт на /nunu, своя ссылка из админки — как есть
-    play = "/nunu" if L["play"].startswith(f"https://t.me/{config.BOT_USERNAME}/") else E(L["play"])
+    play = "/nunu?to=map" if L["play"].startswith(f"https://t.me/{config.BOT_USERNAME}/") else E(L["play"])
     parts = []
     for k in lp["order"]:
         if k in off:
