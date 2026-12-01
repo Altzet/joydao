@@ -2609,7 +2609,7 @@ const HS={ok:()=>!!(TG&&TG.addToHomeScreen&&TG.isVersionAtLeast&&TG.isVersionAtL
  /* На части Android (Xiaomi, Huawei, Honor…) лаунчер молча отклоняет ярлык, пока Telegram не разрешено «Ярлыки на рабочем столе».
     Если за 3 с события homeScreenAdded нет — показываем путь руками. */
  add:()=>{const d=HS.get();d.asked=9;HS.put(d);HS.done=0;try{TG.addToHomeScreen()}catch(e){}
-  setTimeout(()=>{if(HS.done)return;const p=$("hsst");if(p)p.textContent=HS.tip},3000)},
+  setTimeout(()=>{if(HS.done)return;HS.st(x=>{const p=$("hsst");if(p&&!HS.done)p.textContent=x==="added"?"Ярлык уже на рабочем столе ✓":HS.tip})},3000)},  /* событие может не прийти и при успехе — сверяемся со статусом */
  tip:"Если окно не появилось: нажми ⋮ вверху справа → «Добавить на главный экран». На Xiaomi, Huawei и Honor сначала разреши Telegram ярлыки: Настройки телефона → Приложения → Telegram → Разрешения → «Ярлыки на рабочем столе»."};
 if(TG&&TG.onEvent)try{TG.onEvent("homeScreenAdded",()=>{HS.done=1;const p=$("hsst");if(p)p.textContent="Ярлык уже на рабочем столе ✓";const b=$("hsbar");if(b)b.remove();try{TG.showAlert("Готово: JoyDAO теперь на рабочем столе 📌")}catch(e){}})}catch(e){}
 function hsMaybe(){const d=HS.get(),t=new Date().toISOString().slice(0,10);d.days=d.days||[];
