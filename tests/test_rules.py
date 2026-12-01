@@ -87,3 +87,9 @@ def test_favicon():
     assert r.status_code == 200 and r.headers["content-type"] == "image/x-icon"
     assert c.get("/favicon.svg").text.startswith("<svg")
     assert 'href="/favicon.ico"' in c.get("/").text
+
+
+def test_ugadai_door_opens_game_for_guest():
+    """Дверь «Угадай друга»: та же игра, гость начинает без входа."""
+    r = TestClient(pause.app).get("/ugadai")
+    assert r.status_code == 200 and "Попробовать сразу" in r.text and "guestSave" in r.text

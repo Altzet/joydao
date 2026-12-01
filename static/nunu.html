@@ -351,7 +351,7 @@ function rerender(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/
 if(nav.cur==="plot"&&$("pm")){if(PS.sel&&!pO(PS.sel))PS.sel=null;if(PS.seed!=null&&!seeds[PS.seed])PS.seed=null;pDraw();pPanel();const c=$("pslope");if(c)c.innerHTML=pSlopeChip()}
 else if(nav.cur==="garden")garden()}
 function takeInbox(inbox){if(!inbox||!inbox.length)return false;let n=0;inbox.forEach(x=>{if(!seeds.some(y=>y.pid&&y.pid===x.pid)){seeds.push(x);n++}});if(n){raw("nunu-seeds",seeds);setDirty(true)}return n>0}
-function push(){if(!API)return;setDirty(true);clearTimeout(pushT);pushT=setTimeout(flush,600)}
+function push(){if(!API){setDirty(true);return}setDirty(true);clearTimeout(pushT);pushT=setTimeout(flush,600)}
 function flush(leaving){if(!API||sync.rev==null)return;if(pushing){again=true;return}clearTimeout(pushT);pushing=true;const data=JSON.parse(J(mine())),body=J({data,base:sync.rev});
 fetch("/nunu/api/state",{method:"PUT",headers:{"X-Init-Data":AUTH,"Content-Type":"application/json"},body,keepalive:!!leaving&&body.length<60000})
 .then(async r=>{const j=await r.json().catch(()=>({}));pushing=false;
@@ -430,7 +430,8 @@ if(M!=="guess"&&!st.only&&!st.pm&&meLeft().length)return proMe(()=>{st.pm=1;save
 if(st.join&&st.friend&&st.friend.pending)return st.story&&st.sg===undefined?storyGuess():sendPlay();
 if(API&&(M==="hero"||M==="duo"&&!st.friend))return shareTG(M);
 if(M==="solo")soloResult();else if(M==="hero")heroShare();else if(M==="guess")guessResult();else result();tail(M)}
-function tail(M){app.insertAdjacentHTML("beforeend",`<div class="row">${API?`<button class="main-btn" id="mp">На карту</button>`:""}<button class="${API?"n":"main-btn"}" id="sw">Удиви себя</button>${M!=="guess"?`<button class="n" id="gd">Сад добрых дел: ${seeds.filter(inGarden).length}</button>`:""}</div>`);$("sw").onclick=()=>stepWeek(curFid&&st.friend?st.friend.name:"");if(M!=="guess")$("gd").onclick=garden;if(API)$("mp").onclick=world}
+function tail(M){app.insertAdjacentHTML("beforeend",`<div class="row">${API?`<button class="main-btn" id="mp">На карту</button>`:""}<button class="${API?"n":"main-btn"}" id="sw">Удиви себя</button>${M!=="guess"?`<button class="n" id="gd">Сад добрых дел: ${seeds.filter(inGarden).length}</button>`:""}</div>`);$("sw").onclick=()=>stepWeek(curFid&&st.friend?st.friend.name:"");if(M!=="guess")$("gd").onclick=garden;if(API)$("mp").onclick=world;else guestSave()}
+function guestSave(){app.insertAdjacentHTML("beforeend",`<div class="card"><h2>Сохранить твой остров?</h2><p style="margin:0">Войди через Telegram: ответы и сад останутся с тобой, а друга можно будет позвать угадывать тебя.</p><div id="tgs"></div></div>`);tgWidget("tgs")}
 /* семя -> дневник -> цветок: ответ в игре это намерение; цветок распускается, когда так же поступил в жизни */
 let seeds=ls.get("nunu-seeds")||[];const saveSeeds=()=>ls.set("nunu-seeds",seeds);
 let plot=ls.get("nunu-plot")||{};const savePlot=()=>{if(typeof PS==="object"&&PS.guest)return;ls.set("nunu-plot",plot)};
@@ -775,13 +776,19 @@ seeds.push({c:"Удиви себя",q:(w>0?W[w]:"Своё дело")+" · пом
 if(picData&&API)API("/seedpic/"+pid,"PUT",{data:picData}).then(()=>{const x=seeds.find(v=>v.pid===pid);if(x){x.pic=1;saveSeeds()}},()=>{});
 const gd=guestDeed&&guestDeed.fid===fid?guestDeed.o:null;guestDeed=null;if(fid&&API)API("/friend/"+fid+"/plan","POST",{obj:gd,pid,text:r.split(". Если ")[0],due:own.due||null,at:own.due&&own.at||null,tz:new Date().getTimezoneOffset()}).catch(()=>{});loc?plotMap({fresh:seeds.length-1}):garden()}};draw()}
 /* вне Telegram: игра живёт в Telegram — там аккаунт, карта, друзья и сад на любом устройстве */
-function home(){if(API)return world();
-app.innerHTML=`<h1>JoyDAO</h1><div class="card"><p style="margin:0">Игра о том, знаешь ли ты друга. И знает ли он тебя.</p>
-<p style="margin:0">Войди через Telegram — и здесь будут твой остров, мосты к друзьям и сад, те же, что в приложении.</p>
+/* 01.12 гость: сначала польза, потом аккаунт. Партия «про себя» идёт прямо в браузере, ответы копятся на устройстве;
+   после результата предлагаем сохранить через Telegram — при входе boot() сольёт их с сервером (mergeAll) */
+function tgWidget(id){const sc=document.createElement("script");sc.async=true;sc.src="https://telegram.org/js/telegram-widget.js?22";
+[["data-telegram-login","JOYDAO_bot"],["data-size","large"],["data-radius","12"],["data-request-access","write"],["data-onauth","onTgAuth(user)"]].forEach(([k,v])=>sc.setAttribute(k,v));$(id).appendChild(sc)}
+function home(){if(API)return world();setNav(null);
+if(/^\/ugadai/.test(location.pathname)&&!ls.get("nunu-tried")){ls.set("nunu-tried",1);return fresh("solo")}
+app.innerHTML=`<h1>Угадай друга</h1><div class="card"><p style="margin:0">Игра о том, знаешь ли ты друга. И знает ли он тебя.</p>
+<p style="margin:0">Начни с себя: три ситуации, ответ в один тап. Прямо здесь, без анкет и паролей.</p>
+<button class="main-btn" id="try">Попробовать сразу</button></div>
+<div class="card"><p style="margin:0">Уже играешь? Войди через Telegram — здесь будут твой остров, мосты к друзьям и сад.</p>
 <div id="tgw"></div><p class="note" style="margin:0">Или <a href="https://t.me/JOYDAO_bot/nunu">открой JoyDAO в Telegram</a>.</p></div>
 <p class="note">Компас, а не рентген: игра показывает, как ты видишь себя и как тебя видят другие. В основе — окно Джохари (Лафт и Ингэм, 1955).</p>`;
-const sc=document.createElement("script");sc.async=true;sc.src="https://telegram.org/js/telegram-widget.js?22";
-[["data-telegram-login","JOYDAO_bot"],["data-size","large"],["data-radius","12"],["data-request-access","write"],["data-onauth","onTgAuth(user)"]].forEach(([k,v])=>sc.setAttribute(k,v));$("tgw").appendChild(sc)}
+$("try").onclick=()=>fresh("solo");tgWidget("tgw")}
 window.onTgAuth=u=>{try{localStorage.setItem("obmen-login",encodeURIComponent(JSON.stringify(u)))}catch(e){}location.reload()};
 /* кто сейчас отвечает: я — тёплый песок, друг — бирюза; разные цвет, буква и слова, чтобы не перепутать шаги */
 const ask=(me,name,warm,gn)=>me?`<div class="ask me"><span class="av">Я</span><div><b>Отвечаю за себя</b><small>${warm?"Мой выбор на данный момент":gMe("Как поступлю я сам на данный момент?","Как поступлю я сама на данный момент?","Как поступлю я на данный момент?")}</small></div></div>`
@@ -837,7 +844,8 @@ let h=`<h1>Остров: ${esc(st.name)}</h1><div class="card">${island(st.s,st.
 for(let k=0;k<GN();k++)h+=`<div class="res"><div class="s">${k+1}. ${sit(k).q}</div><div>${esc(opt(sit(k),st.s[k]))}</div></div>`;
 h+=`</div><div class="row"><button class="main-btn" id="nw">Ещё партию</button><button class="n" id="hm">Играть с другом</button></div>`;
 app.innerHTML=h;$("nw").onclick=()=>fresh("solo");
-$("hm").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()}}
+$("hm").onclick=()=>{if(!API){const c=$("tgs");if(c)c.parentNode.scrollIntoView({behavior:"smooth"});return}  /* гостю друга позвать — после входа */
+st={name:st.name,s:[],g:[],friend:null};save();home()}}
 /* все угадывают меня: герой отвечает, собирает коды друзей, видит рейтинг */
 function heroShare(){
 const G=st.guessers||[];if(st.only)return onlyShare(G);
