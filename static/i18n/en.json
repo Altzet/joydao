@@ -3030,5 +3030,8 @@
 "Овал": "Oval",
 "Своя форма": "Custom shape",
 "📐 Форма": "📐 Shape",
-"Тяни углы, добавляй новые и выгибай стороны дугой: пруд, клумба или газон — любой формы. В 3D форма та же.": "Drag the corners, add new ones and bend the sides into arcs: a pond, flower bed or lawn of any shape. The 3D view keeps the same shape."
+"Тяни углы, добавляй новые и выгибай стороны дугой: пруд, клумба или газон — любой формы. В 3D форма та же.": "Drag the corners, add new ones and bend the sides into arcs: a pond, flower bed or lawn of any shape. The 3D view keeps the same shape.",
+"Пробный участок: он хранится в этом браузере": "Trial plot: it is stored in this browser",
+"💾 Сохранить": "💾 Save",
+"Войди через Telegram — участок сохранится в аккаунте, и рисовать можно дальше с любого устройства, в том числе в JoyDAO в Telegram.": "Log in with Telegram — the plot will be saved to your account, and you can keep drawing on any device, including JoyDAO in Telegram."
 }

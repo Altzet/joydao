@@ -27,7 +27,7 @@ main.r .go{display:inline-block;margin:1.4em 0 .4em}main.r .demo3d img{display:b
 # пример участка в 3D (01.12): снимок макета ведёт в /nunu?demo — крутить, приближать, менять время года, без входа.
 # Стоит вне body, чтобы правки текста в админке его не убирали.
 DEMO3D = """<a class="demo3d" href="/nunu?demo"><img src="/img/uchastok-maket.webp" alt="Пример участка в 3D: дом, дорожки из плитки, пруд в камнях, грядки, теплицы, клумбы и деревья" width="1260" height="1120"></a>
-<p style="text-align:center"><a class="btn" href="/nunu?demo">Открыть пример в 3D</a><br><span class="src">Покрутить, приблизить, выбрать время года и пройтись по дорожкам. Без входа и регистрации.</span></p>"""
+<p style="text-align:center"><a class="btn" href="/nunu?demo">Открыть пример в 3D</a> <a class="btn" href="/nunu?startapp=plot">Нарисовать свой участок</a><br><span class="src">Пример можно покрутить, приблизить, выбрать время года и пройтись по дорожкам. Свой участок рисуется сразу, без входа; чтобы сохранить его, войдите через Telegram.</span></p>"""
 
 PAGES = {
     "uchastok": {
