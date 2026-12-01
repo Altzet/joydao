@@ -425,7 +425,7 @@ function card(h){app.innerHTML=`<div class="card">${h}</div>`}
 /* ссылки в тексте дела — короткой кнопкой «🔗 открыть», открываются через Telegram */
 const linky=t=>esc(t).replace(/https?:\/\/[^\s<>"«»]+[^\s<>"«».,;:!?)]/g,u=>`<a href="${u}" data-ext style="white-space:nowrap;color:#1D7A5C;text-decoration:none;font-weight:600">🔗 открыть</a>`);
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-ext]");if(!a)return;e.preventDefault();e.stopPropagation();
-const u=a.getAttribute("href").replace(/&amp;/g,"&");if(new URL(u,location.href).origin===location.origin){location.href=u;return}try{TG.openLink(u)}catch(er){window.open(u,"_blank")}},true);
+const u=a.getAttribute("href").replace(/&amp;/g,"&");if(new URL(u,location.href).origin===location.origin){location.href=u;return}try{/^https:\/\/t\.me\//.test(u)?TG.openTelegramLink(u):TG.openLink(u)}catch(er){window.open(u,"_blank")}},true);  /* t.me (боты, каналы) — внутри Telegram, openLink их на ПК не открывает */
 /* свод правил (app/rules.py → window.NUNU_RULES): прежде чем играть — прочитать и принять; поменялась версия — принять заново */
 const RL=window.NUNU_RULES||{v:1,main:[]},rulesOk=()=>!RL.main.length||!!(prefs.rules&&prefs.rules.v===RL.v),
 openRules=()=>{location.href="/rules"};  /* страница сайта открывается здесь же, в игре: наверху «← К мостам» */
