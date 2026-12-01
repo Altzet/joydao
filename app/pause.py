@@ -235,6 +235,7 @@ if(tg){{tg.ready();tg.expand();try{{tg.setHeaderColor("#FFF7FA");tg.setBackgroun
 # Маршрут /nunu обязан стоять до catch-all ниже, иначе игру перехватит заглушка.
 @app.get("/nunu")
 @app.get("/ugadai")  # дверь «Угадай друга» для посевов: гость сразу в партию
+@app.get("/blizhe")  # дверь «Узнай ближе» для пар
 @app.get("/sad")  # дверь «Сад намерений»: гость сразу сажает семя
 async def nunu():
     """Игра «Угадай друга» работает и на паузе. Файл перечитывается, если изменился: обновлять без перезапуска.
@@ -321,7 +322,7 @@ async def page_manifest():
 
 @app.get("/sitemap.xml")
 async def sitemap():
-    u = "".join(f"<url><loc>{landing.SITE}{p}</loc><priority>{w}</priority></url>" for p, w in (("/", "1.0"), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/manifest", "0.6"), ("/ugadai", "0.8"), ("/sad", "0.8"), ("/rules", "0.5"), ("/ot-avtora", "0.5")))
+    u = "".join(f"<url><loc>{landing.SITE}{p}</loc><priority>{w}</priority></url>" for p, w in (("/", "1.0"), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/manifest", "0.6"), ("/ugadai", "0.8"), ("/sad", "0.8"), ("/blizhe", "0.8"), ("/rules", "0.5"), ("/ot-avtora", "0.5")))
     return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                     + u + "</urlset>", media_type="application/xml")
 
