@@ -55,7 +55,7 @@ def header(cur: str, brand: str = "JoyDAO") -> str:
     """Шапка с меню: одна на весь сайт, текущая страница отмечена."""
     nav = "".join(f'<a href="{u}"{" aria-current=page" if u == cur else ""}>{t}</a>' for u, t in MENU)
     return (f'<header class="site"><div class="sw"><a class="logo" href="/">{LOGO}{_brand(brand)}</a>'
-            f'<nav aria-label="Разделы сайта">{nav}</nav>{LANGS}<a class="play" href="/nunu">Играть</a></div></header>')
+            f'<nav aria-label="Разделы сайта">{nav}</nav>{LANGS}<a class="play" href="/nunu">Мосты</a></div></header>')
 
 
 def tg_js() -> str:
