@@ -1389,6 +1389,8 @@ g+=`<g class="fix" style="transform:translate(${x+w/2}px,${y}px) scale(var(--s))
 if((!sl.rot||sl.lk)&&!PS.guest)g+=`<g class="fix" data-h="1" style="transform:translate(${x+w}px,${y+h}px) scale(var(--s))"><g transform="translate(15 15)"><circle r="20" fill="transparent"/>${sl.lk
 ?`<circle r="11" fill="#5A4A3A" stroke="#fff" stroke-width="2.5"/><rect x="-4.5" y="-1" width="9" height="7" rx="1.5" fill="#fff"/><path d="M-2.7-1V-3.3A2.7 2.7 0 0 1 2.7-3.3V-1" stroke="#fff" stroke-width="1.7" fill="none"/>`
 :`<circle r="11" fill="var(--acc)" stroke="#fff" stroke-width="2.5"/><path d="M-4 1V4H-1M4-1V-4H1M-4 4L4-4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>`}</g></g>`}
+if(sl&&!sl.pts&&!sl.side&&!sl.lk&&!PS.guest&&(pK(sl)[2]!=="c"||pFP(sl))){const r=(sl.rot||0)*Math.PI/180,cx=sl.x+sl.w/2+(-Math.sin(r))*sl.h/2,cy=sl.y+sl.h/2+Math.cos(r)*sl.h/2;
+g+=`<g class="fix" data-rot="1" style="transform:translate(${cx}px,${cy}px) scale(var(--s)) rotate(${sl.rot||0}deg)"><line y1="0" y2="22" stroke="var(--acc)" stroke-width="2"/><g transform="translate(0 34)"><circle r="20" fill="transparent"/><circle r="12" fill="var(--acc)" stroke="#fff" stroke-width="2.5"/><path d="M5 -2A5.5 5.5 0 1 0 4 4" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M6.5-5.5L5.2-1.4 1.3-3" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><title>Повернуть: тяни по кругу</title></g>`}  /* ручка вращения под объектом */
 if(sl&&sl.pts)g+=`<polyline points="${sl.pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--acc)" stroke-width="3"${ve} stroke-dasharray="6 4" pointer-events="none"/>`;
 seeds.forEach((x,k)=>{g+=pSeedSvg(x,k)});
 const dot=p=>`<g class="fix" style="transform:translate(${p[0]}px,${p[1]}px) scale(var(--s))" pointer-events="none"><circle r="5" fill="#3B2F1A" stroke="#fff" stroke-width="2"/></g>`;
@@ -1498,6 +1500,7 @@ G={pt0:pt,c0:{x:e.clientX,y:e.clientY},moved:false,target:t};
 if(PS.shp&&t.closest&&t.closest("[data-sh]")){G.mode="shp";G.sh=t.closest("[data-sh]").dataset.sh;G.h=pSnap()}
 else if(PS.doorO&&t.closest&&t.closest("[data-dw]")){G.mode="dw";G.dw=t.closest("[data-dw]").dataset.dw;G.h=pSnap()}
 else if(PS.tool==="corners"&&t.closest&&t.closest("[data-c]")&&+t.closest("[data-c]").dataset.c>1){G.mode="corner";G.k=+t.closest("[data-c]").dataset.c;G.h=pSnap()}
+else if(t.closest&&t.closest("[data-rot]")&&sl&&!PS.guest&&!sl.lk){G.mode="rot";G.o=sl;G.h=pSnap()}
 else if(t.closest&&t.closest("[data-h]")&&sl&&!PS.guest){G.mode=sl.lk?"lk":"h";G.o=sl}
 else if(o&&!o.lk&&!PS.guest&&!PS.doorO&&!PS.shp&&(sl&&o.id===sl.id||PS.tool==="move"&&!PS.place&&!(t.closest&&t.closest("[data-sd]")))){  /* ✋: любой объект тянется сразу (13.11), ↶ вернёт */G.mode="obj";G.o=o;G.ox=o.x;G.oy=o.y;G.pts=o.pts&&o.pts.map(p=>[...p])}
 else if(PS.tool==="rect"&&!PS.place&&!pFigTap())G.mode="rect";
@@ -1515,6 +1518,7 @@ else if(G.mode==="obj"){const dx=pt[0]-G.pt0[0],dy=pt[1]-G.pt0[1],o=G.o;if(o.sid
 else{let x=psnap(G.ox+dx),y=psnap(G.oy+dy);[[0,"x",0],[W-o.w,"x",1],[0,"y",0],[H-o.h,"y",1]].forEach(([v,k])=>{if(Math.abs((k==="x"?x:y)-v)<.25)k==="x"?x=v:y=v});o.x=x;o.y=y}pDrawSoon()}
 else if(G.mode==="h"){const o=G.o;if(pK(o)[2]==="c"){const d=Math.max(.2,psnap(Math.max(pt[0]-o.x,pt[1]-o.y)));o.w=o.h=d}else{o.w=Math.max(.2,psnap(pt[0]-o.x));o.h=Math.max(.2,psnap(pt[1]-o.y))}pDrawSoon()}
 else if(G.mode==="dw"){const o=pO(PS.doorO),[a,i]=G.dw.split(":"),A=G.arr||(G.arr=a==="d"?pDoorsW(o):a==="p"?pPostsW(o):a==="c"?pChimsW(o):pWinsW(o)),q=A[+i],L=pLocal(o,pt);if(q&&a==="c"){q.x=Math.max(-o.w/2+.3,Math.min(o.w/2-.3,psnap(L.lx)));q.y=Math.max(-o.h/2+.3,Math.min(o.h/2-.3,psnap(L.ly)));pDrawSoon()}else if(q&&L.dist<3){const t2=q.f?pRoofT(o,q.f,L.k,L.t):a==="p"&&pSideT(o,L.k)==="full"?null:L.t;if(t2!=null){q.k=L.k;q.t=t2;pDrawSoon()}}}  /* вход/окно едет по стене, можно на соседнюю */
+else if(G.mode==="rot"){const o=G.o,a=Math.atan2(pt[1]-(o.y+o.h/2),pt[0]-(o.x+o.w/2))*180/Math.PI-90,st=e.shiftKey?1:5;o.rot=((Math.round(a/st)*st)%360+540)%360-180;if(!o.rot)delete o.rot;pDrawSoon()}
 else if(G.mode==="shp"){pShMove(pt,G);pDrawSoon()}
 else if(G.mode==="corner"){const P=(PS.Ptmp||pDim().P).map(p=>[...p]);P[G.k-1]=G.k===2?[Math.max(.5,psnap(pt[0])),0]:pt.map(psnap);PS.Ptmp=P;pDrawSoon()}
 else if(G.mode==="sat"){plot.sat.dx=Math.round((G.d0[0]+pt[0]-G.pt0[0])*100)/100;plot.sat.dy=Math.round((G.d0[1]+pt[1]-G.pt0[1])*100)/100;pSatT()}
@@ -1522,6 +1526,7 @@ else if(G.mode==="rect"){const a=G.pt0.map(psnap),b=pt.map(psnap);PS.rect={x:Mat
 P.set(e.pointerId,cur)};
 const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);clearTimeout(lp);if(!G)return;const g=G;
 if(g.mode==="pinch"||g.mode==="satrot"){if(!P.size){G=null;if(g.mode==="satrot"){pSave();pPanel()}}return}G=null;if(g.mode==="dw"&&g.moved){pHist(g.h);const[a,i]=g.dw.split(":");PS.doorI=a==="d"?+i:null;PS.winI=a==="w"?+i:null;PS.postI=a==="p"?+i:null;PS.chI=a==="c"?+i:null;pSave();pDraw();pPanel();return}
+if(g.mode==="rot"){if(g.moved){pHist(g.h);pBack(g.o);pSave()}pDraw();pPanel();return}
 if(g.mode==="shp"&&g.moved){pHist(g.h);const o=pO(PS.shp);if(o&&pFP(o))pFPNorm(o);pSave();pDraw();pPanel();return}
 if(g.mode==="corner"){if(g.moved&&PS.Ptmp){pHist(g.h);const P=PS.Ptmp;PS.Ptmp=null;PS.cmsg=pSetPoly(P);pGateTxt();pSave()}else PS.Ptmp=null;pDraw();pPanel();return}
 if(g.mode==="sat"&&g.moved){pHist(g.h);pSave();pPanel();return}
