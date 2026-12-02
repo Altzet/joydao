@@ -243,10 +243,10 @@ if(tg){{tg.ready();tg.expand();try{{tg.setHeaderColor("#FFF7FA");tg.setBackgroun
 @app.get("/ugadai")  # дверь «Угадай друга» для посевов: гость сразу в партию
 @app.get("/blizhe")  # дверь «Узнай ближе» для пар
 @app.get("/sad")  # дверь «Сад намерений»: гость сразу сажает семя
-async def nunu():
+async def nunu(request: Request):
     """Игра «Угадай друга» работает и на паузе. Файл перечитывается, если изменился: обновлять без перезапуска.
     Правки из админки подставляются в страницу."""
-    return nunu_admin.page()
+    return nunu_admin.page(request.url.path)
 
 
 @app.get("/rules")

@@ -254,7 +254,31 @@ def cfg() -> dict | None:
     return _cache["cfg"]
 
 
-def page() -> HTMLResponse:
+# Двери для поиска и превью в мессенджерах: своя карточка и индексация (сама игра /nunu остаётся noindex)
+DOORS = {
+    "/ugadai": ("Угадай друга — игра для компании и друзей · JoyDAO",
+                "Ответьте на вопросы о себе, отправьте ссылку в чат и узнайте, насколько хорошо вас знают друзья. Каждый точный ответ укрепляет ваш мост.",
+                "/img/dver-drug.webp"),
+    "/blizhe": ("Узнай ближе — игра для пар и разговоров вдвоём · JoyDAO",
+                "Живые ситуации из жизни для двоих: угадывайте поступки партнёра и делитесь мыслями. Простой повод стать ближе и укрепить связь.",
+                "/img/dver-para.webp"),
+    "/sad": ("Сад намерений — цели маленькими шагами и свой участок · JoyDAO",
+             "Сажайте семена намерений, планируйте шаги «если — то» и растите сад делами в своём темпе. Свой участок — в наглядном 3D.",
+             "/img/dver-sad.webp"),
+}
+
+
+def _door_head(path: str) -> str:
+    from html import escape as E
+    t, d, img = DOORS[path]
+    u = landing.SITE + path
+    return (f'<title>{E(t)}</title><meta name="description" content="{E(d)}"><link rel="canonical" href="{u}">'
+            f'<meta property="og:type" content="website"><meta property="og:site_name" content="JoyDAO"><meta property="og:url" content="{u}">'
+            f'<meta property="og:title" content="{E(t.split(" · ")[0])}"><meta property="og:description" content="{E(d)}">'
+            f'<meta property="og:image" content="{landing.absu(img)}"><meta property="og:locale" content="ru_RU"><meta name="twitter:card" content="summary_large_image">')
+
+
+def page(path: str = "/nunu") -> HTMLResponse:
     """nunu.html с живыми правками: данные идут до основного скрипта, без лишнего запроса."""
     base()
     s, c = _cache["html"], cfg()
@@ -266,6 +290,9 @@ def page() -> HTMLResponse:
         t = (c.get("T") or {}).get("title")
         if t:
             s = s.replace("<title>JoyDAO</title>", f"<title>{t.replace('<', '').replace('&', '')}</title>", 1)
+    if path in DOORS:
+        s = s.replace('<meta name="robots" content="noindex">', "", 1)
+        s = re.sub(r"<title>.*?</title>", lambda m: _door_head(path), s, count=1)
     return HTMLResponse(s, headers={"Cache-Control": "no-cache"})  # Telegram не держит старую игру: проверяет обновление при каждом открытии
 
 
