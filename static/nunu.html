@@ -2652,4 +2652,11 @@ else if(!(st.started&&st.g&&st.g.length>0&&st.g.length<GN())){const dr=doorNow()
 go()}
 boot();
 </script>
+<script>/* одно окно JoyDAO на устройстве (02.12): новая вкладка с игрой забирает работу, прежняя закрывается заставкой — так участок и сад не перезапишут друг друга */
+(function(){if(!window.BroadcastChannel||window!==top)return;const bc=new BroadcastChannel("joydao-app"),me=Math.random().toString(36).slice(2);let cv;
+bc.onmessage=e=>{if(e.data===me||cv)return;cv=document.createElement("div");cv.style.cssText="position:fixed;inset:0;z-index:99999;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center";
+cv.innerHTML='<p style="font-size:1.125rem;margin:0;max-width:22rem">JoyDAO уже открыт в другом окне. Продолжай там — так всё сохранится в одном месте.</p><button class="main-btn" style="align-self:center">Открыть здесь</button>';
+cv.querySelector("button").onclick=()=>location.reload();document.body.appendChild(cv)};
+bc.postMessage(me);addEventListener("pageshow",e=>{if(e.persisted)bc.postMessage(me)})})();
+</script>
 </body></html>
