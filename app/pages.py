@@ -29,6 +29,9 @@ main.r .go{display:inline-block;margin:1.4em 0 .4em}main.r .demo3d img{display:b
 DEMO3D = """<a class="demo3d" href="/nunu?demo"><img src="/img/uchastok-maket.webp" alt="Пример участка в 3D: дом, дорожки из плитки, пруд в камнях, грядки, теплицы, клумбы и деревья" width="1260" height="1120"></a>
 <p style="text-align:center"><a class="btn" href="/nunu?demo">Открыть пример в 3D</a> <a class="btn" href="/nunu?startapp=plot">Нарисовать свой участок</a><br><span class="src">Пример можно покрутить, приблизить, выбрать время года и пройтись по дорожкам. Свой участок рисуется сразу, без входа; чтобы сохранить его, войдите через Telegram.</span></p>"""
 
+# гость (02.12): свой план «если — то» составляется сразу, без входа — дверь «Сад намерений» (/sad), семя хранится в браузере
+PLAN = """<p style="text-align:center"><a class="btn" href="/sad">Составить свой план</a><br><span class="src">Первый план составляется сразу, без входа. Чтобы сохранить его и получать напоминания, войдите через Telegram.</span></p>"""
+
 PAGES = {
     "uchastok": {
         "title": "Планировщик участка онлайн — чертёж и 3D в Telegram · JoyDAO",
@@ -201,7 +204,7 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
 <script type="application/ld+json">{ldj}</script>
 {landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{CSS}{rules.CSS if slug == "rules" else ""}</style></head><body>
 {landing.header("/" + slug)}
-<main class="r"><h1>{E(p["h1"])}</h1>{DEMO3D if slug == "uchastok" else ""}{p["body"]}{MANIFEST_END if slug == "manifest" else ""}<p><a class="btn go" href="{play}">Открыть JoyDAO</a></p>
+<main class="r"><h1>{E(p["h1"])}</h1>{DEMO3D if slug == "uchastok" else PLAN if slug == "esli-to" else ""}{p["body"]}{MANIFEST_END if slug == "manifest" else ""}<p><a class="btn go" href="{play}">Открыть JoyDAO</a></p>
 {faq}<h2>Ещё</h2><p>{other}</p></main>
 <footer><div class="w"><span>JoyDAO</span><a class="sp" href="{play}">К мостам →</a></div></footer>{landing.tg_js()}</body></html>""")
 

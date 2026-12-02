@@ -20,7 +20,7 @@ SITE = re.sub(r"/nunu/?$", "", (config.WEBAPP_URL or "https://joydao.org").rstri
 I18N = '<script src="/i18n.js"></script>'
 LANGS = '<span class="langs" translate="no">' + " · ".join(
     f'<a href="?lang={l}" data-lang="{l}">{l.upper()}</a>' for l in ("ru", "uk", "en")) + "</span>"
-MENU = (("/", "Главная"), ("/obmen", "Обмен"), ("/uchastok", "Участок"), ("/esli-to", "Х → У"), ("/manifest", "Манифест"), ("/ot-avtora", "От автора"))
+MENU = (("/", "Главная"), ("/obmen", "Обмен"), ("/uchastok", "Участок"), ("/esli-to", "План"), ("/manifest", "Манифест"), ("/ot-avtora", "От автора"))
 HEADER_CSS = """.site{position:sticky;top:0;z-index:9;background:var(--card,#FFFDF8);border-bottom:1px solid var(--line,#E8DEC8);font-family:inherit}
 .site .sw{margin:0 auto;padding:10px clamp(16px,3vw,48px);display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
 .site .logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink,#1F2A24);font:500 16px Unbounded,"Golos Text",sans-serif;white-space:nowrap}.site .logo span{color:var(--acc,#1D7A5C)}
@@ -99,7 +99,7 @@ def default() -> dict:
         "features": {"title": "Наши инструменты", "items": [
             {"t": "Мосты", "d": "У каждого свой остров. Отвечайте на вопросы друг друга, делайте общие дела, и между островами растут мосты доверия, а в саду — ваши намерения.", "img": "", "u": "/nunu"},
             {"t": "Участок", "d": "Если твоя цель — свой дом и земля, нарисуй участок поверх снимка со спутника и пройдись по нему в 3D.", "img": "", "u": "/uchastok"},
-            {"t": "Х → У", "d": "План «если — то»: заранее реши, что сделаешь, когда появится помеха. Так намерение доходит до дела.", "img": "", "u": "/esli-to"}]},
+            {"t": "План", "d": "План «если — то»: заранее реши, что сделаешь, когда появится помеха. Так намерение доходит до дела.", "img": "", "u": "/esli-to"}]},
         "science": {"title": "Куда мы идём", "items": [
             {"t": "Сегодня", "d": "Делимся излишками своего участка и меняемся с друзьями по мостам доверия."},
             {"t": "Завтра", "d": "Общая база, к которой подключаются сообщества, готовые делиться излишками и своей продукцией."},
