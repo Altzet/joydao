@@ -75,8 +75,8 @@ def default() -> dict:
     ch = config.CHANNEL_ID.lstrip("@") if config.CHANNEL_ID.startswith("@") else "joydao"
     return {
         "brand": "JoyDAO",
-        "seo": {"title": "JoyDAO — сообщество, где ценность создают люди",
-                "desc": "JoyDAO — сообщество людей, которые строят мосты доверия и делятся излишками без денег. Попробуй сразу: Угадай друга, Узнай ближе, Сад намерений, Обмен. Наша цель — экономика на ресурсах."},
+        "seo": {"title": "JoyDAO — игры для друзей и пар, сад намерений и обмен без денег",
+                "desc": "Узнавайте друг друга в играх, сажайте семена намерений и делитесь излишками без денег. Четыре двери в одном месте: Угадай друга, Узнай ближе, Сад намерений, Обмен."},
         "links": {"play": f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", "channel": f"https://t.me/{ch}",
                   "chat": config.COMMUNITY_CHAT_URL},
         "order": ["hero", "doors", "how", "features", "author", "science", "faq", "cta"],
