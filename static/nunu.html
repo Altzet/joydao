@@ -953,7 +953,7 @@ if(srv)return API("/game/"+(st.gid||st.join)+"/boards","POST",{friend:f.id,n}).t
 if(st.bridged===1||(st.bb=st.bb||{})[name])return;bridges[k]=(bridges[k]||0)+n;st.bb[name]=1;save();ls.set("nunu-bridges",bridges)}
 /* стадия моста и сколько до следующей; перерисовывается, когда сервер вернул точное число досок */
 function bridgeState(t){const i=STG.filter(s=>t>=s[0]).length-1,nx=STG[i+1],left=nx?Math.round((nx[0]-t)*2)/2:0;
-return`<div class="zone">Ваш мост сейчас — ${STG[i][1]}</div>${nx?`<div style="height:8px;border-radius:99px;background:var(--line)" role="img" aria-label="Прогресс моста"><div style="height:100%;width:${Math.round((t-STG[i][0])/(nx[0]-STG[i][0])*100)}%;background:#BA7517;border-radius:99px"></div></div>
+return`<div class="zone">Ваше взаимопонимание — ${STG[i][1]} мост</div>${nx?`<div style="height:8px;border-radius:99px;background:var(--line)" role="img" aria-label="Прогресс моста"><div style="height:100%;width:${Math.round((t-STG[i][0])/(nx[0]-STG[i][0])*100)}%;background:#BA7517;border-radius:99px"></div></div>
 <p class="note" style="margin:0">Всего ${half(t)} ${pl(Math.floor(t),["доска","доски","досок"])}. До ${nx[1].replace(/[ыо]й$/,"ого")} моста ещё ${half(left)}. Верёвочка — полдоски. Мост копится от игры к игре.</p>`:`<p class="note" style="margin:0">Крепче моста не бывает.</p>`}`}
 function paintBridge(t){const e=$("bst");if(e)e.innerHTML=bridgeState(t)}
 const STG=[[0,"канатный"],[10,"подвесной"],[30,"дощатый"],[60,"каменный"]]  /* 27.11: вернули 10/30/60 — с 3/10/20 мосты росли слишком быстро */,pl=(n,f)=>n%10===1&&n%100!==11?f[0]:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?f[1]:f[2];
@@ -965,7 +965,7 @@ return`<div class="card"><h2>${title}</h2>${bridge(v,max)}
 <p style="margin:0">В этой игре: ${b} ${pl(b,["доска","доски","досок"])} и ${r} ${pl(r,["верёвочка","верёвочки","верёвочек"])}.</p>
 <p class="note" style="margin:0">Доска — вы поняли друг друга точно. Верёвочка — почти поняли, понял только один или это была разминка. Пусто — каждый понял по-своему, есть о чём поговорить.</p>
 <div id="bst" style="display:flex;flex-direction:column;gap:12px">${bridgeState(t)}</div>
-<div class="zone">Как укрепить мост</div>
+<div class="zone">Как укрепить мост и взаимопонимание</div>
 <div class="row"><button class="main-btn" id="brd">Сделать дело вместе: +3 доски</button><button class="n" id="brp">Ещё партию</button></div>
 <p class="note" style="margin:0">Общее дело в жизни сближает сильнее разговоров. Выберите его вместе, а когда сделаете — отметь в саду.</p></div>`}
 function bridgeBtns(name){$("brd").onclick=()=>stepWeek(name);$("brp").onclick=()=>{const f=st.friend;fresh("duo",API&&f&&f.id?{to:f.id,toName:f.name}:{})}}
