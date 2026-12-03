@@ -108,7 +108,7 @@ def test_invite_first(tmp_path, monkeypatch):
 
 def test_own_story(tmp_path, monkeypatch):
     """Своя ситуация: друг угадывает своими словами, ответ автора виден только после догадки,
-    отметка «угадал» — доска мосту, отметить можно один раз."""
+    отметка «понял» — доска мосту, отметить можно один раз."""
     monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
 
     async def quiet(*a, **kw):
@@ -181,10 +181,10 @@ def test_story_only_with_options(tmp_path, monkeypatch):
     assert v["only"] and sorted(v["c"]) == ["Дал до вечера", "Не дал"] and "a" not in v  # повтор и пустой убраны
     v = c.post(f"/nunu/api/game/{g['id']}/play", json={"name": "Евген", "g": [6] * 10, "guess": "Дал до вечера"},
                headers=evgen).json()
-    assert v["my"]["mark"] == 2 and "угадал" in quiet.sent[1]
+    assert v["my"]["mark"] == 2 and "понял тебя" in quiet.sent[1]
     v = c.post(f"/nunu/api/game/{g['id']}/play", json={"name": "Боря", "g": [6] * 10, "guess": "Не дал"},
                headers=boris).json()
-    assert v["my"]["mark"] == 0 and "не угадал" in quiet.sent[1]
+    assert v["my"]["mark"] == 0 and "по-своему" in quiet.sent[1]
     fr = {f["id"]: f["boards"] for f in c.get("/nunu/api/world", headers=anton).json()["friends"]}
     assert fr == {2: 1.0, 3: 0.0}
 

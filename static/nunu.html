@@ -850,7 +850,7 @@ $("o").insertAdjacentHTML("beforeend",`<div class="zone">Было с тобой?
 const set=x=>Array.isArray(x)?x:[x],lb=(s,a)=>a&&s.lv===0?2:a;  /* в разминке угадал — значит угадал, хоть мосту и верёвочка */
 const hit=(s,own,g)=>{if(own===PASS||g===PASS)return 0;if(s.lv===0)return own===g?1:0;const A=set(own),B=set(g);if(A.length===B.length&&A.every(x=>B.includes(x)))return 2;
 return A.some(x=>B.includes(x))||Z(s,own)>=0&&Z(s,own)===Z(s,g)?1:0};
-/* остров: каждый ответ = растение на своём участке; угадал друг -> ярко, нет -> в тумане */
+/* остров: каждый ответ = растение на своём участке; понял друг -> ярко, нет -> в тумане */
 /* past — стихии ответов из прошлых партий (из сада): растут приглушённо, без тумана */
 function island(own,gs,ops,past){
 const Zx=[[38,112],[124,198],[210,284]],lab=["сад","лес","скалы"],cnt=[0,0,0],tot=[0,0,0],n9=[0,0,0],P=[];
@@ -918,7 +918,7 @@ let h=B?`<h1>Твоя бутылка в море</h1><div class="card"><p style=
 :`<h1>${esc(st.name)}: угадайте меня</h1><div class="card"><h2>Ссылка для компании</h2>${linkBox("Режим компании: одна ссылка на всех. Кинь её в общий чат или покажи QR-код — каждый угадает тебя у себя в телефоне, а их острова появятся на твоей карте.")}</div>
 <div class="card"><h2>Мосты к друзьям</h2>${sc.length?sc.map(r=>`<div class="res" style="flex-direction:row;justify-content:space-between"><span>${esc(r.n)}</span><span class="note">досок: ${r.p} из ${GN()}</span></div>`).join(""):`<p class="note" style="margin:0">Пока никого.</p>`}
 <button class="n" id="rf" style="align-self:flex-start">Обновить</button></div>`;
-h+=`${storyHero(G)}<div class="card"><h2>Твой остров</h2>${island(st.s,st.s,ops)}<p class="note" style="margin:0">${G.length?"Чем ярче растение, тем больше друзей угадали этот ответ.":"Остров проявится, когда придут ответы друзей."}</p></div>
+h+=`${storyHero(G)}<div class="card"><h2>Твой остров</h2>${island(st.s,st.s,ops)}<p class="note" style="margin:0">${G.length?"Чем ярче растение, тем больше друзей поняли этот ответ.":"Остров проявится, когда придут ответы друзей."}</p></div>
 <button class="n" id="nw" style="align-self:flex-start">Новая игра</button>`;
 app.innerHTML=h;$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};if(!B)wireLink("Угадай, как я поступлю, в игре «Угадай друга»");$("rf").onclick=go;
 wireWish(st.gid,w=>go());
@@ -963,27 +963,29 @@ function bridgeCard(v,max,name,title){const b=v.filter(x=>x>=max).length,r=v.fil
 curFid=st.friend&&st.friend.id||null;const t=bridges[bkey(name)]||0;
 return`<div class="card"><h2>${title}</h2>${bridge(v,max)}
 <p style="margin:0">В этой игре: ${b} ${pl(b,["доска","доски","досок"])} и ${r} ${pl(r,["верёвочка","верёвочки","верёвочек"])}.</p>
-<p class="note" style="margin:0">Доска — вы поняли друг друга точно. Верёвочка — почти угадали, понял только один или это была разминка. Пусто — пока не поняли.</p>
+<p class="note" style="margin:0">Доска — вы поняли друг друга точно. Верёвочка — почти поняли, понял только один или это была разминка. Пусто — каждый понял по-своему, есть о чём поговорить.</p>
 <div id="bst" style="display:flex;flex-direction:column;gap:12px">${bridgeState(t)}</div>
 <div class="zone">Как укрепить мост</div>
 <div class="row"><button class="main-btn" id="brd">Сделать дело вместе: +3 доски</button><button class="n" id="brp">Ещё партию</button></div>
 <p class="note" style="margin:0">Общее дело в жизни сближает сильнее разговоров. Выберите его вместе, а когда сделаете — отметь в саду.</p></div>`}
 function bridgeBtns(name){$("brd").onclick=()=>stepWeek(name);$("brp").onclick=()=>{const f=st.friend;fresh("duo",API&&f&&f.id?{to:f.id,toName:f.name}:{})}}
 function result(){
-const f=st.friend,fn=esc(f.name),L=[cap1(MKf(f.gn)[0]),cap1(MKf(f.gn)[1]),"Точно в цель"];
+const f=st.friend,fn=esc(f.name),L=MKf(f.gn),Lm=MKf(prefs.gn);
 const v=[...Array(GN())].map((_,k)=>hit(sit(k),f.s[k],st.g[k])+hit(sit(k),st.s[k],f.g[k]));
-let h=`<h1>${esc(st.name)} и ${fn}</h1>${bridgeCard(v,4,f.name,"Ваш мост")}${storyBlock()}<div class="card"><h2>По ситуациям</h2>`;
+/* взаимопонимание: «понял» = точное попадание (в разминке — любое), как метка на карточке */
+const N=GN(),cnt=w=>[...Array(N)].filter((_,k)=>lb(sit(k),w(k))===2).length,mine=cnt(k=>hit(sit(k),f.s[k],st.g[k])),their=cnt(k=>hit(sit(k),st.s[k],f.g[k]));
+let h=`<h1>${esc(st.name)} и ${fn}</h1><div class="card"><p style="margin:0">${gMe("Ты понял","Ты поняла","Ты понимаешь")} ${fn}: ${mine} из ${N}. ${fn} ${gF(f.gn,"понял","поняла","понимает")} тебя: ${their} из ${N}.</p>${N&&mine===N&&their===N?`<h2 style="margin:0">У вас взаимопонимание 🤝</h2>`:""}</div>${bridgeCard(v,4,f.name,"Ваш мост")}${storyBlock()}<div class="card"><h2>По ситуациям</h2>`;
 for(let k=0;k<GN();k++){const s=sit(k),a=hit(s,st.s[k],f.g[k]),b=hit(s,f.s[k],st.g[k]);
 h+=`<div class="res"><div class="s">${k+1}. ${s.q}</div>
-<div>Ты: ${esc(opt(s,st.s[k]))} <span class="tag ${a?"open":"fog"}">${fn}: ${L[lb(s,a)].toLowerCase()}</span></div>
-<div>${fn}: ${esc(opt(s,f.s[k]))} <span class="tag ${b?"open":"fog"}">ты: ${L[lb(s,b)].toLowerCase()}</span></div>${s.gift&&f.g[k]!==PASS?`<div class="tag p" style="align-self:flex-start">${fn} дарит тебе: ${esc(opt(s,f.g[k]))}</div>`:""}</div>`}
+<div>Ты: ${esc(opt(s,st.s[k]))} <span class="tag ${a?"open":"fog"}">${fn}: ${L[lb(s,a)]}</span></div>
+<div>${fn}: ${esc(opt(s,f.s[k]))} <span class="tag ${b?"open":"fog"}">ты: ${Lm[lb(s,b)]}</span></div>${s.gift&&f.g[k]!==PASS?`<div class="tag p" style="align-self:flex-start">${fn} дарит тебе: ${esc(opt(s,f.g[k]))}</div>`:""}</div>`}
 h+=`</div>`;
 /* острова растут только из ситуаций. Твой копится за все партии (стихии из сада), остров друга — по этой партии; пустой не рисуем */
 const cur=[0,0,0],past=[];st.s.forEach((x,k)=>{const z=Z(sit(k),x);if(z>=0)cur[z]++});seeds.forEach(x=>{if(x.z>=0&&x.z<3){if(cur[x.z])cur[x.z]--;else past.push(x.z)}});
 let isl=0;[[st.s,f.g,"Твой остров",past],[f.s,st.g,"Остров: "+fn,[]]].forEach(([own,gs,title,pz])=>{const c=[0,0,0];let open=0;
 let all=0;own.forEach((x,k)=>{const z=Z(sit(k),x);if(z<0)return;all++;c[z]++;if(z===Z(sit(k),gs[k]))open++});if(!all&&!pz.length)return;isl++;pz.forEach(z=>c[z]++);
 h+=`<div class="card"><h2>${title}</h2>${island(own,gs,null,pz)}
-<p class="note" style="margin:0">${pz.length?`За все партии: сад ${c[0]} · лес ${c[1]} · скалы ${c[2]}. ${all?`В этой партии друг угадал ${open} из ${all}, приглушённое выросло раньше.`:"В этой партии ситуаций не было, остров вырос раньше."}`:`Сад ${c[0]} · лес ${c[1]} · скалы ${c[2]}. Яркое друг угадал (${open}), бледное пока в тумане (${all-open}).`}</p></div>`});
+<p class="note" style="margin:0">${pz.length?`За все партии: сад ${c[0]} · лес ${c[1]} · скалы ${c[2]}. ${all?`В этой партии друг понял ${open} из ${all}, приглушённое выросло раньше.`:"В этой партии ситуаций не было, остров вырос раньше."}`:`Сад ${c[0]} · лес ${c[1]} · скалы ${c[2]}. Яркое друг понял (${open}), бледное пока в тумане (${all-open}).`}</p></div>`});
 if(!isl)h+=`<div class="card"><h2>Острова</h2><p class="note" style="margin:0">Острова растут из ситуаций, а в этой партии их не было. Ситуации откроются, когда мост окрепнет: тогда каждый ответ станет растением.</p></div>`;
 const J=API&&st.join;
 h+=`${J?`<p class="note">${fn} увидит ваш мост у себя: бот уже прислал сообщение.</p>`:""}<p class="note">Туман — не ошибка, а повод спросить: «Почему ты так подумал?»</p><div class="row">${J?"":`<button class="main-btn" id="bk">Кто ещё ответил</button>`}<button class="n" id="nw">Сыграть с кем-то ещё</button></div>`;
@@ -2513,7 +2515,7 @@ $("mopen").onclick=moodScreen;
 $("iv").onclick=invite;$("ih").onclick=()=>fresh("hero");$("os").onclick=()=>onlyStory();$("so").onclick=()=>fresh("solo");$("pl").onclick=()=>{guestExit();plotPick()};return}  /* участок — с карточки своего острова, не из меню (22.11) */
 const fn=esc(f.name),turn=f.turn==="me"?`<p style="margin:0"><b style="font-weight:500">Ход за тобой:</b> ${fn} ${gF(f.gn,"прислал","прислала","присылает")} партию.</p>`:f.turn==="them"?`<p style="margin:0">Ждём ответа: ${fn} получил твою партию.</p>`:"";
 const fresh0=!f.last&&!f.turn?`<p style="margin:0">${fn} на твоей карте. Вы ещё не играли — начни первую партию: ответишь о себе и о том, как ответит ${fn}.</p>`:"";
-const mk=f.mark?`<p style="margin:0">${fn} ${gF(f.gn,"угадывал","угадывала","угадывает")} твою ситуацию — отметь, ${gF(f.gn,"угадал ли","угадала ли","угадано ли")}.</p>`:"";
+const mk=f.mark?`<p style="margin:0">${fn} ${gF(f.gn,"угадывал","угадывала","угадывает")} твою ситуацию — отметь, ${gF(f.gn,"понял ли","поняла ли","понято ли")}.</p>`:"";
 pn.innerHTML=`<h2>${fn}</h2>${turn}${mk}${fresh0}<p class="note" style="margin:0">${stage(f.boards)}</p>${netN(f)?`<p class="note" style="margin:0">В тумане вокруг — ${netN(f)} ${pl(netN(f),["остров","острова","островов"])}. Это те, кого ${fn} ${gF(f.gn,"позвал","позвала","позвал(а)")} в JoyDAO, и кого позвали они. Кто это, не видно. Познакомиться можно только через бутылку.</p>`:""}<div class="row">${f.turn==="me"?btn("an","Ответить: "+fn,1):btn("ng","Новая партия",!f.turn&&!f.mark)}${btn("os","Своя ситуация")}${f.mark?btn("mk","Отметить догадку",!f.turn):""}${f.last?btn("ls","Последняя партия"):""}${btn("dd","Дело вместе: +3 доски")}${btn("vs","🏡 В гости на участок")}${W.friends.length>1?btn("mt","Познакомить с другом"):""}</div>`;
 if($("an"))$("an").onclick=()=>{busy("Открываю партию…");join(f.gid).then(go,()=>oops(world))};
 if($("ng"))$("ng").onclick=()=>fresh("duo",{to:f.id,toName:f.name});$("os").onclick=()=>onlyStory({to:f.id,toName:f.name});
@@ -2525,10 +2527,10 @@ $("dd").onclick=()=>{curFid=f.id;stepWeek(f.name)};$("vs").onclick=()=>guestGo(f
 if($("mt"))$("mt").onclick=()=>{pn.innerHTML=`<h2>С кем познакомить: ${fn}?</h2><p class="note" style="margin:0">Оба получат приглашение от бота с твоим именем. Мост между их островами появится, когда его откроют оба.</p><div class="row col">${W.friends.filter(x=>x.id!==f.id).map(x=>`<button class="n" data-o="${x.id}">${esc(x.name)}</button>`).join("")}</div>`;
 pn.querySelectorAll("button[data-o]").forEach(b=>b.onclick=()=>{const o=W.friends.find(x=>x.id===+b.dataset.o);API("/friend/"+f.id+"/meet","POST",{other:o.id}).then(()=>{pn.innerHTML=`<h2>Приглашение ушло</h2><p style="margin:0">Позвал: ${fn} и ${esc(o.name)}. Если они ещё не знакомы в игре, бот написал обоим.</p>`},()=>oops(world))})}}
 /* своя ситуация: личная история сближает сильнее готовых вопросов (Collins & Miller 1994).
-Друг угадывает своими словами, автор отмечает: угадал — доска мосту, почти — верёвочка */
-const MKf=g=>[gF(g,"не угадал","не угадала","не угадано"),gF(g,"почти угадал","почти угадала","почти угадано"),gF(g,"угадал","угадала","угадано")],cap1=x=>x[0].toUpperCase()+x.slice(1),mkBtns=(a="",g)=>[2,1,0].map(m=>`<button class="${m?"t":"n"}" ${a} data-m="${m}">${cap1(MKf(g)[m])}</button>`).join("");
+Друг угадывает своими словами, автор отмечает: понял — доска мосту, почти — верёвочка */
+const MKf=g=>[gF(g,"понял по-своему","поняла по-своему","понято по-своему"),gF(g,"почти понял","почти поняла","почти понято"),gF(g,"понял","поняла","понято")],cap1=x=>x[0].toUpperCase()+x.slice(1),mkBtns=(a="",g)=>[2,1,0].map(m=>`<button class="${m?"t":"n"}" ${a} data-m="${m}">${cap1(MKf(g)[m])}</button>`).join("");
 function storyWrite(M){const O=st.only;card(`<span class="who">${O?"Уже случилось":"По желанию"}</span><h2>Своя ситуация</h2>
-<p style="margin:0">Расскажи случай из жизни и как ты поступил. ${M==="hero"&&!st.to?"Каждый":"Друг"} угадает, как ты поступил: выберет из твоих вариантов или напишет своими словами. Угадал — доска мосту.</p>
+<p style="margin:0">Расскажи случай из жизни и как ты поступил. ${M==="hero"&&!st.to?"Каждый":"Друг"} угадает, как ты поступил: выберет из твоих вариантов или напишет своими словами. Понял — доска мосту.</p>
 <div class="zone">Что случилось</div><textarea id="sq" maxlength="400" rows="3" placeholder="Сосед просит дрель, а прошлую вернул сломанной"></textarea>
 <div class="row" id="sr"><button class="t" data-r="1">Так и было</button><button class="n" data-r="0">Так поступил бы</button></div>
 <div class="zone" id="sl">Как я поступил</div><textarea id="sa" maxlength="250" rows="2" placeholder="Дал, но попросил вернуть до вечера"></textarea>
@@ -2552,9 +2554,9 @@ if(s.c)$("sc").onclick=e=>{const b=e.target.closest("button");if(!b)return;st.sg
 function storyBlock(){const s=st.story;if(!s||!s.a)return"";const own=!st.join,f=st.friend,fn=esc(f.name),gs=own?f.guess:st.sg,mk=own?f.mark:st.smark;
 let h=`<div class="card"><h2>Своя ситуация</h2><div class="q">${esc(s.q)}</div>`;
 if(own){h+=`<div>${fn} думает: ${gs?esc(gs)+" "+repBtn("guess",st.gid+":"+f.id):"проехали"}</div><div class="note">Ты: ${esc(s.a)}</div>`;
-if(gs)h+=mk==null?`<div class="zone">${gF(f.gn,"Угадал ли","Угадала ли","Угадано ли:")} ${fn}?</div><div class="row" id="mkr">${mkBtns("",f.gn)}</div>`:`<span class="tag ${mk?"open":"fog"}" style="align-self:flex-start">${fn}: ${MKf(f.gn)[mk]}</span>`}
+if(gs)h+=mk==null?`<div class="zone">${gF(f.gn,"Понял ли","Поняла ли","Понято ли:")} ${fn}?</div><div class="row" id="mkr">${mkBtns("",f.gn)}</div>`:`<span class="tag ${mk?"open":"fog"}" style="align-self:flex-start">${fn}: ${MKf(f.gn)[mk]}</span>`}
 else{h+=`<div>Ты думал: ${gs?esc(gs):"проехали"}</div><div>${fn}: ${esc(s.a)} ${repBtn("story",st.join)}</div>`;
-if(gs)h+=mk==null?`<p class="note" style="margin:0">${fn} отметит, ${gMe("угадал ли ты","угадала ли ты","угадано ли")}. Угадано — доска мосту.</p>`:`<span class="tag ${mk?"open":"fog"}" style="align-self:flex-start">${gMe("Ты","Ты","Итог:")} ${MKf(prefs.gn)[mk]}</span>`}
+if(gs)h+=mk==null?`<p class="note" style="margin:0">${fn} отметит, ${gMe("понял ли ты","поняла ли ты","понято ли")}. Понял — доска мосту.</p>`:`<span class="tag ${mk?"open":"fog"}" style="align-self:flex-start">${gMe("Ты","Ты","Итог:")} ${MKf(prefs.gn)[mk]}</span>`}
 return h+`</div>`}
 function wireMark(){const r=$("mkr");if(!r)return;r.onclick=e=>{const b=e.target.closest("button");if(!b)return;const m=+b.dataset.m,f=st.friend;
 API("/game/"+st.gid+"/mark","POST",{player:f.id,mark:m}).then(()=>{f.mark=m;save();go()},()=>oops(go))}}
