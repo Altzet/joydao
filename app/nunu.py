@@ -80,13 +80,13 @@ MIGRATE = ("ALTER TABLE games ADD COLUMN to_id INTEGER",  # партия кон�
            "ALTER TABLE plays ADD COLUMN boards REAL",    # доски моста за эту партию
            "ALTER TABLE games ADD COLUMN story TEXT",     # своя ситуация автора: {q, a, real}
            "ALTER TABLE plays ADD COLUMN guess TEXT",     # догадка друга своими словами
-           "ALTER TABLE plays ADD COLUMN mark INTEGER",   # автор отметил: 2 угадал, 1 почти, 0 нет
+           "ALTER TABLE plays ADD COLUMN mark INTEGER",   # автор отметил: 2 понял, 1 почти, 0 по-своему
            "ALTER TABLE games ADD COLUMN bottle INTEGER",  # бутылка в море: угадывают незнакомцы
            "ALTER TABLE games ADD COLUMN reported INTEGER",  # жалоба: бутылка больше не ловится
            "ALTER TABLE games ADD COLUMN lv INTEGER",  # короткие партии (25.11): ступень лесенки, 9 — бутылка
            "ALTER TABLE state ADD COLUMN rev INTEGER NOT NULL DEFAULT 0")  # версия состояния: устройства не затирают друг друга
 BOTTLE_CATCHES = 5  # ponytail: столько незнакомцев могут выловить одну бутылку; подстроить по данным
-STORY_BOARDS = {2: 1.0, 1: 0.5}  # своя ситуация: угадал — доска, почти — верёвочка
+STORY_BOARDS = {2: 1.0, 1: 0.5}  # своя ситуация: понял — доска, почти — верёвочка
 
 
 def _db() -> sqlite3.Connection:
@@ -472,11 +472,11 @@ async def play(gid: str, body: PlayIn, x_init_data: str | None = Header(default=
     text = (V(f"Твою бутылку выловил {name} и угадывал тебя 🍾 Посмотри, как он тебя понял",
               f"Твою бутылку выловила {name} и угадывала тебя 🍾 Посмотри, как она тебя поняла",
               f"{name}: твоя бутылка выловлена, догадки о тебе готовы 🍾 Посмотри, как тебя поняли") if r["bottle"]
-            else V(f"{name} угадывал твою ситуацию и {'угадал' if auto else 'не угадал'} 🌉",
-                   f"{name} угадывала твою ситуацию и {'угадала' if auto else 'не угадала'} 🌉",
-                   f"{name}: догадка о твоей ситуации — {'угадано' if auto else 'не угадано'} 🌉") if auto is not None
+            else V(f"{name} угадывал твою ситуацию и {'понял тебя' if auto else 'понял по-своему'} 🌉",
+                   f"{name} угадывала твою ситуацию и {'поняла тебя' if auto else 'поняла по-своему'} 🌉",
+                   f"{name}: догадка о твоей ситуации — {'понято' if auto else 'понято по-своему'} 🌉") if auto is not None
             else f"{name} {V('ответил', 'ответила', 'отвечает')} в JoyDAO и {V('угадывал', 'угадывала', 'угадывает')} твою ситуацию. "
-                 f"Отметь, {V('угадал ли', 'угадала ли', 'угадано ли')} ✍️" if guess
+                 f"Отметь, {V('понял ли', 'поняла ли', 'понято ли')} ✍️" if guess
             else f"{name} {V('ответил', 'ответила', 'отвечает')} в JoyDAO. Посмотри ваш мост 🌉")
     _bg(_notify(r["owner"], text, link(f"{gid}_{u.id}"), pic="bottle" if r["bottle"] else "party"))  # сразу мост с ответившим
     return view
@@ -484,7 +484,7 @@ async def play(gid: str, body: PlayIn, x_init_data: str | None = Header(default=
 
 @router.post("/game/{gid}/mark")
 async def mark(gid: str, body: MarkIn, x_init_data: str | None = Header(default=None)):
-    """Автор своей ситуации отмечает догадку друга: угадал — доска мосту, почти — верёвочка."""
+    """Автор своей ситуации отмечает догадку друга: понял — доска мосту, почти — верёвочка."""
     u = _user(x_init_data)
     if body.mark not in (0, 1, 2):
         raise HTTPException(422, "Отметка 0, 1 или 2")
@@ -497,8 +497,8 @@ async def mark(gid: str, body: MarkIn, x_init_data: str | None = Header(default=
                           (body.mark, gid, body.player)).rowcount
         ga, gp = _gn(c, u.id), _gn(c, body.player)
     if n:
-        m_, f_, n_ = [("не совсем угадал", "не совсем угадала", "не совсем угадано"), ("почти угадал", "почти угадала", "почти угадано"),
-                      ("угадал", "угадала", "угадано")][body.mark]
+        m_, f_, n_ = [("понял по-своему", "поняла по-своему", "понято по-своему"), ("почти понял", "почти поняла", "почти понято"),
+                      ("понял", "поняла", "понято")][body.mark]
         word = gw(gp, "ты " + m_, "ты " + f_, n_)
         _bg(_notify(body.player, f"{u.first_name} {gw(ga, 'отметил', 'отметила', 'отмечает')} твою догадку: {word} 🌉", link(gid), pic="guess"))
     return {"ok": bool(n)}
