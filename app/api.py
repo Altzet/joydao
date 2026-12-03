@@ -680,5 +680,5 @@ async def photo(user_id: int, x_init_data: str | None = Header(default=None)):
 
 @app.get("/nunu")
 async def nunu():
-    """Игра «Угадай друга»: самостоятельная страница, работает и в Telegram, и в браузере. С правками из админки."""
+    """Игра «Взаимопонимание»: самостоятельная страница, работает и в Telegram, и в браузере. С правками из админки."""
     return nunu_admin.page()

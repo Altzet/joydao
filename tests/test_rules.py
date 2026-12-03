@@ -90,7 +90,7 @@ def test_favicon():
 
 
 def test_ugadai_door_opens_game_for_guest():
-    """Дверь «Угадай друга»: та же игра, гость начинает без входа."""
+    """Дверь «Взаимопонимание»: та же игра, гость начинает без входа."""
     r = TestClient(pause.app).get("/ugadai")
     assert r.status_code == 200 and "Попробовать сразу" in r.text and "guestSave" in r.text
 

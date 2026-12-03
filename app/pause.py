@@ -24,7 +24,7 @@ from .nunu import remind_loop  # имя nunu ниже занято маршру�
 
 TEXT = (
     "🏝 <b>JoyDAO</b> — у каждого свой остров.\n\n"
-    "Между островами растут мосты доверия: угадывайте друг друга в «Угадай друга» и делайте общие дела. "
+    "Между островами растут мосты доверия: понимайте друг друга во «Взаимопонимании» и делайте общие дела. "
     "В Саду намерений прорастают твои цели, а в Обмене делишься урожаем, вещами и умениями.\n\n"
     "Жми «Открыть» 👇"
 )
@@ -35,11 +35,11 @@ CHANNEL_URL = f"https://t.me/{config.CHANNEL_ID.lstrip('@')}" if config.CHANNEL_
 TEXTS = {
     "ru": TEXT,
     "uk": ("🏝 <b>JoyDAO</b> — у кожного свій острів.\n\n"
-           "Між островами ростуть мости довіри: вгадуйте одне одного у «Вгадай друга» і робіть спільні справи. "
+           "Між островами ростуть мости довіри: розумійте одне одного у «Взаєморозумінні» і робіть спільні справи. "
            "У Саду намірів проростають твої цілі, а в Обміні ділишся врожаєм, речами й умінням.\n\n"
            "Тисни «Відкрити» 👇"),
     "en": ("🏝 <b>JoyDAO</b>: everyone has their own island.\n\n"
-           "Bridges of trust grow between islands: guess each other in “Guess a friend” and do things together. "
+           "Bridges of trust grow between islands: understand each other in “Mutual understanding” and do things together. "
            "Your goals sprout in the Garden of intentions, and in the Exchange you share harvest, things and skills.\n\n"
            "Tap “Open” 👇"),
 }
@@ -257,11 +257,11 @@ if(tg){{tg.ready();tg.expand();try{{tg.setHeaderColor("#FFF7FA");tg.setBackgroun
 
 # Маршрут /nunu обязан стоять до catch-all ниже, иначе игру перехватит заглушка.
 @app.get("/nunu")
-@app.get("/ugadai")  # дверь «Угадай друга» для посевов: гость сразу в партию
+@app.get("/ugadai")  # дверь «Взаимопонимание» для посевов: гость сразу в партию
 @app.get("/blizhe")  # дверь «Узнай ближе» для пар
 @app.get("/sad")  # дверь «Сад намерений»: гость сразу сажает семя
 async def nunu(request: Request):
-    """Игра «Угадай друга» работает и на паузе. Файл перечитывается, если изменился: обновлять без перезапуска.
+    """Игра «Взаимопонимание» работает и на паузе. Файл перечитывается, если изменился: обновлять без перезапуска.
     Правки из админки подставляются в страницу."""
     return nunu_admin.page(request.url.path)
 
