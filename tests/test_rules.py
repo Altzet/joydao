@@ -65,7 +65,7 @@ def test_og(tmp_path, monkeypatch):
 def test_seo_pages(tmp_path, monkeypatch):
     monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
     c = TestClient(pause.app)
-    for slug, word in (("uchastok", "Планировщик участка"), ("esli-to", "если — то")):
+    for slug, word in (("uchastok", "Планировщик дачного участка"), ("esli-to", "если — то")):
         r = c.get(f"/{slug}")
         assert r.status_code == 200 and word in r.text and f'/{slug}"' in r.text and '"FAQPage"' in r.text
         assert f"/{slug}</loc>" in c.get("/sitemap.xml").text
