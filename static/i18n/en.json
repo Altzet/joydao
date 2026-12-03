@@ -3087,7 +3087,6 @@
 "Намерения на неделю маленькими шагами: план «если — то», напоминания в Телеграм и общие дела с друзьями. Растите сад делами в своём темпе.": "Mindful goal setting in small steps: weekly intentions, an \"if — then\" plan, Telegram reminders and shared deeds with friends. Grow your garden through action at your own pace.",
 ". Понял — доска мосту.": ". Understood — a plank for the bridge.",
 ". Яркое друг понял (": ". The bright ones your friend understood (",
-"{} {}: {} из {}. {} {} тебя: {} из {}.": "{} {}: {} of {}. {} {} you: {} of {}.",
 "{} отметит, {}. Понял — доска мосту.": "{} will mark {}. Understood — a plank for the bridge.",
 "В этой партии друг понял": "In this round your friend understood",
 "В этой партии друг понял {} из {}, приглушённое выросло раньше.": "This round your friend understood {} of {}; the muted ones grew earlier.",
@@ -3151,5 +3150,7 @@
 "Позвать друга: пойми меня": "Invite a friend: understand me",
 "JoyDAO — сообщество людей, которые строят мосты доверия и делятся излишками без денег. Наши инструменты: игра «Взаимопонимание», Обмен, Участок, План. Наша цель — экономика на ресурсах.": "JoyDAO is a community of people who build bridges of trust and share their surplus without money. Our tools: the game Mutual Understanding, Exchange, Plot, Plan. Our goal is a resource-based economy.",
 "Взаимопонимание — игра в Телеграм: угадай ответы друга · JoyDAO": "Mutual understanding — how well do you know your friend game in Telegram · JoyDAO",
-"Взаимопонимание — игра в Телеграм: угадай ответы друга": "Mutual understanding — how well do you know your friend game"
+"Взаимопонимание — игра в Телеграм: угадай ответы друга": "Mutual understanding — how well do you know your friend game",
+": {} из {}.": ": {} of {}.",
+"{} тебя: {} из {}.": "{} you: {} of {}."
 }

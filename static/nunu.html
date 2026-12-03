@@ -974,7 +974,7 @@ const f=st.friend,fn=esc(f.name),L=MKf(f.gn),Lm=MKf(prefs.gn);
 const v=[...Array(GN())].map((_,k)=>hit(sit(k),f.s[k],st.g[k])+hit(sit(k),st.s[k],f.g[k]));
 /* взаимопонимание: «понял» = точное попадание (в разминке — любое), как метка на карточке */
 const N=GN(),cnt=w=>[...Array(N)].filter((_,k)=>lb(sit(k),w(k))===2).length,mine=cnt(k=>hit(sit(k),f.s[k],st.g[k])),their=cnt(k=>hit(sit(k),st.s[k],f.g[k]));
-let h=`<h1>${esc(st.name)} и ${fn}</h1><div class="card"><p style="margin:0">${gMe("Ты понял","Ты поняла","Ты понимаешь")} ${fn}: ${mine} из ${N}. ${fn} ${gF(f.gn,"понял","поняла","понимает")} тебя: ${their} из ${N}.</p>${N&&mine===N&&their===N?`<h2 style="margin:0">У вас взаимопонимание 🤝</h2>`:""}</div>${bridgeCard(v,4,f.name,"Ваш мост")}${storyBlock()}<div class="card"><h2>По ситуациям</h2>`;
+let h=`<h1>${esc(st.name)} и ${fn}</h1><div class="card"><p style="margin:0">${gMe("Ты понял","Ты поняла","Ты понимаешь")} <b>${fn}</b>: ${mine} из ${N}. <b>${fn}</b> ${gF(f.gn,"понял","поняла","понимает")} тебя: ${their} из ${N}.</p>${N&&mine===N&&their===N?`<h2 style="margin:0">У вас взаимопонимание 🤝</h2>`:""}</div>${bridgeCard(v,4,f.name,"Ваш мост")}${storyBlock()}<div class="card"><h2>По ситуациям</h2>`;
 for(let k=0;k<GN();k++){const s=sit(k),a=hit(s,st.s[k],f.g[k]),b=hit(s,f.s[k],st.g[k]);
 h+=`<div class="res"><div class="s">${k+1}. ${s.q}</div>
 <div>Ты: ${esc(opt(s,st.s[k]))} <span class="tag ${a?"open":"fog"}">${fn}: ${L[lb(s,a)]}</span></div>
