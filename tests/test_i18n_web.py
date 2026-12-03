@@ -132,3 +132,17 @@ def test_landing_defaults_translated():
     en = _dict("en")
     missing = sorted(p for p in _phrases(landing.render(landing.default())) if p not in en)
     assert not missing, f"главная: нет перевода для {missing}"
+
+
+def test_site_in_other_languages():
+    """/en/…, /uk/… — страницы сайта, переведённые на сервере: язык, canonical, hreflang, ссылки внутри сайта."""
+    from fastapi.testclient import TestClient
+    from app import pause
+    c = TestClient(pause.app)
+    s = c.get("/en/uchastok").text
+    assert '<html lang="en"' in s and 'href="https://joydao.org/en/uchastok"' in s and "garden plot planner" in s
+    assert 'hreflang="uk" href="https://joydao.org/uk/uchastok"' in s and 'href="/en/obmen"' in s
+    assert 'href="/uchastok" data-lang="ru"' in s  # переключатель ведёт на русскую версию
+    assert "Вгадай друга" in c.get("/uk/ugadai").text and "<title>Guess a friend" in c.get("/en/ugadai").text
+    assert 'hreflang="en"' in c.get("/").text and "/en/sad" in c.get("/sitemap.xml").text
+    assert c.get("/en/nunu").status_code == 404

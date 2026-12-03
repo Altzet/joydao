@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 import html
 import logging
+import re
 from urllib.parse import urlsplit
 from pathlib import Path
 
@@ -18,7 +19,7 @@ from aiogram.types import (CallbackQuery, InlineKeyboardButton, InlineKeyboardMa
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
 
-from . import admin_more, config, db, landing, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, pages, rules
+from . import admin_more, config, db, i18n_web, landing, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, pages, rules
 from .nunu import remind_loop  # имя nunu ниже занято маршрутом /nunu
 
 TEXT = (
@@ -190,7 +191,23 @@ class HeadAsGet:
         await self.a(scope, receive, send)
 
 
-app.add_middleware(HeadAsGet)
+@app.middleware("http")
+async def site_langs(request: Request, call_next):
+    """/en/… и /uk/… — те же страницы сайта, переведённые на сервере (для поисковиков); у всех трёх — hreflang."""
+    m = re.match(r"^/(en|uk)(/.*)?$", request.url.path)
+    lang, base = (m[1], m[2] or "/") if m else ("ru", request.url.path)
+    if request.method != "GET" or base not in i18n_web.LOC:
+        return await call_next(request)
+    if m:
+        request.scope["path"], request.scope["raw_path"] = base, base.encode()
+    r = await call_next(request)
+    if r.status_code != 200 or not r.headers.get("content-type", "").startswith("text/html"):
+        return r
+    body = b"".join([c async for c in r.body_iterator]).decode()
+    return HTMLResponse(i18n_web.page(body, lang, base), headers={k: v for k, v in r.headers.items() if k != "content-length"})
+
+
+app.add_middleware(HeadAsGet)  # снаружи site_langs: тот видит HEAD как GET
 app.include_router(nunu.router)  # до catch-all внизу
 app.include_router(nunu_admin.router)  # комната администратора /nunu/admin
 app.include_router(nunu_subs.router)  # ситуации участников
@@ -328,7 +345,7 @@ async def page_manifest():
 
 @app.get("/sitemap.xml")
 async def sitemap():
-    u = "".join(f"<url><loc>{landing.SITE}{p}</loc><priority>{w}</priority></url>" for p, w in (("/", "1.0"), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/manifest", "0.6"), ("/ugadai", "0.8"), ("/sad", "0.8"), ("/blizhe", "0.8"), ("/rules", "0.5"), ("/ot-avtora", "0.5")))
+    u = "".join(f"<url><loc>{landing.SITE}{i18n_web.url(l, p)}</loc><priority>{w}</priority></url>" for l in i18n_web.OG for p, w in (("/", "1.0"), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/manifest", "0.6"), ("/ugadai", "0.8"), ("/sad", "0.8"), ("/blizhe", "0.8"), ("/rules", "0.5"), ("/ot-avtora", "0.5")))
     return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                     + u + "</urlset>", media_type="application/xml")
 

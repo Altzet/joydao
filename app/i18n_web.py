@@ -81,3 +81,47 @@ def lang_of(data: dict | None) -> str:
     """Язык игрока из его состояния игры; не открывал игру после PR #9 — русский."""
     g = ((data or {}).get("nunu-prefs") or {}).get("lang")
     return g if g in ("ru", "uk", "en") else "ru"
+
+
+# ---------- страницы сайта на украинском и английском для поисковиков: /uk/…, /en/… ----------
+# Тот же словарь, что у static/i18n.js, но перевод делает сервер: поисковик сразу видит текст, заголовок и описание на языке.
+LOC = ("/", "/obmen", "/uchastok", "/esli-to", "/manifest", "/ot-avtora", "/rules", "/ugadai", "/blizhe", "/sad")
+OG = {"ru": "ru_RU", "uk": "uk_UA", "en": "en_GB"}
+_ATTR = re.compile(r'(\s(?:content|alt|title|placeholder|aria-label)=")([^"]*[А-Яа-яЁё][^"]*)(")')
+_HREF = re.compile(r'href="(/[a-z-]*)(#[\w-]*)?"(?! data-lang)')
+
+
+def url(lang: str, path: str) -> str:
+    return path if lang == "ru" else f"/{lang}{path}"
+
+
+def _text(s: str, lang: str) -> str:
+    """Текст и подписи между тегами (скрипты и стили не трогаем)."""
+    from html import escape, unescape
+    d, pats = _load(lang)
+
+    def one(s, q):
+        k = re.sub(r"\s+", " ", unescape(s)).strip()
+        t = _one(k, d, pats) if CYR.search(k) else None
+        return s if t is None or lang == "en" and CYR.search(t) else s[:len(s) - len(s.lstrip())] + escape(t, quote=q) + s[len(s.rstrip()):]
+    s = _ATTR.sub(lambda m: m[1] + one(m[2], True) + m[3], s)
+    return "".join(one(p, False) if i % 2 == 0 else p for i, p in enumerate(re.split(r"(<[^<>]*>)", s)))
+
+
+@lru_cache(maxsize=64)  # ponytail: кэш по самому HTML — главная и двери меняются редко, перевод не повторяется
+def page(s: str, lang: str, path: str) -> str:
+    """HTML страницы сайта → версия на языке lang: текст, мета, ссылки внутри сайта, hreflang для всех трёх."""
+    from . import landing
+    alt = "".join(f'<link rel="alternate" hreflang="{l}" href="{landing.SITE}{url(l, path)}">' for l in OG) + \
+        f'<link rel="alternate" hreflang="x-default" href="{landing.SITE}{path}">'
+    for l in OG:  # переключатель языка в шапке — настоящие адреса, а не ?lang=
+        s = s.replace(f'href="?lang={l}"', f'href="{url(l, path)}"')
+    if lang == "ru":
+        return s.replace("</head>", alt + "</head>", 1)
+    s = s.replace('<html lang="ru"', f'<html lang="{lang}"', 1).replace('content="ru_RU"', f'content="{OG[lang]}"')
+    s = s.replace(f'href="{landing.SITE}{path}"', f'href="{landing.SITE}{url(lang, path)}"') \
+         .replace(f'content="{landing.SITE}{path}"', f'content="{landing.SITE}{url(lang, path)}"')
+    s = _HREF.sub(lambda m: f'href="{url(lang, m[1])}{m[2] or ""}"' if m[1] in LOC else m[0], s)
+    s = s.replace("</head>", alt + "</head>", 1)
+    parts = re.split(r"(<script\b.*?</script>|<style\b.*?</style>)", s, flags=re.S | re.I)
+    return "".join(_text(p, lang) if i % 2 == 0 else p for i, p in enumerate(parts))

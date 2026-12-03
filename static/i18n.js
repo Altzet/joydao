@@ -7,7 +7,7 @@
 (function(){
 var L=["ru","uk","en"],NM={ru:"Русский",uk:"Українська",en:"English"},V=window.I18N_V||"";
 function pick(){
-  var q=(location.search.match(/[?&]lang=(ru|uk|en)\b/)||[])[1];
+  var q=(location.search.match(/[?&]lang=(ru|uk|en)\b/)||location.pathname.match(/^\/(uk|en)(?:\/|$)/)||[])[1];  /* /en/…, /uk/… — страница уже на языке */
   try{var s=localStorage.getItem("lang");if(!q&&L.indexOf(s)>=0)return s;
     var old=localStorage.getItem("nunu-prefs")||localStorage.getItem("nunu2")}catch(e){}
   var u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user,
@@ -26,7 +26,9 @@ var I=window.I18N={lang:lang,auto:AUTO,names:NM,loc:{ru:"ru-RU",uk:"uk-UA",en:"e
   menu:function(cls){return '<span class="'+(cls||"langs")+'" translate="no">'+L.map(function(l){return '<a href="?lang='+l+'" data-lang="'+l+'"'+(l===lang?' aria-current="true"':'')+' title="'+NM[l]+'">'+l.toUpperCase()+'</a>'}).join(" · ")+'</span>'}};
 document.documentElement.lang=lang;
 document.addEventListener("DOMContentLoaded",function(){[].forEach.call(document.querySelectorAll("[data-lang="+lang+"]"),function(a){a.setAttribute("aria-current","true")})});
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-lang]");if(a){e.preventDefault();I.set(a.dataset.lang)}},true);
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-lang]");if(!a)return;
+  if((a.getAttribute("href")||"")[0]==="/"){try{localStorage.setItem("lang",a.dataset.lang)}catch(_){}return}  /* ссылка на /en/… — просто переходим */
+  e.preventDefault();I.set(a.dataset.lang)},true);
 if(lang==="ru")return;
 
 var norm=function(s){return s.replace(/\s+/g," ").trim()};

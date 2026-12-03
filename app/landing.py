@@ -75,8 +75,8 @@ def default() -> dict:
     ch = config.CHANNEL_ID.lstrip("@") if config.CHANNEL_ID.startswith("@") else "joydao"
     return {
         "brand": "JoyDAO",
-        "seo": {"title": "JoyDAO — игры для друзей и пар, сад намерений и обмен без денег",
-                "desc": "Узнавайте друг друга в играх, сажайте семена намерений и делитесь излишками без денег. Четыре двери в одном месте: Угадай друга, Узнай ближе, Сад намерений, Обмен."},
+        "seo": {"title": "JoyDAO — сообщество обмена без денег и игры для друзей",
+                "desc": "Сообщество обмена без денег: делитесь урожаем, вещами и умениями с друзьями и соседями. Игры для друзей и пар, сад намерений — четыре двери в одном месте."},
         "links": {"play": f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", "channel": f"https://t.me/{ch}",
                   "chat": config.COMMUNITY_CHAT_URL},
         "order": ["hero", "doors", "how", "features", "author", "science", "faq", "cta"],
@@ -257,6 +257,9 @@ footer{background:var(--card)}"""
 ICON = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500&display=swap"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg">'  # постоянный адрес — иначе Google не покажет значок в выдаче
 
 
+OLD_SEO = {"JoyDAO — игры для друзей и пар, сад намерений и обмен без денег"}
+
+
 def render(lp: dict) -> str:
     lp = norm(lp)
     L, off = lp["links"], set(lp.get("off") or [])
@@ -311,6 +314,8 @@ def render(lp: dict) -> str:
     foot = "".join(f'<a href="{E(L[k])}">{t}</a>' for k, t in (("channel", "Канал"), ("chat", "Чат")) if L.get(k)) + \
         ''.join(f'<a href="{u}">{t}</a>' for u, t in MENU[1:])
     seo = lp["seo"]
+    if seo.get("title") in OLD_SEO:  # ponytail: старый заголовок из админки → новый под поиск, без ручной правки; своё из админки — как есть
+        seo = {**seo, **default()["seo"]}
     title, desc, img = seo["title"] or lp["brand"], seo["desc"], absu(seo.get("img") or "/og.png")
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": lp["brand"], "url": SITE + "/", "inLanguage": "ru"},
           {"@context": "https://schema.org", "@type": "Organization", "name": lp["brand"], "description": desc, "url": SITE + "/",

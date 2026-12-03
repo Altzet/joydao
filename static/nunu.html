@@ -269,7 +269,7 @@ const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.Web
 const SRC=(door=>{let v="";try{const q=new URLSearchParams(location.search),sp=(TG&&(TG.initDataUnsafe||{}).start_param)||"",
 s=(q.get("src")||(sp.indexOf("src_")===0?sp.slice(4):"")).toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,32)||"direct";
 v=localStorage.getItem("jd-src")||"";if(!v){v=s+":"+door;localStorage.setItem("jd-src",v)}
-if(!sessionStorage.getItem("jd-hit-"+door)){sessionStorage.setItem("jd-hit-"+door,1);fetch("/nunu/api/hit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({src:s,door})}).catch(()=>{})}}catch(e){}return v})((location.pathname.match(/^\/(ugadai|blizhe|sad)/)||[0,"nunu"])[1]);
+if(!sessionStorage.getItem("jd-hit-"+door)){sessionStorage.setItem("jd-hit-"+door,1);fetch("/nunu/api/hit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({src:s,door})}).catch(()=>{})}}catch(e){}return v})((location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe|sad)/)||[0,"nunu"])[1]);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}push()}};
 /* этап 2: в Telegram игрок узнаётся сам (initData), игра идёт по одной ссылке, сад и мосты живут на сервере.
@@ -807,11 +807,11 @@ const gd=guestDeed&&guestDeed.fid===fid?guestDeed.o:null;guestDeed=null;if(fid&&
 function tgWidget(id){const sc=document.createElement("script");sc.async=true;sc.src="https://telegram.org/js/telegram-widget.js?22";
 [["data-telegram-login","JOYDAO_bot"],["data-size","large"],["data-radius","12"],["data-request-access","write"],["data-onauth","onTgAuth(user)"]].forEach(([k,v])=>sc.setAttribute(k,v));$(id).appendChild(sc)}
 /* дверь по ссылке из чата открывает свой режим сразу — один раз за визит, чтобы «Назад» и перезагрузка не начинали заново */
-function doorNow(){const d=(location.pathname.match(/^\/(ugadai|blizhe)/)||[])[1];if(!d)return null;try{if(sessionStorage.getItem("jd-door"))return null;sessionStorage.setItem("jd-door",1)}catch(e){}return d}
+function doorNow(){const d=(location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe)/)||[])[1];if(!d)return null;try{if(sessionStorage.getItem("jd-door"))return null;sessionStorage.setItem("jd-door",1)}catch(e){}return d}
 function home(){if(API)return world();setNav(null);
 if(new URLSearchParams(location.search).get("startapp")==="plot")return plotMap();  /* сайт (01.12): участок пробуют без входа — хранится в браузере, «Сохранить» = вход через Telegram */
 const dr=doorNow();if(dr==="ugadai")return fresh("solo");if(dr==="blizhe")return fresh("duo",{lv:1});  /* двери: «Угадай друга» — сразу партия, «Узнай ближе» — о себе и о партнёре */
-if(/^\/sad/.test(location.pathname))return seeds.some(inGarden)?garden():stepWeek("");  /* дверь «Сад намерений»: гость сразу сажает первое семя */
+if(/^\/(?:en\/|uk\/)?sad/.test(location.pathname))return seeds.some(inGarden)?garden():stepWeek("");  /* дверь «Сад намерений»: гость сразу сажает первое семя */
 if(st.started&&st.seed>=0&&st.g.length<GN())return go();  /* гость перезагрузил страницу посреди партии — продолжаем */
 app.innerHTML=`<h1>Угадай друга</h1><div class="card"><p style="margin:0">Игра о том, знаешь ли ты друга. И знает ли он тебя.</p>
 <p style="margin:0">Начни с себя: три ситуации, ответ в один тап. Прямо здесь, без анкет и паролей.</p>
@@ -2632,7 +2632,7 @@ if(window.I18N&&I18N.auto&&["ru","uk","en"].includes(prefs.lang)&&prefs.lang!==I
 else if(window.I18N&&prefs.lang!==I18N.lang){prefs.lang=I18N.lang;ls.set("nunu-prefs",prefs);setDirty(true)}
 if(dirty)flush();
 if(!rulesOk())await new Promise(res=>rulesGate(res));
-const sp0=TG?(TG.initDataUnsafe||{}).start_param:new URLSearchParams(location.search).get("startapp"),sp=(sp0&&sp0.indexOf("src_")!==0?sp0:null)||(/^\/sad/.test(location.pathname)?"garden":null);
+const sp0=TG?(TG.initDataUnsafe||{}).start_param:new URLSearchParams(location.search).get("startapp"),sp=(sp0&&sp0.indexOf("src_")!==0?sp0:null)||(/^\/(?:en\/|uk\/)?sad/.test(location.pathname)?"garden":null);
 if(new URLSearchParams(location.search).get("to")==="map"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}return world()}  /* кнопка «Мосты» / «К мостам» на сайте — всегда на карту */
 if(hRestore())return;  /* вернулись со страницы сайта — на тот же экран */
 if(sp==="obmen"){let d;try{d=sessionStorage.getItem("nunu-ob");sessionStorage.setItem("nunu-ob",1)}catch(e){}if(d)return world();location.href="/obmen";return}  /* назад из обмена, открытого ссылкой, — на карту, а не снова в обмен */
