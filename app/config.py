@@ -29,7 +29,7 @@ MAILING_HOUR = int(os.environ.get("MAILING_HOUR", "6"))  # час рассылк
 BOT_USERNAME = os.environ.get("BOT_USERNAME", "JOYDAO_bot")
 COMMUNITY_CHAT_URL = os.environ.get("COMMUNITY_CHAT_URL", "https://t.me/joydao_club")  # общий чат сообщества
 
-NUNU_APP = os.environ.get("NUNU_APP", "nunu")  # короткое имя Mini App JoyDAO в @BotFather (/newapp)
+NUNU_APP = os.environ.get("NUNU_APP", "mosty")  # короткое имя Mini App в @BotFather: с 04.12 «mosty» (t.me/JOYDAO_bot/mosty); старое «nunu» тоже открывает игру
 LEGACY = os.environ.get("LEGACY", "") == "1"  # 1 — старый JoyDao (знакомства, нумерология, рассылки); иначе бот JoyDAO, см. app/pause.py
 
 if not BOT_TOKEN:
