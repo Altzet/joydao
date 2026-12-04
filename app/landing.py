@@ -75,17 +75,17 @@ def default() -> dict:
     ch = config.CHANNEL_ID.lstrip("@") if config.CHANNEL_ID.startswith("@") else "joydao"
     return {
         "brand": "JoyDAO",
-        "seo": {"title": "JoyDAO — сообщество обмена без денег и игры для друзей",
-                "desc": "Сообщество обмена без денег: делитесь урожаем, вещами и умениями с друзьями и соседями. Игры для друзей и пар, сад намерений — четыре двери в одном месте."},
+        "seo": {"title": "JoyDAO — мосты взаимопонимания: обмен без денег, сад намерений, вопросы для друзей и пар",
+                "desc": "Площадка JoyDAO: пойми друзей, узнай ближе любимого человека, вырасти намерения делами и делись урожаем, вещами и умениями с соседями. Четыре двери, связанные мостами."},
         "links": {"play": f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", "channel": f"https://t.me/{ch}",
                   "chat": config.COMMUNITY_CHAT_URL},
         "order": ["hero", "doors", "how", "features", "author", "science", "faq", "cta"],
         "off": [],
-        "hero": {"kicker": "Сообщество JoyDAO", "title": "Ценность создают\nлюди",
-                 "sub": "Мы меряем ценность доверием и настоящим делом. Строим мосты между людьми, делимся излишками без денег и вместе идём к экономике, где важны реальные ресурсы.",
-                 "cta": "Присоединиться", "cta2": "Во что мы верим", "img": ""},
+        "hero": {"kicker": "Площадка JoyDAO", "title": "JoyDAO — мосты\nвзаимопонимания",
+                 "sub": "Четыре двери, один путь: пойми друга, стань ближе, вырасти своё дело и делись излишками. Каждый мост делает богаче оба острова.",
+                 "cta": "Открыть первую дверь", "cta2": "Во что мы верим", "img": ""},
         "doors": {"title": "Попробуй сразу", "sub": "Открой дверь и начни сразу. Результат сохранишь потом, одним входом через Telegram.", "items": [
-            {"t": "Взаимопонимание", "d": "Ответь на вопросы о себе и угадай ответы друзей. Игра для компании и группового чата.", "img": "/img/dver-drug.webp", "u": "/ugadai"},
+            {"t": "Взаимопонимание", "d": "Ответь на вопросы о себе и пойми, как ответят друзья. Для компании и группового чата.", "img": "/img/dver-drug.webp", "u": "/ugadai"},
             {"t": "Узнай ближе", "d": "Вопросы для двоих: о себе и о том, как ответит близкий человек. Сравните и поговорите.", "img": "/img/dver-para.webp", "u": "/blizhe"},
             {"t": "Сад намерений", "d": "Посади намерение на неделю и вырасти его делами, в своём темпе.", "img": "/img/dver-sad.webp", "u": "/sad"},
             {"t": "Обмен", "d": "Урожай, вещи и умения: отдай излишки и найди нужное у соседей и друзей.", "img": "/img/dver-obmen.webp", "u": "/obmen"}]},
@@ -195,6 +195,56 @@ def _p(s: str) -> str:
 
 LEAF = '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 34V18" stroke="#1D7A5C" stroke-width="2.5" stroke-linecap="round"/><path d="M20 22c0-7 5-11 12-11 0 7-5 11-12 11zM20 26c0-5-4-8-10-8 0 5 4 8 10 8z" fill="#1D7A5C"/></svg>'
 
+# ---------- двери = парящие острова, связанные мостами ----------
+# Порядок пути: понимание строит мост, по мосту идут общие дела и обмен. Шаг подписан по адресу двери;
+# чужие адреса из админки — без подписи. Координаты — центр верха картинки, % сцены (ПК 1200×760, телефон 400×1480).
+ISL_STEP = {"/ugadai": "Пойми", "/blizhe": "Стань ближе", "/sad": "Вырасти", "/obmen": "Поделись"}
+ISL_PC = ((13, 9), (37.7, 23), (62.3, 7), (87, 21), (37.7, 70), (62.3, 70))
+ISL_TEL = ((27, 20), (73, 230), (27, 440), (73, 650), (27, 860), (73, 1070))  # x — %, y — единицы сцены шириной 400
+
+
+def _bridges(pts, w, h, iw, rim, sag, cls):
+    """Мосты-доски между соседними островами: верёвки, доски, тёплый свет и огонёк, бегущий по мосту."""
+    out = []
+    for i, ((x1, y1), (x2, y2)) in enumerate(zip(pts, pts[1:])):
+        d = 1 if x2 > x1 else -1
+        a = (x1 * w / 100 + d * iw * .4, y1 * h / 100 + rim)
+        b = (x2 * w / 100 - d * iw * .4, y2 * h / 100 + rim)
+        if sag:  # провисает между островами рядом
+            m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + sag)
+            path = lambda o: f"M{a[0]:.0f} {a[1] + o:.0f}Q{m[0]:.0f} {m[1] + o:.0f} {b[0]:.0f} {b[1] + o:.0f}"
+        else:  # телефон: острова друг под другом — мост вьётся S-образно
+            path = lambda o: f"M{a[0]:.0f} {a[1] + o:.0f}C{a[0] + d * 110:.0f} {a[1] + o:.0f} {b[0] - d * 110:.0f} {b[1] + o:.0f} {b[0]:.0f} {b[1] + o:.0f}"
+        q, up = path(0), path(-12)
+        out.append(f'<path d="{q}" class="bg"/><path d="{q}" class="pl"/><path d="{up}" class="rp"/><path d="{q}" class="rp"/>'
+                   f'<circle r="5" class="fly"><animateMotion dur="{5 + i}s" repeatCount="indefinite" path="{q}"/></circle>')
+    return f'<svg class="arch-br {cls}" viewBox="0 0 {w} {h}" preserveAspectRatio="none" aria-hidden="true">{"".join(out)}</svg>'
+
+
+ROCK = ('<svg class="isl-r" viewBox="0 0 200 110" aria-hidden="true"><defs><clipPath id="rkc">'
+        '<path d="M6 8 C40 22 160 22 194 8 L182 30 L186 44 L162 56 L152 74 L128 82 L114 106 L102 90 L88 108 L76 82 L54 76 L42 58 L20 48 L22 32Z"/></clipPath>'
+        '<linearGradient id="rkg" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#2A1A10" stop-opacity="0"/><stop offset="1" stop-color="#2A1A10" stop-opacity=".4"/></linearGradient></defs>'
+        '<g clip-path="url(#rkc)"><image href="/img/skala.webp" x="-4" y="-6" width="208" height="120" preserveAspectRatio="xMidYMid slice"/>'
+        '<rect width="200" height="110" fill="url(#rkg)"/></g></svg>')
+
+
+def _islands(b: dict, play: str) -> str:
+    items = b["items"][:len(ISL_PC)]
+    n, isl = len(items), []
+    th = ISL_TEL[n - 1][1] + 260  # высота сцены на телефоне
+    for i, x in enumerate(items):
+        (px, py), (tx, ty) = ISL_PC[i], ISL_TEL[i]
+        st = ISL_STEP.get(x.get("u", ""))
+        step = f'<small>{i + 1} · {E(st)}</small>' if st else ""
+        img = f'<img class="isl-p" src="{E(x["img"])}" alt="" loading="lazy" width="840" height="560">' if x.get("img") else '<span class="isl-p"></span>'
+        isl.append(f'<a class="isl rv{" r" if tx > 50 else ""}" href="{E(x.get("u") or play)}" style="--x:{px};--y:{py};--tx:{tx};--ty:{ty / th * 100:.2f};--d:-{i * 1.7:.1f}s">'
+                   f'<span class="isl-f">{img}{ROCK}</span><span class="isl-t">{step}<b>{E(x["t"])}</b><span>{_p(x["d"])}</span></span></a>')
+    tel = [(x, y / th * 100) for x, y in ISL_TEL[:n]]
+    return (f'<div class="arch" style="--ar:400/{th}"><div class="arch-sky"></div>'
+            + _bridges(ISL_PC[:n], 1200, 760, 228, 150, 22, "pc") + _bridges(tel, 400, th, 184, 128, 0, "tel")
+            + "".join(isl) + "</div>")
+
+
 HERO_IMG = "/img/glavnaya.webp"  # сад на парящем острове (картинка пользователя); своя из админки — поверх
 
 PHONE = """<div class="phone" aria-hidden="true"><div class="scr"><div class="ph-top"><b>JoyDAO</b><span>4 / 10</span></div>
@@ -251,13 +301,41 @@ body{background:radial-gradient(1100px 620px at 88% -8%,#FBDDB0 0,rgba(251,221,1
 .js .door.rv.in:hover,.door:hover{transform:translateY(-3px);box-shadow:0 22px 44px -18px rgba(232,163,61,.6)}.door h3:after{color:var(--amber)}
 summary:after{color:var(--amber)}
 .cta{background:linear-gradient(rgba(43,30,18,.55),rgba(43,30,18,.7)),url(/img/glavnaya.webp) center 40%/cover;color:#FFF7EA}.cta p{color:rgba(255,247,234,.88)}.cta .btn{background:var(--amber);color:#2B1A08}.cta .btn:hover{background:#F0B455}
-footer{background:var(--card)}"""
+footer{background:var(--card)}
+.arch{position:relative;max-width:1240px;margin:8px auto 0;aspect-ratio:1200/640}
+.arch-sky{position:absolute;inset:0;border-radius:32px;overflow:hidden;box-shadow:0 30px 70px -40px rgba(150,85,15,.55);
+background:radial-gradient(40% 34% at 50% 34%,#FFF6DD 0,rgba(255,246,221,0) 70%),linear-gradient(180deg,#F2BE86 0,#F7D7AC 34%,#FBE9CF 64%,#FDF3E3 100%)}
+.arch-sky:after{content:"";position:absolute;left:0;right:0;bottom:0;height:62%;background:url(/img/oblaka.webp) center bottom/cover;
+-webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%);opacity:.95}
+.arch-br{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.arch-br.tel{display:none}
+.arch-br .bg{fill:none;stroke:#FFD08A;stroke-width:26;opacity:.55;filter:blur(7px)}
+.arch-br .pl{fill:none;stroke:#D29550;stroke-width:11;stroke-dasharray:5 2.5}.arch-br .rp{fill:none;stroke:#7A4E2A;stroke-width:1.6}
+.arch-br .fly{fill:#FFF1C4;filter:drop-shadow(0 0 6px #FFC860)}
+.isl{position:absolute;left:calc(var(--x)*1% - 9.5%);top:calc(var(--y)*1%);width:19%;text-decoration:none;color:inherit;display:block;z-index:1}
+.isl-f{display:block;position:relative;animation:bob 7s ease-in-out infinite var(--d);transition:transform .35s}
+.isl-p{display:block;position:relative;z-index:1;width:100%;height:auto;aspect-ratio:1/.8;object-fit:cover;-webkit-mask:radial-gradient(50% 50% at 50% 50%,#000 70%,transparent 100%);mask:radial-gradient(50% 50% at 50% 50%,#000 70%,transparent 100%)}
+.isl-r{display:block;width:96%;margin:-20% 2% 0;position:relative;filter:drop-shadow(0 16px 14px rgba(90,50,10,.28))}
+.isl-t{display:block;margin:6px -6% 0;text-align:center;background:rgba(255,250,241,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:16px;padding:12px 14px;box-shadow:0 12px 30px -18px rgba(120,70,10,.5)}
+.isl-t small{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--amber-ink)}
+.isl-t b{display:block;font:500 18px/1.25 Unbounded,"Golos Text",sans-serif;margin:3px 0 4px}.isl-t b:after{content:" →";color:var(--amber)}
+.isl-t>span{display:block;font-size:14px;line-height:1.45;color:var(--muted)}
+.isl:hover .isl-f,.isl:focus-visible .isl-f{transform:translateY(-10px) scale(1.03)}.isl:hover .isl-p{filter:brightness(1.06) saturate(1.08)}
+@keyframes bob{50%{translate:0 -7px}}
+.hero.ih{position:relative;overflow:hidden;padding:56px 0 24px;background:radial-gradient(40% 30% at 50% 42%,#FFF6DD 0,rgba(255,246,221,0) 70%),linear-gradient(180deg,#F2BE86 0,#F7D7AC 30%,#FBE9CF 62%,#FBF3E6 100%)}
+.hero.ih:after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:url(/img/oblaka.webp) center bottom/cover;-webkit-mask:linear-gradient(transparent,#000 40%,#000 80%,transparent);mask:linear-gradient(transparent,#000 40%,#000 80%,transparent);opacity:.9}
+.hero.ih .w{display:block;position:relative;z-index:1}.ih-t{text-align:center}.ih h1{font-size:clamp(32px,4.6vw,56px)}.ih .lead{margin:18px auto 26px;max-width:640px}.ih .acts{justify-content:center}
+.ih .arch{margin-top:12px}.ih .arch-sky{display:none}#doors{scroll-margin-top:70px}
+@media(prefers-reduced-motion:reduce){.isl-f{animation:none}.arch-br .fly{display:none}}
+@media(max-width:760px){.hero.ih{padding:36px 0 8px}.arch{aspect-ratio:var(--ar);margin:0 -12px}.arch-sky{border-radius:24px}.arch-br.pc{display:none}.arch-br.tel{display:block}
+.isl{left:calc(var(--tx)*1% - 23%);top:calc(var(--ty)*1%);width:46%}
+.isl-t{position:absolute;top:4%;left:calc(100% + 4px);width:96%;margin:0;text-align:left;padding:10px 12px}.isl.r .isl-t{left:auto;right:calc(100% + 4px);text-align:right}
+.isl-t b{font-size:15px}.isl-t>span{font-size:13px}}"""
 
 
 ICON = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500&display=swap"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg">'  # постоянный адрес — иначе Google не покажет значок в выдаче
 
 
-OLD_SEO = {"JoyDAO — игры для друзей и пар, сад намерений и обмен без денег"}
+OLD_SEO = {"JoyDAO — игры для друзей и пар, сад намерений и обмен без денег", "JoyDAO — сообщество обмена без денег и игры для друзей"}
 
 
 def render(lp: dict) -> str:
@@ -270,7 +348,16 @@ def render(lp: dict) -> str:
         if k in off:
             continue
         b = lp[k]
-        if k == "hero":
+        if k == "hero" and "doors" not in off and lp["doors"].get("items"):
+            # первый экран = слоган + острова-двери с мостами; блок «Двери» уже здесь
+            kick = '<span class="kick">%s</span>' % E(b["kicker"]) if b.get("kicker") else ""
+            two = '<a class="btn g" href="#how">%s</a>' % E(b["cta2"]) if b.get("cta2") and "how" not in off else ""
+            parts.append(f'<section class="hero ih"><div class="w"><div class="rv ih-t">{kick}<h1>{_p(b["title"])}</h1>'
+                         f'<p class="lead">{_p(b["sub"])}</p><div class="acts"><a class="btn" href="#doors">{E(b["cta"])} →</a>{two}</div></div>'
+                         f'<div id="doors">{_islands(lp["doors"], play)}</div></div></section>')
+        elif k == "doors" and "hero" not in off:
+            continue  # острова уже на первом экране
+        elif k == "hero":
             pic = '<img src="%s" alt="" width="1100" height="825" fetchpriority="high">' % E(b.get("img") or HERO_IMG)  # картинка-настроение, смысл — в заголовке
             kick = '<span class="kick">%s</span>' % E(b["kicker"]) if b.get("kicker") else ""
             two = '<a class="btn g" href="#how">%s</a>' % E(b["cta2"]) if b.get("cta2") and "how" not in off else ""
@@ -279,10 +366,7 @@ def render(lp: dict) -> str:
                          f'{two}</div></div><div class="rv">{pic}</div></div></section>')
         elif k == "doors" and b["items"]:
             sub = '<p class="lead rv">%s</p>' % _p(b["sub"]) if b.get("sub") else ""
-            parts.append(f'<section id="doors"><div class="w"><h2 class="rv">{E(b["title"])}</h2>{sub}<div class="doors">'
-                         + "".join('<a class="door rv" href="%s">%s<h3>%s</h3><p>%s</p></a>' % (
-                             E(x.get("u") or play), '<img src="%s" alt="" loading="lazy" width="840" height="560">' % E(x["img"]) if x.get("img") else "",
-                             E(x["t"]), _p(x["d"])) for x in b["items"]) + "</div></div></section>")
+            parts.append(f'<section id="doors"><div class="w"><h2 class="rv">{E(b["title"])}</h2>{sub}{_islands(b, play)}</div></section>')
         elif k == "how" and b["items"]:
             parts.append(f'<section id="how"><div class="w"><h2 class="rv">{E(b["title"])}</h2><div class="steps">'
                          + "".join(f'<div class="rv"><div class="n">0{i + 1}</div><h3>{E(x["t"])}</h3><p>{_p(x["d"])}</p></div>'
