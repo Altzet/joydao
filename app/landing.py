@@ -316,7 +316,7 @@ def render(lp: dict) -> str:
     seo = lp["seo"]
     if seo.get("title") in OLD_SEO:  # ponytail: старый заголовок из админки → новый под поиск, без ручной правки; своё из админки — как есть
         seo = {**seo, **default()["seo"]}
-    title, desc, img = seo["title"] or lp["brand"], seo["desc"], absu(seo.get("img") or "/og.png")
+    title, desc, img = seo["title"] or lp["brand"], seo["desc"], absu(seo.get("img") or "/img/og-joydao.jpg")
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": lp["brand"], "url": SITE + "/", "inLanguage": "ru"},
           {"@context": "https://schema.org", "@type": "Organization", "name": lp["brand"], "description": desc, "url": SITE + "/",
            "logo": SITE + "/favicon.svg", "sameAs": [L[k] for k in ("channel", "chat") if L.get(k)]}]

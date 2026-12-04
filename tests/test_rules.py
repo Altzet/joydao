@@ -58,8 +58,8 @@ def test_og(tmp_path, monkeypatch):
     monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
     c = TestClient(pause.app)
     r = c.get("/og.png")
-    assert r.status_code == 200 and r.content[:4] == b"\x89PNG"
-    assert '/og.png"' in c.get("/").text
+    assert r.status_code == 200 and r.content[:3] == b"\xff\xd8\xff"  # старый адрес — новая картинка JoyDAO (JPEG)
+    assert '/img/og-joydao.jpg"' in c.get("/").text and c.get("/img/og-joydao.jpg").status_code == 200
 
 
 def test_seo_pages(tmp_path, monkeypatch):

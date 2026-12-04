@@ -118,7 +118,7 @@ async def send(bot, uid: int) -> None:
     from aiogram.types import FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup
     t_ = nunu.user_tr(uid)
     b = lambda t, d: InlineKeyboardButton(text=t_(t), callback_data=d)  # noqa: E731
-    pic = nunu.PICS / "mood.png"  # картинка «Как ты сейчас?» (холст «Картинки бота»)
+    pic = nunu.pic_file("mood")  # картинка «Как ты сейчас?» (холст «Картинки бота»)
     try:
         await bot.send_photo(uid, FSInputFile(pic), caption=t_("🌊 Как ты себя чувствуешь?\nОдно касание — и вода вокруг твоего острова станет цвета твоего состояния."),
                                reply_markup=InlineKeyboardMarkup(inline_keyboard=[

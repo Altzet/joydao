@@ -407,6 +407,7 @@ def test_share_prepared(tmp_path, monkeypatch):
 
     async def fake(self, **kw):
         assert kw["result"].reply_markup.inline_keyboard[0][0].url.startswith("https://t.me/")
+        assert kw["result"].photo_url.endswith("/img/priglashenie-ru.jpg")  # карточка «Построим мост?» на языке игрока
         return M()
     monkeypatch.setattr(Bot, "save_prepared_inline_message", fake)
     c = TestClient(pause.app)
@@ -438,7 +439,7 @@ def test_seed_pictures(tmp_path, monkeypatch):
         db.execute("INSERT INTO state(tg_id,data) VALUES(1,?)", (json.dumps({"nunu-seeds": seeds}),))
     r = {x[1].split("\n\n")[1]: x.pic for x in nunu.reminders_due(date(2026, 11, 11)) if "дело" in x[1]}
     assert str(r["с фото"]).endswith("p1abcd.jpg") and r["без фото"] == "deed"
-    assert all((nunu.PICS / f"{k}.png").exists() for k in ("deed", "garden", "party", "guess", "joint", "friend", "meet",
+    assert all(nunu.pic_file(k).exists() for k in ("deed", "garden", "party", "guess", "joint", "friend", "meet",
                                                           "bottle", "visit", "exchange", "mood", "note", "sun", "rain", "snow", "frost"))
     f = nunu.seed_pic(1, "p1abcd")
     _os.utime(f, (0, 0))
