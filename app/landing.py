@@ -199,9 +199,8 @@ LEAF = '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path
 # ---------- двери = парящие острова, связанные мостами ----------
 # Порядок пути: понимание строит мост, по мосту идут общие дела и обмен. Шаг подписан по адресу двери;
 # чужие адреса из админки — без подписи. На ПК острова в ряд волной (% сцены 1200×640),
-# на телефоне змейкой: x в %, y в единицах сцены шириной 400.
+# на телефоне столбиком змейкой (остров + подпись в строку), высота — по тексту.
 ISL_STEP = {"/ugadai": "Пойми", "/blizhe": "Стань ближе", "/sad": "Вырасти", "/obmen": "Поделись", "/nunu?startapp=plot": "Построй мечту", "/uchastok": "Построй мечту"}
-ISL_TEL = ((27, 20), (73, 230), (27, 440), (73, 650), (27, 860), (73, 1070))  # x — %, y — единицы сцены шириной 400
 
 
 def _bridges(pts, w, h, iw, rim, sag, cls):
@@ -211,12 +210,8 @@ def _bridges(pts, w, h, iw, rim, sag, cls):
         d = 1 if x2 > x1 else -1
         a = (x1 * w / 100 + d * iw * .4, y1 * h / 100 + rim)
         b = (x2 * w / 100 - d * iw * .4, y2 * h / 100 + rim)
-        if sag:  # провисает между островами рядом
-            m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + sag)
-            path = lambda o: f"M{a[0]:.0f} {a[1] + o:.0f}Q{m[0]:.0f} {m[1] + o:.0f} {b[0]:.0f} {b[1] + o:.0f}"
-        else:  # телефон: острова друг под другом — мост вьётся S-образно
-            path = lambda o: f"M{a[0]:.0f} {a[1] + o:.0f}C{a[0] + d * 110:.0f} {a[1] + o:.0f} {b[0] - d * 110:.0f} {b[1] + o:.0f} {b[0]:.0f} {b[1] + o:.0f}"
-        q, up = path(0), path(-12)
+        m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + sag)  # провисает между островами
+        q, up = (f"M{a[0]:.0f} {a[1] + o:.0f}Q{m[0]:.0f} {m[1] + o:.0f} {b[0]:.0f} {b[1] + o:.0f}" for o in (0, -12))
         out.append(f'<path d="{q}" class="bg"/><path d="{q}" class="pl"/><path d="{up}" class="rp"/><path d="{q}" class="rp"/>'
                    f'<circle r="5" class="fly"><animateMotion dur="{5 + i}s" repeatCount="indefinite" path="{q}"/></circle>')
     return f'<svg class="arch-br {cls}" viewBox="0 0 {w} {h}" preserveAspectRatio="none" aria-hidden="true">{"".join(out)}</svg>'
@@ -229,22 +224,28 @@ ROCK = ('<svg class="isl-r" viewBox="0 0 200 110" aria-hidden="true"><defs><clip
         '<rect width="200" height="110" fill="url(#rkg)"/></g></svg>')
 
 
+# телефон: мост между строками, от острова слева к острову справа (или наоборот), уходит за острова
+TEL_BR = ('<svg class="isl-c" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">'
+          + "".join(f'<path d="M108 {4 + o}C108 {60 + o} 292 {30 + o} 292 {86 + o}" class="{c}"/>' for o, c in ((0, "bg"), (0, "pl"), (-10, "rp"), (0, "rp")))
+          + "</svg>")
+
+
 def _islands(b: dict, play: str) -> str:
-    items = b["items"][:len(ISL_TEL)]
+    items = b["items"][:6]
     n, isl = len(items), []
     w = min(19, 90 / n)  # ширина острова на ПК, % сцены
     pc = [(100 * (i + .5) / n, 9 if i % 2 == 0 else 22) for i in range(n)]
-    th = ISL_TEL[n - 1][1] + 260  # высота сцены на телефоне
     for i, x in enumerate(items):
-        (px, py), (tx, ty) = pc[i], ISL_TEL[i]
+        px, py = pc[i]
         st = ISL_STEP.get(x.get("u", ""))
         step = f'<small>{i + 1} · {E(st)}</small>' if st else ""
         img = f'<img class="isl-p" src="{E(x["img"])}" alt="" loading="lazy" width="840" height="560">' if x.get("img") else '<span class="isl-p"></span>'
-        isl.append(f'<a class="isl rv{" r" if tx > 50 else ""}" href="{E(x.get("u") or play)}" style="--x:{px};--y:{py};--tx:{tx};--ty:{ty / th * 100:.2f};--d:-{i * 1.7:.1f}s">'
+        if i:
+            isl.append(TEL_BR.replace('class="isl-c"', 'class="isl-c m"') if i % 2 == 0 else TEL_BR)
+        isl.append(f'<a class="isl rv{" r" if i % 2 else ""}" href="{E(x.get("u") or play)}" style="--x:{px};--y:{py};--d:-{i * 1.7:.1f}s">'
                    f'<span class="isl-f">{img}{ROCK}</span><span class="isl-t">{step}<b>{E(x["t"])}</b><span>{_p(x["d"])}</span></span></a>')
-    tel = [(x, y / th * 100) for x, y in ISL_TEL[:n]]
-    return (f'<div class="arch" style="--ar:400/{th};--w:{w:.1f}"><div class="arch-sky"></div>'
-            + _bridges(pc, 1200, 640, w * 12, w * 7.9, 22, "pc") + _bridges(tel, 400, th, 184, 128, 0, "tel")
+    return (f'<div class="arch" style="--w:{w:.1f}"><div class="arch-sky"></div>'
+            + _bridges(pc, 1200, 640, w * 12, w * 7.9, 22, "pc")
             + "".join(isl) + "</div>")
 
 
@@ -310,9 +311,9 @@ footer{background:var(--card)}
 background:radial-gradient(40% 34% at 50% 34%,#FFF6DD 0,rgba(255,246,221,0) 70%),linear-gradient(180deg,#F2BE86 0,#F7D7AC 34%,#FBE9CF 64%,#FDF3E3 100%)}
 .arch-sky:after{content:"";position:absolute;left:0;right:0;bottom:0;height:62%;background:url(/img/oblaka.webp) center bottom/cover;
 -webkit-mask:linear-gradient(transparent,#000 45%);mask:linear-gradient(transparent,#000 45%);opacity:.95}
-.arch-br{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.arch-br.tel{display:none}
-.arch-br .bg{fill:none;stroke:#FFD08A;stroke-width:26;opacity:.55;filter:blur(7px)}
-.arch-br .pl{fill:none;stroke:#D29550;stroke-width:11;stroke-dasharray:5 2.5}.arch-br .rp{fill:none;stroke:#7A4E2A;stroke-width:1.6}
+.arch-br{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}.isl-c{display:none}
+.isl-c .bg,.arch-br .bg{fill:none;stroke:#FFD08A;stroke-width:26;opacity:.55;filter:blur(7px)}
+.isl-c .pl,.arch-br .pl{fill:none;stroke:#D29550;stroke-width:11;stroke-dasharray:5 2.5}.isl-c .rp,.arch-br .rp{fill:none;stroke:#7A4E2A;stroke-width:1.6}
 .arch-br .fly{fill:#FFF1C4;filter:drop-shadow(0 0 6px #FFC860)}
 .isl{position:absolute;left:calc((var(--x) - var(--w)/2)*1%);top:calc(var(--y)*1%);width:calc(var(--w)*1%);text-decoration:none;color:inherit;display:block;z-index:1}
 .isl-f{display:block;position:relative;animation:bob 7s ease-in-out infinite var(--d);transition:transform .35s}
@@ -329,10 +330,12 @@ background:radial-gradient(40% 34% at 50% 34%,#FFF6DD 0,rgba(255,246,221,0) 70%)
 .hero.ih .w{display:block;position:relative;z-index:1}.ih-t{text-align:center}.ih h1{font-size:clamp(32px,4.6vw,56px)}.ih .lead{margin:18px auto 26px;max-width:640px}.ih .acts{justify-content:center}
 .ih .arch{margin-top:12px}.ih .arch-sky{display:none}#doors{scroll-margin-top:70px}
 @media(prefers-reduced-motion:reduce){.isl-f{animation:none}.arch-br .fly{display:none}}
-@media(max-width:760px){.hero.ih{padding:36px 0 8px}.arch{aspect-ratio:var(--ar);margin:0 -12px}.arch-sky{border-radius:24px}.arch-br.pc{display:none}.arch-br.tel{display:block}
-.isl{left:calc(var(--tx)*1% - 23%);top:calc(var(--ty)*1%);width:46%}
-.isl-t{position:absolute;top:4%;left:calc(100% + 4px);width:96%;margin:0;text-align:left;padding:10px 12px}.isl.r .isl-t{left:auto;right:calc(100% + 4px);text-align:right}
-.isl-t b{font-size:15px}.isl-t>span{font-size:13px}}"""
+@media(max-width:1000px){.hero.ih{padding:36px 0 8px}.arch{aspect-ratio:auto;display:flex;flex-direction:column;max-width:580px;margin:0 auto;padding:8px 0 28px}
+.arch-sky{border-radius:24px}.arch-br.pc{display:none}
+.isl{position:relative;left:auto;top:auto;width:auto;display:flex;align-items:center;gap:6px}.isl.r{flex-direction:row-reverse}
+.isl-f{width:44%;flex:none}.isl-t{flex:1;min-width:0;margin:0;padding:10px;text-align:left}.isl.r .isl-t{text-align:right}
+.isl-t b{font-size:clamp(11px,3.3vw,15px)}.isl-t>span{font-size:13px}
+.isl-c{display:block;width:100%;height:84px;margin:-50px 0 -34px;position:relative;z-index:0}.isl-c.m{transform:scaleX(-1)}}"""
 
 
 ICON = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500&display=swap"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg">'  # постоянный адрес — иначе Google не покажет значок в выдаче
