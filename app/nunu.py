@@ -1138,16 +1138,23 @@ async def share(body: ShareIn, x_init_data: str | None = Header(default=None)):
     if not body.url.startswith(f"https://t.me/{config.BOT_USERNAME}/") or len(body.url) > 300:
         raise HTTPException(422, "Не та ссылка")
     from aiogram import Bot
-    from aiogram.types import (InlineKeyboardButton, InlineKeyboardMarkup, InlineQueryResultArticle,
-                               InputTextMessageContent)
+    from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, InlineQueryResultPhoto
+    from . import i18n_web as i18n
+    try:
+        with closing(_db()) as c:
+            lang = i18n.lang_of(_owner_state(c, u.id))
+    except Exception:
+        lang = "ru"
+    # карточка-приглашение «Построим мост?» (04.12): большая картинка на языке отправителя, текст и кнопка под ней
+    pic = f"{config.WEBAPP_URL or 'https://joydao.org'}/img/priglashenie-{lang}.jpg"
     bot = Bot(token=config.BOT_TOKEN)
     try:
         m = await bot.save_prepared_inline_message(
             user_id=u.id, allow_user_chats=True, allow_group_chats=True, allow_channel_chats=True,
-            result=InlineQueryResultArticle(
-                id=secrets.token_hex(8), title="JoyDAO", description=body.text[:120],
-                input_message_content=InputTextMessageContent(message_text=f"{body.text[:900]}\n{body.url}"),
-                reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="Открыть JoyDAO", url=body.url)]])))
+            result=InlineQueryResultPhoto(
+                id=secrets.token_hex(8), photo_url=pic, thumbnail_url=pic, photo_width=1200, photo_height=675,
+                title="JoyDAO", description=body.text[:120], caption=f"{body.text[:900]}\n{body.url}",
+                reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=i18n.tr("Открыть JoyDAO", lang), url=body.url)]])))
     except Exception as e:  # старый Telegram у бота/библиотеки — клиент откроет t.me/share как раньше
         log.info("shareMessage: %s", e)
         raise HTTPException(503, "Не получилось подготовить")
@@ -1157,9 +1164,17 @@ async def share(body: ShareIn, x_init_data: str | None = Header(default=None)):
 
 
 # ---------- картинки к сообщениям бота (25.11) ----------
-# Свои — у каждого вида сообщения (static/img/bot/<вид>.png, холст «Картинки бота»); своё фото игрока — у его дела.
+# Свои — у каждого вида сообщения (static/img/bot/<вид>.jpg — живопись из брендбука 04.12, погода пока .png); своё фото игрока — у его дела.
 PICS = Path(__file__).resolve().parent.parent / "static" / "img" / "bot"
 _pic_ids: dict[str, str] = {}  # картинка уже в Telegram — дальше шлём по file_id, без повторной загрузки
+
+
+def pic_file(name: str) -> Path:
+    """Картинка вида сообщения: живописная .jpg, если есть, иначе старая .png."""
+    f = PICS / f"{name}.jpg"
+    return f if f.exists() else PICS / f"{name}.png"
+
+
 PID_RE = re.compile(r"[A-Za-z0-9_-]{4,16}")
 
 
@@ -1205,7 +1220,7 @@ async def _notify(tg_id: int, text: str, url: str, html: bool = False, pic: "str
     text = t_(text)
     kb = InlineKeyboardMarkup(inline_keyboard=([[InlineKeyboardButton(text=t_(t), callback_data=d) for t, d in btns]] if btns else [])
                               + [[InlineKeyboardButton(text=t_("Открыть JoyDAO"), url=url)]])
-    f = pic if isinstance(pic, Path) else PICS / f"{pic}.png" if pic else None
+    f = pic if isinstance(pic, Path) else pic_file(pic) if pic else None
     try:
         if f and f.exists() and len(text) <= 1024:  # подпись к фото — до 1024 знаков
             m = await bot.send_photo(tg_id, _pic_ids.get(str(f)) or FSInputFile(f), caption=text,

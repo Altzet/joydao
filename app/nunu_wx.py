@@ -242,7 +242,7 @@ async def send(bot, uid: int, text: str, pid: str, pic="sun") -> None:
     kb = InlineKeyboardMarkup(inline_keyboard=[[
         InlineKeyboardButton(text=t_("Сделаю"), callback_data=f"wx:y:{pid}"),
         InlineKeyboardButton(text=t_("Не сейчас"), callback_data=f"wx:n:{pid}")]])
-    f = pic if isinstance(pic, nunu.Path) else nunu.PICS / f"{pic}.png"
+    f = pic if isinstance(pic, nunu.Path) else nunu.pic_file(pic)
     try:
         if f.exists() and len(text) <= 1024:
             await bot.send_photo(uid, FSInputFile(f), caption=text, reply_markup=kb)

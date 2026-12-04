@@ -95,7 +95,7 @@ CSS = """main.r h3{font-size:1.15rem;margin:1.8em 0 .5em}main.r .note,main.r .up
 main.r ol.main{padding-left:1.2em}main.r ol.main li{margin:.4em 0}main.r .toc a{display:inline-block;margin:0 14px 6px 0;color:var(--acc)}"""
 
 
-PAGE = {"title": "Свод правил · JoyDAO", "h1": "Свод правил JoyDAO", "img": "/og.png",
+PAGE = {"title": "Свод правил · JoyDAO", "h1": "Свод правил JoyDAO", "img": "/img/og-joydao.jpg",
         "desc": "Свод правил JoyDAO: как всё устроено, общение, обмен излишками, гости на участке, приватность, жалобы.", "faq": []}
 
 

@@ -304,8 +304,8 @@ async def robots():
 
 @app.get("/og.png")
 async def og_image():
-    """Картинка превью ссылки по умолчанию (1200×630); свою можно загрузить в админке → Лендинг."""
-    return FileResponse(Path(__file__).resolve().parent.parent / "static" / "og.png", media_type="image/png",
+    """Старый адрес превью: теперь отдаёт новую картинку JoyDAO (04.12, без «Ну-ну») — для сохранённых в админке ссылок."""
+    return FileResponse(Path(__file__).resolve().parent.parent / "static" / "img" / "og-joydao.jpg", media_type="image/jpeg",
                         headers={"Cache-Control": "public, max-age=86400"})
 
 
