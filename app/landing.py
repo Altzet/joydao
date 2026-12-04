@@ -76,19 +76,20 @@ def default() -> dict:
     return {
         "brand": "JoyDAO",
         "seo": {"title": "JoyDAO — мосты взаимопонимания: обмен без денег, сад намерений, вопросы для друзей и пар",
-                "desc": "Площадка JoyDAO: пойми друзей, узнай ближе любимого человека, вырасти намерения делами и делись урожаем, вещами и умениями с соседями. Четыре двери, связанные мостами."},
+                "desc": "Площадка JoyDAO: пойми друзей, узнай ближе любимого человека, вырасти намерения делами и делись урожаем, вещами и умениями с соседями. Пять дверей, связанных мостами."},
         "links": {"play": f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", "channel": f"https://t.me/{ch}",
                   "chat": config.COMMUNITY_CHAT_URL},
         "order": ["hero", "doors", "how", "features", "author", "science", "faq", "cta"],
         "off": [],
         "hero": {"kicker": "Площадка JoyDAO", "title": "JoyDAO — мосты\nвзаимопонимания",
-                 "sub": "Четыре двери, один путь: пойми друга, стань ближе, вырасти своё дело и делись излишками. Каждый мост делает богаче оба острова.",
+                 "sub": "Пять дверей, один путь: пойми друга, стань ближе, вырасти своё дело, делись излишками и построй участок мечты. Каждый мост делает богаче оба острова.",
                  "cta": "Открыть первую дверь", "cta2": "Во что мы верим", "img": ""},
         "doors": {"title": "Попробуй сразу", "sub": "Открой дверь и начни сразу. Результат сохранишь потом, одним входом через Telegram.", "items": [
             {"t": "Взаимопонимание", "d": "Ответь на вопросы о себе и пойми, как ответят друзья. Для компании и группового чата.", "img": "/img/dver-drug.webp", "u": "/ugadai"},
             {"t": "Узнай ближе", "d": "Вопросы для двоих: о себе и о том, как ответит близкий человек. Сравните и поговорите.", "img": "/img/dver-para.webp", "u": "/blizhe"},
             {"t": "Сад намерений", "d": "Посади намерение на неделю и вырасти его делами, в своём темпе.", "img": "/img/dver-sad.webp", "u": "/sad"},
-            {"t": "Обмен", "d": "Урожай, вещи и умения: отдай излишки и найди нужное у соседей и друзей.", "img": "/img/dver-obmen.webp", "u": "/obmen"}]},
+            {"t": "Обмен", "d": "Урожай, вещи и умения: отдай излишки и найди нужное у соседей и друзей.", "img": "/img/dver-obmen.webp", "u": "/obmen"},
+            {"t": "Участок мечты", "d": "Нарисуй дом и сад своей мечты поверх снимка со спутника и пройдись по ним в 3D.", "img": "/img/dver-uchastok.webp", "u": "/nunu?startapp=plot"}]},
         "how": {"title": "Во что мы верим", "items": [
             {"t": "Доверие впереди сделки", "d": "Сначала мост, потом обмен. Доверие растёт понемногу: из сдержанных слов и дел, сделанных вместе."},
             {"t": "Ценность создают дела", "d": "Время, руки, умения, урожай и излишки — вот настоящее богатство. Час жизни одного человека равен часу другого."},
@@ -197,9 +198,9 @@ LEAF = '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path
 
 # ---------- двери = парящие острова, связанные мостами ----------
 # Порядок пути: понимание строит мост, по мосту идут общие дела и обмен. Шаг подписан по адресу двери;
-# чужие адреса из админки — без подписи. Координаты — центр верха картинки, % сцены (ПК 1200×760, телефон 400×1480).
-ISL_STEP = {"/ugadai": "Пойми", "/blizhe": "Стань ближе", "/sad": "Вырасти", "/obmen": "Поделись"}
-ISL_PC = ((13, 9), (37.7, 23), (62.3, 7), (87, 21), (37.7, 70), (62.3, 70))
+# чужие адреса из админки — без подписи. На ПК острова в ряд волной (% сцены 1200×640),
+# на телефоне змейкой: x в %, y в единицах сцены шириной 400.
+ISL_STEP = {"/ugadai": "Пойми", "/blizhe": "Стань ближе", "/sad": "Вырасти", "/obmen": "Поделись", "/nunu?startapp=plot": "Построй мечту", "/uchastok": "Построй мечту"}
 ISL_TEL = ((27, 20), (73, 230), (27, 440), (73, 650), (27, 860), (73, 1070))  # x — %, y — единицы сцены шириной 400
 
 
@@ -229,19 +230,21 @@ ROCK = ('<svg class="isl-r" viewBox="0 0 200 110" aria-hidden="true"><defs><clip
 
 
 def _islands(b: dict, play: str) -> str:
-    items = b["items"][:len(ISL_PC)]
+    items = b["items"][:len(ISL_TEL)]
     n, isl = len(items), []
+    w = min(19, 90 / n)  # ширина острова на ПК, % сцены
+    pc = [(100 * (i + .5) / n, 9 if i % 2 == 0 else 22) for i in range(n)]
     th = ISL_TEL[n - 1][1] + 260  # высота сцены на телефоне
     for i, x in enumerate(items):
-        (px, py), (tx, ty) = ISL_PC[i], ISL_TEL[i]
+        (px, py), (tx, ty) = pc[i], ISL_TEL[i]
         st = ISL_STEP.get(x.get("u", ""))
         step = f'<small>{i + 1} · {E(st)}</small>' if st else ""
         img = f'<img class="isl-p" src="{E(x["img"])}" alt="" loading="lazy" width="840" height="560">' if x.get("img") else '<span class="isl-p"></span>'
         isl.append(f'<a class="isl rv{" r" if tx > 50 else ""}" href="{E(x.get("u") or play)}" style="--x:{px};--y:{py};--tx:{tx};--ty:{ty / th * 100:.2f};--d:-{i * 1.7:.1f}s">'
                    f'<span class="isl-f">{img}{ROCK}</span><span class="isl-t">{step}<b>{E(x["t"])}</b><span>{_p(x["d"])}</span></span></a>')
     tel = [(x, y / th * 100) for x, y in ISL_TEL[:n]]
-    return (f'<div class="arch" style="--ar:400/{th}"><div class="arch-sky"></div>'
-            + _bridges(ISL_PC[:n], 1200, 760, 228, 150, 22, "pc") + _bridges(tel, 400, th, 184, 128, 0, "tel")
+    return (f'<div class="arch" style="--ar:400/{th};--w:{w:.1f}"><div class="arch-sky"></div>'
+            + _bridges(pc, 1200, 640, w * 12, w * 7.9, 22, "pc") + _bridges(tel, 400, th, 184, 128, 0, "tel")
             + "".join(isl) + "</div>")
 
 
@@ -311,7 +314,7 @@ background:radial-gradient(40% 34% at 50% 34%,#FFF6DD 0,rgba(255,246,221,0) 70%)
 .arch-br .bg{fill:none;stroke:#FFD08A;stroke-width:26;opacity:.55;filter:blur(7px)}
 .arch-br .pl{fill:none;stroke:#D29550;stroke-width:11;stroke-dasharray:5 2.5}.arch-br .rp{fill:none;stroke:#7A4E2A;stroke-width:1.6}
 .arch-br .fly{fill:#FFF1C4;filter:drop-shadow(0 0 6px #FFC860)}
-.isl{position:absolute;left:calc(var(--x)*1% - 9.5%);top:calc(var(--y)*1%);width:19%;text-decoration:none;color:inherit;display:block;z-index:1}
+.isl{position:absolute;left:calc((var(--x) - var(--w)/2)*1%);top:calc(var(--y)*1%);width:calc(var(--w)*1%);text-decoration:none;color:inherit;display:block;z-index:1}
 .isl-f{display:block;position:relative;animation:bob 7s ease-in-out infinite var(--d);transition:transform .35s}
 .isl-p{display:block;position:relative;z-index:1;width:100%;height:auto;aspect-ratio:1/.8;object-fit:cover;-webkit-mask:radial-gradient(50% 50% at 50% 50%,#000 70%,transparent 100%);mask:radial-gradient(50% 50% at 50% 50%,#000 70%,transparent 100%)}
 .isl-r{display:block;width:96%;margin:-20% 2% 0;position:relative;filter:drop-shadow(0 16px 14px rgba(90,50,10,.28))}
