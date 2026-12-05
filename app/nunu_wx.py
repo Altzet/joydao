@@ -223,7 +223,11 @@ def forecast(ll: str, day: int = 1) -> dict | None:
         return None
     url = (f"https://api.open-meteo.com/v1/forecast?latitude={xy[0]:.4f}&longitude={xy[1]:.4f}&timezone=auto"
            f"&past_days=1&forecast_days=3&hourly={','.join(HVARS)}&models={','.join(MODELS)}")
-    j = json.loads(nunu._get(url)[1])
+    try:
+        j = json.loads(nunu._get(url)[1])
+    except Exception as e:  # ponytail: модель переименовали или убрали — живём на одной best_match, пока не поправим MODELS
+        log.info("Прогноз по моделям %s: %s", MODELS, e)
+        j = json.loads(nunu._get(url.replace(f"&models={','.join(MODELS)}", ""))[1])
     return day_of(_hours(j), day + 1, (j.get("hourly") or {}).get("time"))  # +1: первый день — вчера (past_days=1)
 
 
