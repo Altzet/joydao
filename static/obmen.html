@@ -39,6 +39,7 @@ h1{font:500 clamp(26px,4vw,38px)/1.2 Unbounded,sans-serif;margin:0}
 .lnk{background:none;border:0;padding:0;color:var(--muted);font:inherit;font-size:.875rem;cursor:pointer;text-decoration:underline}
 .chip{min-height:40px;padding:0 15px;border:0;border-radius:99px;background:var(--bg);font-weight:500;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--acc);color:var(--acc-fg)}
+#shm .chip{background:var(--card);border:1px solid var(--line)}
 .search{flex:1 1 220px;max-width:100%;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 .search input{flex:1;min-width:0;border:0;outline:none;background:none}
 .count{margin:18px 0 10px;font-size:0.875rem;color:var(--muted)}
@@ -294,10 +295,13 @@ im.onerror=()=>no("Это не похоже на фото");im.src=URL.createObj
 const upload=b=>fetch("/obmen/api/photo",{method:"POST",headers:{...(TG?{"X-Init-Data":TG.initData}:{"X-Tg-Login":LOGIN()}),"Content-Type":"image/jpeg"},body:b})
  .then(async r=>{if(r.ok)return r.json();let t="Фото не загрузилось";try{t=(await r.json()).detail||t}catch(e){}throw t});
 /* «Поделиться» (05.12): своя ссылка с превью; в Telegram — выбор чата, на телефоне — меню системы, иначе копируем */
-function share(o){const url=location.origin+"/obmen/o/"+o.share+"?src=share",text=o.title+" — "+howText(o);
-if(TG)return TG.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text));
-if(navigator.share)return navigator.share({title:o.title,text,url}).catch(()=>{});
-(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>{$("shr").textContent="Ссылка скопирована"},()=>prompt("Ссылка",url))}
+function share(o){const url=location.origin+"/obmen/o/"+o.share+"?src=share",text=o.title+" — "+howText(o),u=encodeURIComponent(url),t=encodeURIComponent(text);
+if(TG)return TG.openTelegramLink("https://t.me/share/url?url="+u+"&text="+t);
+/* своё меню (05.12): системное окно Windows показывает только зарегистрированные программы — Telegram там нет */
+const L=[["Telegram","https://t.me/share/url?url="+u+"&text="+t],["WhatsApp","https://wa.me/?text="+t+"%20"+u],["Viber","viber://forward?text="+t+"%20"+u],["ВКонтакте","https://vk.com/share.php?url="+u]];
+$("shr").outerHTML=`<div class="row" id="shm" style="gap:8px">${L.map(([n,h])=>`<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" href="${h}" target="_blank" rel="noopener">${n}</a>`).join("")}<button class="chip" id="shc">Скопировать ссылку</button>${navigator.share?`<button class="chip" id="shx">Ещё…</button>`:""}</div>`;
+$("shc").onclick=()=>(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>{$("shc").textContent="Ссылка скопирована"},()=>prompt("Ссылка",url));
+if($("shx"))$("shx").onclick=()=>navigator.share({title:o.title,text,url}).catch(()=>{})}
 function alertMsg(e){try{TG.showAlert(String(e))}catch(_){}}
 
 /* form(o) — правка своего предложения (05.12): та же форма, поля заполнены, отклики остаются при предложении */
