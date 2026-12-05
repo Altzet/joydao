@@ -8,6 +8,8 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import hmac
 import html
 import io
 import re
@@ -109,6 +111,55 @@ def page(cfg: dict | None = None):
                         headers={"Cache-Control": "no-cache"})
 
 
+def _sig(oid: int) -> str:
+    """Подпись ссылки «Поделиться»: номер виден, но без подписи чужое предложение по номеру не открыть."""
+    return hmac.new(config.BOT_TOKEN.encode(), f"obmen-share:{oid}".encode(), hashlib.sha256).hexdigest()[:10]
+
+
+def _share(o, rel: str) -> str:
+    """Своим делится автор (любой круг); предложением «Всем» — любой, кто его видит."""
+    return f"{o['id']}-{_sig(o['id'])}" if rel == "me" or o["circle"] == "all" else ""
+
+
+def _by_link(c, ref: str):
+    oid, _, sig = ref.partition("-")
+    if not oid.isdigit() or not hmac.compare_digest(sig, _sig(int(oid))):
+        return None
+    return c.execute("""SELECT * FROM offers WHERE id=? AND closed=0
+        AND owner NOT IN (SELECT uid FROM sanctions WHERE level >= 3)""", (int(oid),)).fetchone()
+
+
+def _guest(o) -> dict:
+    """Что видно без входа (и чужому по ссылке): без имени, ника и места."""
+    return {k: o[k] for k in ("id", "kind", "type", "cat", "title", "text", "how", "how_note", "circle", "created_at")} \
+        | {"photos": [p for p in o["photos"].split(",") if p], "name": "Участник", "username": "", "place": "",
+           "rel": "all", "replied": False, "replies": None, "share": _share(o, "all")}
+
+
+@router.get("/obmen/o/{ref}")
+def shared(ref: str):
+    """Ссылка «Поделиться» (05.12): открывает страницу обмена сразу с этим предложением; превью в мессенджере —
+    его название, фото и способ. По решению пользователя ссылка автора открывает предложение любому, у кого она есть."""
+    with closing(_db()) as c:
+        o = _by_link(c, ref)
+    if not o:
+        return page()
+    g, e = _guest(o), html.escape
+    how = {"gift": "Дарю", "swap": "Меняю" + (f" на {o['how_note']}" if o["how_note"] else ""),
+           "hours": "Часами" + (f" · {o['how_note']}" if o["how_note"] else "")}[o["how"]]
+    desc = f"{how}. {o['text']}".strip(". ")[:200]
+    img = f"{landing.SITE}/obmen/img/{g['photos'][0]}.jpg" if g["photos"] else f"{landing.SITE}/img/obmen-og.png"
+    body = page().body.decode()
+    body = re.sub(r"<title>.*?</title>", f"<title>{e(o['title'])} — обмен в JoyDAO</title>", body, count=1)
+    body = re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{e(o["title"])}">', body, count=1)
+    body = re.sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{e(desc)}">', body, count=1)
+    body = re.sub(r'<meta property="og:image" content="[^"]*">', f'<meta property="og:image" content="{img}">', body, count=1)
+    body = body.replace(f'<meta property="og:url" content="{landing.SITE}/obmen">',
+                        f'<meta property="og:url" content="{landing.SITE}/obmen/o/{e(ref)}">')
+    body = body.replace("const OPEN=null;", "const OPEN=" + json.dumps(g | {"share": ref}, ensure_ascii=False).replace("</", "<\\/") + ";")
+    return HTMLResponse(body, headers={"Cache-Control": "no-cache"})
+
+
 @router.get("/obmen/api/list")
 def offers(x_init_data: str | None = Header(default=None),
            x_tg_login: str | None = Header(default=None), x_src: str | None = Header(default=None)):
@@ -131,6 +182,7 @@ def offers(x_init_data: str | None = Header(default=None),
             if _visible(o, rel):
                 out.append({k: o[k] for k in ("id", "kind", "type", "cat", "title", "text", "place", "how", "how_note",
                                               "circle", "username", "name", "created_at")}
+                           | {"share": _share(o, rel)}
                            | {"photos": [p for p in o["photos"].split(",") if p]}
                            | {"rel": rel, "replied": bool(o["replied"]),
                               "replies": o["replies"] if rel == "me" else None})
@@ -146,10 +198,7 @@ def _guest_list() -> dict:
     with closing(_db()) as c:
         rows = c.execute("""SELECT * FROM offers WHERE closed = 0 AND circle = 'all'
             AND owner NOT IN (SELECT uid FROM sanctions WHERE level >= 3) ORDER BY id DESC LIMIT 500""").fetchall()
-    return {"me": None, "prefs": {}, "offers": [
-        {k: o[k] for k in ("id", "kind", "type", "cat", "title", "text", "how", "how_note", "circle", "created_at")}
-        | {"photos": [p for p in o["photos"].split(",") if p], "name": "Участник", "username": "", "place": "",
-           "rel": "all", "replied": False, "replies": None} for o in rows]}
+    return {"me": None, "prefs": {}, "offers": [_guest(o) for o in rows]}
 
 
 class OfferIn(BaseModel):
@@ -308,6 +357,7 @@ def close(oid: int, x_init_data: str | None = Header(default=None),
 
 class ReplyIn(BaseModel):
     text: str = Field(default="", max_length=300)
+    link: str = Field(default="", max_length=40)  # пришёл по ссылке «Поделиться» — она открывает предложение и вне круга
 
 
 @router.post("/obmen/api/offer/{oid}/reply")
@@ -320,7 +370,8 @@ async def reply(oid: int, body: ReplyIn, x_init_data: str | None = Header(defaul
         nunu._muted(c, u.id)
         o = c.execute("SELECT * FROM offers WHERE id=? AND closed=0", (oid,)).fetchone()
         fr, fof = _circles(c, u.id)
-        if not o or o["owner"] == u.id or not _visible(o, _rel(o["owner"], u.id, fr, fof)):
+        if not o or o["owner"] == u.id or not (_visible(o, _rel(o["owner"], u.id, fr, fof))
+                                                 or body.link.startswith(f"{oid}-") and _by_link(c, body.link)):
             raise HTTPException(404, "Нет такого предложения")
         with c:
             if not c.execute("INSERT OR IGNORE INTO offer_replies(offer, by, text) VALUES(?,?,?)",

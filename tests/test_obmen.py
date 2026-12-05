@@ -114,3 +114,20 @@ def test_catalog_and_photos(tmp_path, monkeypatch):
     import asyncio
     asyncio.run(nunu.forget(1))
     assert not (tmp_path / "media" / f"{pid}.jpg").exists()  # удалил данные — фото тоже стёрто
+
+
+def test_obmen_share(tmp_path, monkeypatch):
+    """«Поделиться»: ссылка автора открывает предложение «друзьям друзей» чужому; без подписи — обычная страница."""
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    monkeypatch.setattr(nunu, "_bg", lambda coro: coro.close())
+    c = TestClient(pause.app)
+    anton, chuzhoy = init_data(1, "Антон"), init_data(4, "Чужой")
+    oid = c.post("/obmen/api/offer", json={"kind": "give", "type": "food", "title": "Яблоки", "how": "swap",
+                                           "how_note": "мёд", "circle": "fof"}, headers=anton).json()["id"]
+    ref = c.get("/obmen/api/list", headers=anton).json()["offers"][0]["share"]
+    assert ref.startswith(f"{oid}-") and c.get("/obmen/api/list", headers=chuzhoy).json()["offers"] == []
+    p = c.get(f"/obmen/o/{ref}").text
+    assert '<meta property="og:title" content="Яблоки">' in p and "Меняю на мёд" in p and '"id": %d' % oid in p
+    assert "const OPEN=null;" in c.get(f"/obmen/o/{oid}-0000000000").text  # подпись чужая — ничего не открываем
+    assert c.post(f"/obmen/api/offer/{oid}/reply", json={}, headers=chuzhoy).status_code == 404
+    assert c.post(f"/obmen/api/offer/{oid}/reply", json={"link": ref}, headers=chuzhoy).json() == {"ok": True}
