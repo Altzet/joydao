@@ -557,6 +557,7 @@ class PlanIn(BaseModel):
     due: str | None = None  # YYYY-MM-DD
     at: str | None = None  # HH:MM по времени того, кто зовёт
     tz: int | None = None  # его getTimezoneOffset(), минуты
+    wx: dict | None = None  # заказ погоды к делу (app/nunu_wx.py): бот напишет и другу
 
 
 def _related(c: sqlite3.Connection, a: int, b: int) -> bool:
@@ -596,6 +597,8 @@ async def plan_deed(fid: int, body: PlanIn, x_init_data: str | None = Header(def
         here = _plot_obj(c, fid, body.obj) if body.obj and not (_owner_state(c, fid).get("nunu-prefs") or {}).get("visitClosed") else None
         seed = deed_seed(text, body.pid.strip()[:16], u.id, u.id, u.first_name) | {
             "due": due, "at": (body.at or "")[:5] or None, "tz": body.tz}
+        if body.wx and len(json.dumps(body.wx)) < 2000:  # общее дело — общая погода
+            seed["wx"] = body.wx
         if here and "x" in here:  # семя встанет у этого объекта на участке друга
             seed["loc"] = {"x": here["x"] + (here.get("w") or 0) / 2, "y": here["y"] + (here.get("h") or 0) / 2,
                            "o": here["id"], "dx": 0, "dy": 0}
