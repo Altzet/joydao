@@ -204,33 +204,57 @@ def photo_file(pid: str):
     return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=2592000, immutable"})
 
 
+def _check(c, u, body: "OfferIn") -> list[str]:
+    """Общая проверка для нового и правки: включённые в админке виды и способы, раздел, свои фото."""
+    cfg = admin_more.get("obmen")
+    if body.kind not in KINDS or body.type not in cfg["types"] or body.how not in cfg["hows"] or body.circle not in CIRCLES \
+            or (body.cat and CATS.get(body.cat) != body.type):
+        raise HTTPException(422, "Неверный выбор")
+    nunu._muted(c, u.id)
+    ph = [p for p in dict.fromkeys(body.photos) if PHOTO_ID.match(p)]
+    if ph and c.execute(f"SELECT COUNT(*) FROM offer_photos WHERE owner=? AND id IN ({','.join('?' * len(ph))})",
+                        (u.id, *ph)).fetchone()[0] != len(ph):
+        raise HTTPException(422, "Фото не найдено, добавь его ещё раз")
+    return ph
+
+
+def _fields(body: "OfferIn", ph: list[str]) -> tuple:
+    return (body.kind, body.type, body.cat, body.title.strip(), body.text.strip(), body.place.strip(),
+            body.how, body.how_note.strip() if body.how != "gift" else "", body.circle, ",".join(ph))
+
+
 @router.post("/obmen/api/offer")
 async def create(body: OfferIn, x_init_data: str | None = Header(default=None),
            x_tg_login: str | None = Header(default=None)):
     u = _who(x_init_data, x_tg_login)
-    cfg = admin_more.get("obmen")  # какие виды и способы включены, лимит — из админки
-    if body.kind not in KINDS or body.type not in cfg["types"] or body.how not in cfg["hows"] or body.circle not in CIRCLES \
-            or (body.cat and CATS.get(body.cat) != body.type):
-        raise HTTPException(422, "Неверный выбор")
+    cfg = admin_more.get("obmen")  # лимит открытых — из админки
     with closing(_db()) as c:
-        nunu._muted(c, u.id)
-        ph = [p for p in dict.fromkeys(body.photos) if PHOTO_ID.match(p)]
-        if ph and c.execute(f"SELECT COUNT(*) FROM offer_photos WHERE owner=? AND id IN ({','.join('?' * len(ph))})",
-                            (u.id, *ph)).fetchone()[0] != len(ph):
-            raise HTTPException(422, "Фото не найдено, добавь его ещё раз")
+        ph = _check(c, u, body)
         nunu._seen(c, u)
         if c.execute("SELECT COUNT(*) FROM offers WHERE owner=? AND closed=0", (u.id,)).fetchone()[0] >= cfg["max_open"]:
             raise HTTPException(429, f"Открыто уже {cfg['max_open']} предложений — закрой старые")
         with c:
-            cur = c.execute("INSERT INTO offers(owner, kind, type, cat, title, text, place, how, how_note, circle, username, photos) "
-                            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-                            (u.id, body.kind, body.type, body.cat, body.title.strip(), body.text.strip(), body.place.strip(),
-                             body.how, body.how_note.strip() if body.how != "gift" else "", body.circle,
-                             u.username or "", ",".join(ph)))
-        to = _tell_bridges(c, u, body.kind, body.title.strip())
+            cur = c.execute("INSERT INTO offers(kind, type, cat, title, text, place, how, how_note, circle, photos, owner, username) "
+                            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)", (*_fields(body, ph), u.id, u.username or ""))
+        to = _tell_bridges(c, u, body.kind, body.how, body.title.strip())
     if to:
         nunu._bg(_send_all(to))
     return {"id": cur.lastrowid}
+
+
+@router.post("/obmen/api/offer/{oid}/edit")
+def edit(oid: int, body: OfferIn, x_init_data: str | None = Header(default=None),
+         x_tg_login: str | None = Header(default=None)):
+    """Правка своего открытого предложения: та же запись, отклики остаются при ней. Друзьям повторно не пишем."""
+    u = _who(x_init_data, x_tg_login)
+    with closing(_db()) as c:
+        ph = _check(c, u, body)
+        with c:
+            n = c.execute("UPDATE offers SET kind=?, type=?, cat=?, title=?, text=?, place=?, how=?, how_note=?, circle=?, photos=? "
+                          "WHERE id=? AND owner=? AND closed=0", (*_fields(body, ph), oid, u.id)).rowcount
+    if not n:
+        raise HTTPException(404, "Нет такого предложения")
+    return {"ok": True}
 
 
 async def _send_all(to: list[tuple[int, str]]) -> None:
@@ -241,9 +265,10 @@ async def _send_all(to: list[tuple[int, str]]) -> None:
 
 
 VERB = {"give": "отдаёт", "seek": "ищет", "skill": "предлагает помочь:"}
+VERB_GIVE = {"swap": "меняет", "hours": "предлагает за часы"}  # «Отдам» с обменом — это обмен, а не подарок
 
 
-def _tell_bridges(c, u, kind: str, title: str) -> list[tuple[int, str]]:
+def _tell_bridges(c, u, kind: str, how: str, title: str) -> list[tuple[int, str]]:
     """Новое предложение — друзьям по мостам: обмен начинается с тех, кого знаешь.
     Не чаще раза в день от одного человека одному другу — иначе это спам, а не повод."""
     today, out = date.today().isoformat(), []
@@ -252,7 +277,7 @@ def _tell_bridges(c, u, kind: str, title: str) -> list[tuple[int, str]]:
         for f in sorted(fr):
             if c.execute("INSERT INTO reminders VALUES(?, ?, ?) ON CONFLICT(tg_id, kind) DO UPDATE SET at=excluded.at "
                          "WHERE at < excluded.at", (f, f"ob:{u.id}", today)).rowcount:
-                out.append((f, f"🌱 {u.first_name} в «Обмене» {VERB[kind]} «{title}»\n\n"
+                out.append((f, f"🌱 {u.first_name} в «Обмене» {VERB_GIVE.get(how, VERB[kind]) if kind == "give" else VERB[kind]} «{title}»\n\n"
                                "Вы на одном мосту. Пригодится — откликнись, договоритесь напрямую."))
     return out
 
