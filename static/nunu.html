@@ -59,7 +59,7 @@ label.n{display:inline-flex;align-items:center;justify-content:center;gap:6px;bo
 .ask.fr{background:var(--les);color:var(--les-fg);border-color:var(--les-b)}.ask.fr .av{background:var(--les-b);color:#fff}
 .who{font-size:0.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--sand-fg);background:var(--sand);padding:4px 10px;border-radius:99px;align-self:flex-start}
 .q{font-size:1.125rem;font-weight:500;line-height:1.5}
-.zone{font-size:0.8125rem;color:var(--muted);margin-top:4px}
+.zone{font-size:0.8125rem;color:var(--muted);margin-top:4px}input[type=range]{accent-color:var(--acc)}
 .row{display:flex;flex-wrap:wrap;gap:8px}.col{flex-direction:column}
 .lad{display:flex;gap:4px;align-items:center;height:8px}.lad i{flex:1;height:5px;border-radius:3px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo button{text-align:center;padding:18px 8px;min-height:112px;border-radius:14px}.duo button::before{content:attr(data-e);display:block;font-size:2rem;line-height:1.3}
@@ -702,27 +702,46 @@ card(`<span class="who">Отправлено</span><h2>Ситуация на п�
 e=>{$("sgo").disabled=false;$("ser").textContent={403:"Сначала пройди все ситуации или приём закрыт",409:"Твоя ситуация уже на проверке или голосовании",422:"Заполни тему, ситуацию и все шесть поступков",429:"Одна ситуация в неделю, и не больше пяти попыток в день"}[e]||"Не получилось отправить, попробуй ещё раз"})}},()=>oops(()=>subForm(back)))}
 /* погодное семя: условия + точка дела; бот пишет накануне вечером, когда прогноз подходит (app/nunu_wx.py) */
 const WX=[["dry","🌂 Без дождя"],["sun","☀ Солнце"],["calm","🍃 Без ветра"]],wxLL=()=>((seeds.filter(s=>s.wx&&s.wx.ll).pop()||{}).wx||{}).ll||(plot&&plot.site&&plot.site.ll)||"";
-const wxWarn=w=>!!w&&(w.tn!=null&&w.tn!==""||w.hot!=null&&w.hot!==""||!!w.wet||!!w.windy),
-wxNew=w=>({mode:wxWarn(w)?"warn":"good",wx:{dry:w?!!w.dry:true,sun:!!(w&&w.sun),calm:!!(w&&w.calm),t:w&&w.t!=null?String(w.t):"",
-tn:w&&w.tn!=null?String(w.tn):"",hot:w&&w.hot!=null?String(w.hot):"",wet:!!(w&&w.wet),windy:!!(w&&w.windy)},ll:w&&w.ll||wxLL()});
-/* два режима: «Хорошая погода» — позвать на дело; «Предупредить» — затопить котёл, укрыть рассаду, убрать бельё */
-const WXW=[["wet","🌧 Будет дождь или снег"],["windy","💨 Сильный ветер"]],
-wxDown=(id,lab,v)=>`<div class="row" style="gap:8px;align-items:center"><span class="note">${lab}</span><select id="${id}" style="width:90px;flex:none"><option value="">—</option>${Array.from({length:41},(_,i)=>10-i).map(t=>`<option value="${t}"${String(v)===String(t)?" selected":""}>${t>0?"+"+t:t}</option>`).join("")}</select><span class="note">°C и ниже</span></div>`,  /* шкала вниз: от +10 к −30 */
-wxNum=(id,lab,v)=>`<div class="row" style="gap:8px;align-items:center"><span class="note">${lab}</span><input type="number" id="${id}" inputmode="numeric" min="-40" max="50" placeholder="—" value="${esc(v)}" style="width:80px;flex:none"><span class="note">°C</span></div>`,
+const wxWarn=w=>!!w&&(w.tn!=null&&w.tn!==""||w.hot!=null&&w.hot!==""||!!w.wet||!!w.windy),wS=v=>v==null?"":String(v),
+wxNew=w=>({mode:wxWarn(w)?"warn":"good",adv:!!(w&&w.adv),wx:{dry:w?!!w.dry:true,sun:!!(w&&w.sun),calm:!!(w&&w.calm),t:wS(w&&w.t),tx:wS(w&&w.tx),pp:wS(w&&w.pp),wmax:wS(w&&w.wmax),
+h0:String(w&&w.h?w.h[0]:9),h1:String(w&&w.h?w.h[1]:19),need:String(w&&w.need||2),dw:w&&Array.isArray(w.dw)?w.dw.slice():[],
+tn:wS(w&&w.tn),hot:wS(w&&w.hot),wet:!!(w&&w.wet),windy:!!(w&&w.windy)},ll:w&&w.ll||wxLL()});
+/* два режима: «Хорошая погода» — позвать на дело; «Предупредить» — затопить котёл, укрыть рассаду, убрать бельё.
+   «Хорошая погода» — просто (как раньше) или подробно: часы, сколько подряд, тепло от–до, осадки, ветер, дни недели.
+   Ползунки: край шкалы — «любая» (условие выключено). Сервер проверяет по часам и по самой осторожной из моделей (app/nunu_wx.py) */
+const WXW=[["wet","🌧 Будет дождь или снег"],["windy","💨 Сильный ветер"]],WD=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],
+deg=v=>(v>0?"+":"")+v+"°",
+WXS={t:["🌡 Тепло от",-20,35,1,"lo",deg,"любая"],tx:["🌡 Тепло до",-10,40,1,"hi",deg,"любая"],pp:["🌧 Вероятность осадков до",0,100,10,"hi",v=>v+"%","любая"],
+wmax:["💨 Ветер до",5,60,5,"hi",v=>v+" км/ч","любой"],h0:["🕘 С",0,23,1,"",v=>v+":00"],h1:["🕘 До",1,24,1,"",v=>v+":00"],need:["⏳ Часов подряд",1,12,1,"",v=>v+" ч"],
+tn:["❄ Ночью до",-30,10,1,"hi",v=>deg(v)+" и ниже","—"],hot:["🔥 Жара от",15,45,1,"lo",deg,"—"]},
+wxSlV=(k,v)=>{const[,,,, ,f,no]=WXS[k];return v===""?no:f(+v)},
+wxSl=(k,v)=>{const[lab,mn,mx,st,no]=WXS[k],lo=no==="lo"?mn-st:mn,hi=no==="hi"?mx+st:mx,val=v===""?(no==="lo"?lo:hi):v;
+return`<div class="pf"><div class="row" style="justify-content:space-between;gap:8px"><span class="note">${lab}</span><b style="font-weight:500" id="ws_${k}">${wxSlV(k,v)}</b></div><input type="range" data-sk="${k}" min="${lo}" max="${hi}" step="${st}" value="${val}" style="width:100%" aria-label="${lab}"></div>`},
+wxChips=(id,L,o)=>`<div class="row" id="${id}">${L.map(([k,l])=>`<button class="${o.wx[k]?"t":"n"}" data-x="${k}">${l}</button>`).join("")}</div>`,
 wxUI=o=>`<div class="row" id="wmode"><button class="${o.mode==="good"?"t":"n"}" data-m="good">☀ Хорошая погода</button><button class="${o.mode==="warn"?"t":"n"}" data-m="warn">🔔 Предупредить</button></div>
 ${o.mode==="warn"?`<p class="note" style="margin:0">Например: «затопить котёл», если ночью +5° и ниже. Бот напишет вечером накануне.</p>
-${wxDown("wtn","❄ Ночью от",o.wx.tn)}${wxNum("whot","🔥 Жара от",o.wx.hot)}<div class="row" id="cwr">${WXW.map(([k,l])=>`<button class="${o.wx[k]?"t":"n"}" data-x="${k}">${l}</button>`).join("")}</div>`
-:`<div class="row" id="cwx">${WX.map(([k,l])=>`<button class="${o.wx[k]?"t":"n"}" data-x="${k}">${l}</button>`).join("")}</div>
-${wxNum("wt","🌡 Тепло от",o.wx.t)}`}
+${wxSl("tn",o.wx.tn)}${wxSl("hot",o.wx.hot)}${wxChips("cwr",WXW,o)}`
+:`<div class="row" id="wadv"><button class="${o.adv?"n":"t"}" data-a="0">Просто</button><button class="${o.adv?"t":"n"}" data-a="1">⚙ Подробно</button></div>
+${o.adv?`${wxChips("cwx",WX.slice(1,2),o)}${wxSl("t",o.wx.t)}${wxSl("tx",o.wx.tx)}${wxSl("pp",o.wx.pp)}${wxSl("wmax",o.wx.wmax)}
+<div class="zone">Когда</div>${wxSl("h0",o.wx.h0)}${wxSl("h1",o.wx.h1)}${wxSl("need",o.wx.need)}
+<div class="row" id="cwd" style="gap:4px">${WD.map((d,i)=>`<button class="${!o.wx.dw.length||o.wx.dw.includes(i)?"t":"n"}" data-d="${i}" style="min-width:44px">${d}</button>`).join("")}</div>`
+:`${wxChips("cwx",WX,o)}${wxSl("t",o.wx.t)}<p class="note" style="margin:0">Днём с 9 до 19, хотя бы 2 часа подряд. Свои часы и дни — в «Подробно».</p>`}`}
 <div class="zone">Где будет дело — по этой точке смотрим прогноз</div><div class="row" style="gap:8px"><button class="n" id="wh" style="flex:none">📍 Здесь</button><input id="wl" maxlength="300" placeholder="48.44, 22.72 или ссылка Google Карт" value="${esc(o.ll)}"></div><span class="err" id="we"></span>`;
 function wxBind(o,redraw,clr){["cwx","cwr"].forEach(id=>{if($(id))$(id).onclick=e=>{const b=e.target.closest("button");if(b){o.wx[b.dataset.x]=!o.wx[b.dataset.x];redraw()}}});
 if($("wmode"))$("wmode").onclick=e=>{const b=e.target.closest("button");if(b){o.mode=b.dataset.m;redraw()}};
-[["wt","t"],["wtn","tn"],["whot","hot"]].forEach(([id,k])=>{if($(id))$(id).oninput=$(id).onchange=()=>{o.wx[k]=$(id).value;clr&&clr()}});if($("wl"))$("wl").oninput=()=>{o.ll=$("wl").value;clr&&clr()};
-if($("wh"))$("wh").onclick=()=>{$("wh").disabled=true;gps((g,msg)=>{if(!g){$("wh").disabled=false;$("we").textContent=msg;return}o.ll=g.latitude.toFixed(2)+", "+g.longitude.toFixed(2);redraw()})}}  /* ~1 км: точнее для прогноза не нужно */
-const wxMiss=o=>!o.ll.trim()?"Отметь, где будет дело: «Здесь» или координаты":o.mode==="warn"?(o.wx.tn===""&&o.wx.hot===""&&!o.wx.wet&&!o.wx.windy?"Выбери, о чём предупредить":""):!o.wx.dry&&!o.wx.sun&&!o.wx.calm&&o.wx.t===""?"Выбери хотя бы одно условие погоды":"";
-const wxOut=(o,what,where)=>{const n=v=>v===""||v==null?null:+v,W=o.mode==="warn";return{dry:!W&&!!o.wx.dry,sun:!W&&!!o.wx.sun,calm:!W&&!!o.wx.calm,t:W?null:n(o.wx.t),
+if($("wadv"))$("wadv").onclick=e=>{const b=e.target.closest("button");if(b){o.adv=b.dataset.a==="1";redraw()}};
+if($("cwd"))$("cwd").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=+b.dataset.d,all=o.wx.dw.length?o.wx.dw:[0,1,2,3,4,5,6],n=all.includes(d)?all.filter(x=>x!==d):[...all,d].sort();o.wx.dw=n.length===7||!n.length?[]:n;redraw()};
+app.querySelectorAll("input[data-sk]").forEach(r=>r.oninput=()=>{const k=r.dataset.sk,[,mn,mx,,no]=WXS[k],v=+r.value;o.wx[k]=no==="lo"&&v<mn||no==="hi"&&v>mx?"":String(v);
+if(k==="h0"&&+o.wx.h1<=v||k==="h1"&&+o.wx.h0>=v){const j=k==="h0"?"h1":"h0";o.wx[j]=String(k==="h0"?v+1:v-1);const q=app.querySelector(`input[data-sk="${j}"]`);if(q)q.value=o.wx[j];$("ws_"+j).textContent=wxSlV(j,o.wx[j])}  /* «до» всегда позже «с» */
+$("ws_"+k).textContent=wxSlV(k,o.wx[k]);const sp=+o.wx.h1-+o.wx.h0,nr=app.querySelector('input[data-sk="need"]');if(nr&&+o.wx.need>sp){o.wx.need=String(sp);nr.value=sp;$("ws_need").textContent=wxSlV("need",o.wx.need)}clr&&clr()});if($("wl"))$("wl").oninput=()=>{o.ll=$("wl").value;clr&&clr()};
+if($("wh"))$("wh").onclick=()=>{$("wh").disabled=true;gps((g,msg)=>{if(!g){$("wh").disabled=false;$("we").textContent=msg;return}o.ll=g.latitude.toFixed(3)+", "+g.longitude.toFixed(3);redraw()})}}  /* ~100 м: в горах и долинах важна высота точки */
+const wxMiss=o=>!o.ll.trim()?"Отметь, где будет дело: «Здесь» или координаты":o.mode==="warn"?(o.wx.tn===""&&o.wx.hot===""&&!o.wx.wet&&!o.wx.windy?"Выбери, о чём предупредить":"")
+:o.adv?(!o.wx.sun&&o.wx.t===""&&o.wx.tx===""&&o.wx.pp===""&&o.wx.wmax===""?"Выбери хотя бы одно условие погоды":""):!o.wx.dry&&!o.wx.sun&&!o.wx.calm&&o.wx.t===""?"Выбери хотя бы одно условие погоды":"";
+const wxOut=(o,what,where)=>{const n=v=>v===""||v==null?null:+v,W=o.mode==="warn",A=!W&&o.adv;return{dry:!W&&!A&&!!o.wx.dry,sun:!W&&!!o.wx.sun,calm:!W&&!A&&!!o.wx.calm,t:W?null:n(o.wx.t),
+...(A?{adv:true,tx:n(o.wx.tx),pp:n(o.wx.pp),wmax:n(o.wx.wmax),h:[+o.wx.h0,+o.wx.h1],need:Math.min(+o.wx.need,+o.wx.h1-+o.wx.h0),dw:o.wx.dw.length?o.wx.dw:null}:{}),
 tn:W?n(o.wx.tn):null,hot:W?n(o.wx.hot):null,wet:W&&!!o.wx.wet,windy:W&&!!o.wx.windy,ll:o.ll.trim(),what:String(what||"").slice(0,80),where:String(where||"").slice(0,60)}};
-const wxSum=w=>[w.dry&&"🌂",w.sun&&"☀",w.calm&&"🍃",w.t!=null&&"🌡 от "+w.t+"°",w.tn!=null&&"🔔 ❄ ночью от "+w.tn+"° и ниже",w.hot!=null&&"🔔 🔥 от "+w.hot+"°",w.wet&&"🔔 🌧",w.windy&&"🔔 💨"].filter(Boolean).join(" ");
+const wxSum=w=>[w.dry&&"🌂",w.sun&&"☀",w.calm&&"🍃",w.t!=null&&(w.tx!=null?"🌡 "+deg(w.t)+"…"+deg(w.tx):"🌡 от "+deg(w.t)),w.t==null&&w.tx!=null&&"🌡 до "+deg(w.tx),w.pp!=null&&"🌧 до "+w.pp+"%",w.wmax!=null&&"💨 до "+w.wmax+" км/ч",
+w.h&&"🕘 "+w.h[0]+"–"+w.h[1]+", "+(w.need||1)+" ч",w.dw&&w.dw.map(i=>WD[i]).join(" "),w.tn!=null&&"🔔 ❄ ночью от "+w.tn+"° и ниже",w.hot!=null&&"🔔 🔥 от "+w.hot+"°",w.wet&&"🔔 🌧",w.windy&&"🔔 💨"].filter(Boolean).join(" ");
 /* погода для уже посаженного семени из сада */
 function wxEdit(k){const x=seeds[k];if(!x)return garden();const o=wxNew(x.wx),what=x.wx&&x.wx.what||(x.step?String(x.r).split(". Если ")[0].replace(/^«|».*$/g,""):x.r),where=x.wx&&x.wx.where||x.place||"";
 const draw=()=>{app.innerHTML=`<h1>Погода для дела</h1><div class="card"><p style="margin:0"><b style="font-weight:500">${esc(what)}</b></p><p class="note" style="margin:0">Бот напишет накануне вечером, когда прогноз подойдёт. Один раз на полосу такой погоды.</p>
@@ -809,7 +828,7 @@ const ld=x=>new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10),now=
 seeds.push({c:"Удиви себя",q:(w>0?W[w]:"Своё дело")+" · помеха: "+obs()+(tg?" · вдвоём: я и "+(m||"друг"):""),r,z:-1,d:today(),due:own.due||null,at:own.due&&own.at||null,tz:new Date().getTimezoneOffset(),life:null,mine:false,step:1,with:m,fid,pid,...(toGoal!==false&&goalNow()?{goal:goalNow().id}:{}),...(w===0&&own.sky?{wx:wxOut(own,own.what.trim(),own.where.trim())}:{}),...(loc?{loc:{x:loc.x,y:loc.y,o:loc.o||null,dx:loc.dx||0,dy:loc.dy||0},place:loc.name||"Участок"}:{})});saveSeeds();
 if(picData){PIC[pid]=picData;if(API)API("/seedpic/"+pid,"PUT",{data:picData}).then(()=>{const x=seeds.find(v=>v.pid===pid);if(x){x.pic=1;saveSeeds()}},()=>{});
 else{const L=ls.get("nunu-pics")||{};L[pid]=picData;raw("nunu-pics",L);seeds[seeds.length-1].lpic=1;saveSeeds()}}  /* гость: фото ждёт на устройстве, после входа уйдёт на сервер */
-const gd=guestDeed&&guestDeed.fid===fid?guestDeed.o:null;guestDeed=null;if(fid&&API)API("/friend/"+fid+"/plan","POST",{obj:gd,pid,text:r.split(". Если ")[0],due:own.due||null,at:own.due&&own.at||null,tz:new Date().getTimezoneOffset()}).catch(()=>{});loc?plotMap({fresh:seeds.length-1}):garden()}};draw()}
+const gd=guestDeed&&guestDeed.fid===fid?guestDeed.o:null;guestDeed=null;if(fid&&API)API("/friend/"+fid+"/plan","POST",{obj:gd,pid,text:r.split(". Если ")[0],due:own.due||null,at:own.due&&own.at||null,tz:new Date().getTimezoneOffset(),wx:seeds[seeds.length-1].wx||null}).catch(()=>{});loc?plotMap({fresh:seeds.length-1}):garden()}};draw()}
 /* вне Telegram: игра живёт в Telegram — там аккаунт, карта, друзья и сад на любом устройстве */
 /* 01.12 гость: сначала польза, потом аккаунт. Партия «про себя» идёт прямо в браузере, ответы копятся на устройстве;
    после результата предлагаем сохранить через Telegram — при входе boot() сольёт их с сервером (mergeAll) */

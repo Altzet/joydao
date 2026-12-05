@@ -45,6 +45,10 @@ def _weather():
     f = {"tmax": 18, "dry": True, "sun": True, "calm": True, "wet": True, "snow": False, "windy": True, "wind": 40, "tnight": -2}
     for wx in ({"dry": 1}, {"sun": 1, "calm": 1}, {"dry": 1, "calm": 1, "sun": 1}, {"tn": 0, "wet": 1, "windy": 1}, {"hot": 30}):
         yield nunu_wx.message({"wx": {**wx, "what": "Mango", "where": "Home"}}, f, date(2026, 5, 7), [], random.Random(1))[0]
+    H = [{"t": [5, 3], "p": 0.4, "pp": 10, "w": 5, "c": 1}] * 24  # прогноз по часам
+    for wx in ({"t": 2}, {"t": 2, "sun": 1}, {"adv": 1, "t": 0, "tx": 9, "pp": 90, "wmax": 15, "h": [8, 12], "need": 2}):
+        yield nunu_wx.message({"wx": {**wx, "what": "Mango"}}, f | {"H": H}, date(2026, 5, 7), [], random.Random(1))[0]
+    yield nunu_wx.fix_text({"t": 2}, f | {"H": H}, "Mango")[0]
 
 
 def test_bot_messages_translated():

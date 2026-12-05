@@ -16,6 +16,7 @@ import asyncio
 import json
 import logging
 import random
+import re
 from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 
@@ -23,6 +24,7 @@ from . import nunu
 
 log = logging.getLogger("nunu.wx")
 HOUR_UTC = 17  # 19:00 в Киеве зимой: решать про завтра вечером накануне
+HOUR_AM_UTC = 5  # 07:00 в Киеве зимой: свежий прогноз на сегодня, уточнить, если разошёлся
 DRY_MM, DRY_PROB, CALM_KMH = 0.5, 30, 20  # ponytail: пороги «сухо» и «без ветра»; подстроить по отзывам
 WET_MM, WET_PROB, WINDY_KMH = 1, 60, 40  # «будет дождь/снег» и «сильный ветер» для предупреждений
 WARN = ("tn", "hot", "wet", "windy")  # условия режима «Предупредить»
@@ -108,18 +110,31 @@ def lines_for(what: str, day: date, f: dict, alert: bool = False) -> list[str]:
 
 
 def fits(wx: dict, f: dict) -> bool:
-    """Сошлись ли все выбранные условия с прогнозом f на завтра."""
+    """Сошлись ли все выбранные условия с прогнозом f на день: по часам (f["H"]) или по дню (старый прогноз)."""
+    if isinstance(wx.get("dw"), list) and wx["dw"] and f.get("dow") is not None and f["dow"] not in wx["dw"]:
+        return False  # заказ только на некоторые дни недели
     if warn(wx):  # «Предупредить»: все выбранные угрозы сошлись
         return ((wx.get("tn") in (None, "") or f.get("tnight", 99) <= float(wx["tn"]))
                 and (wx.get("hot") in (None, "") or f["tmax"] >= float(wx["hot"]))
                 and (not wx.get("wet") or f.get("wet", False)) and (not wx.get("windy") or f.get("windy", False)))
+    if f.get("H"):
+        return window(wx, f) is not None
     return ((not wx.get("dry") or f["dry"]) and (not wx.get("sun") or f["sun"]) and (not wx.get("calm") or f["calm"])
             and (wx.get("t") in (None, "") or f["tmax"] >= float(wx["t"])))
 
 
+def rng(hs: list[dict]) -> str:
+    """«+3» или «−1…+2»: температура часов (среднее по моделям)."""
+    ts = [round(mid(h)) for h in hs if h["t"]]
+    if not ts:
+        return ""
+    lo, hi = min(ts), max(ts)
+    return sg(lo) if lo == hi else f"{sg(lo)}…{sg(hi)}"
+
+
 def sg(t: float) -> str:
-    t = round(t)
-    return f"{'+' if t > 0 else ''}{t}"
+    t = round(t) + 0  # без «-0»
+    return f"{'+' if t > 0 else '−' if t < 0 else ''}{abs(t)}"
 
 
 def alert_head(wx: dict, f: dict) -> str:
@@ -141,16 +156,21 @@ def alert_head(wx: dict, f: dict) -> str:
     return t[:1].upper() + t[1:] + " " + e
 
 
-def headline(wx: dict, f: dict) -> str:
-    """«Завтра +18 и сухо 😎»: только то, что игрок заказал, и эмодзи по погоде."""
-    t = round(f["tmax"])
-    words = [w for k, w in (("sun", "солнечно"), ("dry", "сухо"), ("calm", "без ветра")) if wx.get(k)]
-    if wx.get("sun") and wx.get("dry"):
+def headline(wx: dict, f: dict, when: str = "Завтра") -> str:
+    """«Завтра с 11 до 15: +4…+7, сухо 😎» — часы, которые подходят, и только то, что игрок заказал."""
+    pp, wm = _num(wx.get("pp")), _num(wx.get("wmax"))
+    dry, calm = wx.get("dry") or (pp is not None and pp <= DRY_PROB), wx.get("calm") or (wm is not None and wm <= CALM_KMH)
+    words = [w for k, w in ((wx.get("sun"), "солнечно"), (dry, "сухо"), (calm, "без ветра")) if k]
+    if wx.get("sun") and dry:
         words.remove("сухо")  # «солнечно и сухо» — масло масляное
-    e = "😎" if f["sun"] else "🪁" if wx.get("calm") and not wx.get("dry") else "🙌"
+    e = "😎" if f["sun"] else "🪁" if calm and not dry else "🙌"
     tail = (", ".join(words[:-1]) + " и " + words[-1]) if len(words) > 1 else (words[0] if words else "")
     sep = " и " if len(words) == 1 else ", "  # «+18 и сухо», «+18, солнечно и без ветра»
-    return f"Завтра {'+' if t > 0 else ''}{t}{sep + tail if tail else ''} {e}"
+    win = window(wx, f) if f.get("H") else None
+    if win:
+        return f"{when} с {win[0]} до {win[1]}: {rng(f['H'][win[0]:win[1]])}{sep + tail if tail else ''} {e}"
+    t = round(f["tmax"])
+    return f"{when} {'+' if t > 0 else ''}{t}{sep + tail if tail else ''} {e}"
 
 
 def wx_pic(wx: dict, f: dict, uid: int, pid: str):
@@ -171,24 +191,161 @@ def message(seed: dict, f: dict, day: date, last: list[str], rnd=random) -> tupl
     return f"{'🔔' if a else '🌱'} По просьбе. {alert_head(wx, f) if a else headline(wx, f)}\n«{wx.get('what') or seed.get('r', '')}»{where}\n{line}", line
 
 
-def forecast(ll: str) -> dict | None:
-    """Прогноз по точке «lat, lon» (или ссылке Google Карт): на завтра tmax, dry, sun, calm, wet, snow, windy, wind;
-    tnight — минимум этой ночи (20:00 сегодня — 08:00 завтра по местному времени); rain_before — дождь сегодня."""
-    xy = nunu._coords(ll)
+MODELS = ("best_match", "icon_seamless", "ecmwf_ifs025", "gfs_seamless")  # несколько моделей: верим самой осторожной
+HVARS = ("temperature_2m", "precipitation", "precipitation_probability", "wind_speed_10m", "weather_code")
+DAY = (9, 19)  # простой заказ: «днём» — с 9 до 19 по местному времени
+NEED = 2  # простой заказ: хватит двух часов подряд
+
+
+def _hours(j: dict) -> list[dict]:
+    """Часы прогноза: t — температура каждой модели, p/pp/w/c — худшее из моделей (больше осадков, ветра, облаков)."""
+    h = j.get("hourly") or {}
+    cols = lambda v: [h[k] for k in [v] + [f"{v}_{m}" for m in MODELS] if k in h]  # noqa: E731
+    out = []
+    for i in range(len(h.get("time") or [])):
+        vals = {v: [x[i] for x in cols(v) if i < len(x) and x[i] is not None] for v in HVARS}
+        out.append({"t": vals["temperature_2m"], "p": max(vals["precipitation"], default=0),
+                    "pp": max(vals["precipitation_probability"], default=0), "w": max(vals["wind_speed_10m"], default=0),
+                    "c": max(vals["weather_code"], default=0)})
+    return out
+
+
+def mid(h: dict) -> float:
+    """Температура часа для текста: среднее по моделям."""
+    return sum(h["t"]) / len(h["t"]) if h["t"] else 0
+
+
+def forecast(ll: str, day: int = 1, on: date | None = None) -> dict | None:
+    """Прогноз по точке «lat, lon» (или ссылке Google Карт) на день day (0 — сегодня, 1 — завтра), по часам и нескольким
+    моделям: H — 24 часа дня; tmax, dry, sun, calm, wet, snow, windy, wind — по дню; tnight — минимум ночи перед днём
+    (20:00 — 08:00 по местному времени), rain_before — дождь накануне. Холод — по самой холодной модели, жара — по самой жаркой."""
+    m = re.search(r"(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)", ll)  # «Здесь» до 05.12 давало 2 знака — nunu._coords их не берёт
+    xy = (float(m[1]), float(m[2])) if m else nunu._coords(ll)
     if not xy:
         return None
-    url = (f"https://api.open-meteo.com/v1/forecast?latitude={xy[0]:.2f}&longitude={xy[1]:.2f}&timezone=auto"
-           "&forecast_days=2&daily=temperature_2m_max,precipitation_sum,precipitation_probability_max,"
-           "wind_speed_10m_max,weather_code&hourly=temperature_2m")
-    j = json.loads(nunu._get(url)[1])
-    d, hours = j["daily"], [x for x in (j.get("hourly") or {}).get("temperature_2m", [])[20:33] if x is not None]
-    v = lambda k, i=1: d[k][i] if d.get(k) and d[k][i] is not None else 0  # noqa: E731
-    return {"tmax": v("temperature_2m_max"), "dry": v("precipitation_sum") < DRY_MM
-            and v("precipitation_probability_max") <= DRY_PROB, "sun": v("weather_code") <= 2,
-            "calm": v("wind_speed_10m_max") <= CALM_KMH, "rain_before": v("precipitation_sum", 0) >= DRY_MM,
-            "wet": v("precipitation_sum") >= WET_MM or v("precipitation_probability_max") >= WET_PROB,
-            "snow": v("weather_code") in (71, 73, 75, 77, 85, 86), "windy": v("wind_speed_10m_max") >= WINDY_KMH,
-            "wind": v("wind_speed_10m_max"), "tnight": min(hours) if hours else v("temperature_2m_max")}
+    url = (f"https://api.open-meteo.com/v1/forecast?latitude={xy[0]:.4f}&longitude={xy[1]:.4f}&timezone=auto"
+           f"&past_days=1&forecast_days=3&hourly={','.join(HVARS)}&models={','.join(MODELS)}")
+    try:
+        j = json.loads(nunu._get(url)[1])
+    except Exception as e:  # ponytail: модель переименовали или убрали — живём на одной best_match, пока не поправим MODELS
+        log.info("Прогноз по моделям %s: %s", MODELS, e)
+        j = json.loads(nunu._get(url.replace(f"&models={','.join(MODELS)}", ""))[1])
+    times = (j.get("hourly") or {}).get("time") or []
+    if on:  # день по местной дате точки, а не по UTC (утренняя проверка)
+        ks = [k for k in range(len(times) // 24) if str(times[24 * k])[:10] == on.isoformat()]
+        return day_of(_hours(j), ks[0], times) if ks else None
+    return day_of(_hours(j), day + 1, times)  # +1: первый день — вчера (past_days=1)
+
+
+def day_of(hs: list[dict], k: int, times: list | None = None) -> dict | None:
+    """Сводка дня k (по 24 часа, k=0 — первый день в hs)."""
+    H, prev = hs[24 * k:24 * k + 24], hs[24 * (k - 1):24 * k] if k else []
+    if len(H) < 24:
+        return None
+    day_h = H[DAY[0]:DAY[1]]
+    tmax = max((max(h["t"]) for h in day_h if h["t"]), default=0)
+    psum, pp, wind = sum(h["p"] for h in H), max(h["pp"] for h in H), max(h["w"] for h in day_h)
+    night = [min(h["t"]) for h in (prev[20:] + H[:8]) if h["t"]]
+    snow = any(h["c"] in (71, 73, 75, 77, 85, 86) for h in day_h)
+    f = {"H": H, "tmax": tmax, "dry": psum < DRY_MM and pp <= DRY_PROB, "sun": max(h["c"] for h in day_h) <= 2,
+         "calm": wind <= CALM_KMH, "rain_before": sum(h["p"] for h in prev) >= DRY_MM, "wet": psum >= WET_MM or pp >= WET_PROB,
+         "snow": snow, "windy": wind >= WINDY_KMH, "wind": wind, "tnight": min(night) if night else tmax}
+    if times and len(times) > 24 * k:
+        f["dow"] = date.fromisoformat(str(times[24 * k])[:10]).weekday()
+    return f
+
+
+def hour_ok(wx: dict, h: dict) -> bool:
+    """Подходит ли час под заказ. Тепло — по самой холодной модели, «не жарче» — по самой тёплой."""
+    t, tx, pp, wm = (_num(wx.get(k)) for k in ("t", "tx", "pp", "wmax"))
+    if pp is None and wx.get("dry"):
+        pp = DRY_PROB
+    if wm is None and wx.get("calm"):
+        wm = CALM_KMH
+    return (bool(h["t"]) and (t is None or min(h["t"]) >= t) and (tx is None or max(h["t"]) <= tx)
+            and (pp is None or (h["pp"] <= pp and (pp > DRY_PROB or h["p"] < 0.1)))
+            and (wm is None or h["w"] <= wm) and (not wx.get("sun") or h["c"] <= 2))
+
+
+def _num(v):
+    return None if v in (None, "") else float(v)
+
+
+def span(wx: dict) -> tuple[int, int, int]:
+    """Часы заказа (с, до) и сколько часов подряд нужно."""
+    a, b = (wx.get("h") or DAY)[:2] if isinstance(wx.get("h"), list) and len(wx["h"]) >= 2 else DAY
+    a, b = max(0, min(23, int(a))), max(1, min(24, int(b)))
+    if b <= a:
+        a, b = DAY
+    return a, b, max(1, min(b - a, int(wx.get("need") or NEED)))
+
+
+def window(wx: dict, f: dict) -> tuple[int, int] | None:
+    """Самая длинная полоса подходящих часов в заказанных часах, если она не короче нужного: (с, до)."""
+    a, b, need = span(wx)
+    best, run = None, None
+    for i in range(a, b):
+        if hour_ok(wx, f["H"][i]):
+            run = (run[0], i + 1) if run else (i, i + 1)
+            if run[1] - run[0] >= need and (not best or run[1] - run[0] > best[1] - best[0]):
+                best = run
+        else:
+            run = None
+    return best
+
+
+def _orders(c):
+    """(tg_id, заказы погоды): живые семена и цели с wx; кто выключил напоминания — пропускаем."""
+    for r in c.execute("SELECT tg_id, data FROM state").fetchall():
+        try:
+            d = json.loads(r["data"])
+            seeds = [s for s in (d.get("nunu-seeds") or []) if isinstance(s, dict) and isinstance(s.get("wx"), dict) and not s.get("life")]
+            seeds += [{"pid": g.get("id"), "r": g.get("t", ""), "wx": g["wx"]} for g in (d.get("nunu-goals") or [])
+                      if isinstance(g, dict) and isinstance(g.get("wx"), dict) and not g.get("done") and not g.get("gone")]  # «Моя цель» тоже
+        except Exception:
+            continue
+        if (d.get("nunu-prefs") or {}).get("remind") is not False:
+            yield r["tg_id"], seeds
+
+
+def _cached(cache: dict, ll: str, get):
+    if ll not in cache:
+        try:
+            cache[ll] = get(ll)
+        except Exception as e:
+            log.info("Прогноз %s: %s", ll, e)
+            cache[ll] = None
+    return cache[ll]
+
+
+def recheck(today: date, get=None) -> list[tuple[int, str, str, str]]:
+    """Утром в день, про который вчера сказали «подходит», смотрим свежий прогноз. Разошёлся — пишем уточнение
+    и забываем окно: когда погода снова сойдётся, бот напишет заново. Сошёлся — молчим."""
+    out, cache, get = [], {}, get or (lambda ll: forecast(ll, on=today))  # тот самый день, про который писали вечером
+    with closing(nunu._db()) as c, c:
+        for uid, seeds in _orders(c):
+            for s in seeds:
+                wx, kind = s["wx"], "wx:" + str(s.get("pid") or "")[:40]
+                r = c.execute("SELECT at FROM reminders WHERE tg_id=? AND kind=?", (uid, kind)).fetchone()
+                if warn(wx) or not s.get("pid") or not r or r["at"] != today.isoformat():
+                    continue
+                f = _cached(cache, str(wx.get("ll") or ""), get)
+                if not f or fits(wx, f):
+                    continue
+                c.execute("DELETE FROM reminders WHERE tg_id=? AND kind=?", (uid, kind))
+                text, rain = fix_text(wx, f, wx.get("what") or s.get("r", ""))
+                out.append((uid, text, s["pid"], "rain" if rain else "frost"))
+    return out
+
+
+def fix_text(wx: dict, f: dict, what: str) -> tuple[str, bool]:
+    """Утреннее уточнение: что теперь в заказанные часы."""
+    a, b, _ = span(wx)
+    H = (f.get("H") or [])[a:b]
+    rain = any(h["p"] >= 0.1 for h in H) if H else not f.get("dry", True)
+    head = f"Прогноз на сегодня изменился: с {a} до {b} {rng(H)}" if H else "Прогноз на сегодня изменился"
+    return (f"🌦 Уточнение. {head}{', будут осадки' if rain else ''}\n«{what}»\n"
+            "Перенесём: бот напишет, когда погода снова подойдёт 🌱"), rain
 
 
 def due(today: date, get=forecast) -> list[tuple[int, str, str]]:
@@ -196,30 +353,14 @@ def due(today: date, get=forecast) -> list[tuple[int, str, str]]:
     про одно окно пишем один раз; отметки в таблице reminders (kind wx:<pid> = день, про который написали)."""
     out, tomorrow, cache = [], today + timedelta(days=1), {}
     with closing(nunu._db()) as c, c:
-        for r in c.execute("SELECT tg_id, data FROM state").fetchall():
-            try:
-                d = json.loads(r["data"])
-                seeds = [s for s in (d.get("nunu-seeds") or []) if isinstance(s, dict) and s.get("wx") and not s.get("life")]
-                seeds += [{"pid": g.get("id"), "r": g.get("t", ""), "wx": g["wx"]} for g in (d.get("nunu-goals") or [])
-                          if isinstance(g, dict) and g.get("wx") and not g.get("done") and not g.get("gone")]  # «Моя цель» тоже
-            except Exception:
-                continue
-            if (d.get("nunu-prefs") or {}).get("remind") is False:
-                continue
-            uid = r["tg_id"]
+        for uid, seeds in _orders(c):
             lr = c.execute("SELECT at FROM reminders WHERE tg_id=? AND kind='wxlast'", (uid,)).fetchone()
             last = json.loads(lr["at"]) if lr else []
             for s in seeds:
                 ll, kind = str(s["wx"].get("ll") or ""), "wx:" + str(s.get("pid") or "")[:40]
                 if not ll or not s.get("pid"):
                     continue
-                if ll not in cache:
-                    try:
-                        cache[ll] = get(ll)
-                    except Exception as e:
-                        log.info("Прогноз %s: %s", ll, e)
-                        cache[ll] = None
-                f = cache[ll]
+                f = _cached(cache, ll, get)
                 if not f or not fits(s["wx"], f):
                     continue
                 prev = c.execute("SELECT at FROM reminders WHERE tg_id=? AND kind=?", (uid, kind)).fetchone()
@@ -258,15 +399,16 @@ def answer(data: str, rnd=random) -> str:
 
 
 async def loop(bot) -> None:
-    """Раз в сутки в HOUR_UTC. Прогноз тянется в потоке, чтобы не держать бота."""
+    """Дважды в сутки: вечером в HOUR_UTC — про завтра, утром в HOUR_AM_UTC — уточнение, если прогноз разошёлся.
+    Прогноз тянется в потоке, чтобы не держать бота."""
     while True:
         now = datetime.now(timezone.utc)
-        target = now.replace(hour=HOUR_UTC, minute=0, second=0, microsecond=0)
-        if target <= now:
-            target += timedelta(days=1)
+        target = min(t + timedelta(days=1) if t <= now else t for t in
+                     (now.replace(hour=h, minute=0, second=0, microsecond=0) for h in (HOUR_UTC, HOUR_AM_UTC)))
         await asyncio.sleep((target - now).total_seconds())
         try:
-            for uid, text, pid, pic in await asyncio.to_thread(due, datetime.now(timezone.utc).date()):
+            run = due if target.hour == HOUR_UTC else recheck
+            for uid, text, pid, pic in await asyncio.to_thread(run, datetime.now(timezone.utc).date()):
                 await send(bot, uid, text, pid, pic)
                 await asyncio.sleep(0.05)
         except Exception as e:
