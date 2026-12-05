@@ -248,7 +248,7 @@ INTRO = {
                          "Солнце и тени по сезону и часу подсказывают лучшее место для грядок и отдыха.",
                          "Рисуешь сразу, без входа; сохранить — одним входом через Telegram."]},
 }
-INTRO_BY_URL = {v["u"]: k for k, v in INTRO.items()}
+INTRO_BY_URL = {v["u"]: k for k, v in INTRO.items()} | {"/uchastok": "uchastok"}  # в админке остров «Участок мечты» может вести на статью
 INTRO_CSS = """main.dv{max-width:980px;margin:0 auto;padding:32px clamp(20px,4vw,48px) 96px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
 main.dv img{width:100%;height:auto;border-radius:22px;box-shadow:0 24px 48px -24px rgba(43,30,18,.55)}main.dv h1{font-size:2.2rem;line-height:1.15;margin:.15em 0 .35em}
 main.dv .kick{color:var(--acc);font-weight:600;font-size:15px}main.dv .lead{font-size:18px;color:var(--muted);margin:0 0 18px}
