@@ -298,7 +298,7 @@ TEL_BR = ('<svg class="isl-c" viewBox="0 0 400 90" preserveAspectRatio="none" ar
 
 
 def _islands(b: dict, play: str) -> str:
-    from .pages import INTRO_BY_URL  # страничка «что это и зачем» перед дверью
+    from .pages import INTRO, INTRO_BY_URL  # страничка «что это и зачем» перед дверью
     items = b["items"][:6]
     n, isl = len(items), []
     w = min(19, 90 / n)  # ширина острова на ПК, % сцены
@@ -311,7 +311,7 @@ def _islands(b: dict, play: str) -> str:
         if i:
             isl.append(TEL_BR.replace('class="isl-c"', 'class="isl-c m"') if i % 2 == 0 else TEL_BR)
         u, k = x.get("u") or play, INTRO_BY_URL.get(x.get("u", ""))
-        go = f'href="/pro-{k}" data-intro="{k}" data-go="{E(u)}"' if k else f'href="{E(u)}"'
+        go = f'href="/pro-{k}" data-intro="{k}" data-go="{INTRO[k]["u"]}"' if k else f'href="{E(u)}"'
         isl.append(f'<a class="isl rv{" r" if i % 2 else ""}" {go} style="--x:{px};--y:{py};--d:-{i * 1.7:.1f}s">'
                    f'<span class="isl-f">{img}{ROCK}</span><span class="isl-t">{step}<b>{E(x["t"])}</b><span>{_p(x["d"])}</span></span></a>')
     return (f'<div class="arch" style="--w:{w:.1f}"><div class="arch-sky"></div>'
