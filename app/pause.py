@@ -323,6 +323,12 @@ async def page_img(name: str):
     return pages.img(name)
 
 
+@app.get("/pro-{k}")
+async def page_intro(k: str):
+    """Страничка двери «что это и зачем» (app/pages.py INTRO)."""
+    return pages.intro(k)
+
+
 @app.get("/uchastok")
 async def page_uchastok():
     return pages.render("uchastok")

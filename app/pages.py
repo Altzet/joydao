@@ -214,3 +214,72 @@ def img(name: str) -> FileResponse:
     if "/" in name or not f.is_file() or f.suffix not in (".webp", ".png", ".jpg", ".svg"):
         raise HTTPException(404)
     return FileResponse(f, headers={"Cache-Control": "public, max-age=604800"})
+
+
+# ---------- страничка-объяснение двери (05.12): что это и зачем, потом — в саму дверь ----------
+# Остров на главной ведёт сюда; галочка «Сразу открывать эту дверь» (localStorage "jd-intro-<дверь>", гостю тоже)
+# — и главная ведёт прямо в дверь. Сама страничка открывается всегда: здесь галочку можно снять.
+INTRO = {
+    "ugadai": {"t": "Взаимопонимание", "u": "/ugadai", "img": "/img/dver-drug.webp", "go": "Начать партию",
+               "lead": "Вопросы о жизненных ситуациях: ты отвечаешь за себя, друзья — как, по их мнению, ответишь ты. Сразу видно, насколько вы понимаете друг друга.",
+               "pts": ["Узнаёшь, каким тебя видят друзья, и открываешь в них новое.",
+                       "Каждый понятый ответ укрепляет мост между вами: мост и есть мера взаимопонимания.",
+                       "Для компании и группового чата: партия занимает несколько минут, начать можно сразу, без входа."]},
+    "blizhe": {"t": "Узнай ближе", "u": "/blizhe", "img": "/img/dver-para.webp", "go": "Начать вопросы",
+               "lead": "Вопросы для двоих: о себе и о том, как ответит близкий человек. Потом сравниваете ответы и говорите о том, что открылось.",
+               "pts": ["Повод для тёплого разговора о важном: мечтах, привычках, ценностях.",
+                       "Видно, где вы уже понимаете друг друга и о чём интересно узнать больше.",
+                       "Для пары, друзей и родных — в любое время, даже на расстоянии."]},
+    "sad": {"t": "Сад намерений", "u": "/sad", "img": "/img/dver-sad.webp", "go": "Посадить намерение",
+            "more": ("/esli-to", "Почему это работает"),
+            "lead": "Посади намерение на неделю — например, «гулять по вечерам» — и вырасти его маленькими делами, в своём темпе.",
+            "pts": ["План «если — то» связывает дело с понятной ситуацией, и оно запускается почти само.",
+                    "Каждое сделанное дело растит росток: путь к цели видно сразу.",
+                    "Первое намерение сажается сразу, без входа; напоминания приходят в Telegram."]},
+    "obmen": {"t": "Обмен", "u": "/obmen", "img": "/img/dver-obmen.webp", "go": "Открыть обмен",
+              "lead": "Урожай, вещи и умения: отдай излишки и найди нужное у соседей и друзей — без денег.",
+              "pts": ["Три способа: дарю, меняю на нужное или помогаю своим временем.",
+                      "Обмен с другом — общее дело: он укрепляет мост между вами.",
+                      "Излишки находят хозяина, а у тебя освобождается место."]},
+    "uchastok": {"t": "Участок мечты", "u": "/nunu?startapp=plot", "img": "/img/dver-uchastok.webp", "go": "Нарисовать участок",
+                 "more": ("/uchastok", "Подробнее о планировщике"),
+                 "lead": "Нарисуй дом и сад своей мечты поверх снимка со спутника и пройдись по ним в 3D.",
+                 "pts": ["Чертёж в метрах: дом, грядки, теплица, пруд, деревья и ещё около 30 видов объектов.",
+                         "Солнце и тени по сезону и часу подсказывают лучшее место для грядок и отдыха.",
+                         "Рисуешь сразу, без входа; сохранить — одним входом через Telegram."]},
+}
+INTRO_BY_URL = {v["u"]: k for k, v in INTRO.items()}
+INTRO_CSS = """main.dv{max-width:980px;margin:0 auto;padding:32px clamp(20px,4vw,48px) 96px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+main.dv img{width:100%;height:auto;border-radius:22px;box-shadow:0 24px 48px -24px rgba(43,30,18,.55)}main.dv h1{font-size:2.2rem;line-height:1.15;margin:.15em 0 .35em}
+main.dv .kick{color:var(--acc);font-weight:600;font-size:15px}main.dv .lead{font-size:18px;color:var(--muted);margin:0 0 18px}
+main.dv ul{list-style:none;padding:0;margin:0 0 26px}main.dv li{position:relative;padding:0 0 12px 30px;font-size:17px;line-height:1.5}
+main.dv li:before{content:"";position:absolute;left:4px;top:.45em;width:12px;height:12px;border-radius:50%;background:var(--acc-soft);box-shadow:inset 0 0 0 3px var(--acc)}
+main.dv .btn{font-size:17px}main.dv .more{display:inline-block;margin-left:14px;color:var(--acc)}main.dv label{display:flex;gap:10px;align-items:center;margin-top:18px;color:var(--muted);font-size:15px;cursor:pointer}
+main.dv input{width:20px;height:20px;accent-color:var(--acc)}main.dv .slo{grid-column:1/-1;text-align:center;color:var(--muted);font-size:14px;margin:0}
+@media(max-width:760px){main.dv{grid-template-columns:1fr;gap:20px;padding-top:16px}main.dv h1{font-size:1.8rem}}"""
+
+
+def intro(k: str) -> HTMLResponse:
+    if k not in INTRO:
+        raise HTTPException(404)
+    from .landing import ISL_STEP, _src
+    p, E = INTRO[k], html.escape
+    url, step = f"{landing.SITE}/pro-{k}", ISL_STEP.get(INTRO[k]["u"], "")
+    n = list(INTRO).index(k) + 1
+    more = f'<a class="more" href="{p["more"][0]}">{E(p["more"][1])} →</a>' if p.get("more") else ""
+    desc = p["lead"]
+    return HTMLResponse(f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{E(p["t"])} — что это и зачем · JoyDAO</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">
+<meta property="og:type" content="website"><meta property="og:title" content="{E(p["t"])} · JoyDAO"><meta property="og:description" content="{E(desc)}">
+<meta property="og:url" content="{url}"><meta property="og:image" content="{landing.absu(p["img"])}"><meta property="og:locale" content="ru_RU"><meta name="twitter:card" content="summary_large_image">
+{landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{INTRO_CSS}</style></head><body>
+{landing.header("/pro-" + k)}
+<main class="dv"><img {_src(p["img"], "(max-width:760px) 92vw, 460px")} alt="" width="840" height="560" fetchpriority="high">
+<div><span class="kick">Дверь {n}{" · " + E(step) if step else ""}</span><h1>{E(p["t"])}</h1><p class="lead">{E(p["lead"])}</p>
+<ul>{"".join(f"<li>{E(x)}</li>" for x in p["pts"])}</ul>
+<a class="btn" href="{p["u"]}">{E(p["go"])} →</a>{more}
+<label><input type="checkbox" id="skip"> Сразу открывать эту дверь</label></div>
+<p class="slo">JoyDAO — мосты взаимопонимания</p></main>
+<script>(function(){{var c=document.getElementById("skip"),K="jd-intro-{k}";try{{c.checked=localStorage.getItem(K)==="1"}}catch(e){{}}
+c.onchange=function(){{try{{c.checked?localStorage.setItem(K,"1"):localStorage.removeItem(K)}}catch(e){{}}}}}})()</script>
+{landing.tg_js()}</body></html>""")
