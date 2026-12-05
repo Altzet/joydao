@@ -215,7 +215,7 @@ def mid(h: dict) -> float:
     return sum(h["t"]) / len(h["t"]) if h["t"] else 0
 
 
-def forecast(ll: str, day: int = 1) -> dict | None:
+def forecast(ll: str, day: int = 1, on: date | None = None) -> dict | None:
     """Прогноз по точке «lat, lon» (или ссылке Google Карт) на день day (0 — сегодня, 1 — завтра), по часам и нескольким
     моделям: H — 24 часа дня; tmax, dry, sun, calm, wet, snow, windy, wind — по дню; tnight — минимум ночи перед днём
     (20:00 — 08:00 по местному времени), rain_before — дождь накануне. Холод — по самой холодной модели, жара — по самой жаркой."""
@@ -230,7 +230,11 @@ def forecast(ll: str, day: int = 1) -> dict | None:
     except Exception as e:  # ponytail: модель переименовали или убрали — живём на одной best_match, пока не поправим MODELS
         log.info("Прогноз по моделям %s: %s", MODELS, e)
         j = json.loads(nunu._get(url.replace(f"&models={','.join(MODELS)}", ""))[1])
-    return day_of(_hours(j), day + 1, (j.get("hourly") or {}).get("time"))  # +1: первый день — вчера (past_days=1)
+    times = (j.get("hourly") or {}).get("time") or []
+    if on:  # день по местной дате точки, а не по UTC (утренняя проверка)
+        ks = [k for k in range(len(times) // 24) if str(times[24 * k])[:10] == on.isoformat()]
+        return day_of(_hours(j), ks[0], times) if ks else None
+    return day_of(_hours(j), day + 1, times)  # +1: первый день — вчера (past_days=1)
 
 
 def day_of(hs: list[dict], k: int, times: list | None = None) -> dict | None:
@@ -314,10 +318,10 @@ def _cached(cache: dict, ll: str, get):
     return cache[ll]
 
 
-def recheck(today: date, get=lambda ll: forecast(ll, 0)) -> list[tuple[int, str, str, str]]:
+def recheck(today: date, get=None) -> list[tuple[int, str, str, str]]:
     """Утром в день, про который вчера сказали «подходит», смотрим свежий прогноз. Разошёлся — пишем уточнение
     и забываем окно: когда погода снова сойдётся, бот напишет заново. Сошёлся — молчим."""
-    out, cache = [], {}
+    out, cache, get = [], {}, get or (lambda ll: forecast(ll, on=today))  # тот самый день, про который писали вечером
     with closing(nunu._db()) as c, c:
         for uid, seeds in _orders(c):
             for s in seeds:

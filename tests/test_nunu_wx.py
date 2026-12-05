@@ -141,3 +141,5 @@ def test_forecast_request(monkeypatch):
     monkeypatch.setattr(nunu, "_get", get)
     f = nunu_wx.forecast("48.44, 22.72")
     assert "latitude=48.4400&longitude=22.7200" in urls[0] and len(urls) == 2 and f["tmax"] == 5 and f["dow"] == 6
+    assert nunu_wx.forecast("48.44, 22.72", on=date(2026, 12, 5))["dow"] == 5  # по местной дате точки
+    assert nunu_wx.forecast("48.44, 22.72", on=date(2026, 12, 20)) is None
