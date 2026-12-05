@@ -111,7 +111,7 @@ def answer(data: str, uid: int) -> str:
         return "Хорошо, больше не спрошу. Вернуть можно в Настройках: Цвет вокруг острова."
     q = int(data.split(":")[1])
     mark(uid, q)
-    return f"Отмечено: {MOOD[q].lower()} 🌊 Вода вокруг твоего острова уже меняет цвет."
+    return f"Отмечено: {MOOD[q].lower()} ✨ Аура вокруг твоего острова уже меняет цвет."
 
 
 async def send(bot, uid: int) -> None:
