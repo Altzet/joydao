@@ -254,7 +254,8 @@ main.dv img{width:100%;height:auto;border-radius:22px;box-shadow:0 24px 48px -24
 main.dv .kick{color:var(--acc);font-weight:600;font-size:15px}main.dv .lead{font-size:18px;color:var(--muted);margin:0 0 18px}
 main.dv ul{list-style:none;padding:0;margin:0 0 26px}main.dv li{position:relative;padding:0 0 12px 30px;font-size:17px;line-height:1.5}
 main.dv li:before{content:"";position:absolute;left:4px;top:.45em;width:12px;height:12px;border-radius:50%;background:var(--acc-soft);box-shadow:inset 0 0 0 3px var(--acc)}
-main.dv .btn{font-size:17px}main.dv .more{display:inline-block;margin-left:14px;color:var(--acc)}main.dv label{display:flex;gap:10px;align-items:center;margin-top:18px;color:var(--muted);font-size:15px;cursor:pointer}
+main.dv .btn{font-size:17px}main.dv .acts{display:flex;flex-wrap:wrap;gap:12px}main.dv .btn.g{background:rgba(255,250,241,.75);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+main.dv .more{display:inline-block;margin-top:14px;color:var(--acc)}main.dv label{display:flex;gap:10px;align-items:center;margin-top:18px;color:var(--muted);font-size:15px;cursor:pointer}
 main.dv input{width:20px;height:20px;accent-color:var(--acc)}main.dv .slo{grid-column:1/-1;text-align:center;color:var(--muted);font-size:14px;margin:0}
 @media(max-width:760px){main.dv{grid-template-columns:1fr;gap:20px;padding-top:16px}main.dv h1{font-size:1.8rem}}"""
 
@@ -277,7 +278,7 @@ def intro(k: str) -> HTMLResponse:
 <main class="dv"><img {_src(p["img"], "(max-width:760px) 92vw, 460px")} alt="" width="840" height="560" fetchpriority="high">
 <div><span class="kick">Дверь {n}{" · " + E(step) if step else ""}</span><h1>{E(p["t"])}</h1><p class="lead">{E(p["lead"])}</p>
 <ul>{"".join(f"<li>{E(x)}</li>" for x in p["pts"])}</ul>
-<a class="btn" href="{p.get("to", p["u"])}">{E(p["go"])} →</a>{more}
+<div class="acts"><a class="btn" href="{p.get("to", p["u"])}">{E(p["go"])} →</a><a class="btn g" href="/#doors">← Ко всем дверям</a></div>{more}
 <label><input type="checkbox" id="skip"> Сразу открывать эту дверь</label></div>
 <p class="slo">JoyDAO — мосты взаимопонимания</p></main>
 <script>(function(){{var c=document.getElementById("skip"),K="jd-intro-{k}";try{{c.checked=localStorage.getItem(K)==="1"}}catch(e){{}}
