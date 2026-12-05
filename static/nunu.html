@@ -2678,7 +2678,8 @@ if(sp&&sp[0]==="i"){const r=await API("/invite/"+sp+"/accept","POST");if(r.frien
 а недоигранная партия продолжается с того же места */
 /* 26.11: бот пишет хозяину ссылку «партия_игрок» — сразу открываем мост с тем, кто ответил (старые ссылки — с последним ответившим) */
 if(sp){const[g,f]=sp.split("_");if(f||g===st.gid||g!==st.join)await join(g,+f||0)}
-else if(!(st.started&&st.g&&st.g.length>0&&st.g.length<GN())){const dr=doorNow();return dr==="ugadai"?world("inv"):dr==="blizhe"?fresh("duo",{lv:1}):world()}}catch(e){if(e===401&&SITE)return siteOut()}  /* вход на сайте протух — войти заново */
+else{const dr=doorNow();if(dr==="ugadai")return world("inv");if(dr==="blizhe")return fresh("duo",{lv:1});  /* дверь главнее недоигранной партии */
+if(!(st.started&&st.g&&st.g.length>0&&st.g.length<GN()))return world()}}catch(e){if(e===401&&SITE)return siteOut()}  /* вход на сайте протух — войти заново */
 go()}
 boot();
 </script>
