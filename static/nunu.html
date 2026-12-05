@@ -817,8 +817,8 @@ function tgWidget(id){const sc=document.createElement("script");sc.async=true;sc
 [["data-telegram-login","JOYDAO_bot"],["data-size","large"],["data-radius","12"],["data-request-access","write"],["data-onauth","onTgAuth(user)"]].forEach(([k,v])=>sc.setAttribute(k,v));$(id).appendChild(sc)}
 /* дверь открывает свой режим сразу — при каждом переходе по ней (05.12: со странички двери «Начать партию»), один раз за загрузку;
    «Назад» и перезагрузка не начинают заново */
-let doorUsed=0;
-function doorNow(){const d=(location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe)/)||[])[1];if(!d||doorUsed)return null;doorUsed=1;let t;try{t=performance.getEntriesByType("navigation")[0].type}catch(e){}return t&&t!=="navigate"?null:d}
+let doorUsed=0;const navType=()=>{try{return performance.getEntriesByType("navigation")[0].type}catch(e){return ""}};
+function doorNow(){const d=(location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe)/)||[])[1];if(!d||doorUsed)return null;doorUsed=1;const t=navType();return t&&t!=="navigate"?null:d}
 function home(){if(API)return world();setNav(null);
 if(new URLSearchParams(location.search).get("startapp")==="plot")return plotMap();  /* сайт (01.12): участок пробуют без входа — хранится в браузере, «Сохранить» = вход через Telegram */
 const dr=doorNow();if(dr==="ugadai")return fresh("solo");if(dr==="blizhe")return fresh("duo",{lv:1});  /* двери: «Взаимопонимание» — сразу партия, «Узнай ближе» — о себе и о партнёре */
@@ -2664,7 +2664,7 @@ if(!rulesOk())await new Promise(res=>rulesGate(res));
 const sp0=TG?(TG.initDataUnsafe||{}).start_param:new URLSearchParams(location.search).get("startapp"),dp=(location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe|sad)/)||[])[1],
   sp=dp?(dp==="sad"?"garden":null):(sp0&&sp0.indexOf("src_")!==0?sp0:null);  /* адрес двери главнее: start_param в Telegram живёт всё окно (открыли из напоминания — «garden») */
 if(new URLSearchParams(location.search).get("to")==="map"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}return world()}  /* кнопка «Мосты» / «К мостам» на сайте — всегда на карту */
-if(hRestore())return;  /* вернулись со страницы сайта — на тот же экран */
+if(!(dp&&doorUsed===0&&navType()==="navigate")&&hRestore())return;  /* вернулись со страницы сайта — на тот же экран; переход в дверь (со странички двери) — в саму дверь */
 if(sp==="obmen"){let d;try{d=sessionStorage.getItem("nunu-ob");sessionStorage.setItem("nunu-ob",1)}catch(e){}if(d)return world();location.href="/obmen";return}  /* назад из обмена, открытого ссылкой, — на карту, а не снова в обмен */
 if(sp==="garden")return garden();if(sp==="plot")return SITE?plotMap():plotPick();  /* ссылки бота: напоминания — в сад, гости и общее дело на участке — на участок */
 const meetGo=async id=>{const r=await API("/meet/"+id+"/accept","POST");if(r.bridge){focus=r.friend.id;return world()}
