@@ -1092,8 +1092,12 @@ def world(x_init_data: str | None = Header(default=None)):
             hid += len(f["net"]) + sum(f["net"])
         # в тумане: сколько ещё игроков в море — только число, без имён и id
         fog = c.execute("SELECT COUNT(*) FROM users WHERE tg_id != ?", (u.id,)).fetchone()[0] - len(fr) - hid
+        # мосты между друзьями, которых я познакомил: о них я и так знаю (весть «теперь на одном мосту»), остальные чужие связи скрыты
+        links = [[r["a"], r["b"]] for r in c.execute(
+            """SELECT DISTINCT m.a, m.b FROM meets m JOIN friends f ON f.a = m.a AND f.b = m.b WHERE m.by = ?""", (u.id,))
+            if r["a"] in fr and r["b"] in fr]
         return {"me": {"id": u.id, "name": u.first_name, **_island(c, u.id)},
-                "friends": sorted(fr.values(), key=lambda f: -f["boards"]), "fog": max(0, fog)}
+                "friends": sorted(fr.values(), key=lambda f: -f["boards"]), "fog": max(0, fog), "links": links}
 
 
 class PicIn(BaseModel):
