@@ -277,7 +277,7 @@ def _tell_bridges(c, u, kind: str, how: str, title: str) -> list[tuple[int, str]
         for f in sorted(fr):
             if c.execute("INSERT INTO reminders VALUES(?, ?, ?) ON CONFLICT(tg_id, kind) DO UPDATE SET at=excluded.at "
                          "WHERE at < excluded.at", (f, f"ob:{u.id}", today)).rowcount:
-                out.append((f, f"🌱 {u.first_name} в «Обмене» {VERB_GIVE.get(how, VERB[kind]) if kind == "give" else VERB[kind]} «{title}»\n\n"
+                out.append((f, f"🌱 {u.first_name} в «Обмене» {VERB_GIVE.get(how, VERB[kind]) if kind == 'give' else VERB[kind]} «{title}»\n\n"
                                "Вы на одном мосту. Пригодится — откликнись, договоритесь напрямую."))
     return out
 
