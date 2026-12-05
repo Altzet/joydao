@@ -322,7 +322,7 @@ ${window.I18N?`<div class="card"><h2>Язык</h2><div class="row" translate="no
 <div class="card"><h2>Размер текста</h2><div class="row" style="align-items:center"><button class="n" id="fs-" aria-label="Мельче" ${i<=0?"disabled":""}>А−</button>
 <b style="font-weight:500;min-width:64px;text-align:center">${Math.round(prefs.fs*100)}%</b><button class="n" id="fs+" aria-label="Крупнее" ${i>=FS.length-1?"disabled":""}>А+</button></div>
 <p style="margin:0">Так будет выглядеть текст в приложении: карточки, ответы и сад.</p><p class="note" style="margin:0">Подписи на карте приближаются жестами: щипком или кнопкой «+».</p></div>
-<div class="card"><h2>Цвет вокруг острова</h2><p style="margin:0">Вода вокруг твоего острова окрашивается цветом того, как ты себя чувствуешь (ты ${gMe("отметил","отметила","отмечаешь")} на карте, под своим островом), и становится ярче от сделанных дел.</p>
+<div class="card"><h2>Цвет вокруг острова</h2><p style="margin:0">Аура вокруг твоего острова окрашивается цветом того, как ты себя чувствуешь (ты ${gMe("отметил","отметила","отмечаешь")} на карте, под своим островом), и становится ярче от сделанных дел.</p>
 <div class="zone">Показывать друзьям</div><div class="row">${b("ms-off","Нет, только мне",!prefs.moodShare)}${b("ms-on","Да",!!prefs.moodShare)}</div>
 <div class="zone">Спрашивать в Telegram</div><div class="row">${b("ma-on","Да",prefs.moodAsk!==false)}${b("ma-off","Не надо",prefs.moodAsk===false)}</div>
 <p class="note" style="margin:0">Идёт проверка: с 23 ноября четыре недели бот через неделю в 19:00 спрашивает «Как ты себя чувствуешь?». Так мы узнаем, помогает ли вопрос или мешает.</p></div>
@@ -508,11 +508,11 @@ return h}
 function moodCur(){const m=moods[moods.length-1];return m&&(Date.now()-Date.parse(m.t))/36e5<72?m.q:-1}
 /* на карте — одна крупная кнопка; сам выбор — на весь экран, чтобы всё внимание было на нём */
 function moodRow(){const q=moodCur();return`<button class="mrow" id="mopen"${q>=0?` style="--mc:${MOOD[q][1]}"`:""}>${q>=0?mfig(q):`<span class="mq" aria-hidden="true">?</span>`}<span><b>Как ты себя чувствуешь?</b><br><span class="note">${q>=0?MOOD[q][0]+" · нажми, чтобы изменить":"Нажми и выбери"}</span></span></button>`}
-function moodScreen(){document.body.classList.remove("on-map");app.innerHTML=`<div class="mscreen"><h1>Как ты себя чувствуешь?</h1><p class="note" style="margin:0">Нажми на того, кто похож на тебя сейчас. Вода вокруг твоего острова станет его цвета.</p>${moodPick()}<button class="n" id="mback">← На карту</button></div>`;
+function moodScreen(){document.body.classList.remove("on-map");app.innerHTML=`<div class="mscreen"><h1>Как ты себя чувствуешь?</h1><p class="note" style="margin:0">Нажми на того, кто похож на тебя сейчас. Аура вокруг твоего острова станет его цвета.</p>${moodPick()}<button class="n" id="mback">← На карту</button></div>`;
 $("md").onclick=e=>{const b=e.target.closest("button[data-q]");if(!b)return;markMood(+b.dataset.q);drawW(0,"0")};$("mback").onclick=()=>drawW(0,"0");scrollTo(0,0)}
 function moodNote(){const m=moods[moods.length-1],h=m?(Date.now()-Date.parse(m.t))/36e5:99,who=prefs.moodShare?"Цвет видят друзья.":"Цвет видишь только ты.";
-if(h>=72)return`Нажми на человечка — и вода вокруг твоего острова станет его цвета. Так видно, как ты. ${who} Изменить — в настройках.`;
-return`Отмечено: ${MOOD[m.q][0].toLowerCase()}, ${h<1?"только что":h<24?Math.round(h)+" ч назад":"вчера или раньше"}. Это цвет воды вокруг твоего острова: он тает за три дня, а сделанные дела делают его ярче. ${who}`}
+if(h>=72)return`Нажми на человечка — и аура вокруг твоего острова станет его цвета. Так видно, как ты. ${who} Изменить — в настройках.`;
+return`Отмечено: ${MOOD[m.q][0].toLowerCase()}, ${h<1?"только что":h<24?Math.round(h)+" ч назад":"вчера или раньше"}. Это цвет ауры вокруг твоего острова: он тает за три дня, а сделанные дела делают его ярче. ${who}`}
 let auraPrev=null;
 let seen=ls.get("nunu-seen")||[];const markSeen=id=>{if(id&&!seen.includes(id)){seen.push(id);ls.set("nunu-seen",seen)}};
 /* целей может быть несколько; какая выбрана — помнит устройство (24.11: кнопки выбора целей наверху «Удиви себя») */
