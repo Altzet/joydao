@@ -233,7 +233,7 @@ app.include_router(nunu_reports.router)  # жалобы участников
 app.include_router(nunu_reports.admin)
 app.include_router(nunu_mood.admin)  # опыт «Как ты сейчас?»
 app.include_router(rules.admin)  # рассылка о правилах
-app.include_router(obmen.router)  # обмен излишками /obmen
+app.include_router(obmen.router)  # обмен изобилием /obmen
 app.include_router(admin_more.admin)  # админка: обмен, люди, рассылка, напоминания, страницы, копия базы
 CHAT_URL = config.COMMUNITY_CHAT_URL
 # Страница Mini App: светлая карточка в стиле промо, не зависит от темы Telegram.
@@ -387,10 +387,10 @@ async def page(path: str = ""):
 log = logging.getLogger("joydao")
 # Профиль бота. Картинки (аватарка, обложка описания) API не ставит — только @BotFather.
 NAME = "JoyDAO"
-ABOUT = "Обмен излишками без денег и игра для друзей 🌱 Пусть ваш сад цветёт."
+ABOUT = "Делимся изобилием без денег и играем с друзьями 🌱 Пусть ваш сад цветёт."
 DESCRIPTION = (
     "🌱 JoyDAO — пусть ваш сад цветёт.\n\n"
-    "• Обмен излишками без денег: урожай, вещи, умения — дарю, меняю или часами\n"
+    "• Делимся изобилием без денег: урожай, вещи, умения — дарю, меняю или часами\n"
     "• Мосты: отвечайте на вопросы друг друга — чем лучше понимаете, тем крепче мост\n"
     "• Сад добрых дел: дело с планом «если помешает — то сделаю», бот напомнит\n"
     "• Большая цель: маленькие шаги растят её дерево\n"
@@ -399,17 +399,17 @@ DESCRIPTION = (
 )
 # Профиль на других языках: Telegram показывает его людям с этим языком приложения.
 PROFILE = {
-    "uk": ("JoyDAO", "Обмін надлишками без грошей і гра для друзів 🌱 Нехай ваш сад квітне.",
+    "uk": ("JoyDAO", "Ділимося достатком без грошей і граємо з друзями 🌱 Нехай ваш сад квітне.",
            "🌱 JoyDAO — нехай ваш сад квітне.\n\n"
-           "• Обмін надлишками без грошей: урожай, речі, вміння — дарую, міняю або годинами\n"
+           "• Ділимося достатком без грошей: урожай, речі, вміння — дарую, міняю або годинами\n"
            "• Мости: відповідайте на питання одне одного — що краще розумієте, то міцніший міст\n"
            "• Сад добрих справ: справа з планом «якщо завадить — то зроблю», бот нагадає\n"
            "• Велика мета: маленькі кроки ростять її дерево\n"
            "• Моя ділянка: намалюй її і пройдися в 3D\n\n"
            "Зроблено автором для себе — тепер і для тебе. Тисни «Відкрити» 👇"),
-    "en": ("JoyDAO", "Exchange your surplus without money, and a game for friends 🌱 Let your garden bloom.",
+    "en": ("JoyDAO", "Share your abundance without money and play with friends 🌱 Let your garden bloom.",
            "🌱 JoyDAO — let your garden bloom.\n\n"
-           "• Surplus exchange without money: harvest, things, skills — give, swap or trade in hours\n"
+           "• Sharing abundance without money: harvest, things, skills — give, swap or trade in hours\n"
            "• Bridges: answer each other's questions — the better you understand each other, the stronger the bridge\n"
            "• Garden of good deeds: a deed with an “if something gets in the way — then I'll do this” plan, the bot will remind you\n"
            "• Big goal: small steps grow its tree\n"
