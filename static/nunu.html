@@ -353,7 +353,8 @@ const r_dark=()=>document.documentElement.dataset.theme==="dark";
 Несохранённое живёт в localStorage с пометкой nunu-dirty и сливается при следующем открытии: действие не теряется. */
 const raw=(k,v)=>{try{v===undefined?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let sync=ls.get("nunu-sync")||{rev:null,base:null},dirty=!!ls.get("nunu-dirty"),pushing=false,again=false;
-const mine=()=>({nunu2:st,"nunu-seeds":seeds,"nunu-bridges":bridges,"nunu-prefs":prefs,"nunu-plot":plot,"nunu-goals":goals,"nunu-seen":seen,"nunu-mood":moods}),J=x=>JSON.stringify(x===undefined?null:x);
+/* в гостях и в примере (PS.guest) на экране чужой участок — на сервер уходит свой (05.12: пример затёр участок) */
+const mine=()=>({nunu2:st,"nunu-seeds":seeds,"nunu-bridges":bridges,"nunu-prefs":prefs,"nunu-plot":typeof PS==="object"&&PS.guest?PS.guest.own:plot,"nunu-goals":goals,"nunu-seen":seen,"nunu-mood":moods}),J=x=>JSON.stringify(x===undefined?null:x);
 const idOf=x=>typeof x==="string"?"t:"+x:x&&typeof x==="object"&&!Array.isArray(x)?(x.id||x.pid||x.oid||(x.q!=null&&x.d?["s",x.d,x.c,x.q,x.r].join("|"):null)):null;
 function keyed(a){const m=new Map(),n={};for(const x of a){let k=idOf(x);if(k==null)return null;n[k]=(n[k]||0)+1;if(n[k]>1)k+="#"+n[k];m.set(k,x)}return m}
 function merge3(b,l,s){if(J(l)===J(b))return s;if(J(s)===J(b)||J(s)===J(l))return l;
