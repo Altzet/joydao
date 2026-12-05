@@ -126,3 +126,18 @@ def test_morning_recheck(tmp_path, monkeypatch):
     assert len(out) == 1 and out[0][1].startswith("🌦 Уточнение. Прогноз на сегодня изменился: с 9 до 19 −1…0\n«Испечь пиццу в печи»")
     assert nunu_wx.recheck(date(2026, 12, 6), get=lambda ll: cold) == []  # второй раз не пишем
     assert len(nunu_wx.due(date(2026, 12, 6), get=lambda ll: good)) == 1  # окно новое — снова напишем
+
+
+def test_forecast_request(monkeypatch):
+    """Точка из «Здесь» с 2 знаками тоже работает; модель недоступна — прогноз по одной best_match."""
+    urls = []
+
+    def get(url, timeout=8):
+        urls.append(url)
+        if "models=" in url:
+            raise OSError("400")
+        h = _om(lambda hh: 5)["hourly"]
+        return url, json.dumps({"hourly": {k.replace("_best_match", ""): v for k, v in h.items()}}).encode()
+    monkeypatch.setattr(nunu, "_get", get)
+    f = nunu_wx.forecast("48.44, 22.72")
+    assert "latitude=48.4400&longitude=22.7200" in urls[0] and len(urls) == 2 and f["tmax"] == 5 and f["dow"] == 6

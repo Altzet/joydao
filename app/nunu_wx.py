@@ -16,6 +16,7 @@ import asyncio
 import json
 import logging
 import random
+import re
 from contextlib import closing
 from datetime import date, datetime, timedelta, timezone
 
@@ -218,7 +219,8 @@ def forecast(ll: str, day: int = 1) -> dict | None:
     """Прогноз по точке «lat, lon» (или ссылке Google Карт) на день day (0 — сегодня, 1 — завтра), по часам и нескольким
     моделям: H — 24 часа дня; tmax, dry, sun, calm, wet, snow, windy, wind — по дню; tnight — минимум ночи перед днём
     (20:00 — 08:00 по местному времени), rain_before — дождь накануне. Холод — по самой холодной модели, жара — по самой жаркой."""
-    xy = nunu._coords(ll)
+    m = re.search(r"(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)", ll)  # «Здесь» до 05.12 давало 2 знака — nunu._coords их не берёт
+    xy = (float(m[1]), float(m[2])) if m else nunu._coords(ll)
     if not xy:
         return None
     url = (f"https://api.open-meteo.com/v1/forecast?latitude={xy[0]:.4f}&longitude={xy[1]:.4f}&timezone=auto"
