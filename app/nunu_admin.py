@@ -464,11 +464,30 @@ async def upload(req: Request, x_admin_key: str | None = Header(default=None)):
     return {"url": f"/nunu/admin/up/{name}"}
 
 
+SIZES = (240, 480, 960)  # ?w= — уменьшенная копия для телефона (оригинал из админки бывает 0,5 МБ)
+
+
+def small(src: Path, w: int) -> Path:
+    """Копия картинки шириной w (WebP), один раз на диск рядом с оригиналом; GIF и мелкие — как есть."""
+    out = src.parent / "s" / f"{src.stem}-w{w}.webp"
+    if out.exists() or src.suffix == ".gif":
+        return out if out.exists() else src
+    from PIL import Image, ImageOps
+    im = ImageOps.exif_transpose(Image.open(src))
+    if im.width <= w:
+        return src
+    out.parent.mkdir(exist_ok=True)
+    im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB").resize(
+        (w, round(im.height * w / im.width)), Image.LANCZOS).save(out, "WEBP", quality=78, method=5)
+    return out
+
+
 @router.get("/up/{name}")
-def uploaded(name: str):
+def uploaded(name: str, w: int = 0):
     if not re.fullmatch(r"[0-9a-f]{20}\.(png|jpg|webp|gif)", name) or not (_up() / name).exists():
         raise HTTPException(404)
-    return FileResponse(_up() / name, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+    f = small(_up() / name, w) if w in SIZES else _up() / name
+    return FileResponse(f, headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 # ---------- ситуации участников ----------

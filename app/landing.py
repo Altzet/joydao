@@ -31,14 +31,57 @@ header.site nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-
 text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
 .site .langs{font-size:13px;color:var(--muted,#5E655C);white-space:nowrap}.site .langs a{color:inherit;text-decoration:none;padding:4px 2px}
 .site .langs a:hover,.site .langs a[aria-current]{color:var(--ink,#1F2A24)}.site .langs a[aria-current]{font-weight:600}
-@media(max-width:860px){header.site nav{order:3;width:calc(100% + 16px);margin:0 -8px;flex-wrap:wrap;overflow:visible}.site nav a{padding:6px 9px;font-size:14px}.site .play{margin-left:auto}}"""
+@media(max-width:860px){header.site nav{order:3;width:calc(100% + 16px);margin:0 -8px;flex-wrap:wrap;overflow:visible}.site nav a{padding:6px 9px;font-size:14px}.site .play{margin-left:auto}}
+.site .me{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 10px 0 4px;border-radius:99px;text-decoration:none;color:var(--ink,#2B231B);font-size:14px;font-weight:600;white-space:nowrap;background:none;border:1px solid var(--line,#EEDDC2);cursor:pointer;font-family:inherit}
+.site .me i{width:28px;height:28px;border-radius:50%;background:var(--acc-soft,#E6F2EA) center/cover;color:var(--acc,#1F7A5C);display:flex;align-items:center;justify-content:center;font-style:normal}
+.site .me.out{padding:0 14px;color:var(--acc,#1F7A5C)}.site .me[hidden]{display:none}
+.tabbar,.tb-sheet{display:none}
+@media(max-width:760px){.site .sw{padding:8px 16px;flex-wrap:nowrap}header.site nav,.site .play{display:none}.site .langs{margin-left:auto}.site .me b{max-width:88px;overflow:hidden;text-overflow:ellipsis}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card,#FFFAF1);border-top:1px solid var(--line,#EEDDC2);
+padding:4px 2px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px -14px rgba(60,40,10,.35);transition:transform .25s ease}
+.tabbar.hid{transform:translateY(110%)}
+.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 3px;text-decoration:none;color:var(--muted,#6B5F51);font-size:11.5px;line-height:1.2;-webkit-tap-highlight-color:transparent}
+.tabbar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar a[aria-current=page]{color:var(--acc,#1F7A5C);font-weight:600}.tabbar a[aria-current=page] svg{stroke-width:2.2}
+.tabbar .tb-m svg{width:40px;height:40px;margin-top:-16px;padding:8px;border-radius:50%;background:var(--acc,#1F7A5C);color:var(--acc-fg,#fff);box-shadow:0 6px 16px -6px rgba(31,122,92,.8)}
+.tabbar .tb-m{color:var(--acc,#1F7A5C);font-weight:600}
+.tb-sheet.on{display:block;position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:21;background:var(--card,#FFFAF1);
+border:1px solid var(--line,#EEDDC2);border-radius:18px;padding:8px;box-shadow:0 18px 40px -16px rgba(60,40,10,.45)}
+.tb-sheet a{display:block;padding:13px 14px;border-radius:12px;text-decoration:none;color:var(--ink,#2B231B);font-size:16px}.tb-sheet a[aria-current=page]{color:var(--acc,#1F7A5C);background:var(--acc-soft,#E6F2EA);font-weight:600}}"""
+# нижнее меню телефона: 4 раздела + «Ещё» (остальные пункты MENU); иконки — линии, как в приложениях
+IC = {"home": '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
+      "obmen": '<path d="M4 8h13l-3.5-3.5"/><path d="M20 16H7l3.5 3.5"/>',
+      "mosty": '<path d="M3 15c3-5 15-5 18 0"/><path d="M3 15v4M21 15v4M7.5 11.6V19M12 10.6V19M16.5 11.6V19M3 19h18"/>',
+      "sad": '<path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6z"/><path d="M12 14c0-3.5 2.5-5.5 7-5.5 0 3.5-2.5 5.5-7 5.5z"/>',
+      "more": '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'}
+TABS = (("/", "Главная", "home"), ("/obmen", "Обмен", "obmen"), ("/nunu?to=map", "Мосты", "mosty"), ("/sad", "Сад", "sad"))
+# профиль в шапке: вход общий для всего сайта (localStorage "obmen-login", его же читают /obmen и /nunu, живёт 30 дней).
+# Вошёл — аватар и имя ведут на свой остров; нет — «Войти» в один тап: окно Telegram (кто уже входил в этом
+# браузере, только подтверждает). Внутри Telegram вход и так автоматический — кнопка не нужна.
+# ponytail: браузер не может сам прочитать вход в приложении Telegram — это закрыто самим Telegram
+ME_JS = """<script>(function(){var b=document.querySelector(".site .me"),d,u;try{d=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){}
+if(d||/tgWebAppData/.test(location.hash))return;b.hidden=false;
+try{u=JSON.parse(decodeURIComponent(localStorage.getItem("obmen-login")||""));if(Date.now()/1e3-u.auth_date>30*86400)u=null}catch(e){u=null}
+if(u){var a=document.createElement("a");a.className="me";a.href="/nunu?to=map";a.title="Мой остров";var i=document.createElement("i"),n=document.createElement("b");
+if(u.photo_url)i.style.backgroundImage="url("+JSON.stringify(u.photo_url)+")";else i.textContent=(u.first_name||"?")[0];n.textContent=u.first_name||"Профиль";
+a.append(i,n);b.replaceWith(a);return}
+function ld(f){var s=document.createElement("script");s.src="https://telegram.org/js/telegram-widget.js?22";s.onload=f;document.head.appendChild(s)}
+addEventListener("load",function(){setTimeout(function(){if(!window.Telegram||!Telegram.Login)ld()},1500)});  /* заранее: окно входа должно открыться прямо по нажатию */
+b.onclick=function(){function go(){Telegram.Login.auth({bot_id:"%(bot)s",request_access:"write"},function(v){if(!v)return;
+try{localStorage.setItem("obmen-login",encodeURIComponent(JSON.stringify(v)))}catch(e){}location.reload()})}
+window.Telegram&&Telegram.Login?go():ld(go)}})()</script>"""
+TAB_JS = """<script>(function(){var t=document.querySelector(".tabbar"),m=document.querySelector(".tb-sheet"),y=scrollY;
+addEventListener("scroll",function(){var n=scrollY;if(Math.abs(n-y)<8)return;var h=n>y&&n>80;t.classList.toggle("hid",h);if(h)m.classList.remove("on");y=n},{passive:true});
+t.querySelector(".tb-more").onclick=function(e){e.preventDefault();m.classList.toggle("on")};
+document.addEventListener("click",function(e){if(!e.target.closest(".tabbar,.tb-sheet"))m.classList.remove("on")})})()</script>"""
 LOGO = ('<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#86C3D4"/>'
         '<ellipse cx="12" cy="20" rx="8" ry="4" fill="#F3E8CF"/><ellipse cx="12" cy="18.5" rx="6" ry="2.8" fill="#A9D872"/>'
         '<path d="M12 18v-5M12 14c-2 0-3-1-3-2.5 2 0 3 1 3 2.5zM12 14c2 0 3-1 3-2.5-2 0-3 1-3 2.5z" stroke="#2E7D5B" stroke-width="1.2" fill="none"/>'
         '<path d="M18.5 18.5q3.5-2.5 6.5-1" stroke="#BA7517" stroke-width="1.6" fill="none"/><ellipse cx="26" cy="19.5" rx="3" ry="1.6" fill="#F3E8CF"/></svg>')
 TG_JS = """<script>(function(){var d;try{d=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){}
 if(!d&&!/tgWebAppData/.test(location.hash))return;
-document.querySelectorAll('a[href^="https://t.me/%(bot)s/"],a[href="/nunu"],a[href="/nunu?to=map"]').forEach(function(a){var m=a.classList.contains("play")||a.classList.contains("sp");a.href=m?"/nunu?to=map":"/nunu";if(a.classList.contains("play"))a.textContent="← К мостам"});
+document.querySelectorAll('a[href^="https://t.me/%(bot)s/"],a[href="/nunu"],a[href="/nunu?to=map"]').forEach(function(a){var m=a.classList.contains("play")||a.classList.contains("sp")||a.classList.contains("tb-m");a.href=m?"/nunu?to=map":"/nunu";if(a.classList.contains("play"))a.textContent="← К мостам"});
 function go(){if(!window.Telegram)return;var W=Telegram.WebApp;W.ready();if(document.body.dataset.back!=="own")try{W.BackButton.show();W.BackButton.onClick(function(){history.length>1?history.back():location.href="/nunu"})}catch(e){}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.origin===location.origin)return;e.preventDefault();
 /^https:\/\/t\.me\//.test(a.href)?W.openTelegramLink(a.href):W.openLink(a.href)},true)}
@@ -55,7 +98,21 @@ def header(cur: str, brand: str = "JoyDAO") -> str:
     """Шапка с меню: одна на весь сайт, текущая страница отмечена."""
     nav = "".join(f'<a href="{u}"{" aria-current=page" if u == cur else ""}>{t}</a>' for u, t in MENU)
     return (f'<header class="site"><div class="sw"><a class="logo" href="/">{LOGO}{_brand(brand)}</a>'
-            f'<nav aria-label="Разделы сайта">{nav}</nav>{LANGS}<a class="play" href="/nunu?to=map">Мосты</a></div></header>')
+            f'<nav aria-label="Разделы сайта">{nav}</nav>{LANGS}<button class="me out" type="button" hidden>Войти</button><a class="play" href="/nunu?to=map">Мосты</a></div></header>'
+            + tabbar(cur) + ME_JS % {"bot": config.BOT_TOKEN.split(":")[0]})
+
+
+def tabbar(cur: str) -> str:
+    """Нижнее меню телефона: при прокрутке вниз прячется, при прокрутке вверх появляется."""
+    ic = lambda k: f'<svg viewBox="0 0 24 24" aria-hidden="true">{IC[k]}</svg>'
+    main = {u for u, _, _ in TABS}
+    rest = [(u, t) for u, t in MENU if u not in main]
+    tabs = "".join(f'<a href="{u}"{" class=tb-m" if k == "mosty" else ""}{" aria-current=page" if u == cur else ""}>{ic(k)}{t}</a>'
+                   for u, t, k in TABS)
+    more = any(u == cur for u, _ in rest)
+    return (f'<nav class="tabbar" aria-label="Меню">{tabs}<a href="#" class="tb-more"{" aria-current=page" if more else ""}>{ic("more")}Ещё</a></nav>'
+            '<nav class="tb-sheet" aria-label="Ещё">' + "".join(
+                f'<a href="{u}"{" aria-current=page" if u == cur else ""}>{t}</a>' for u, t in rest) + "</nav>" + TAB_JS)
 
 
 def tg_js() -> str:
@@ -190,6 +247,16 @@ def check(lp) -> list[str]:
 E = html.escape
 
 
+def _src(u: str, sizes: str) -> str:
+    """src/srcset: телефону — уменьшенная копия (картинки из админки ?w=, двери — /img/*-480.webp)."""
+    if u.startswith("/nunu/admin/up/") and not u.endswith(".gif"):
+        return f'src="{E(u)}?w=480" srcset="{E(u)}?w=480 480w, {E(u)}?w=960 960w" sizes="{sizes}"'
+    m = re.fullmatch(r"/img/(dver-[a-z]+)\.webp", u)
+    if m:
+        return f'src="/img/{m[1]}-480.webp" srcset="/img/{m[1]}-480.webp 480w, {E(u)} 840w" sizes="{sizes}"'
+    return f'src="{E(u)}"'
+
+
 def _p(s: str) -> str:
     return "<br>".join(E(x) for x in s.split("\n"))
 
@@ -239,7 +306,7 @@ def _islands(b: dict, play: str) -> str:
         px, py = pc[i]
         st = ISL_STEP.get(x.get("u", ""))
         step = f'<small>{i + 1} · {E(st)}</small>' if st else ""
-        img = f'<img class="isl-p" src="{E(x["img"])}" alt="" loading="lazy" width="840" height="560">' if x.get("img") else '<span class="isl-p"></span>'
+        img = f'<img class="isl-p" {_src(x["img"], "(max-width:1000px) 44vw, 240px")} alt="" loading="lazy" width="840" height="560">' if x.get("img") else '<span class="isl-p"></span>'
         if i:
             isl.append(TEL_BR.replace('class="isl-c"', 'class="isl-c m"') if i % 2 == 0 else TEL_BR)
         isl.append(f'<a class="isl rv{" r" if i % 2 else ""}" href="{E(x.get("u") or play)}" style="--x:{px};--y:{py};--d:-{i * 1.7:.1f}s">'
@@ -304,7 +371,7 @@ body{background:radial-gradient(1100px 620px at 88% -8%,#FBDDB0 0,rgba(251,221,1
 .door,.card{box-shadow:0 14px 34px -22px rgba(120,70,10,.45)}.door{border-color:#F0DFC4}
 .js .door.rv.in:hover,.door:hover{transform:translateY(-3px);box-shadow:0 22px 44px -18px rgba(232,163,61,.6)}.door h3:after{color:var(--amber)}
 summary:after{color:var(--amber)}
-.cta{background:linear-gradient(rgba(43,30,18,.55),rgba(43,30,18,.7)),url(/img/glavnaya.webp) center 40%/cover;color:#FFF7EA}.cta p{color:rgba(255,247,234,.88)}.cta .btn{background:var(--amber);color:#2B1A08}.cta .btn:hover{background:#F0B455}
+.cta{background:linear-gradient(rgba(43,30,18,.55),rgba(43,30,18,.7)),url(/img/glavnaya.webp) center 40%/cover;color:#FFF7EA}@media(max-width:760px){.cta{background-image:linear-gradient(rgba(43,30,18,.55),rgba(43,30,18,.7)),url(/img/glavnaya-720.webp)}}.cta p{color:rgba(255,247,234,.88)}.cta .btn{background:var(--amber);color:#2B1A08}.cta .btn:hover{background:#F0B455}
 footer{background:var(--card)}
 .arch{position:relative;max-width:1240px;margin:8px auto 0;aspect-ratio:1200/640}
 .arch-sky{position:absolute;inset:0;border-radius:32px;overflow:hidden;box-shadow:0 30px 70px -40px rgba(150,85,15,.55);
@@ -338,7 +405,7 @@ background:radial-gradient(40% 34% at 50% 34%,#FFF6DD 0,rgba(255,246,221,0) 70%)
 .isl-c{display:block;width:100%;height:84px;margin:-50px 0 -34px;position:relative;z-index:0}.isl-c.m{transform:scaleX(-1)}}"""
 
 
-ICON = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500&display=swap"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg">'  # постоянный адрес — иначе Google не покажет значок в выдаче
+ICON = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500&display=swap" media="print" onload="this.media=\'all\'"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg">'  # постоянный адрес — иначе Google не покажет значок в выдаче
 
 
 OLD_SEO = {"JoyDAO — игры для друзей и пар, сад намерений и обмен без денег", "JoyDAO — сообщество обмена без денег и игры для друзей"}
@@ -380,11 +447,11 @@ def render(lp: dict) -> str:
         elif k == "features" and b["items"]:
             parts.append(f'<section id="features" class="alt"><div class="w"><h2 class="rv">{E(b["title"])}</h2><div class="cards">'
                          + "".join('<div class="card rv">%s<h3>%s</h3><p>%s</p>%s</div>' % (
-                             '<img src="%s" alt="%s" loading="lazy">' % (E(x["img"]), E(x["t"])) if x.get("img") else "", E(x["t"]), _p(x["d"]),
+                             '<img %s alt="%s" loading="lazy">' % (_src(x["img"], "(max-width:860px) 92vw, 400px"), E(x["t"])) if x.get("img") else "", E(x["t"]), _p(x["d"]),
                              '<a class="more" href="%s">Открыть</a>' % E(x["u"]) if x.get("u") else "")
                                    for x in b["items"]) + "</div></div></section>")
         elif k == "author" and b.get("text", "").strip():
-            ph = '<img class="ava" src="%s" alt="Автор JoyDAO">' % E(b["img"]) if b.get("img") else '<div class="ava">%s</div>' % LEAF
+            ph = '<img class="ava" src="%s" alt="Автор JoyDAO" loading="lazy" width="96" height="96">' % (E(b["img"]) + ("?w=240" if b["img"].startswith("/nunu/admin/up/") else "")) if b.get("img") else '<div class="ava">%s</div>' % LEAF
             parts.append(f'<section id="author"><div class="w author rv">{ph}<div><h2>{E(b["title"])}</h2>'
                          + "".join(f"<p>{E(x)}</p>" for x in b["text"].split("\n") if x.strip())
                          + (f'<p class="sign">{E(b["sign"])}</p>' if b.get("sign") else "")
