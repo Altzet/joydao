@@ -32,8 +32,11 @@ text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
 .site .langs{font-size:13px;color:var(--muted,#5E655C);white-space:nowrap}.site .langs a{color:inherit;text-decoration:none;padding:4px 2px}
 .site .langs a:hover,.site .langs a[aria-current]{color:var(--ink,#1F2A24)}.site .langs a[aria-current]{font-weight:600}
 @media(max-width:860px){header.site nav{order:3;width:calc(100% + 16px);margin:0 -8px;flex-wrap:wrap;overflow:visible}.site nav a{padding:6px 9px;font-size:14px}.site .play{margin-left:auto}}
+.site .me{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 10px 0 4px;border-radius:99px;text-decoration:none;color:var(--ink,#2B231B);font-size:14px;font-weight:600;white-space:nowrap;background:none;border:1px solid var(--line,#EEDDC2);cursor:pointer;font-family:inherit}
+.site .me i{width:28px;height:28px;border-radius:50%;background:var(--acc-soft,#E6F2EA) center/cover;color:var(--acc,#1F7A5C);display:flex;align-items:center;justify-content:center;font-style:normal}
+.site .me.out{padding:0 14px;color:var(--acc,#1F7A5C)}.site .me[hidden]{display:none}
 .tabbar,.tb-sheet{display:none}
-@media(max-width:760px){.site .sw{padding:8px 16px;flex-wrap:nowrap}header.site nav,.site .play{display:none}.site .langs{margin-left:auto}
+@media(max-width:760px){.site .sw{padding:8px 16px;flex-wrap:nowrap}header.site nav,.site .play{display:none}.site .langs{margin-left:auto}.site .me b{max-width:88px;overflow:hidden;text-overflow:ellipsis}
 body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card,#FFFAF1);border-top:1px solid var(--line,#EEDDC2);
 padding:4px 2px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px -14px rgba(60,40,10,.35);transition:transform .25s ease}
@@ -53,6 +56,21 @@ IC = {"home": '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path
       "sad": '<path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6z"/><path d="M12 14c0-3.5 2.5-5.5 7-5.5 0 3.5-2.5 5.5-7 5.5z"/>',
       "more": '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'}
 TABS = (("/", "Главная", "home"), ("/obmen", "Обмен", "obmen"), ("/nunu?to=map", "Мосты", "mosty"), ("/sad", "Сад", "sad"))
+# профиль в шапке: вход общий для всего сайта (localStorage "obmen-login", его же читают /obmen и /nunu, живёт 30 дней).
+# Вошёл — аватар и имя ведут на свой остров; нет — «Войти» в один тап: окно Telegram (кто уже входил в этом
+# браузере, только подтверждает). Внутри Telegram вход и так автоматический — кнопка не нужна.
+# ponytail: браузер не может сам прочитать вход в приложении Telegram — это закрыто самим Telegram
+ME_JS = """<script>(function(){var b=document.querySelector(".site .me"),d,u;try{d=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){}
+if(d||/tgWebAppData/.test(location.hash))return;b.hidden=false;
+try{u=JSON.parse(decodeURIComponent(localStorage.getItem("obmen-login")||""));if(Date.now()/1e3-u.auth_date>30*86400)u=null}catch(e){u=null}
+if(u){var a=document.createElement("a");a.className="me";a.href="/nunu?to=map";a.title="Мой остров";var i=document.createElement("i"),n=document.createElement("b");
+if(u.photo_url)i.style.backgroundImage="url("+JSON.stringify(u.photo_url)+")";else i.textContent=(u.first_name||"?")[0];n.textContent=u.first_name||"Профиль";
+a.append(i,n);b.replaceWith(a);return}
+function ld(f){var s=document.createElement("script");s.src="https://telegram.org/js/telegram-widget.js?22";s.onload=f;document.head.appendChild(s)}
+addEventListener("load",function(){setTimeout(function(){if(!window.Telegram||!Telegram.Login)ld()},1500)});  /* заранее: окно входа должно открыться прямо по нажатию */
+b.onclick=function(){function go(){Telegram.Login.auth({bot_id:"%(bot)s",request_access:"write"},function(v){if(!v)return;
+try{localStorage.setItem("obmen-login",encodeURIComponent(JSON.stringify(v)))}catch(e){}location.reload()})}
+window.Telegram&&Telegram.Login?go():ld(go)}})()</script>"""
 TAB_JS = """<script>(function(){var t=document.querySelector(".tabbar"),m=document.querySelector(".tb-sheet"),y=scrollY;
 addEventListener("scroll",function(){var n=scrollY;if(Math.abs(n-y)<8)return;var h=n>y&&n>80;t.classList.toggle("hid",h);if(h)m.classList.remove("on");y=n},{passive:true});
 t.querySelector(".tb-more").onclick=function(e){e.preventDefault();m.classList.toggle("on")};
@@ -80,7 +98,8 @@ def header(cur: str, brand: str = "JoyDAO") -> str:
     """Шапка с меню: одна на весь сайт, текущая страница отмечена."""
     nav = "".join(f'<a href="{u}"{" aria-current=page" if u == cur else ""}>{t}</a>' for u, t in MENU)
     return (f'<header class="site"><div class="sw"><a class="logo" href="/">{LOGO}{_brand(brand)}</a>'
-            f'<nav aria-label="Разделы сайта">{nav}</nav>{LANGS}<a class="play" href="/nunu?to=map">Мосты</a></div></header>' + tabbar(cur))
+            f'<nav aria-label="Разделы сайта">{nav}</nav>{LANGS}<button class="me out" type="button" hidden>Войти</button><a class="play" href="/nunu?to=map">Мосты</a></div></header>'
+            + tabbar(cur) + ME_JS % {"bot": config.BOT_TOKEN.split(":")[0]})
 
 
 def tabbar(cur: str) -> str:
