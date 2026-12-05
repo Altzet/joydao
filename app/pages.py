@@ -30,7 +30,7 @@ DEMO3D = """<a class="demo3d" href="/nunu?demo"><img src="/img/uchastok-maket.we
 <p style="text-align:center"><a class="btn" href="/nunu?demo">Открыть пример в 3D</a> <a class="btn" href="/nunu?startapp=plot">Нарисовать свой участок</a><br><span class="src">Пример можно покрутить, приблизить, выбрать время года и пройтись по дорожкам. Свой участок рисуется сразу, без входа; чтобы сохранить его, войдите через Telegram.</span></p>"""
 
 # гость (02.12): свой план «если — то» составляется сразу, без входа — дверь «Сад намерений» (/sad), семя хранится в браузере
-PLAN = """<p style="text-align:center"><a class="btn" href="/sad">Составить свой план</a><br><span class="src">Первый план составляется сразу, без входа. Чтобы сохранить его и получать напоминания, войдите через Telegram.</span></p>"""
+PLAN = """<p style="text-align:center"><a class="btn" href="/nunu?to=week">Составить свой план</a><br><span class="src">Первый план составляется сразу, без входа. Чтобы сохранить его и получать напоминания, войдите через Telegram.</span></p>"""
 
 PAGES = {
     "uchastok": {
@@ -230,7 +230,7 @@ INTRO = {
                "pts": ["Повод для тёплого разговора о важном: мечтах, привычках, ценностях.",
                        "Видно, где вы уже понимаете друг друга и о чём интересно узнать больше.",
                        "Для пары, друзей и родных — в любое время, даже на расстоянии."]},
-    "sad": {"t": "Сад намерений", "u": "/sad", "img": "/img/dver-sad.webp", "go": "Посадить намерение",
+    "sad": {"t": "Сад намерений", "u": "/sad", "img": "/img/dver-sad.webp", "go": "Посадить намерение", "to": "/nunu?to=week",  # кнопка — сразу в «Удиви себя» (05.12)
             "more": ("/esli-to", "Почему это работает"),
             "lead": "Посади намерение на неделю — например, «гулять по вечерам» — и вырасти его маленькими делами, в своём темпе.",
             "pts": ["План «если — то» связывает дело с понятной ситуацией, и оно запускается почти само.",
@@ -277,7 +277,7 @@ def intro(k: str) -> HTMLResponse:
 <main class="dv"><img {_src(p["img"], "(max-width:760px) 92vw, 460px")} alt="" width="840" height="560" fetchpriority="high">
 <div><span class="kick">Дверь {n}{" · " + E(step) if step else ""}</span><h1>{E(p["t"])}</h1><p class="lead">{E(p["lead"])}</p>
 <ul>{"".join(f"<li>{E(x)}</li>" for x in p["pts"])}</ul>
-<a class="btn" href="{p["u"]}">{E(p["go"])} →</a>{more}
+<a class="btn" href="{p.get("to", p["u"])}">{E(p["go"])} →</a>{more}
 <label><input type="checkbox" id="skip"> Сразу открывать эту дверь</label></div>
 <p class="slo">JoyDAO — мосты взаимопонимания</p></main>
 <script>(function(){{var c=document.getElementById("skip"),K="jd-intro-{k}";try{{c.checked=localStorage.getItem(K)==="1"}}catch(e){{}}
