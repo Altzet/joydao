@@ -180,6 +180,8 @@ const EX=[{kind:"give",type:"food",cat:"veg",title:"Кабачки, 10 кг",tex
 {kind:"seek",type:"thing",cat:"tools",title:"Дрель на выходные",text:"Повесить полки. Верну в понедельник.",how:"swap",how_note:"банку мёда"},
 {kind:"skill",type:"service",cat:"repair",title:"Помогу с ремонтом крыши",text:"Есть опыт и свои инструменты.",how:"hours",how_note:"3 часа"},
 {kind:"give",type:"thing",cat:"kids",title:"Детские вещи 2–4 года",text:"Пакет: куртка, штаны, кофты.",how:"gift"}];
+/* метка карточки (05.12): «Отдам» — только подарок; отдаю с обменом — «Обмен», за часы — «Часами» */
+const tagText=o=>o.kind==="give"&&o.how!=="gift"?(o.how==="swap"?"Обмен":"Часами"):KIND[o.kind];
 const howText=o=>o.how==="gift"?"Дарю":o.how==="swap"?"Меняю"+(o.how_note?" на "+o.how_note:""):"Часами"+(o.how_note?" · "+o.how_note:"");
 const relText=o=>!D.me?"Участник JoyDAO":o.rel==="me"?"Твоё предложение":o.rel==="bridge"?"Мост: ты и "+o.name:o.rel==="fof"?o.name+" · друг друга":o.name+" · новый человек";
 
@@ -245,7 +247,7 @@ $("sort").onchange=e=>{F.sort=e.target.value;cards()};
 $("q").oninput=e=>{F.q=e.target.value;clearTimeout(list.t);list.t=setTimeout(()=>{cards();$("side").innerHTML=aside();wire($("side"))},180)};cards()}
 const pic=(o,big)=>o.photos&&o.photos.length?`<img src="/obmen/img/${o.photos[0]}.jpg" alt="" loading="lazy">`:`<span class="emo${big?" big":""}">${catIcon(o)}</span>`;
 function card(o,ex){return`<${ex?"div":"button"} class="pc${ex?" ex":""}" ${ex?"":`data-id="${o.id}"`}>
-<div class="ph ${o.type}">${pic(o)}<span class="tag ${o.kind}">${KIND[o.kind]}</span>${ex?`<span class="exb">Пример</span>`:o.photos&&o.photos.length>1?`<span class="pn">${svg("M4 7h3l2-3h6l2 3h3v13H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z",14)}${o.photos.length}</span>`:""}</div>
+<div class="ph ${o.type}">${pic(o)}<span class="tag ${o.kind}">${tagText(o)}</span>${ex?`<span class="exb">Пример</span>`:o.photos&&o.photos.length>1?`<span class="pn">${svg("M4 7h3l2-3h6l2 3h3v13H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z",14)}${o.photos.length}</span>`:""}</div>
 <div class="pb"><span class="sub">${esc(catName(o))}</span><h3>${esc(o.title)}</h3>
 <div class="price">${esc(howText(o))}</div>${o.place?`<div class="sub pl">${svg("M12 21s-6-5.5-6-10a6 6 0 1 1 12 0c0 4.5-6 10-6 10zM12 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4z",14)}${esc(o.place)}</div>`:""}
 ${ex?"":`<div class="who"><span class="av">${esc(o.name[0])}</span><span>${esc(relText(o))}</span></div>`}</div></${ex?"div":"button"}>`}
@@ -263,11 +265,11 @@ const close=t=>`<div class="top"><span class="sub">${t}</span><button class="x" 
 
 function item(o){const mine=o.rel==="me";
 sheet(`${close("Предложение")}${o.photos&&o.photos.length?`<div class="gal">${o.photos.map(p=>`<img src="/obmen/img/${p}.jpg" alt="">`).join("")}</div>`:`<div class="ph ${o.type}" style="height:160px;border-radius:14px">${pic(o,1)}</div>`}
-<div><span class="tag ${o.kind}">${KIND[o.kind]}</span> <span class="sub">${GRP[o.type][0]} › ${esc(catName(o))}</span></div>
+<div><span class="tag ${o.kind}">${tagText(o)}</span> <span class="sub">${GRP[o.type][0]} › ${esc(catName(o))}</span></div>
 <h2>${esc(o.title)}</h2>${o.text?`<p style="margin:0;color:var(--muted)">${esc(o.text)}</p>`:""}
 <div class="info">${o.place?`<div><span>Где и когда</span><span>${esc(o.place)}</span></div>`:""}<div><span>Как</span><span><b>${esc(howText(o))}</b></span></div>
 ${mine?`<div><span>Видят</span><span>${CIRC[o.circle]}</span></div><div><span>Откликов</span><span>${o.replies}</span></div>`:""}</div>
-${!D.me?`<button class="btn" id="gin">Откликнуться</button><p class="sub" style="margin:0">Имя автора и отклик — после входа через Telegram.</p>`:mine?`<button class="btn o" id="cl">Закрыть предложение</button>`
+${!D.me?`<button class="btn" id="gin">Откликнуться</button><p class="sub" style="margin:0">Имя автора и отклик — после входа через Telegram.</p>`:mine?`<div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="ed">Редактировать</button><button class="btn o" id="cl">Закрыть предложение</button></div>`
 :`<div class="person"><span class="av" style="width:40px;height:40px">${esc(o.name[0])}</span>
 <span><b>${esc(o.name)}</b><span class="sub">${esc(relText(o))}${o.username?" · @"+esc(o.username):""}</span></span></div>
 ${o.replied?`<div class="ok">Ты уже откликнулся — ${esc(o.name)} получил сообщение от бота. Это ваше общее дело: оно в твоём саду, сделаете — отметьте, мост +3 доски.</div>`
@@ -276,6 +278,7 @@ ${o.replied?`<div class="ok">Ты уже откликнулся — ${esc(o.name
 if(!D.me){$("gin").onclick=()=>login("Откликнуться");return}
 if(!mine)$("rpb").onclick=()=>{$("rep").innerHTML=`<p class="sub" style="margin:0 0 6px">Что не так?</p><div class="row" style="display:flex;gap:6px;flex-wrap:wrap">${REPW.map(w=>`<button class="chip" data-w="${w}">${w}</button>`).join("")}</div>`;
  $("rep").querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>API("/offer/"+o.id+"/report","POST",{why:b.dataset.w}).then(()=>{$("rep").innerHTML=`<p class="sub" style="margin:0">Спасибо, жалоба принята. Решает доля жалоб разных участников — <a href="/rules#r6">как это работает</a>.</p>`},e=>{$("rep").innerHTML=`<p class="err">${esc(String(e))}</p>`}))};
+if(mine)$("ed").onclick=()=>form(o);
 if(mine)$("cl").onclick=()=>API("/offer/"+o.id+"/close","POST").then(()=>{closeSheet();load()},e=>alertMsg(e));
 else if(!o.replied)$("rp").onclick=()=>{$("rp").disabled=true;API("/offer/"+o.id+"/reply","POST",{text:$("rt").value})
  .then(()=>{o.replied=true;item(o)},e=>{$("rp").disabled=false;$("er").textContent=e})}}
@@ -287,9 +290,10 @@ const upload=b=>fetch("/obmen/api/photo",{method:"POST",headers:{...(TG?{"X-Init
  .then(async r=>{if(r.ok)return r.json();let t="Фото не загрузилось";try{t=(await r.json()).detail||t}catch(e){}throw t});
 function alertMsg(e){try{TG.showAlert(String(e))}catch(_){}}
 
-function form(){const v={kind:"give",type:Object.keys(TYPEF)[0],how:Object.keys(HOWF)[0],circle:"bridge"};
+/* form(o) — правка своего предложения (05.12): та же форма, поля заполнены, отклики остаются при предложении */
+function form(o){const v=o?{kind:o.kind,type:o.type,how:o.how,circle:o.circle}:{kind:"give",type:Object.keys(TYPEF)[0],how:Object.keys(HOWF)[0],circle:"bridge"};
 const seg=(k,o)=>`<div class="seg" role="group">${Object.entries(o).map(([x,l])=>`<button type="button" class="chip" data-f="${k}" data-v="${x}" aria-pressed="${v[k]===x}">${l}</button>`).join("")}</div>`;
-sheet(`${close("Новое предложение")}<h2>Что у тебя?</h2>
+sheet(`${close(o?"Изменить предложение":"Новое предложение")}<h2>Что у тебя?</h2>
 <div style="display:flex;flex-direction:column;gap:6px"><span class="sub" style="font-size:0.875rem;font-weight:500;color:var(--ink)">Что делаешь</span>${seg("kind",KIND)}</div>
 <div style="display:flex;flex-direction:column;gap:6px"><span class="sub" style="font-size:0.875rem;font-weight:500;color:var(--ink)">Это</span>${seg("type",TYPEF)}</div>
 <label class="f">Раздел каталога<select id="ct"></select></label>
@@ -301,20 +305,21 @@ sheet(`${close("Новое предложение")}<h2>Что у тебя?</h2>
 ${Object.entries(HOWF).map(([k,[l,h]])=>`<label class="opt"><input type="radio" name="how" value="${k}" ${k===v.how?"checked":""}><span><b>${l}</b><small>${h}</small></span></label>`).join("")}
 <label class="f" id="hnw" hidden><span id="hnl"></span><input id="hn" maxlength="80"></label></fieldset>
 <div style="display:flex;flex-direction:column;gap:6px"><span class="sub" style="font-size:0.875rem;font-weight:500;color:var(--ink)">Кому видно</span>${seg("circle",CIRC)}<span class="sub" id="ch"></span></div>
-<button class="btn" id="pub">Опубликовать</button><p class="err" id="er"></p>`);
+<button class="btn" id="pub">${o?"Сохранить":"Опубликовать"}</button><p class="err" id="er"></p>`);
 const hint={bridge:"Увидят только друзья, с кем у тебя мост.",fof:"Увидят друзья и их друзья.",all:"Увидят все участники JoyDAO."};
 const sync=()=>{document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",v[b.dataset.f]===b.dataset.v));$("ch").textContent=hint[v.circle];
  $("hnw").hidden=v.how==="gift";if($("ct").dataset.t!==v.type){$("ct").dataset.t=v.type;$("ct").innerHTML=Object.entries(CAT).filter(([,c])=>c[0]===v.type).map(([k,c])=>`<option value="${k}">${c[2]} ${c[1]}</option>`).join("")+`<option value="">Другое</option>`}$("hnl").textContent=v.how==="swap"?"На что меняешь":"Сколько часов";$("hn").placeholder=v.how==="swap"?"Банка мёда, овощи…":"Около 2 ч"};
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{v[b.dataset.f]=b.dataset.v;sync()});
 document.querySelectorAll("input[name=how]").forEach(r=>r.onchange=()=>{v.how=r.value;sync()});sync();
-const PH=[],drawPh=()=>{$("phs").innerHTML=PH.map((p,i)=>`<div class="pt"><img src="${p.url}" alt=""${p.id?"":' style="opacity:.45"'}><button type="button" class="x" data-rm="${i}" aria-label="Убрать фото">${svg("M6 6l12 12M18 6L6 18",14)}</button></div>`).join("")+
+const PH=o?(o.photos||[]).map(id=>({id,url:"/obmen/img/"+id+".jpg"})):[],drawPh=()=>{$("phs").innerHTML=PH.map((p,i)=>`<div class="pt"><img src="${p.url}" alt=""${p.id?"":' style="opacity:.45"'}><button type="button" class="x" data-rm="${i}" aria-label="Убрать фото">${svg("M6 6l12 12M18 6L6 18",14)}</button></div>`).join("")+
  (PH.length<4?`<label class="pt add">${svg("M12 5v14M5 12h14",22)}<span class="sr">Добавить фото</span><input type="file" accept="image/*" multiple hidden id="pf"></label>`:"");
  $("phs").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{PH.splice(+b.dataset.rm,1);drawPh()});
  if($("pf"))$("pf").onchange=e=>{[...e.target.files].slice(0,4-PH.length).forEach(f=>{const p={url:URL.createObjectURL(f)};PH.push(p);
   shrink(f).then(b=>upload(b)).then(r=>{p.id=r.id;drawPh()},er=>{PH.splice(PH.indexOf(p),1);$("per").textContent=er;drawPh()})});drawPh()}};drawPh();
+if(o){$("ti").value=o.title;$("tx").value=o.text||"";$("pl").value=o.place||"";$("hn").value=o.how_note||"";$("ct").value=o.cat||""}
 $("pub").onclick=()=>{const t=$("ti").value.trim();if(t.length<2){$("er").textContent="Напиши название";return}$("pub").disabled=true;
  if(PH.some(p=>!p.id)){$("er").textContent="Дождись, пока загрузятся фото";$("pub").disabled=false;return}
- API("/offer","POST",{...v,cat:$("ct").value,photos:PH.map(p=>p.id),title:t,text:$("tx").value,place:$("pl").value,how_note:$("hn").value})
+ API(o?"/offer/"+o.id+"/edit":"/offer","POST",{...v,cat:$("ct").value,photos:PH.map(p=>p.id),title:t,text:$("tx").value,place:$("pl").value,how_note:$("hn").value})
  .then(()=>{closeSheet();F.kind="mine";load()},e=>{$("pub").disabled=false;$("er").textContent=e})}}
 
 load();

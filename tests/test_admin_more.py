@@ -29,6 +29,15 @@ def test_admin_more(tmp_path, monkeypatch):
     assert sent == [2]  # Боря на мосту — узнал о предложении
     sent.clear()
 
+    # правка своего: та же запись, отклики при ней; чужое не правится
+    oid0 = c.get("/obmen/api/list", headers=a).json()["offers"][0]["id"]
+    c.post(f"/obmen/api/offer/{oid0}/reply", json={}, headers=b)
+    sent.clear()
+    assert c.post(f"/obmen/api/offer/{oid0}/edit", json=offer | {"title": "Тыквы", "how": "swap"}, headers=b).status_code == 404
+    assert c.post(f"/obmen/api/offer/{oid0}/edit", json=offer | {"title": "Тыквы", "how": "swap"}, headers=a).status_code == 200
+    o = c.get("/obmen/api/list", headers=a).json()["offers"][0]
+    assert (o["id"], o["title"], o["how"], o["replies"]) == (oid0, "Тыквы", "swap", 1) and sent == []
+
     assert c.get("/nunu/admin/api/x/funnel").status_code == 401
     f = c.get("/nunu/admin/api/x/funnel", headers=K).json()
     assert dict(f["steps"])["Есть мост с другом"] == 2 and f["goal"]["want"] == 20 and len(f["weeks"]) == 8
