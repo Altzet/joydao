@@ -164,7 +164,9 @@ if(TG){TG.ready();TG.expand();try{theme(JSON.parse(localStorage.getItem("nunu-pr
 const LOGIN=()=>{try{return localStorage.getItem("obmen-login")||""}catch(e){return""}};
 const API=(p,m="GET",d)=>fetch("/obmen/api"+p,{method:m,headers:{"X-Src":SRC,...(TG?{"X-Init-Data":TG.initData}:{"X-Tg-Login":LOGIN()}),"Content-Type":"application/json"},body:d&&JSON.stringify(d)})
  .then(async r=>{if(r.ok)return r.json();if(r.status===401&&!TG){logout();throw"Войди через Telegram"}let t="Не получилось. Попробуй ещё раз.";try{t=(await r.json()).detail||t}catch(e){}throw typeof t==="string"?t:"Проверь поля формы"});
-const CFG={{CFG}};  /* что включено в админке: способы обмена, виды, заголовок */
+const CFG={{CFG}};
+const OPEN=null;  /* ссылка «Поделиться» /obmen/o/…: сервер подставляет предложение, открываем его сразу */
+let want=!!OPEN;  /* что включено в админке: способы обмена, виды, заголовок */
 const KIND={give:"Обмен",seek:"Ищу",skill:"Умею"},TYPE={food:"Продукты",thing:"Вещь",service:"Услуга"},
  HOW={swap:["Меняю на…","Напишу, что хотел бы получить"],hours:["Часами","Банк времени: час за час"],gift:["Дарю","Просто отдаю, ничего взамен"]}  /* порядок в форме: обмен первым и по умолчанию (05.12) */,
  CIRC={bridge:"Мостам",fof:"Друзьям друзей",all:"Всем"},REPW=["Продажа за деньги","Запрещённое или опасное","Оскорбление","Спам","Другое"],
@@ -191,12 +193,13 @@ function login(why){sheet(`${close("Вход")}<h2>${esc(why)}</h2><p class="sub
 const sc=document.createElement("script");sc.async=true;sc.src="https://telegram.org/js/telegram-widget.js?22";
 sc.setAttribute("data-telegram-login","{{BOT}}");sc.setAttribute("data-size","large");sc.setAttribute("data-radius","12");
 sc.setAttribute("data-request-access","write");sc.setAttribute("data-onauth","onTgAuth(user)");$("tgw").appendChild(sc)}
-window.onTgAuth=u=>{try{localStorage.setItem("obmen-login",encodeURIComponent(JSON.stringify(u)))}catch(e){}closeSheet();load()};
+window.onTgAuth=u=>{try{localStorage.setItem("obmen-login",encodeURIComponent(JSON.stringify(u)))}catch(e){}closeSheet();want=!!OPEN;load()};
+const openShared=()=>{if(want){want=false;item(D.offers.find(x=>x.id===OPEN.id)||OPEN)}};
 function logout(){try{localStorage.removeItem("obmen-login")}catch(e){}load()}
 
 function load(){API("/list").then(r=>{D=r;if(r.prefs&&r.prefs.theme)theme(r.prefs);
-if(!r.me){$("me").innerHTML=`<a href="#" id="in">Войти</a>`;$("in").onclick=e=>{e.preventDefault();login("Войди, чтобы обмениваться")};return list()}
-$("me").innerHTML=esc(r.me.name+" · мостов: "+r.me.bridges)+(TG?"":` · <a href="#" id="out">Выйти</a>`);if(!TG)$("out").onclick=e=>{e.preventDefault();logout()};list()},e=>{if(!TG&&!LOGIN())return;$("app").innerHTML=`<p class="empty">${esc(e)}</p>`})}
+if(!r.me){$("me").innerHTML=`<a href="#" id="in">Войти</a>`;$("in").onclick=e=>{e.preventDefault();login("Войди, чтобы обмениваться")};list();return openShared()}
+$("me").innerHTML=esc(r.me.name+" · мостов: "+r.me.bridges)+(TG?"":` · <a href="#" id="out">Выйти</a>`);if(!TG)$("out").onclick=e=>{e.preventDefault();logout()};list();openShared()},e=>{if(!TG&&!LOGIN())return;$("app").innerHTML=`<p class="empty">${esc(e)}</p>`})}
 
 /* Библиотека (29.11): обмен в виде каталога, как у больших маркетплейсов — разделы слева, поиск сверху, карточки с фото.
 Вместо цены — способ обмена: денег между участниками нет. Разделы сверяет сервер (obmen.CATS) */
@@ -269,18 +272,20 @@ sheet(`${close("Предложение")}${o.photos&&o.photos.length?`<div class
 <h2>${esc(o.title)}</h2>${o.text?`<p style="margin:0;color:var(--muted)">${esc(o.text)}</p>`:""}
 <div class="info">${o.place?`<div><span>Где и когда</span><span>${esc(o.place)}</span></div>`:""}<div><span>Как</span><span><b>${esc(howText(o))}</b></span></div>
 ${mine?`<div><span>Видят</span><span>${CIRC[o.circle]}</span></div><div><span>Откликов</span><span>${o.replies}</span></div>`:""}</div>
+${o.share?`<button class="btn o" id="shr">${svg("M4 12v7h16v-7M12 3v13M7 8l5-5 5 5",18)}Поделиться</button>`:""}
 ${!D.me?`<button class="btn" id="gin">Откликнуться</button><p class="sub" style="margin:0">Имя автора и отклик — после входа через Telegram.</p>`:mine?`<div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="ed">Редактировать</button><button class="btn o" id="cl">Закрыть предложение</button></div>`
 :`<div class="person"><span class="av" style="width:40px;height:40px">${esc(o.name[0])}</span>
 <span><b>${esc(o.name)}</b><span class="sub">${esc(relText(o))}${o.username?" · @"+esc(o.username):""}</span></span></div>
 ${o.replied?`<div class="ok">Ты уже откликнулся — ${esc(o.name)} получил сообщение от бота. Это ваше общее дело: оно в твоём саду, сделаете — отметьте, мост +3 доски.</div>`
 :`<label class="f">Пара слов (можно пусто)<textarea id="rt" rows="2" maxlength="300" placeholder="Например: заберу в субботу, взамен — банка мёда"></textarea></label>
 <button class="btn" id="rp">Откликнуться</button><p class="err" id="er"></p>`}<div id="rep"><button class="lnk" id="rpb">⚑ Пожаловаться</button></div>`}`);
+if(o.share)$("shr").onclick=()=>share(o);
 if(!D.me){$("gin").onclick=()=>login("Откликнуться");return}
 if(!mine)$("rpb").onclick=()=>{$("rep").innerHTML=`<p class="sub" style="margin:0 0 6px">Что не так?</p><div class="row" style="display:flex;gap:6px;flex-wrap:wrap">${REPW.map(w=>`<button class="chip" data-w="${w}">${w}</button>`).join("")}</div>`;
  $("rep").querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>API("/offer/"+o.id+"/report","POST",{why:b.dataset.w}).then(()=>{$("rep").innerHTML=`<p class="sub" style="margin:0">Спасибо, жалоба принята. Решает доля жалоб разных участников — <a href="/rules#r6">как это работает</a>.</p>`},e=>{$("rep").innerHTML=`<p class="err">${esc(String(e))}</p>`}))};
 if(mine)$("ed").onclick=()=>form(o);
 if(mine)$("cl").onclick=()=>API("/offer/"+o.id+"/close","POST").then(()=>{closeSheet();load()},e=>alertMsg(e));
-else if(!o.replied)$("rp").onclick=()=>{$("rp").disabled=true;API("/offer/"+o.id+"/reply","POST",{text:$("rt").value})
+else if(!o.replied)$("rp").onclick=()=>{$("rp").disabled=true;API("/offer/"+o.id+"/reply","POST",{text:$("rt").value,link:o.share||""})
  .then(()=>{o.replied=true;item(o)},e=>{$("rp").disabled=false;$("er").textContent=e})}}
 /* фото: сжимаем на телефоне (до 1280 px, чтобы пролезло в лимит nginx 1 МБ), сервер пересохранит ещё раз и уберёт метаданные */
 function shrink(f){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");
@@ -288,6 +293,11 @@ c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d
 im.onerror=()=>no("Это не похоже на фото");im.src=URL.createObjectURL(f)})}
 const upload=b=>fetch("/obmen/api/photo",{method:"POST",headers:{...(TG?{"X-Init-Data":TG.initData}:{"X-Tg-Login":LOGIN()}),"Content-Type":"image/jpeg"},body:b})
  .then(async r=>{if(r.ok)return r.json();let t="Фото не загрузилось";try{t=(await r.json()).detail||t}catch(e){}throw t});
+/* «Поделиться» (05.12): своя ссылка с превью; в Telegram — выбор чата, на телефоне — меню системы, иначе копируем */
+function share(o){const url=location.origin+"/obmen/o/"+o.share+"?src=share",text=o.title+" — "+howText(o);
+if(TG)return TG.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(text));
+if(navigator.share)return navigator.share({title:o.title,text,url}).catch(()=>{});
+(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>{$("shr").textContent="Ссылка скопирована"},()=>prompt("Ссылка",url))}
 function alertMsg(e){try{TG.showAlert(String(e))}catch(_){}}
 
 /* form(o) — правка своего предложения (05.12): та же форма, поля заполнены, отклики остаются при предложении */
