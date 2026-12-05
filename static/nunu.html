@@ -367,7 +367,7 @@ return l}  /* одно и то же поле изменили оба — моё 
 function mergeAll(b,l,s){if(!s)return l;const m=merge3(b||{},l,s),B=(l&&l["nunu-bridges"])||{},S=s["nunu-bridges"]||{};
 m["nunu-bridges"]={...S,...B};for(const k in S)m["nunu-bridges"][k]=Math.max(+B[k]||0,+S[k]||0);return m}  /* доски моста только растут */
 function adopt(d){if(!d)return;st=d.nunu2||{name:"",s:[],g:[],friend:null};seeds=d["nunu-seeds"]||[];bridges=d["nunu-bridges"]||{};if(typeof PS==="object"&&PS.guest)PS.guest.own=d["nunu-plot"]||{};else plot=d["nunu-plot"]||{};goals=d["nunu-goals"]||[];raw("nunu-goals",goals);seen=d["nunu-seen"]||[];raw("nunu-seen",seen);moods=d["nunu-mood"]||[];raw("nunu-mood",moods);
-prefs={theme:"auto",acc:"teal",fs:1,...(d["nunu-prefs"]||{})};raw("nunu2",st);raw("nunu-seeds",seeds);raw("nunu-bridges",bridges);raw("nunu-plot",plot);raw("nunu-prefs",prefs);applyPrefs()}
+prefs={theme:"auto",acc:"teal",fs:1,...(d["nunu-prefs"]||{})};raw("nunu2",st);raw("nunu-seeds",seeds);raw("nunu-bridges",bridges);raw("nunu-plot",typeof PS==="object"&&PS.guest?PS.guest.own:plot);raw("nunu-prefs",prefs);applyPrefs()}
 const setSync=(rev,base)=>{sync={rev,base};raw("nunu-sync",sync)},setDirty=v=>{dirty=v;raw("nunu-dirty",v?1:undefined)};
 function rerender(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
 if(nav.cur==="plot"&&$("pm")){if(PS.sel&&!pO(PS.sel))PS.sel=null;if(PS.seed!=null&&!seeds[PS.seed])PS.seed=null;pDraw();pPanel();const c=$("pslope");if(c)c.innerHTML=pSlopeChip()}
