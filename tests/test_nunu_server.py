@@ -267,6 +267,36 @@ def test_meet_friends(tmp_path, monkeypatch):
     assert sorted(f["id"] for f in c.get("/nunu/api/world", headers=evgen).json()["friends"]) == [1, 3]
     assert any(a[0] == 1 and "на одном мосту" in a[1] for a in sent)  # знакомившему — весть
     assert "meets" not in c.get("/nunu/api/state", headers=olya).json()
+    assert sum("Мост готов: ты и" in a[1] for a in sent) == 2  # обоим — «Мост готов» со ссылкой на мост
+
+
+def test_meet_bot_buttons(tmp_path, monkeypatch):
+    """Знакомство принимается кнопкой прямо в боте; «Позже» ничего не меняет."""
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    sent = []
+
+    async def quiet(*a, **kw):
+        sent.append((a, kw))
+    monkeypatch.setattr(nunu, "_notify", quiet)
+    c = TestClient(pause.app)
+    anton, evgen, olya = (init_data(k, n) for k, n in ((1, "Антон"), (2, "Евген"), (3, "Оля")))
+    i = c.post("/nunu/api/invite", headers=anton).json()["id"]
+    for h in (evgen, olya):
+        c.post(f"/nunu/api/invite/{i}/accept", headers=h)
+    sent.clear()
+    c.post("/nunu/api/friend/2/meet", json={"other": 3}, headers=anton)
+    a, kw = sent[0]
+    mid = kw["btns"][0][1][5:]
+    assert kw["btns"][0][1].startswith("mt:y:") and kw["html"] and "<b>Антон знакомит вас: ты и" in a[1]
+    assert nunu.meet_button("mt:n:" + mid, 2, "Евген")[1] == []
+    assert nunu.meet_button("mt:y:nope", 2, "Евген")[0].startswith("Это приглашение")
+    assert nunu.meet_button("mt:y:" + mid, 4, "Макс")[0].startswith("Это приглашение")  # чужое
+    t, notes = nunu.meet_button("mt:y:" + mid, 2, "Евген")
+    assert t.startswith("Готово 🤝 Ждём, когда Оля") and notes == []
+    t, notes = nunu.meet_button("mt:y:" + mid, 3, "Оля")
+    assert t == "" and sorted(n[0] for n in notes) == [1, 2, 3]
+    assert {n[3].get("open") for n in notes} == {None, "Открыть мост: Оля", "Открыть мост: Евген"}
+    assert nunu.meet_button("mt:y:" + mid, 2, "Евген") == ("Мост уже готов: ты и Оля 🌉", [])
 
 
 def test_timed_reminder(tmp_path, monkeypatch):

@@ -169,6 +169,24 @@ async def deed_button(cb: CallbackQuery):
         await game._notify(note[0], note[1], game.link("garden"), pic="joint")
 
 
+@router.callback_query(F.data.startswith("mt:"))
+async def meet_button(cb: CallbackQuery):
+    """Приглашение познакомиться: «🤝 Принять знакомство» / «Позже». Кнопки ответа убираем, «Открыть» оставляем."""
+    from . import nunu as game
+    await cb.answer()
+    text, notes = await asyncio.to_thread(game.meet_button, cb.data, cb.from_user.id, cb.from_user.first_name or "Друг")
+    if cb.message:
+        try:
+            rows = cb.message.reply_markup.inline_keyboard if cb.message.reply_markup else []
+            await cb.message.edit_reply_markup(reply_markup=InlineKeyboardMarkup(inline_keyboard=rows[-1:]) if rows else None)
+        except Exception:
+            pass
+        if text:
+            await cb.message.answer(_ut(cb)(text))
+    for to, t, url, kw in notes:
+        await game._notify(to, t, url, **kw)
+
+
 @router.callback_query()
 async def any_callback(cb: CallbackQuery):
     await cb.answer()

@@ -10,6 +10,7 @@ import asyncio
 import base64
 import hashlib
 import hmac
+import html
 import json
 import logging
 import math
@@ -716,36 +717,68 @@ async def meet(fid: int, body: MeetIn, x_init_data: str | None = Header(default=
         names = {r["tg_id"]: r["name"] for r in c.execute("SELECT tg_id, name FROM users WHERE tg_id IN (?, ?)", (a, b))}
         _seen(c, u)
     if new:
+        by = html.escape(u.first_name)
         for me, other in ((a, b), (b, a)):
-            n = names.get(other, "Друг")
-            _bg(_notify(me, f"{u.first_name} зовёт вас друг к другу в JoyDAO: ты и {n}. Открой приглашение — "
-                            f"когда {n} тоже откроет, между вашими островами появится канатный мост 🏝", link(mid), pic="meet"))
+            n = html.escape(names.get(other, "Друг"))
+            _bg(_notify(me, f"🌉 <b>{by} знакомит вас: ты и {n}.</b>\n\n"
+                            f"{by} дружит с вами обоими в JoyDAO и думает, что вам будет интересно вместе.\n\n"
+                            f"Нажми «Принять знакомство». Когда {n} тоже примет, между вашими островами появится мост — "
+                            "сможете понимать друг друга и делать дела вместе.", link(mid), html=True, pic="meet",
+                        btns=[("🤝 Принять знакомство", f"mt:y:{mid}"), ("Позже", f"mt:n:{mid}")]))
     return {"ok": True}
+
+
+def meet_ok(mid: str, uid: int, first_name: str) -> tuple[dict | None, list]:
+    """Принять знакомство (из игры или кнопкой в боте). Мост — только когда приняли оба.
+    Ответ: (что вернуть игре или None — приглашения нет, вести для _notify: (кому, текст, ссылка, kw))."""
+    with closing(_db()) as c:
+        r = c.execute("SELECT by, a, b, ok_a, ok_b FROM meets WHERE id=?", (mid,)).fetchone()
+        if not r or uid not in (r["a"], r["b"]):
+            return None, []
+        col, other = ("ok_a", r["b"]) if uid == r["a"] else ("ok_b", r["a"])
+        both = bool(r["ok_b"] if uid == r["a"] else r["ok_a"])
+        with c:
+            c.execute(f"UPDATE meets SET {col}=1 WHERE id=?", (mid,))
+            new = c.execute("INSERT OR IGNORE INTO friends(a, b) VALUES(?, ?)", (r["a"], r["b"])).rowcount if both else 0
+        n = c.execute("SELECT name FROM users WHERE tg_id=?", (other,)).fetchone()
+        go, gb = _gn(c, other), _gn(c, r["by"])
+    on = n["name"] if n else "Друг"
+    notes = []
+    if new:  # и тому, кто знакомил: иначе он не узнает — чужой мост на его карте не виден
+        notes.append((r["by"], f"{first_name} и {on} теперь на одном мосту 🌉 "
+                               f"Ты их {gw(gb, 'познакомил', 'познакомила', 'знакомишь')}.", link(), {"pic": "friend"}))
+        # ссылка с тем же приглашением: повторное принятие ничего не меняет и открывает карту на этом мосту
+        for to, nm in ((other, first_name), (uid, on)):
+            notes.append((to, f"🌉 <b>Мост готов: ты и {html.escape(nm)}.</b>\nНачните первую партию на взаимопонимание.",
+                          link(mid), {"pic": "friend", "html": True, "open": f"Открыть мост: {nm}"}))
+    return {"friend": {"id": other, "name": on, "gn": go}, "bridge": both}, notes
 
 
 @router.post("/meet/{mid}/accept")
 async def meet_accept(mid: str, x_init_data: str | None = Header(default=None)):
     """Мост между двумя друзьями общего друга — только когда приглашение открыли оба."""
     u = _user(x_init_data)
+    res, notes = meet_ok(mid, u.id, u.first_name)
+    if res is None:
+        raise HTTPException(404, "Приглашение не найдено")
     with closing(_db()) as c:
-        r = c.execute("SELECT by, a, b, ok_a, ok_b FROM meets WHERE id=?", (mid,)).fetchone()
-        if not r or u.id not in (r["a"], r["b"]):
-            raise HTTPException(404, "Приглашение не найдено")
-        col, other = ("ok_a", r["b"]) if u.id == r["a"] else ("ok_b", r["a"])
-        both = bool(r["ok_b"] if u.id == r["a"] else r["ok_a"])
-        with c:
-            c.execute(f"UPDATE meets SET {col}=1 WHERE id=?", (mid,))
-            new = c.execute("INSERT OR IGNORE INTO friends(a, b) VALUES(?, ?)", (r["a"], r["b"])).rowcount if both else 0
         _seen(c, u)
-        n = c.execute("SELECT name FROM users WHERE tg_id=?", (other,)).fetchone()
-        go, ga, gb = _gn(c, other), _gn(c, u.id), _gn(c, r["by"])
-    if new:  # и тому, кто знакомил: иначе он не узнает — чужой мост на его карте не виден
-        _bg(_notify(r["by"], f"{u.first_name} и {n['name'] if n else 'Друг'} теперь на одном мосту 🌉 "
-                                 f"Ты их {gw(gb, 'познакомил', 'познакомила', 'знакомишь')}.",
-                    link(), pic="friend"))
-        _bg(_notify(other, f"{u.first_name} {gw(ga, 'тоже открыл', 'тоже открыла', 'тоже открывает')} приглашение. Между вашими островами канатный мост — "
-                           "начните партию 🏝", link(), pic="friend"))
-    return {"friend": {"id": other, "name": n["name"] if n else "Друг", "gn": go}, "bridge": both}
+    for to, text, url, kw in notes:
+        _bg(_notify(to, text, url, **kw))
+    return res
+
+
+def meet_button(data: str, uid: int, first_name: str) -> tuple[str, list]:
+    """Кнопки под приглашением в боте: «🤝 Принять знакомство» / «Позже». Ответ — строчка нажавшему и вести."""
+    mid = data[5:]
+    if data.startswith("mt:n:"):
+        return "Хорошо. Приглашение подождёт: оно откроется при следующем входе в JoyDAO.", []
+    res, notes = meet_ok(mid, uid, first_name)
+    if res is None:
+        return "Это приглашение уже не найти — загляни в JoyDAO 🏝", []
+    if res["bridge"]:
+        return ("" if notes else f"Мост уже готов: ты и {res['friend']['name']} 🌉"), notes
+    return f"Готово 🤝 Ждём, когда {res['friend']['name']} тоже примет: тогда появится мост, и я напишу.", notes
 
 
 def _friends(c: sqlite3.Connection, a: int, b: int) -> bool:
@@ -1213,7 +1246,7 @@ def user_tr(uid: int):
 
 
 async def _notify(tg_id: int, text: str, url: str, html: bool = False, pic: "str | Path | None" = "note",
-                  btns: list[tuple[str, str]] | None = None) -> None:
+                  btns: list[tuple[str, str]] | None = None, open: str = "Открыть JoyDAO") -> None:
     """Сообщение игроку от бота, с картинкой: pic — вид (имя файла в static/img/bot), путь к фото игрока или None.
     btns — кнопки-ответы (текст, callback_data) строкой над «Открыть».
     Не написал боту /start — Telegram не пустит, это не ошибка игры."""
@@ -1222,7 +1255,7 @@ async def _notify(tg_id: int, text: str, url: str, html: bool = False, pic: "str
     bot, t_ = Bot(token=config.BOT_TOKEN), user_tr(tg_id)
     text = t_(text)
     kb = InlineKeyboardMarkup(inline_keyboard=([[InlineKeyboardButton(text=t_(t), callback_data=d) for t, d in btns]] if btns else [])
-                              + [[InlineKeyboardButton(text=t_("Открыть JoyDAO"), url=url)]])
+                              + [[InlineKeyboardButton(text=t_(open), url=url)]])
     f = pic if isinstance(pic, Path) else pic_file(pic) if pic else None
     try:
         if f and f.exists() and len(text) <= 1024:  # подпись к фото — до 1024 знаков

@@ -3243,5 +3243,16 @@
 "💨 Ветер до": "💨 Wind up to",
 "💨 до": "💨 up to",
 "🕘 До": "🕘 To",
-"🕘 С": "🕘 From"
+"🕘 С": "🕘 From",
+"{} знакомит вас: ты и {}.": "{} is introducing you: you and {}.",
+"{} дружит с вами обоими в JoyDAO и думает, что вам будет интересно вместе.": "{} is friends with both of you in JoyDAO and thinks you'll enjoy each other's company.",
+"Нажми «Принять знакомство». Когда {} тоже примет, между вашими островами появится мост — сможете понимать друг друга и делать дела вместе.": "Tap «Accept the introduction». When {} accepts too, a bridge will appear between your islands — you'll be able to understand each other and do things together.",
+"🤝 Принять знакомство": "🤝 Accept the introduction",
+"Мост готов: ты и {}.": "The bridge is ready: you and {}.",
+"Начните первую партию на взаимопонимание.": "Start your first round of mutual understanding.",
+"Открыть мост: {}": "Open the bridge: {}",
+"Хорошо. Приглашение подождёт: оно откроется при следующем входе в JoyDAO.": "Okay. The invitation will wait: it will open the next time you enter JoyDAO.",
+"Это приглашение уже не найти — загляни в JoyDAO 🏝": "This invitation can no longer be found — take a look in JoyDAO 🏝",
+"Мост уже готов: ты и {} 🌉": "The bridge is already ready: you and {} 🌉",
+"Готово 🤝 Ждём, когда {} тоже примет: тогда появится мост, и я напишу.": "Done 🤝 Waiting for {} to accept too: then the bridge will appear, and I'll let you know."
 }
