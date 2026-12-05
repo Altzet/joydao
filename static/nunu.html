@@ -2013,7 +2013,7 @@ const t3=$("t3"),hr0=PS.guest&&PS.guest.demo?11:Math.min(22,Math.max(4,p3Hr()));
 const info=x=>{const o3=$("o3");if(!x){o3.innerHTML="";return}
 if(x.seed!=null){const s=seeds[x.seed];o3.innerHTML=`<p style="margin:0">🌱 ${linky(s.r)}</p><button class="n" id="g3">Открыть на карте</button>`;$("g3").onclick=()=>{PS.seed=x.seed;PS.sel=null;plotMap()};return}
 const o=x.o;o3.innerHTML=`<div class="prow"><span style="flex:1">${pEm(o)} <b style="font-weight:500">${esc(o.n)}</b></span><span class="note">${pm1(Math.hypot(me.x-(o.pts?o.pts[0][0]:o.side?pEdgeSeg(o)[0][0]:o.x+o.w/2),me.z-(o.pts?o.pts[0][1]:o.side?pEdgeSeg(o)[0][1]:o.y+o.h/2)))} м</span></div>
-${PS.guest&&PS.guest.demo?"":`<button class="main-btn" id="g3">🌱 Посадить намерение у: ${esc(o.n)}</button>`}`;if($("g3"))$("g3").onclick=()=>pPlantAt(o.pts?o.pts[0]:o.side?pEdgeSeg(o)[0]:[o.x+o.w/2,o.y+o.h/2],o)};
+${PS.guest&&PS.guest.demo?"":`<button class="main-btn" id="g3">🌱 Посадить намерение: ${esc(o.n)}</button>`}`;if($("g3"))$("g3").onclick=()=>pPlantAt(o.pts?o.pts[0]:o.side?pEdgeSeg(o)[0]:[o.x+o.w/2,o.y+o.h/2],o)};
 /* управление: левая половина — шаг (джойстик), правая — взгляд; короткое нажатие — выбрать предмет; WASD и стрелки на компьютере */
 const ptr=new Map(),stk=$("stk"),ray=new T.Raycaster();
 /* подсказки: каждая гаснет после первого раза и больше не показывается (флаги в localStorage этого устройства) */
@@ -2329,7 +2329,7 @@ ${pFences().length?`<div class="zone">…или забор внутри учас
 <div class="pgrid">${num("oat",o.on?"От начала пролёта, м":"От угла "+o.side+", м",o.at)}${num("ow","Ширина, м",o.w)}</div>
 <p class="note" style="margin:0">${o.lk?"🔒 Закреплено — место не меняется.":"Тяни по карте — встанет на ближайшую сторону участка или забор."}</p>
 <div class="row"><button class="n" id="odup">Копия</button><button class="n" id="odel">Удалить</button></div>
-<button class="main-btn" id="osd">🌱 Посадить намерение у: ${esc(o.n)}</button>${pD3Panel(o)}${here?`<p class="note" style="margin:0">Здесь уже ${here} ${pl(here,["семя","семени","семян"])}.</p>`:""}`;
+<button class="main-btn" id="osd">🌱 Посадить намерение: ${esc(o.n)}</button>${pD3Panel(o)}${here?`<p class="note" style="margin:0">Здесь уже ${here} ${pl(here,["семя","семени","семян"])}.</p>`:""}`;
 pn.innerHTML=h;pLockUI(o);if($("olk"))$("olk").onclick=()=>pLock(o);$("ox").onclick=()=>{PS.sel=null;pDraw();pPanel()};pEmBind(pn,o);
 $("onm").onchange=()=>{const v=$("onm").value.trim();if(!v)return;pHist();o.n=v.slice(0,40);pSave();pDraw()};
 [...Array(pN())].map((_,i)=>i+1).forEach(s=>$("es-"+s).onclick=()=>{pHist();o.side=s;delete o.on;delete o.seg;o.at=psnap(Math.min(o.at,Math.max(0,pEdgeLen(s)-o.w)));pSave();pDraw();pPanel()});
