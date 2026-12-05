@@ -1110,6 +1110,7 @@ if(w.fog){const t=`в тумане ещё ${w.fog} ${pl(w.fog,["остров","�
 {const am=aura(myMood(),myAct());if(am)g+=artIsland(me[0],me[1],me[2],w.me.id,0,"",null,"aura",am,1);
 F.forEach((f,i)=>{const a=f.mood&&aura(f.mood,f.act||[0,0]);if(a)g+=artIsland(pos[i][0],pos[i][1],pos[i][2],f.id,0,"",null,"aura",a)})}
 F.forEach((f,i)=>g+=artBridge(me,pos[i],f.boards));
+(w.links||[]).forEach(([a,b])=>{const i=F.findIndex(f=>f.id===a),j=F.findIndex(f=>f.id===b);if(i>=0&&j>=0)g+=artBridge(pos[i],pos[j],0)});  /* мосты пар, которых я познакомил */
 g+=`<g data-i="0" style="cursor:pointer">${artIsland(me[0],me[1],me[2],w.me.id,w.me.island,"ты",null,sel===0,w.me.bloom,1)}</g>`;
 F.forEach((f,i)=>g+=`<g data-i="${i+1}" style="cursor:pointer">${artIsland(pos[i][0],pos[i][1],pos[i][2],f.id,f.island,f.name,f.turn,sel===i+1,f.bloom)}</g>`);
 g+=`<g data-i="bottle" style="cursor:pointer"><g class="bob">${artBottle(bot[0],bot[1])}</g><rect x="${f1(bot[0]-36)}" y="${f1(bot[1]+28)}" width="72" height="20" rx="10" fill="#FFF8E7" stroke="${sel==="bottle"?"#1D7A5C":"#D9C9A3"}" stroke-width="${sel==="bottle"?2:1}"/><text x="${f1(bot[0])}" y="${f1(bot[1]+42)}" text-anchor="middle" font-size="12" fill="#3B2F1A" font-family="Golos Text,system-ui">бутылка</text></g>

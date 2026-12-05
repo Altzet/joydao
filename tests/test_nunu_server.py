@@ -267,6 +267,8 @@ def test_meet_friends(tmp_path, monkeypatch):
     assert sorted(f["id"] for f in c.get("/nunu/api/world", headers=evgen).json()["friends"]) == [1, 3]
     assert any(a[0] == 1 and "на одном мосту" in a[1] for a in sent)  # знакомившему — весть
     assert "meets" not in c.get("/nunu/api/state", headers=olya).json()
+    assert c.get("/nunu/api/world", headers=anton).json()["links"] == [[2, 3]]  # знакомившему мост виден на карте
+    assert c.get("/nunu/api/world", headers=evgen).json()["links"] == []
     assert sum("Мост готов: ты и" in a[1] for a in sent) == 2  # обоим — «Мост готов» со ссылкой на мост
 
 
