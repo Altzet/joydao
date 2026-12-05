@@ -24,7 +24,16 @@ body.has-nav{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 #nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
 #nav div{display:flex;width:100%;max-width:560px;justify-content:space-around}
 #nav button{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 4px;min-width:0;flex:1;text-align:center;line-height:1.2;white-space:nowrap}
-#nav button[aria-current="page"]{color:var(--acc)}
+#nav button[aria-current="page"]{color:var(--acc);font-weight:600}
+#nav{transition:transform .25s ease;box-shadow:0 -6px 20px -14px rgba(60,40,10,.35)}#nav.hid{transform:translateY(110%)}
+#nav svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#nav button[aria-current="page"] svg{stroke-width:2.2}
+#nav button{font-size:11.5px;-webkit-tap-highlight-color:transparent}#nav .nm{color:var(--acc);font-weight:600}
+#nav .nm svg{width:40px;height:40px;margin-top:-16px;padding:8px;border-radius:50%;background:var(--acc);color:var(--acc-fg,#fff);box-shadow:0 6px 16px -6px rgba(31,122,92,.8)}
+#navx{display:none}#navx.on{display:block;position:fixed;left:10px;right:10px;max-width:540px;margin:0 auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:11;background:var(--card);
+border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 18px 40px -16px rgba(60,40,10,.45)}
+#navx button{display:block;width:100%;text-align:left;border:0;background:none;padding:13px 14px;border-radius:12px;color:var(--fg,inherit);font:inherit;font-size:16px;cursor:pointer}
+#navx button[aria-current="page"]{color:var(--acc);background:var(--acc-soft,rgba(31,122,92,.1));font-weight:600}
+body.full #navx{display:none}
 .sw{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);padding:0}.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--fg)}#nav svg{width:24px;height:24px}
 /* карта как карта: на весь экран, жесты, кнопки поверх, карточка снизу */
 body.on-map{padding-top:calc(8px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
@@ -2391,17 +2400,33 @@ if(z<=16)return img.remove();sv.setAttribute("viewBox",[v[0]/2+(x&1)*128,v[1]/2+
 const pVwTxt=()=>pSatOn()?`🗺 Схема<br><span style="font-size:9px;opacity:.75">© Esri, Maxar</span>`:"🛰 Спутник";
 function pSatDraw(){const g=$("psat");if(g)g.innerHTML=pBg();const a=$("pvw");if(a)a.innerHTML=pVwTxt()}
 
-const NAV=[["map","Карта","M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15",()=>world()],["garden","Сад","M12 21v-9M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z",()=>garden()],
-["week","Удиви себя","M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z",()=>{curFid=null;stepWeek()}],
-["obmen","Обмен","M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8",()=>{location.href="/obmen"}],
-["settings","Настройки","M12 9.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM19 13.5l2-1.5-2-3.5-2.3.9a7 7 0 0 0-1.6-.9L14.7 6h-4l-.4 2.5a7 7 0 0 0-1.6.9L6.4 8.5 4.4 12l2 1.5a7 7 0 0 0 0 1.8l-2 1.5 2 3.5 2.3-.9a7 7 0 0 0 1.6.9l.4 2.5h4l.4-2.5a7 7 0 0 0 1.6-.9l2.3.9 2-3.5-2-1.5a7 7 0 0 0 0-1.8z",()=>settings()]];NAV.forEach(n=>{if(TX["nav."+n[0]])n[1]=TX["nav."+n[0]]});
-const nav={cur:undefined};
-function setNav(s){nav.back=null;document.body.dataset.scr=s||"";if(s!=="plot"&&typeof PS==="object"&&PS.guest)guestExit();if(typeof p3Stop==="function")p3Stop();if(s!=="plot"&&document.body.classList.contains("full"))setFull(false);if(!API)return;if(s!=="map"&&s!=="bottle")document.body.classList.remove("on-map");if(s!==nav.cur||s===null)scrollTo(0,0);nav.cur=s;let el=$("nav");
+/* 05.12 нижнее меню — то же, что на сайте (landing.TABS/IC): Главная · Обмен · Мосты · Сад · Ещё, те же значки и порядок,
+   прячется при прокрутке вниз. «Удиви себя», «Настройки» и страницы сайта — в «Ещё» */
+const NI={home:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
+obmen:'<path d="M4 8h13l-3.5-3.5"/><path d="M20 16H7l3.5 3.5"/>',
+mosty:'<path d="M3 15c3-5 15-5 18 0"/><path d="M3 15v4M21 15v4M7.5 11.6V19M12 10.6V19M16.5 11.6V19M3 19h18"/>',
+sad:'<path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6z"/><path d="M12 14c0-3.5 2.5-5.5 7-5.5 0 3.5-2.5 5.5-7 5.5z"/>',
+more:'<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'};
+const NAV=[["home","Главная","home",()=>{location.href="/"}],["obmen","Обмен","obmen",()=>{location.href="/obmen"}],
+["map","Мосты","mosty",()=>API?world():home()],["garden","Сад","sad",()=>API||seeds.some(inGarden)?garden():stepWeek("")],
+["more","Ещё","more",()=>$("navx").classList.toggle("on")]];
+const MORE=()=>[...(API?[["week",TX["nav.week"]||"Удиви себя",()=>{curFid=null;stepWeek()}],["settings",TX["nav.settings"]||"Настройки",()=>settings()]]:[]),
+["/uchastok","Участок"],["/esli-to","План"],["/manifest","Манифест"],["/ot-avtora","От автора"]];
+NAV.forEach(n=>{if(n[0]==="garden"&&TX["nav.garden"])n[1]=TX["nav.garden"]});
+function navEl(s){let el=$("nav");
 if(!el){el=document.createElement("nav");el.id="nav";el.setAttribute("aria-label","Меню");document.body.appendChild(el);document.body.classList.add("has-nav");
-el.innerHTML=`<div>${NAV.map(([k,l,d])=>`<button data-n="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>${l}</button>`).join("")}</div>`;
-el.onclick=e=>{const b=e.target.closest("button");if(b)NAV.find(x=>x[0]===b.dataset.n)[3]()};
+const x=document.createElement("div");x.id="navx";document.body.appendChild(x);
+el.innerHTML=`<div>${NAV.map(([k,l,ic])=>`<button data-n="${k}"${k==="map"?' class="nm"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${NI[ic]}</svg>${l}</button>`).join("")}</div>`;
+el.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.n!=="more")x.classList.remove("on");NAV.find(v=>v[0]===b.dataset.n)[3]()};
+x.onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;x.classList.remove("on");const m=MORE().find(v=>v[0]===b.dataset.m);m[2]?m[2]():location.href=m[0]};
+document.addEventListener("click",e=>{if(!e.target.closest("#nav,#navx"))x.classList.remove("on")});
+let y=scrollY;addEventListener("scroll",()=>{const n=scrollY;if(Math.abs(n-y)<8)return;const h=n>y&&n>80;el.classList.toggle("hid",h);if(h)x.classList.remove("on");y=n},{passive:true});
 try{TG.BackButton.onClick(goBack)}catch(e){}}
-el.querySelectorAll("button").forEach(b=>b.dataset.n===s?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+const mo=MORE();$("navx").innerHTML=mo.map(([k,l])=>`<button data-m="${k}"${k===s?' aria-current="page"':""}>${l}</button>`).join("");
+const cur=mo.some(v=>v[0]===s)?"more":s;el.classList.remove("hid");
+el.querySelectorAll("button").forEach(b=>b.dataset.n===cur?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
+const nav={cur:undefined};
+function setNav(s){nav.back=null;document.body.dataset.scr=s||"";if(s!=="plot"&&typeof PS==="object"&&PS.guest)guestExit();if(typeof p3Stop==="function")p3Stop();if(s!=="plot"&&document.body.classList.contains("full"))setFull(false);if(!API)return navEl(s);if(s!=="map"&&s!=="bottle")document.body.classList.remove("on-map");if(s!==nav.cur||s===null)scrollTo(0,0);nav.cur=s;navEl(s);
 hSync()}
 /* «Назад» (01.12): стрелка «← Назад» в игре, кнопка Telegram и «назад» браузера ведут туда, откуда человек пришёл.
 Каждый экран запоминается вместе с тем, с чем его открыли; карта (у гостя — первый экран) — корень, на ней история пуста.
