@@ -792,7 +792,7 @@
 "✅ Ссылка скопирована": "✅ Link copied",
 "Не получилось скопировать — зажми ссылку и скопируй вручную": "Couldn't copy — long-press the link and copy it",
 "📋 Ссылка скопирована — можно вставить в любой чат": "📋 Link copied — paste it into any chat",
-"🎲 {name} прошёл(ла) квиз пары и ответил(а) за тебя. Твоя очередь — интересно, совпадёте ли вы?": "🎲 {name} took the pair quiz and answered for you. Your turn — will you match?",
+"🎲 {name} прошёл(ла) квиз пары и попробовал(а) понять тебя. Твоя очередь — интересно, совпадёте ли вы?": "🎲 {name} took the pair quiz and tried to understand you. Your turn — will you match?",
 "В отношениях: спросите партнёра о его чувствах. Вас приятно удивят.": "In relationships: ask your partner how they feel. You'll be pleasantly surprised.",
 "Ответь про себя и попробуй понять, что выберет {name}. Ответы откроются, когда ответите оба. Награда — +{n} JOY каждому.": "Answer about yourself and try to understand what {name} will choose. Answers open once you've both replied. Reward — +{n} JOY each.",
 "Ты понял(а) {a} из {total}, {name} — {b}": "You understood {a} of {total}, {name} — {b}"
