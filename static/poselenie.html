@@ -1,0 +1,376 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Поселение JoyDAO в 3D — как живут по правилам экономики на ресурсах</title>
+<meta name="description" content="Прогулка по 3D-макету поселения JoyDAO на 200 человек: общий дом, склад изобилия, солнечное поле, теплицы, пищевой лес, поместья. Экскурсия о том, как устроена экономика на ресурсах (РОЭ).">
+<link rel="canonical" href="https://joydao.org/poselenie">
+<meta property="og:title" content="Поселение JoyDAO в 3D"><meta property="og:description" content="Погуляй по поселению, где живут по правилам экономики на ресурсах: энергия, вода и еда считаются, изобилием делятся, решения принимают по данным.">
+<meta property="og:image" content="https://joydao.org/img/og-joydao.jpg"><meta property="og:url" content="https://joydao.org/poselenie">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2B1E12;--muted:#6B5A48;--acc:#1F7A5C;--amb:#E8A33D;--cream:#FBF3E6;--card:rgba(255,250,241,.94)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#F8D2A2;font:16px/1.45 "Golos Text",system-ui,sans-serif;color:var(--ink)}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button,a.b{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 16px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;line-height:1.2}
+.b1{background:var(--acc);color:#fff}.b2{background:rgba(255,250,241,.92);color:var(--ink);box-shadow:inset 0 0 0 1px #E3D3BB}
+.b1:hover{background:#18664C}.b2:hover{background:#fff}
+#top{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;pointer-events:none;z-index:3}
+#top>*{pointer-events:auto}#top .t{font:500 15px Unbounded,sans-serif;background:var(--card);padding:9px 14px;border-radius:14px;box-shadow:0 6px 20px -10px rgba(43,30,18,.5)}
+#top .sp{flex:1}#top .b{white-space:nowrap}
+.lb{position:fixed;left:0;top:0;z-index:2;transform:translate(-50%,-100%);background:rgba(255,250,241,.9);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px -6px rgba(43,30,18,.55);transition:opacity .2s}
+.lb:hover,.lb.on{background:var(--acc);color:#fff}
+#card{position:fixed;z-index:4;left:16px;bottom:16px;width:min(420px,calc(100% - 32px));background:var(--card);border-radius:22px;padding:20px 22px 18px;box-shadow:0 24px 48px -20px rgba(43,30,18,.6);backdrop-filter:blur(8px);display:none}
+#card.on{display:block}#card h2{font:500 20px/1.25 Unbounded,sans-serif;margin:0 30px 8px 0}#card .ic{font-size:26px;margin-bottom:4px}
+#card p{margin:0 0 10px;font-size:16px}#card .roe{color:var(--acc);font-weight:600;font-size:14px;margin-bottom:6px}
+#card .x{position:absolute;right:12px;top:12px;background:none;padding:6px 9px;font-size:18px;color:var(--muted)}
+#card .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#card .nav{display:flex;align-items:center;gap:8px;margin-top:12px}#card .nav .n{flex:1;text-align:center;color:var(--muted);font-size:14px}
+#intro{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,rgba(43,30,18,.05),rgba(43,30,18,.35))}
+#intro .w{max-width:520px;background:var(--card);border-radius:26px;padding:28px 28px 24px;box-shadow:0 30px 60px -24px rgba(43,30,18,.7)}
+#intro h1{font:500 26px/1.2 Unbounded,sans-serif;margin:0 0 12px}#intro p{margin:0 0 14px;font-size:17px;color:var(--muted)}#intro .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#hint{position:fixed;right:12px;bottom:16px;z-index:2;background:var(--card);border-radius:14px;padding:9px 13px;font-size:13px;color:var(--muted);max-width:270px}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:6;background:#F8D2A2;font:500 16px Unbounded,sans-serif;color:var(--muted)}
+@media(max-width:700px){#card{left:8px;right:8px;bottom:8px;width:auto;padding:16px 18px 14px;max-height:58vh;overflow:auto}#card h2{font-size:18px}#card p{font-size:15px}#hint{display:none}#top .t{display:none}.lb{font-size:12px;padding:3px 8px}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="top"><a class="b b2" href="/" id="home">← JoyDAO</a><span class="t">Поселение JoyDAO</span><span class="sp"></span><button class="b1" id="tourBtn">▶ Экскурсия</button></div>
+<div id="labels"></div>
+<div id="card"><button class="x" aria-label="Закрыть">✕</button><div class="ic"></div><div class="roe"></div><h2></h2><div class="tx"></div><div class="acts"></div><div class="nav"><button class="b2" id="prev">←</button><span class="n"></span><button class="b1" id="next">Дальше →</button></div></div>
+<div id="hint">Тяни — двигаться · колесо или два пальца — ближе · правая кнопка или два пальца — повернуть · нажми на место — узнать о нём</div>
+<div id="intro"><div class="w"><h1>Поселение JoyDAO</h1>
+<p>Макет поселения на 200 человек, где живут по правилам экономики на ресурсах (РОЭ).</p>
+<p>Энергию, воду и еду здесь считают, изобилием делятся, а решения принимают по данным и проверяют опытом. Погуляй сам или пройди экскурсию — 13 остановок, пять минут.</p>
+<div class="acts"><button class="b b1" id="go1">▶ Начать экскурсию</button><button class="b b2" id="go2">Гулять самому</button></div></div></div>
+<div id="load">Строим поселение…</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from "three";
+import {MapControls} from "three/addons/controls/MapControls.js";
+
+// ---------- места поселения: тексты карточек и экскурсии ----------
+// p — точка, куда смотрит камера; v — откуда (смещение от p); u — ссылка на то, что уже работает в JoyDAO
+const POI = [
+ {id:"dom",ic:"🏛",t:"Общий дом",roe:"Решения по данным",p:[0,6,0],v:[40,38,70],
+  tx:["Сердце поселения: столовая, зал встреч и центр данных.","Решения здесь принимают как учёные: ставят вопрос, собирают данные, проверяют на опыте и выбирают то, что работает. Голос большинства уступает место фактам.","Табло на стене показывает, сколько есть энергии, воды и еды и сколько нужно. Картина видна каждому."],
+  u:[["/manifest","Манифест JoyDAO"]]},
+ {id:"shkola",ic:"🔬",t:"Школа-лаборатория",roe:"Наука — для всех",p:[0,4,-48],v:[-35,30,-50],
+  tx:["Учатся все: дети и взрослые.","Главный предмет — научный метод: как задать вопрос, проверить догадку и честно посмотреть на результат. Опыты идут прямо в теплицах, мастерской и на солнечном поле."]},
+ {id:"master",ic:"🛠",t:"Мастерская",roe:"Вещи служат долго",p:[-48,4,0],v:[-50,32,40],
+  tx:["Ремонт, станки и 3D-печать запчастей.","Вещи делают прочными и ремонтопригодными, чтобы они служили десятилетиями. Мастера учат всех желающих: умение — тоже изобилие, которым делятся."]},
+ {id:"sklad",ic:"📦",t:"Склад изобилия",roe:"Доступ вместо владения",p:[48,4,0],v:[50,30,-42],
+  tx:["Здесь живут вещи, нужные время от времени: инструменты, палатки, велосипеды, детские вещи.","Берёшь, пользуешься, возвращаешь. Одной дрели хватает на всю улицу, а у людей остаётся больше места и времени."],
+  u:[["/obmen","Обмен уже работает"]]},
+ {id:"usadba",ic:"🏡",t:"Поместье",roe:"Своя земля у каждой семьи",p:[0,3,-150],v:[45,40,-55],
+  tx:["Каждая семья живёт на своей земле: дом, сад, огород, свой уголок для отдыха.","Земля кормит семью, а изобилие урожая уходит соседям через обмен. Дома греются солнцем и теплом земли.","Своё поместье можно нарисовать уже сейчас — в планировщике JoyDAO есть готовый план «Семейное поместье 1 га»."],
+  u:[["/nunu?startapp=plot","Нарисовать своё поместье"]]},
+ {id:"bus",ic:"🚐",t:"Транспорт по вызову",roe:"Общее удобнее личного",p:[70,1.5,0],v:[30,22,45],
+  tx:["Маленькие электромобили ездят по кольцу и приходят по вызову.","Личная машина стоит 23 часа в сутки, поэтому общий транспорт выгоднее для всех: одна машина заменяет десяток личных, а земля под гаражами уходит под сады."]},
+ {id:"most",ic:"🌉",t:"Мост взаимопонимания",roe:"Доверие — главный ресурс",p:[250,3,0],v:[-30,22,48],
+  tx:["Мост через ручей ведёт к теплицам.","В JoyDAO мост — это мера понимания между людьми. Чем лучше вы знаете друг друга, тем легче вместе решать задачи и делиться. Каждое общее дело и каждый обмен добавляют мосту доски."],
+  u:[["/ugadai","Взаимопонимание с другом"]]},
+ {id:"teplica",ic:"🥬",t:"Теплицы",roe:"Еда круглый год",p:[325,3,0],v:[60,45,-60],
+  tx:["Овощи, зелень и ягоды круглый год.","Датчики следят за влагой, светом и теплом, полив идёт по капле. Урожай считают и делят по потребностям: каждый берёт столько, сколько нужно."]},
+ {id:"kompost",ic:"🪱",t:"Компостная станция",roe:"Всё по кругу",p:[305,2,115],v:[70,55,85],
+  tx:["Очистки, листья и скошенная трава превращаются в плодородную землю для садов и теплиц.","Всё возвращается в круговорот: из вчерашних очистков вырастает завтрашний урожай."]},
+ {id:"prud",ic:"💧",t:"Пруд и чистая вода",roe:"Вода по кругу",p:[215,1,235],v:[-55,40,60],
+  tx:["Дождевая вода собирается с крыш в пруд.","Использованная вода проходит очистку через песок и корни растений на берегу и возвращается чистой. Вода ходит по кругу, как в природе."]},
+ {id:"solnce",ic:"☀️",t:"Солнечное поле",roe:"Энергия как общий ресурс",p:[0,2,295],v:[-60,45,80],
+  tx:["Панели смотрят на юг и дают энергию домам, теплицам и транспорту.","Днём избыток копится в накопителях, ночью отдаётся обратно. Табло в общем доме показывает, сколько энергии есть прямо сейчас."]},
+ {id:"les",ic:"🌳",t:"Пищевой лес",roe:"Природа работает на нас",p:[-300,6,30],v:[60,50,75],
+  tx:["Сад в несколько ярусов: высокие орехи, плодовые деревья, кусты ягод, травы.","Однажды посаженный, он кормит десятки лет и с каждым годом просит меньше ухода. Здесь же гуляют и отдыхают."],
+  u:[["/sad","Сад намерений"]]},
+ {id:"veter",ic:"🌬",t:"Ветряки на холмах",roe:"Солнце + ветер",p:[-330,40,-330],v:[110,40,150],
+  tx:["Ветер дополняет солнце зимой и ночью.","Вместе они дают поселению энергии с запасом, а запасом делятся с соседними поселениями."]},
+];
+const FIN = {ic:"✨",t:"Так выглядит экономика на ресурсах",roe:"Конец экскурсии",
+  tx:["Ресурсы считают, изобилием делятся, решения проверяют опытом, а доверие между людьми — главное богатство.","Начать можно уже сегодня: с друзьями, соседями и своим участком."],
+  u:[["/nunu?startapp=plot","Нарисовать своё поместье"],["/obmen","Открыть обмен"],["/#doors","Все двери JoyDAO"]]};
+
+// ---------- сцена ----------
+const cv = document.getElementById("c"), big = innerWidth >= 900;
+const R = new T.WebGLRenderer({canvas:cv, antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.setSize(innerWidth, innerHeight);
+R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+const S = new T.Scene();
+{ const g = document.createElement("canvas"); g.width = 2; g.height = 256; const x = g.getContext("2d"), l = x.createLinearGradient(0,0,0,256);
+  l.addColorStop(0,"#7FAFC4"); l.addColorStop(.55,"#E9C9A0"); l.addColorStop(1,"#F8D2A2"); x.fillStyle = l; x.fillRect(0,0,2,256);
+  const t = new T.CanvasTexture(g); t.colorSpace = T.SRGBColorSpace; S.background = t; }
+S.fog = new T.Fog(0xEFD3B0, 520, 1500);
+const C = new T.PerspectiveCamera(45, innerWidth/innerHeight, 1, 4000);
+C.position.set(260, 330, 520);
+const ctl = new MapControls(C, cv);
+ctl.target.set(0,0,40); ctl.enableDamping = true; ctl.maxPolarAngle = 1.42; ctl.minDistance = 12; ctl.maxDistance = 1100; ctl.screenSpacePanning = false;
+S.add(new T.HemisphereLight(0xFFF1DD, 0x6F6244, 1.15));
+const sun = new T.DirectionalLight(0xFFE0B5, 2.3); sun.position.set(-260, 300, 330); sun.castShadow = true;
+const sc = sun.shadow.camera; sc.left = sc.bottom = -460; sc.right = sc.top = 460; sc.near = 50; sc.far = 1400;
+sun.shadow.mapSize.set(big ? 4096 : 2048, big ? 4096 : 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .6;
+S.add(sun, sun.target);
+
+const M = {}, mat = (c, o = {}) => M[c + JSON.stringify(o)] ??= new T.MeshStandardMaterial({color:c, roughness:.85, flatShading:true, ...o});
+const sm = (x, a, b) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// рельеф: ровная долина для поселения, холмы вокруг
+const H = (x, z) => { const r = Math.hypot(x, z); return sm(r, 370, 660) * (38 + 26 * Math.sin(x * .011 + 1) + 20 * Math.cos(z * .013) + 8 * Math.sin((x + z) * .03)); };
+const mesh = (g, m, x = 0, y = 0, z = 0, sh = true) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = sh; o.receiveShadow = true; return o; };
+
+{ // земля
+  const g = new T.PlaneGeometry(2400, 2400, 200, 200); g.rotateX(-Math.PI/2);
+  const p = g.attributes.position, col = [], c = new T.Color();
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), y = H(x, z); p.setY(i, y);
+    const n = .5 + .5 * Math.sin(x * .05) * Math.cos(z * .045);
+    c.setHSL(.24 + .04 * n - y * .0006, .42 - y * .002, .52 - .06 * n + y * .0012); col.push(c.r, c.g, c.b); }
+  g.setAttribute("color", new T.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+  S.add(mesh(g, new T.MeshStandardMaterial({vertexColors:true, roughness:1}), 0, 0, 0, false));
+}
+
+// ---------- быстрые повторяющиеся детали (деревья, грядки, панели) ----------
+const IN = [], inst = (geo, m) => { const o = {geo, m, L:[]}; IN.push(o); return (x, y, z, sx, sy, sz, ry = 0, rx = 0, color) => o.L.push([x, y, z, sx, sy, sz, ry, rx, color]); };
+const trunk = inst(new T.CylinderGeometry(.25, .4, 1, 6), mat(0x7A5634));
+const crown = inst(new T.IcosahedronGeometry(1, 0), new T.MeshStandardMaterial({roughness:.9, flatShading:true}));
+const cone = inst(new T.ConeGeometry(1, 1, 7), new T.MeshStandardMaterial({roughness:.9, flatShading:true}));
+const fruit = inst(new T.IcosahedronGeometry(1, 0), mat(0xE2533F));
+const bed = inst(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({roughness:1, flatShading:true}));
+const panel = inst(new T.BoxGeometry(1, 1, 1), mat(0x2E5A86, {roughness:.3, metalness:.5}));
+const GR = [0x5E9B4A, 0x6FAE52, 0x4F8A45, 0x86B957, 0x3F7A4A, 0x9CC266];
+const rnd = (a = 0, b = 1) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
+function tree(x, z, s = 1, kind) {
+  const y = H(x, z); kind ??= Math.random() < .25 ? "c" : Math.random() < .35 ? "f" : "d";
+  trunk(x, y + 1.4 * s, z, s, 2.8 * s, s);
+  if (kind === "c") { cone(x, y + 5 * s, z, 2.4 * s, 6 * s, 2.4 * s, rnd(0, 3), 0, new T.Color(pick([0x3F7A4A, 0x2F6A48]))); return; }
+  const r = (kind === "f" ? 2.4 : 3) * s; crown(x, y + 2.8 * s + r * .8, z, r, r * .9, r, rnd(0, 3), 0, new T.Color(pick(GR)));
+  if (kind === "f") for (let i = 0; i < 5; i++) { const a = rnd(0, 6.3); fruit(x + Math.cos(a) * r * .85, y + 2.8 * s + r * rnd(.5, 1.2), z + Math.sin(a) * r * .85, .28 * s, .28 * s, .28 * s); }
+}
+function garden(x, z, ry, w = 10, d = 8) { // грядки в рядок
+  const cs = Math.cos(ry), sn = Math.sin(ry);
+  for (let i = 0; i < 4; i++) { const o = (i - 1.5) * (d / 4); bed(x + cs * 0 - sn * o, .25, z + sn * 0 + cs * o, w, .5, d / 4 * .7, -ry, 0, new T.Color(i % 2 ? 0x8A6440 : pick([0x7DB24E, 0x9CC266, 0x5E9B4A]))); }
+}
+
+// ---------- постройки ----------
+const HIT = [], LB = [];
+function hit(id, x, y, z, r) { const o = mesh(new T.SphereGeometry(r, 8, 6), new T.MeshBasicMaterial({transparent:true, opacity:0, depthWrite:false}), x, y, z, false); o.userData.id = id; S.add(o); HIT.push(o); }
+function gable(w, d, h, col) { // двускатная крыша: призма
+  const g = new T.BufferGeometry(), x = w / 2 + .4, z = d / 2 + .4;
+  const v = [-x,0,-z, x,0,-z, 0,h,-z, -x,0,z, x,0,z, 0,h,z];
+  const idx = [0,2,1, 3,4,5, 0,3,5, 0,5,2, 1,2,5, 1,5,4, 0,1,4, 0,4,3];
+  g.setAttribute("position", new T.Float32BufferAttribute(idx.flatMap(i => v.slice(i * 3, i * 3 + 3)), 3)); g.computeVertexNormals();
+  return new T.Mesh(g, mat(col));
+}
+function house(x, z, ry, s = 1, roof = 0xB5523B) {
+  const G = new T.Group(), w = 9 * s, d = 7 * s, h = 4 * s;
+  G.add(mesh(new T.BoxGeometry(w, h, d), mat(pick([0xF4E6CF, 0xEFDCC0, 0xF7EEDC])), 0, h / 2, 0));
+  const r = gable(w, d, 3 * s, roof); r.position.y = h; r.castShadow = true; G.add(r);
+  const sp = mesh(new T.BoxGeometry(w * .7, .15, d * .32), mat(0x23405E, {roughness:.35, metalness:.4}), 0, h + 1.55 * s, d * .2); sp.rotation.x = .72; G.add(sp); // солнечная крыша на юг
+  G.add(mesh(new T.BoxGeometry(1.4 * s, 2.2 * s, .2), mat(0x7A5634), 0, 1.1 * s, -d / 2 - .05));
+  for (const sx of [-1, 1]) G.add(mesh(new T.BoxGeometry(1.5 * s, 1.3 * s, .2), mat(0xFFD58A, {emissive:0x6A4A10}), sx * w * .3, h * .6, -d / 2 - .05, false));
+  G.position.set(x, H(x, z), z); G.rotation.y = ry; S.add(G); return G;
+}
+function ring(r1, r2, col, y = .06) { const o = mesh(new T.RingGeometry(r1, r2, 96), mat(col, {roughness:1}), 0, y, 0, false); o.rotation.x = -Math.PI / 2; S.add(o); }
+function strip(x1, z1, x2, z2, w, col, y = .07) { const g = new T.PlaneGeometry(w, Math.hypot(x2 - x1, z2 - z1)); g.rotateX(-Math.PI / 2);
+  const o = mesh(g, mat(col, {roughness:1}), (x1 + x2) / 2, y, (z1 + z2) / 2, false); o.rotation.y = Math.atan2(x2 - x1, z2 - z1); S.add(o); }
+
+// дороги и площадь
+const ROAD = 0xD9C29A;
+{ const p = mesh(new T.CircleGeometry(32, 64), mat(0xE3CFA8, {roughness:1}), 0, .05, 0, false); p.rotation.x = -Math.PI / 2; S.add(p); }
+ring(66, 74, ROAD); ring(214, 220, ROAD);
+for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) strip(Math.cos(a) * 32, Math.sin(a) * 32, Math.cos(a) * 300, Math.sin(a) * 300, 6, ROAD);
+
+// табло ресурсов (пример)
+function board() {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 256; const x = c.getContext("2d");
+  x.fillStyle = "#17120E"; x.fillRect(0, 0, 512, 256); x.fillStyle = "#FBF3E6"; x.font = "600 26px Golos Text, sans-serif"; x.fillText("Ресурсы сегодня", 24, 40);
+  [["Энергия", .86, "#E8A33D"], ["Вода", .74, "#5FA8C9"], ["Еда", .91, "#7DB24E"], ["Склад", .63, "#E2533F"]].forEach(([n, v, col], i) => {
+    const y = 78 + i * 44; x.fillStyle = "#FBF3E6"; x.font = "22px Golos Text, sans-serif"; x.fillText(n, 24, y + 18);
+    x.fillStyle = "#3a2e24"; x.fillRect(150, y, 330, 24); x.fillStyle = col; x.fillRect(150, y, 330 * v, 24); });
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return new T.MeshBasicMaterial({map:t});
+}
+{ // общий дом
+  const G = new T.Group();
+  G.add(mesh(new T.CylinderGeometry(17, 18, 7, 24), mat(0xF4E6CF), 0, 3.5, 0));
+  G.add(mesh(new T.CylinderGeometry(18.5, 18.5, .8, 24), mat(0x6FAE52), 0, 7.2, 0));
+  G.add(mesh(new T.SphereGeometry(11, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({color:0xBFE3E8, roughness:.1, metalness:.2, transparent:true, opacity:.55}), 0, 7.4, 0));
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; const w = mesh(new T.BoxGeometry(3, 3.2, .4), mat(0xFFD58A, {emissive:0x6A4A10}), Math.cos(a) * 17.6, 3.5, Math.sin(a) * 17.6, false); w.rotation.y = Math.PI / 2 - a; G.add(w); }
+  const b = mesh(new T.PlaneGeometry(10, 5), board(), 0, 12, 22, false); G.add(b);
+  G.add(mesh(new T.BoxGeometry(.4, 10, .4), mat(0x5A4632), -5, 5, 21.8), mesh(new T.BoxGeometry(.4, 10, .4), mat(0x5A4632), 5, 5, 21.8));
+  S.add(G); hit("dom", 0, 6, 0, 20);
+  for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28 + .3; tree(Math.cos(a) * 28, Math.sin(a) * 28, .55, "d"); }
+}
+{ // школа-лаборатория (север)
+  const G = new T.Group(); G.position.set(0, 0, -48);
+  G.add(mesh(new T.BoxGeometry(30, 6, 10), mat(0xF7EEDC), 0, 3, 0), mesh(new T.BoxGeometry(10, 6, 14), mat(0xF7EEDC), -10, 3, 10));
+  const r1 = gable(30, 10, 3, 0x1F7A5C); r1.position.y = 6; G.add(r1);
+  const r2 = gable(14, 10, 3, 0x1F7A5C); r2.rotation.y = Math.PI / 2; r2.position.set(-10, 6, 10); G.add(r2);
+  G.add(mesh(new T.SphereGeometry(3, 16, 8, 0, 6.3, 0, 1.57), mat(0xEDEDED, {roughness:.4}), 10, 9.5, 0)); // обсерватория
+  for (let i = -2; i <= 2; i++) G.add(mesh(new T.BoxGeometry(3, 2.2, .2), mat(0xFFD58A, {emissive:0x6A4A10}), i * 5.5, 3.4, 5.05, false));
+  S.add(G); hit("shkola", 0, 4, -48, 17);
+}
+{ // мастерская (запад): пилообразная крыша с окнами
+  const G = new T.Group(); G.position.set(-48, 0, 0);
+  G.add(mesh(new T.BoxGeometry(14, 5, 26), mat(0xE9D8BC), 0, 2.5, 0));
+  for (let i = 0; i < 4; i++) { const r = gable(14, 4.6, 2.5, i % 2 ? 0x8A6440 : 0x9A7450); r.rotation.y = Math.PI / 2; r.scale.set(.32, 1, 1); r.position.set(0, 5, -9.75 + i * 6.5); G.add(r); }
+  G.add(mesh(new T.BoxGeometry(.2, 3.4, 6), mat(0x5A4632), 7.05, 1.7, 0)); G.add(mesh(new T.CylinderGeometry(.6, .6, 4, 8), mat(0x8E8E8E), -4, 9, 8));
+  S.add(G); hit("master", -48, 4, 0, 16);
+}
+{ // склад изобилия (восток): амбар
+  const G = new T.Group(); G.position.set(48, 0, 0);
+  G.add(mesh(new T.BoxGeometry(14, 6, 22), mat(0xC9643E), 0, 3, 0));
+  const r = gable(14, 22, 5, 0x5A4632); r.position.y = 6; G.add(r);
+  G.add(mesh(new T.BoxGeometry(.2, 4.4, 6), mat(0x3A2A1C), -7.05, 2.2, 0)); G.add(mesh(new T.BoxGeometry(.25, 1.2, 8), mat(0xFBF3E6), -7.1, 7, 0, false));
+  for (let i = 0; i < 6; i++) bed(-9.5, .5, -6 + i * 2.4, 1.6, 1, 1.6, 0, 0, new T.Color(pick([0xE8A33D, 0x8A6440, 0x5FA8C9])));
+  S.add(G); hit("sklad", 48, 4, 0, 15);
+}
+// поместья: два кольца домов, у каждого сад и грядки, живые изгороди между участками
+const RN = [[122, 16, 0], [178, 24, .13]];
+for (const [r, n, off] of RN) for (let i = 0; i < n; i++) {
+  const a = (i + .5) / n * Math.PI * 2 + off, cs = Math.cos(a), sn = Math.sin(a);
+  if ([0, Math.PI / 2, Math.PI, Math.PI * 1.5].some(q => Math.abs(((a - q + 9.42) % 6.283) - 3.14) < 7 / r)) continue; // место для дороги
+  const x = cs * (r - 14), z = sn * (r - 14);
+  house(x, z, -a - Math.PI / 2, 1, pick([0xB5523B, 0xA8462F, 0x8A6440, 0x1F7A5C]));
+  garden(cs * (r + 6), sn * (r + 6), -a + Math.PI / 2, 12, 8);
+  for (let k = 0; k < 3; k++) tree(cs * (r + rnd(-4, 22)) - sn * rnd(-12, 12), sn * (r + rnd(-4, 22)) + cs * rnd(-12, 12), rnd(.6, 1), "f");
+  const b = a + Math.PI / n, bc = Math.cos(b), bs = Math.sin(b); // изгородь
+  for (let k = r - 22; k < r + 26; k += 4.5) tree(bc * k, bs * k, .38, "d");
+  hit("usadba", x, 4, z, 8); if (r === 122 && i === 12) POI[4].p = [x, 3, z]; // поместье для экскурсии — первое после северной дороги
+}
+for (let i = 0; i < 70; i++) { const a = rnd(0, 6.28), r = rnd(80, 100); tree(Math.cos(a) * r, Math.sin(a) * r, rnd(.5, .9)); }
+
+// ручей, мост, пруд
+const CREEK = new T.CatmullRomCurve3([[320, 0, -520], [300, 0, -330], [262, 0, -160], [250, 0, 0], [238, 0, 130], [215, 0, 225]].map(p => new T.Vector3(...p)));
+{ const N = 160, pos = [], idx = [];
+  for (let i = 0; i <= N; i++) { const t = i / N, p = CREEK.getPoint(t), d = CREEK.getTangent(t), w = 4 + 3 * t, nx = -d.z, nz = d.x;
+    for (const s of [-1, 1]) { const x = p.x + nx * w * s, z = p.z + nz * w * s; pos.push(x, H(x, z) + .25, z); }
+    if (i) { const k = i * 2; idx.push(k - 2, k, k - 1, k - 1, k, k + 1); } }
+  const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  S.add(mesh(g, new T.MeshStandardMaterial({color:0x4F9DBA, roughness:.15, metalness:.1, side:T.DoubleSide}), 0, 0, 0, false));
+  const pd = mesh(new T.CircleGeometry(38, 48), new T.MeshStandardMaterial({color:0x4F9DBA, roughness:.12, metalness:.1}), 215, .2, 235, false); pd.rotation.x = -Math.PI / 2; S.add(pd);
+  for (let i = 0; i < 46; i++) { const a = i / 46 * 6.28, r = 40 + rnd(0, 4); cone(215 + Math.cos(a) * r, 1.2, 235 + Math.sin(a) * r, .7, 2.4, .7, 0, 0, new T.Color(pick([0x7DB24E, 0x9CC266, 0x6FAE52]))); }
+  for (let i = 0; i < 6; i++) { const a = -2.4 + i * .18; bed(215 + Math.cos(a) * 52, .35, 235 + Math.sin(a) * 52, 7, .7, 4, -a, 0, new T.Color(0xC9B48A)); } // песчаные фильтры
+  hit("prud", 215, 2, 235, 40);
+  // мост из досок аркой
+  const G = new T.Group(); G.position.set(250, .3, 0);
+  for (let i = 0; i < 15; i++) { const t = i / 14, x = (t - .5) * 20; G.add(mesh(new T.BoxGeometry(1.25, .3, 6), mat(i % 3 ? 0xE8A33D : 0xD08A2A), x, Math.sin(t * Math.PI) * 2.2 + .3, 0)); }
+  for (const sz of [-3, 3]) for (let i = 0; i <= 6; i++) { const t = i / 6, x = (t - .5) * 20; G.add(mesh(new T.BoxGeometry(.25, 1.3, .25), mat(0x7A5634), x, Math.sin(t * Math.PI) * 2.2 + 1.1, sz)); }
+  S.add(G); hit("most", 250, 3, 0, 12);
+}
+{ // теплицы (восток)
+  const glass = new T.MeshStandardMaterial({color:0xDFF2EE, roughness:.08, metalness:.1, transparent:true, opacity:.45, side:T.DoubleSide});
+  for (let i = 0; i < 6; i++) { const z = -45 + i * 18, g = new T.CylinderGeometry(6, 6, 40, 16, 1, true, 0, Math.PI);
+    const o = mesh(g, glass, 330, 0, z, false); o.rotation.z = Math.PI / 2; S.add(o);
+    for (let k = 0; k < 3; k++) bed(330, .4, z - 3.5 + k * 3.5, 37, .8, 2, 0, 0, new T.Color(pick([0x5E9B4A, 0x7DB24E, 0xE2533F, 0x9CC266]))); }
+  hit("teplica", 330, 3, 0, 52);
+}
+{ // компост
+  for (let i = 0; i < 5; i++) { const o = mesh(new T.SphereGeometry(5, 10, 6), mat(0x5A3E26), 290 + i * 8, 0, 112 + (i % 2) * 6); o.scale.y = .45; S.add(o); }
+  const G = new T.Group(); G.position.set(318, 0, 128); G.add(mesh(new T.BoxGeometry(10, 4, 7), mat(0x9A7450), 0, 2, 0)); const r = gable(10, 7, 2, 0x5A4632); r.position.y = 4; G.add(r); S.add(G);
+  hit("kompost", 305, 2, 115, 18);
+}
+{ // солнечное поле (юг) + накопители
+  for (let row = 0; row < 7; row++) for (let i = 0; i < 18; i++) panel(-85 + i * 10, 2.2, 262 + row * 11, 9, .2, 4.8, 0, .6);
+  for (let i = 0; i < 4; i++) S.add(mesh(new T.BoxGeometry(10, 3, 3.2), mat(0xF4E6CF), -30 + i * 20, 1.5, 345));
+  hit("solnce", 0, 2, 295, 70);
+}
+// пищевой лес (запад)
+for (let i = 0; i < 230; i++) { const a = rnd(0, 6.28), r = Math.sqrt(Math.random()) * 85; tree(-300 + Math.cos(a) * r, 30 + Math.sin(a) * r * 1.2, rnd(.5, 1.5), pick(["d", "f", "f", "c"])); }
+hit("les", -300, 6, 30, 80);
+// ветряки (северо-запад, на холмах)
+const ROT = [];
+for (const [x, z] of [[-380, -300], [-300, -400], [-450, -170], [-190, -470]]) {
+  const y = H(x, z), G = new T.Group(); G.position.set(x, y, z);
+  G.add(mesh(new T.CylinderGeometry(.9, 1.6, 48, 10), mat(0xF7F4EE), 0, 24, 0));
+  const hd = new T.Group(); hd.position.y = 48; hd.lookAt(new T.Vector3(-x, 0, -z).normalize().add(hd.position)); G.add(hd);
+  hd.add(mesh(new T.BoxGeometry(2.2, 2.2, 5), mat(0xF7F4EE), 0, 0, 0));
+  const bl = new T.Group(); bl.position.z = 2.8; hd.add(bl); ROT.push(bl);
+  for (let k = 0; k < 3; k++) { const b = mesh(new T.BoxGeometry(1.4, 22, .4), mat(0xF7F4EE), 0, 11, 0); const p = new T.Group(); p.rotation.z = k * 2.094; p.add(b); bl.add(p); }
+  S.add(G);
+}
+hit("veter", -330, 40, -330, 120);
+// лес по холмам — рамка долины
+for (let i = 0; i < 520; i++) { const a = rnd(0, 6.28), r = rnd(380, 900), x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.hypot(x + 330, z + 330) < 170) continue; tree(x, z, rnd(.8, 1.8), Math.random() < .5 ? "c" : "d"); }
+
+// электромобили по кольцу
+const BUS = [];
+for (let i = 0; i < 3; i++) { const G = new T.Group();
+  G.add(mesh(new T.BoxGeometry(2.4, 2.2, 5), mat(0xFBF3E6), 0, 1.4, 0), mesh(new T.BoxGeometry(2.45, .5, 5.05), mat(0x1F7A5C), 0, .9, 0), mesh(new T.BoxGeometry(2.3, .9, 3.6), mat(0x2B3A44, {roughness:.2}), 0, 2.1, 0, false));
+  S.add(G); BUS.push(G); hit("bus", 0, 0, 0, 5); G.hit = HIT[HIT.length - 1]; }
+
+// собрать повторяющиеся детали
+const dm = new T.Object3D();
+for (const o of IN) { if (!o.L.length) continue; const im = new T.InstancedMesh(o.geo, o.m, o.L.length); im.castShadow = true; im.receiveShadow = true;
+  o.L.forEach(([x, y, z, sx, sy, sz, ry, rx, c], i) => { dm.position.set(x, y, z); dm.rotation.set(rx, ry, 0); dm.scale.set(sx, sy, sz); dm.updateMatrix(); im.setMatrixAt(i, dm.matrix); if (c) im.setColorAt(i, c); });
+  S.add(im); }
+
+// ---------- подписи мест ----------
+const lbs = document.getElementById("labels"), PV = new T.Vector3();
+for (const p of POI) { const d = document.createElement("div"); d.className = "lb"; d.textContent = p.ic + " " + p.t; d.onclick = () => open(POI.indexOf(p)); lbs.append(d); LB.push(d); p.lb = d; }
+function labels() {
+  const W = innerWidth, Hh = innerHeight;
+  POI.forEach(p => { PV.set(p.p[0], p.p[1] + (p.id === "veter" ? 30 : 9), p.p[2]); const dist = PV.distanceTo(C.position); PV.project(C);
+    const on = PV.z < 1 && Math.abs(PV.x) < 1.1 && Math.abs(PV.y) < 1.1 && dist < 1300;
+    p.lb.style.opacity = on ? (dist > 700 ? .75 : 1) : 0; p.lb.style.pointerEvents = on ? "auto" : "none";
+    if (on) p.lb.style.transform = `translate(${(PV.x * .5 + .5) * W}px,${(-PV.y * .5 + .5) * Hh}px) translate(-50%,-100%)`; });
+}
+
+// ---------- полёт камеры ----------
+let fl = null;
+function fly(p, v, ms = 1800) {
+  const t1 = new T.Vector3(...p), c1 = t1.clone().add(new T.Vector3(...v));
+  fl = {t0:ctl.target.clone(), c0:C.position.clone(), t1, c1, s:performance.now(), ms};
+}
+
+// ---------- карточка и экскурсия ----------
+const card = document.getElementById("card"), q = s => card.querySelector(s);
+let cur = -1, tour = false;
+function fill(p) {
+  q(".ic").textContent = p.ic; q(".roe").textContent = p.roe; q("h2").textContent = p.t;
+  q(".tx").innerHTML = p.tx.map(s => `<p>${s}</p>`).join("");
+  q(".acts").innerHTML = (p.u || []).map(([h, t], i) => `<a class="b ${i ? "b2" : "b1"}" href="${h}">${t} →</a>`).join("");
+}
+function open(i) {
+  cur = i; POI.forEach((p, k) => p.lb.classList.toggle("on", k === i));
+  const p = i < POI.length ? POI[i] : FIN; fill(p); card.classList.add("on");
+  q(".nav").style.display = tour ? "flex" : "none";
+  q(".n").textContent = i < POI.length ? `${i + 1} из ${POI.length}` : "";
+  q("#next").style.display = i < POI.length ? "" : "none";
+  q("#next").textContent = i === POI.length - 1 ? "Итог →" : "Дальше →";
+  shift();
+  if (i < POI.length) fly(POI[i].p, POI[i].v, tour ? 2200 : 1400); else fly([0, 0, 60], [260, 330, 480], 2600);
+}
+function shift() { // карточка закрывает часть экрана — сдвигаем место в свободную часть
+  if (!card.classList.contains("on")) return C.clearViewOffset();
+  const w = innerWidth, h = innerHeight; innerWidth < 700 ? C.setViewOffset(w, h, 0, h * .24, w, h) : C.setViewOffset(w, h, -Math.min(230, w * .16), 0, w, h); }
+function start() { tour = true; document.getElementById("intro").remove?.(); open(0); }
+document.getElementById("go1").onclick = start;
+document.getElementById("go2").onclick = () => { document.getElementById("intro").remove(); };
+document.getElementById("tourBtn").onclick = () => { document.getElementById("intro")?.remove(); tour = true; open(cur >= 0 && cur < POI.length ? cur : 0); };
+q("#next").onclick = () => open(cur + 1);
+q("#prev").onclick = () => open(Math.max(0, cur - 1));
+q(".x").onclick = () => { card.classList.remove("on"); shift(); tour = false; POI.forEach(p => p.lb.classList.remove("on")); };
+addEventListener("keydown", e => { if (!card.classList.contains("on") || !tour) return; if (e.key === "ArrowRight") open(Math.min(POI.length, cur + 1)); if (e.key === "ArrowLeft") open(Math.max(0, cur - 1)); });
+
+// нажатие на место
+const ray = new T.Raycaster(), mp = new T.Vector2(); let down = null;
+cv.addEventListener("pointerdown", e => down = [e.clientX, e.clientY]);
+cv.addEventListener("pointerup", e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  mp.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mp, C);
+  const h = ray.intersectObjects(HIT)[0]; if (!h) return;
+  const i = POI.findIndex(p => p.id === h.object.userData.id); tour = false;
+  if (h.object.userData.id === "usadba" || h.object.userData.id === "bus") { const o = h.object.position; POI[i].p = [o.x, 3, o.z]; }
+  open(i);
+});
+ctl.addEventListener("start", () => fl = null);
+
+// ---------- цикл ----------
+addEventListener("resize", () => { C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); R.setSize(innerWidth, innerHeight); shift(); });
+const clk = new T.Clock(), E = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function loop() {
+  const dt = clk.getDelta(), t = clk.elapsedTime;
+  ROT.forEach((b, i) => b.rotation.z += dt * (.9 + i * .1));
+  BUS.forEach((b, i) => { const a = t * .06 + i * 2.1, r = i % 2 ? 68 : 72, s = i % 2 ? -1 : 1, aa = s * a;
+    b.position.set(Math.cos(aa) * r, 0, Math.sin(aa) * r); b.rotation.y = -aa + (s > 0 ? Math.PI : 0); b.hit.position.set(b.position.x, 2, b.position.z); });
+  if (fl) { const k = Math.min(1, (performance.now() - fl.s) / fl.ms), e = E(k);
+    ctl.target.lerpVectors(fl.t0, fl.t1, e); C.position.lerpVectors(fl.c0, fl.c1, e); if (k === 1) fl = null; }
+  ctl.update(); labels(); R.render(S, C); requestAnimationFrame(loop);
+}
+document.getElementById("load").remove(); loop();
+if (new URLSearchParams(location.search).has("tur")) start();
+</script>
+</body></html>
