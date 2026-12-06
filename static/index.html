@@ -962,7 +962,7 @@ async function openPairQuiz(id){
     if (r.status === 'mine'){ box.innerHTML = `<div class="body"><div class="txt muted">${T('Твои ответы сохранены. Как только {name} ответит, бот пришлёт результат 🎲', {name: esc(r.name)})}</div></div>`; return; }
     const pick = {mine: r.questions.map(() => -1), guess: r.questions.map(() => -1)};
     const row = (k, n, label, q) => `<div class="fl" style="margin-top:6px">${label}<div class="pick" data-k="${k}" data-n="${n}">${q.a.map((a, i) => `<div data-i="${i}">${esc(a)}</div>`).join('')}</div></div>`;
-    box.innerHTML = `<div class="body"><div class="txt muted">${T('Ответь про себя и угадай, что выберет {name}. Ответы откроются, когда ответите оба. Награда — +{n} JOY каждому.', {name: esc(r.name), n: fmtJoy(r.reward)})}</div>
+    box.innerHTML = `<div class="body"><div class="txt muted">${T('Ответь про себя и попробуй понять, что выберет {name}. Ответы откроются, когда ответите оба. Награда — +{n} JOY каждому.', {name: esc(r.name), n: fmtJoy(r.reward)})}</div>
       ${r.questions.map((q, n) => `<div class="jq"><div class="txt"><b>${n+1}. ${esc(q.q)}</b></div>${row('mine', n, T('Я'), q)}${row('guess', n, esc(r.name), q)}</div>`).join('')}
       <div class="btns"><button class="btn" id="pqGo${id}" disabled>${T('Отправить 🎲')}</button></div></div>`;
     box.querySelectorAll('.pick').forEach(p => p.querySelectorAll('div').forEach(o => o.onclick = () => {
@@ -984,7 +984,7 @@ function renderPairResult(box, r){
   const x = r.result;
   box.innerHTML = `<div class="body"><div class="why"><div class="label">${T('Квиз пары')}</div>
       <div><b>${T('Вы совпали в {same} из {total}', {same: x.same, total: x.total})}</b></div>
-      <div>${T('Ты угадал(а) {a} из {total}, {name} — {b}', {a: x.i_guessed, b: x.they_guessed, total: x.total, name: esc(r.name)})}</div></div>
+      <div>${T('Ты понял(а) {a} из {total}, {name} — {b}', {a: x.i_guessed, b: x.they_guessed, total: x.total, name: esc(r.name)})}</div></div>
     ${x.items.map(i => `<div class="jq"><div class="label">${esc(i.q)}</div><div class="txt">${i.same ? '✅ ' + esc(i.me)
       : `↔️ ${T('ты')}: ${esc(i.me)} · ${esc(r.name)}: ${esc(i.them)}`}</div></div>`).join('')}
     <div class="txt muted small">${T('Где не совпали — лучший повод спросить «почему?» 😉')}</div></div>`;
