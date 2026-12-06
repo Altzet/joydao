@@ -352,6 +352,13 @@ async def page_uchastok():
     return pages.render("uchastok")
 
 
+@app.get("/poselenie")
+async def page_poselenie():
+    """3D-макет поселения JoyDAO с экскурсией (static/poselenie.html, three.js)."""
+    f = Path(__file__).resolve().parent.parent / "static" / "poselenie.html"
+    return HTMLResponse(f.read_text(encoding="utf-8").replace("</body>", landing.tg_js() + "</body>"))
+
+
 @app.get("/esli-to")
 async def page_esli_to():
     return pages.render("esli-to")
