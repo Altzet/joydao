@@ -1,9 +1,9 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Поселение JoyDAO в 3D — как живут по правилам экономики на ресурсах</title>
-<meta name="description" content="Прогулка по 3D-макету поселения JoyDAO на 200 человек: общий дом, склад изобилия, солнечное поле, теплицы, пищевой лес, поместья. Экскурсия о том, как устроена экономика на ресурсах (РОЭ).">
+<title>Поселение JoyDAO в 3D — как живут по правилам ресурсо-ориентированной экономики</title>
+<meta name="description" content="Прогулка по 3D-макету поселения JoyDAO на 200 человек: общий дом, склад изобилия, солнечное поле, теплицы, пищевой лес, поместья. Экскурсия о том, как устроена ресурсо-ориентированная экономика (РОЭ).">
 <link rel="canonical" href="https://joydao.org/poselenie">
-<meta property="og:title" content="Поселение JoyDAO в 3D"><meta property="og:description" content="Погуляй по поселению, где живут по правилам экономики на ресурсах: энергия, вода и еда считаются, изобилием делятся, решения принимают по данным.">
+<meta property="og:title" content="Поселение JoyDAO в 3D"><meta property="og:description" content="Погуляй по поселению, где живут по правилам ресурсо-ориентированной экономики: энергия, вода и еда считаются, изобилием делятся, решения принимают по данным.">
 <meta property="og:image" content="https://joydao.org/img/og-joydao.jpg"><meta property="og:url" content="https://joydao.org/poselenie">
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@ button,a.b{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 
 <div id="card"><button class="x" aria-label="Закрыть">✕</button><div class="ic"></div><div class="roe"></div><h2></h2><div class="tx"></div><div class="acts"></div><div class="nav"><button class="b2" id="prev">←</button><span class="n"></span><button class="b1" id="next">Дальше →</button></div></div>
 <div id="hint">Тяни — двигаться · колесо или два пальца — ближе · правая кнопка или два пальца — повернуть · нажми на место — узнать о нём</div>
 <div id="intro"><div class="w"><h1>Поселение JoyDAO</h1>
-<p>Макет поселения на 200 человек, где живут по правилам экономики на ресурсах (РОЭ).</p>
+<p>Макет поселения на 200 человек, где живут по правилам ресурсо-ориентированной экономики (РОЭ).</p>
 <p>Энергию, воду и еду здесь считают, изобилием делятся, а решения принимают по данным и проверяют опытом. Погуляй сам или пройди экскурсию — 13 остановок, пять минут.</p>
 <div class="acts"><button class="b b1" id="go1">▶ Начать экскурсию</button><button class="b b2" id="go2">Гулять самому</button></div></div></div>
 <div id="load">Строим поселение…</div>
@@ -82,7 +82,7 @@ const POI = [
  {id:"veter",ic:"🌬",t:"Ветряки на холмах",roe:"Солнце + ветер",p:[-330,40,-330],v:[110,40,150],
   tx:["Ветер дополняет солнце зимой и ночью.","Вместе они дают поселению энергии с запасом, а запасом делятся с соседними поселениями."]},
 ];
-const FIN = {ic:"✨",t:"Так выглядит экономика на ресурсах",roe:"Конец экскурсии",
+const FIN = {ic:"✨",t:"Так выглядит ресурсо-ориентированная экономика",roe:"Конец экскурсии",
   tx:["Ресурсы считают, изобилием делятся, решения проверяют опытом, а доверие между людьми — главное богатство.","Начать можно уже сегодня: с друзьями, соседями и своим участком."],
   u:[["/nunu?startapp=plot","Нарисовать своё поместье"],["/obmen","Открыть обмен"],["/#doors","Все двери JoyDAO"]]};
 
