@@ -207,7 +207,7 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
 {landing.header("/" + slug)}
 <main class="r"><h1>{E(p["h1"])}</h1>{DEMO3D if slug == "uchastok" else PLAN if slug == "esli-to" else ""}{p["body"]}{MANIFEST_END if slug == "manifest" else ""}<p><a class="btn go" href="/#doors">Открыть JoyDAO</a></p>
 {faq}<h2>Ещё</h2><p>{other}</p></main>
-<footer><div class="w"><span>JoyDAO</span><a class="sp" href="{play}">К мостам →</a></div></footer>{landing.tg_js()}</body></html>""")
+<footer><div class="w"><span>JoyDAO</span><a class="sp" href="{play}">К моим мостам →</a></div></footer>{landing.tg_js()}</body></html>""")
 
 
 def img(name: str) -> FileResponse:
