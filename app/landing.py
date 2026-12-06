@@ -133,7 +133,7 @@ def default() -> dict:
     return {
         "brand": "JoyDAO",
         "seo": {"title": "JoyDAO — мосты взаимопонимания: обмен без денег, сад намерений, вопросы для друзей и пар",
-                "desc": "Площадка JoyDAO: как понять друга, узнать ближе любимого человека, вырастить сад изобилия намерениями и делами, поделиться урожаем, вещами и умениями с друзьями. Пять мостов JoyDAO."},
+                "desc": "Площадка JoyDAO: как понять друга, узнать ближе любимого человека, вырастить сад изобилия намерениями и делами, поделиться урожаем, вещами и умениями с друзьями. Мосты JoyDAO."},
         "links": {"play": f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", "channel": f"https://t.me/{ch}",
                   "chat": config.COMMUNITY_CHAT_URL},
         "order": ["hero", "doors", "how", "features", "author", "science", "faq", "cta"],
