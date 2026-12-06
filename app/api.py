@@ -494,7 +494,7 @@ async def _notify_pair_quiz(uid: int, other_id: int, res: dict) -> None:
         if other_id in res["awarded"]:
             text += "\n" + T("⚡ +{n} JOY", lang, n=joy.PAIR_QUIZ / joy.UNIT)
     else:
-        text = T("🎲 {name} прошёл(ла) квиз пары и угадывал(а) твои ответы. Твоя очередь — интересно, совпадёте ли вы?",
+        text = T("🎲 {name} прошёл(ла) квиз пары и попробовал(а) понять тебя. Твоя очередь — интересно, совпадёте ли вы?",
                  lang, name=me["name"])
     try:
         await _bot.send_message(other_id, text, reply_markup=_app_kb(T("🎲 Открыть квиз", lang), "matches", lang))

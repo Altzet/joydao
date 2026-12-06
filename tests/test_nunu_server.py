@@ -123,7 +123,7 @@ def test_own_story(tmp_path, monkeypatch):
     v = c.post(f"/nunu/api/game/{g['id']}/play", json={"name": "Евген", "s": [1] * 10, "g": [0] * 10,
                                                         "guess": "Дал бы, куда деваться"}, headers=evgen).json()
     assert v["story"]["a"] == "Дал, но до вечера" and v["my"]["guess"] == "Дал бы, куда деваться"
-    assert "угадывал твою ситуацию" in quiet.sent[1]
+    assert "ответил в JoyDAO на твою ситуацию" in quiet.sent[1]
     w = c.get("/nunu/api/world", headers=anton).json()["friends"][0]
     assert w["mark"] == g["id"]
     assert c.post(f"/nunu/api/game/{g['id']}/mark", json={"player": 2, "mark": 2}, headers=evgen).status_code == 404
