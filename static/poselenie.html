@@ -41,6 +41,7 @@ button,a.b{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 
 <p>Энергию, воду и еду здесь считают, изобилием делятся, а решения принимают по данным и проверяют опытом. Погуляй сам или пройди экскурсию — 13 остановок, пять минут.</p>
 <div class="acts"><button class="b b1" id="go1">▶ Начать экскурсию</button><button class="b b2" id="go2">Гулять самому</button></div></div></div>
 <div id="load">Строим поселение…</div>
+<script>setTimeout(function(){var l=document.getElementById("load");if(l)l.innerHTML='3D загружается дольше обычного.<br><br><button class="b b1" onclick="location.reload()">Обновить страницу</button>'},20000)</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as T from "three";
