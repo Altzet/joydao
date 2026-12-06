@@ -1474,7 +1474,10 @@ const sc=$("pscale");if(sc){const want=90/k,n=[.5,1,2,5,10,20,50,100].find(v=>v>
 /* куда стекает вода: стрелка вниз по склону в осях карты */
 function pSlopeChip(){const s=plot.site||{};if(s.slopePct==null)return"";if(s.slopePct<.5)return`<span>≈ ровно</span>`;const a=s.slopeAz-(pTheta()??0);
 return`<svg viewBox="-9 -9 18 18" width="18" height="18" aria-hidden="true"><g transform="rotate(${a})"><path d="M0 7V-6M-4-2L0-7L4-2" stroke="#2E7FA3" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg><span>вниз ${pm1(s.slopePct)} %</span>`}
-function pComp(){const th=pTheta();return`<svg viewBox="-22 -22 44 44" width="44" height="44"><circle r="20" fill="rgba(255,248,231,.85)"/><g transform="rotate(${-(th??0)})"><path d="M0-16L5 0H-5Z" fill="#B5482A"/><path d="M0 16L5 0H-5Z" fill="#7A6A4E"/><text y="-6" x="9" font-size="9" fill="#3B2F1A" font-family="system-ui">С</text></g>${th==null?`<text y="18" text-anchor="middle" font-size="8" fill="#B5482A">?</text>`:""}</svg>`}
+/* роза ветров: a — угол севера на экране по часовой (0 = север вверху); буквы стоят прямо (06.12) */
+function pRose(a,q,z=46){const R=Math.PI/180,L=(t,k)=>`<text x="${(Math.sin((a+k)*R)*19).toFixed(1)}" y="${(-Math.cos((a+k)*R)*19+3.5).toFixed(1)}" text-anchor="middle" font-size="${k?9:11}" font-weight="${k%180?400:700}" fill="${k?"#3B2F1A":"#B5482A"}" font-family="system-ui">${t}</text>`;
+return`<svg translate="no" viewBox="-27 -27 54 54" width="${z}" height="${z}"><circle r="25.5" fill="rgba(255,248,231,.92)" stroke="rgba(59,47,26,.25)"/><g transform="rotate(${a.toFixed(1)})"><path d="M0-13L4 0H-4Z" fill="#B5482A"/><path d="M0 13L4 0H-4Z" fill="#7A6A4E"/></g>${({en:"N E S W",uk:"Пн Сх Пд Зх"}[(window.I18N||{}).lang]||"С В Ю З").split(" ").map((t,i)=>L(t,i*90)).join("")}${q?`<text y="4" text-anchor="middle" font-size="9" fill="#B5482A" font-family="system-ui">?</text>`:""}</svg>`}
+function pComp(){const th=pTheta();return pRose(-(th??0),th==null)}
 
 /* ---------- экран ---------- */
 /* в гости на участок друга (15.11): только друзья по мосту, только карта и 3D; комментарии к объектам; общее дело у объекта
@@ -1688,7 +1691,7 @@ for(let i=1;i<=pN();i++){const e=$("es-"+i);if(e)e.disabled=true}}
 function pLock(o){pHist();o.lk=o.lk?0:1;try{TG.HapticFeedback.impactOccurred("light")}catch(e){}pSave();pDraw();pPanel()}
 async function plot3d(){setNav("plot");nav.back=()=>plotMap();document.body.classList.add("on-map");const HQ=p3HQ(),DM=PS.guest&&PS.guest.demo;
 app.innerHTML=`<div id="mapw" class="pw" style="background:#BFE3F2;touch-action:none"><canvas id="c3" style="width:100%;height:100%;display:block;touch-action:none"></canvas>
-<div class="mctl"><button id="x3" aria-label="Назад к карте">✕</button><button id="b3" aria-label="Вид сверху">🦅</button><button id="l3" aria-label="Скрыть подписи" style="font-size:15px">🏷</button><button id="q3" aria-label="Показать подсказки">?</button>${fsBtn()}</div><div id="stk" hidden style="position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.18);pointer-events:none"><i style="position:absolute;left:34px;top:34px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9)"></i></div>
+<div class="pcomp" id="cmp3" aria-hidden="true" style="left:14px;top:14px"></div><div class="mctl"><button id="x3" aria-label="Назад к карте">✕</button><button id="b3" aria-label="Вид сверху">🦅</button><button id="l3" aria-label="Скрыть подписи" style="font-size:15px">🏷</button><button id="q3" aria-label="Показать подсказки">?</button>${fsBtn()}</div><div id="stk" hidden style="position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.18);pointer-events:none"><i style="position:absolute;left:34px;top:34px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9)"></i></div>
 <div id="ch3" style="position:absolute;left:50%;top:45%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none"></div>
 <div class="h3" id="hm" style="left:14px;bottom:96px"><span class="r3"><i></i></span>Тяни здесь —<br>идти</div>
 <div class="h3" id="hl" style="right:14px;bottom:96px;text-align:right"><span class="r3 sw">👆</span>Веди здесь —<br>смотреть</div>
@@ -2047,11 +2050,12 @@ const labOn=on=>{labs.forEach(s=>s.visible=on);$("l3").setAttribute("aria-presse
 let lv=!HQ;try{const v=localStorage.getItem("nunu-3dl");if(v!=null)lv=v!=="0"}catch(_){}labOn(lv);$("l3").onclick=()=>{labOn(lv=!lv);try{localStorage.setItem("nunu-3dl",lv?"1":"0")}catch(_){}};cv.onwheel=e=>{if(!me.bird)return;e.preventDefault();me.bd=Math.max(8,Math.min(span*2,me.bd*Math.exp(e.deltaY*.001)))};
 addEventListener("keydown",kd);addEventListener("keyup",ku);addEventListener("resize",rs);addEventListener("blur",kx);document.addEventListener("visibilitychange",kx);rs();
 t3.addEventListener("change",()=>t3.blur());
-let last=performance.now();const st3={r,kd,ku,rs,kx,raf:0,me,S,cam};
+let last=performance.now();const th3=pTheta()??0,st3={r,kd,ku,rs,kx,raf:0,me,S,cam};
 const loop=n=>{const dt=Math.min(.05,(n-last)/1000);last=n;const K=me.keys;for(const k in K)if(K[k]&&n-K[k]>1500)K[k]=0;  /* нет повторов 1,5 с — клавишу отпустили, но событие потерялось */let f=-me.mv[1]+(K.w||K.arrowup?1:0)-(K.s||K.arrowdown?1:0),s=me.mv[0]+(K.d?1:0)-(K.a?1:0);
 if(K.arrowleft)me.yaw+=1.8*dt;if(K.arrowright)me.yaw-=1.8*dt;const sp=1.6*dt,sy=Math.sin(me.yaw),cy=Math.cos(me.yaw),nx=me.x+(-sy*f+cy*s)*sp,nz=me.z+(-cy*f-sy*s)*sp;
 const ox=me.x,oz=me.z;if(free(nx,me.z))me.x=nx;if(free(me.x,nz))me.z=nz;if(!HD.m&&(walked+=Math.hypot(me.x-ox,me.z-oz))>1.5)done("m");if(me.bird){const c=Math.cos(me.be);cam.position.set(cx+Math.sin(me.ba)*c*me.bd,Math.sin(me.be)*me.bd,cz+Math.cos(me.ba)*c*me.bd);cam.lookAt(cx,0,cz);const k=Math.max(1,me.bd/18);if(labs.k!==k){labs.k=k;labs.forEach(s=>s.scale.set(2.6*k,.49*k,1))}}  /* подписи читаются и издалека */
-else{cam.position.set(me.x,1.65,me.z);cam.rotation.set(me.pitch,me.yaw,0)}r.render(S,cam);st3.raf=requestAnimationFrame(loop)};
+else{cam.position.set(me.x,1.65,me.z);cam.rotation.set(me.pitch,me.yaw,0)}{const a=Math.round((me.bird?me.ba:me.yaw)*180/Math.PI-th3);if(a!==st3.ca){st3.ca=a;$("cmp3").innerHTML=pRose(a,pTheta()==null,64)}}  /* компас крутится с камерой: вперёд = вверх экрана */
+r.render(S,cam);st3.raf=requestAnimationFrame(loop)};
 st3.raf=requestAnimationFrame(loop);$("o3").innerHTML="";return st3}
 
 /* паспорт для 3D (13.11): чем точнее данные, тем больше двойник похож на настоящий участок */
