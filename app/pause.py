@@ -370,6 +370,9 @@ async def page_svet():
     return pages.render("svet")
 
 
+app.post("/nunu/api/svet")(svet.api)  # кнопка внутри Telegram: бот присылает настройку в чат
+
+
 @app.get("/if-then")  # короткий адрес генератора плана
 async def page_if_then():
     return RedirectResponse("/esli-to#plan", status_code=301)
