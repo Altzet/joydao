@@ -7,6 +7,8 @@
 - ДТЭК Киевские региональные и Одесские сети: сайты ДТЭК закрыты от программ, берём их же данные из открытого
   зеркала uapowerguardkit/outage-data-ua (копия графика с сайта ДТЭК каждые несколько минут). Оно же — запасной
   источник для Киева и Днепра, если Yasno не отвечает серверу. Очередь — выбрать самому (подсказка: сайт ДТЭК).
+- Закарпатьеоблэнерго (платформа inneti): график — картинка-таблица (12 подочередей × 24 часа, цвет = нет света),
+  читаем её по пикселям (from_gpv_png); поиск очереди по адресу: населённый пункт → улица → дом.
 - Прочие области (Львов, Николаев, Черкассы…) публикуют картинки и посты — добавлять по одной, когда попросят.
 Аварийные отключения графиков не имеют — о них бот не знает.
 """
@@ -20,7 +22,8 @@ import time
 import urllib.parse
 import urllib.request
 from contextlib import closing
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+from io import BytesIO
 from zoneinfo import ZoneInfo
 
 from aiogram import F, Router
@@ -33,17 +36,19 @@ log = logging.getLogger("svet")
 KYIV = ZoneInfo("Europe/Kyiv")
 YS = "https://app.yasno.ua/api/blackout-service/public/shutdowns/"
 MIRROR = "https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/{}.json"
-# место: название, (регион, ДСО) Yasno, файл зеркала, сайт ДТЭК, где узнать очередь
+# место: название, (регион, ДСО) Yasno, файл зеркала, сайт, где узнать очередь, API облэнерго на платформе inneti
 REG = {
-    "kyiv": ("Киев", (25, 902), "kyiv", "https://www.dtek-kem.com.ua/ua/shutdowns"),
-    "kyiv-region": ("Киевская область", None, "kyiv-region", "https://www.dtek-krem.com.ua/ua/shutdowns"),
-    "dnipro": ("Днепр и область (ДТЭК)", (3, 301), "dnipro", "https://www.dtek-dnem.com.ua/ua/shutdowns"),
-    "dnipro-cek": ("Днепропетровщина (ЦЭК)", (3, 303), None, "https://cek.dp.ua"),
-    "odesa": ("Одесская область", None, "odesa", "https://www.dtek-oem.com.ua/ua/shutdowns"),
+    "kyiv": ("Киев", (25, 902), "kyiv", "https://www.dtek-kem.com.ua/ua/shutdowns", None),
+    "kyiv-region": ("Киевская область", None, "kyiv-region", "https://www.dtek-krem.com.ua/ua/shutdowns", None),
+    "dnipro": ("Днепр и область (ДТЭК)", (3, 301), "dnipro", "https://www.dtek-dnem.com.ua/ua/shutdowns", None),
+    "dnipro-cek": ("Днепропетровщина (ЦЭК)", (3, 303), None, "https://cek.dp.ua", None),
+    "odesa": ("Одесская область", None, "odesa", "https://www.dtek-oem.com.ua/ua/shutdowns", None),
+    "zakarpattia": ("Закарпатская область", None, None, "https://outage.zakarpat.energy/schedule_queues",
+                    "https://api-outage-zakarpat-energy.inneti.net"),
 }
 # ponytail: место по координатам — ближайший центр в радиусе (км); границы областей точнее не нужны, человек поправит
 NEAR = (("kyiv", 50.45, 30.52, 17), ("dnipro", 48.46, 35.04, 25), ("odesa", 46.48, 30.73, 25),
-        ("kyiv-region", 50.3, 30.6, 140), ("dnipro", 48.4, 35.1, 160), ("odesa", 46.7, 30.2, 220))
+        ("zakarpattia", 48.45, 23.2, 120), ("kyiv-region", 50.3, 30.6, 140), ("dnipro", 48.4, 35.1, 160), ("odesa", 46.7, 30.2, 220))
 LEADS = ("30,10", "60,15", "15", "5")
 TTL = 300  # график из источника — не чаще раза в 5 минут на место
 PEND: dict[int, dict] = {}  # кто сейчас вводит улицу/дом (в памяти: после перезапуска просто начать заново)
@@ -52,10 +57,11 @@ router = Router()
 
 
 # ---------- данные ----------
-def _get(url: str):
+def _get(url: str, raw: bool = False):
     req = urllib.request.Request(url, headers={"User-Agent": "joydao-svet/1.0", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=15) as r:
-        return json.loads(r.read().decode("utf-8"))
+        b = r.read()
+    return b if raw else json.loads(b.decode("utf-8"))
 
 
 def merge(iv: list) -> list:
@@ -112,13 +118,82 @@ def from_mirror(j: dict) -> tuple[dict, dict]:
     return {g: merge(iv) for g, iv in out.items()}, days
 
 
+def _runs(flags) -> list:
+    """Отрезки подряд идущих True: [(начало, конец)]."""
+    out, a = [], None
+    for i, f in enumerate(list(flags) + [False]):
+        if f and a is None:
+            a = i
+        elif not f and a is not None:
+            out.append((a, i))
+            a = None
+    return out
+
+
+def from_gpv_png(png: bytes, day: date) -> dict:
+    """{очередь: отрезки} из картинки-графика облэнерго: таблица 12 строк (1.1…6.2) × 24 часа, каждый час делится
+    пополам; цветная половина — света нет. Линии таблицы чёрные: часы — последние 24 широких столбца между
+    вертикальными линиями, строки — последние 12 высоких полос между горизонтальными. Сверено с 07.12.2026."""
+    from PIL import Image
+    im = Image.open(BytesIO(png)).convert("RGB")
+    W, H = im.size
+    g, px = im.convert("L").load(), im.load()
+    vx = [x for x in range(W) if sum(g[x, y] < 70 for y in range(H)) > H * 0.4]
+    cols = _gaps(vx, 20)[-24:]
+    if len(cols) < 24:
+        raise ValueError("не нашёл 24 часа в картинке")
+    xa, xb = cols[0][0], cols[-1][1]
+    hy = [y for y in range(H) if sum(g[x, y] < 70 for x in range(xa, xb)) > (xb - xa) * 0.6]
+    rows = _gaps(hy, 15)[-12:]
+    if len(rows) < 12:
+        raise ValueError("не нашёл 12 строк в картинке")
+    base, out = datetime(day.year, day.month, day.day), {}
+    for n, (ya, yb) in enumerate(rows):
+        y, halves = (ya + yb) // 2, []
+        for a, b in cols:
+            for x in (a + (b - a) // 4, a + 3 * (b - a) // 4):
+                p = px[x, y]
+                halves.append(max(p) - min(p) > 60)  # цвет, а не белый/серый
+        out[f"{n // 2 + 1}.{n % 2 + 1}"] = [(at(base, i * 30), at(base, j * 30)) for i, j in _runs(halves)]
+    return out
+
+
+def _gaps(lines: list, min_w: int) -> list:
+    """Промежутки шире min_w между линиями (линия — подряд идущие координаты)."""
+    out, prev = [], None
+    for v in lines:
+        if prev is not None and v - prev > min_w:
+            out.append((prev + 1, v))
+        prev = v
+    return out
+
+
+def from_inneti(host: str, get=_get) -> tuple[dict, dict]:
+    """График облэнерго на платформе inneti: картинки «сегодня» и «завтра» (пустая — графика ещё нет)."""
+    groups, days, today = {}, {}, datetime.now(KYIV).date()
+    for key, day in (("pw_gpv_image_today", today), ("pw_gpv_image_tomorrow", today + timedelta(days=1))):
+        o = (get(f"{host}/api/options?option_key={key}").get("hydra:member") or [{}])[0]
+        if not o.get("value"):
+            continue
+        # ponytail: «сегодня» верим по ключу; если облэнерго не сменит картинку после полуночи — покажем вчерашнюю
+        for g, iv in from_gpv_png(get(host + o["value"], raw=True), day).items():
+            groups[g] = merge(groups.get(g, []) + iv)
+            days.setdefault(g, set()).add(day)
+    return groups, days
+
+
 def schedule(reg: str, get=_get) -> tuple[dict, dict]:
     """График места ({очередь: отрезки}, {дни}): сначала Yasno, если нет — зеркало ДТЭК. Пусто — источники молчат."""
     hit = CACHE.get(reg)
     if hit and time.time() - hit[0] < TTL:
         return hit[1]
-    _, ys, mirror, _ = REG[reg]
+    _, ys, mirror, _, inn = REG[reg]
     data = ({}, {})
+    if inn:
+        try:
+            data = from_inneti(inn, get)
+        except Exception as e:
+            log.info("Облэнерго %s: %s", reg, e)
     if ys:
         try:
             data = from_yasno(get(f"{YS}regions/{ys[0]}/dsos/{ys[1]}/planned-outages"))
@@ -138,6 +213,20 @@ def _addr(reg: str, what: str, get=_get, **q):
     r, d = REG[reg][1]
     q = {"regionId": r, **q, "dsoId": d}
     return get(f"{YS}addresses/v2/{what}?{urllib.parse.urlencode(q)}")
+
+
+def inneti(reg: str, what: str, get=_get, **q):
+    q = {"pagination": "false", **q}
+    return get(f"{REG[reg][4]}/api/{what}?{urllib.parse.urlencode(q)}")
+
+
+def house_group(rows: list, house: str) -> str | None:
+    """Очередь дома из ответа pw_address_queues: дом в списке buildingNames; одна запись на улицу — её очередь."""
+    h = house.strip().lower().replace(" ", "")
+    hit = {r["chergGpv"] for r in rows if h in [b.strip().lower().replace(" ", "") for b in str(r.get("buildingNames") or "").split(",")]}
+    if not hit and len({r.get("chergGpv") for r in rows}) == 1:
+        hit = {rows[0]["chergGpv"]}
+    return hit.pop() if len(hit) == 1 and hit != {None} else None
 
 
 def find_group(reg: str, street: int, house: int, get=_get) -> str:
@@ -297,7 +386,7 @@ async def _say(m: Message, text: str, lang: str, rows=None, reply_markup=None):
 
 
 INTRO = "💡 Предупрежу об отключении света заранее — успеешь сохранить работу и выключить компьютер.\nГде ты живёшь?"
-ABOUT_REG = "Сейчас графики есть для Киева, Киевской, Днепропетровской и Одесской областей. Другие области добавим."
+ABOUT_REG = "Сейчас графики есть для Киева, Киевской, Днепропетровской, Одесской и Закарпатской областей. Другие области добавим."
 
 
 async def ask_place(m: Message, uid: int, lang: str) -> None:
@@ -323,8 +412,12 @@ async def status(m: Message, uid: int, lang: str) -> None:
 
 
 async def region_chosen(m: Message, uid: int, lang: str, reg: str) -> None:
-    name, ys, _, site = REG[reg]
-    if ys:
+    name, ys, _, site, inn = REG[reg]
+    if inn:
+        PEND[uid] = {"st": "city", "reg": reg}
+        await _say(m, f"📍 {name}\nНапиши свой город или село — найду твою очередь по адресу.", lang,
+                   [[("Выбрать очередь самому", f"sv:q:{reg}")]])
+    elif ys:
         PEND[uid] = {"st": "street", "reg": reg}
         await _say(m, f"📍 {name}\nНапиши улицу — найду твою очередь по адресу.\nНапример: Хрещатик", lang,
                    [[("Выбрать очередь самому", f"sv:q:{reg}")]])
@@ -378,14 +471,34 @@ async def typed(msg: Message):
     if q.startswith("/"):
         PEND.pop(uid, None)
         return
+    inn = REG[p["reg"]][4]
     try:
-        if p["st"] == "street":
+        if p["st"] == "city":
+            res = (await asyncio.to_thread(inneti, p["reg"], "pw_cities", name=q))[:10]
+            if not res:
+                return await _say(msg, "Такой населённый пункт пока не нашёл. Напиши часть названия", lang,
+                                  [[("Выбрать очередь самому", f"sv:q:{p['reg']}")]])
+            p["cities"] = {str(x["id"]): x["name"] for x in res}
+            return await _say(msg, "Выбери населённый пункт:", lang,
+                              [[(x["name"] + (f" ({x['otg']['name']})" if (x.get("otg") or {}).get("name") else ""), f"sv:c:{x['id']}")] for x in res])
+        if p["st"] == "street" and inn:
+            res = [{"id": x["id"], "value": x["name"]} for x in
+                   await asyncio.to_thread(inneti, p["reg"], "pw_streets", **{"city.id": p["cid"], "name": q})]
+        elif p["st"] == "street":
             res = await asyncio.to_thread(_addr, p["reg"], "streets", query=q)
+        if p["st"] == "street":
             if not res:
                 return await _say(msg, "Такую улицу пока не нашёл. Напиши часть названия, например «Шевч»", lang,
                                   [[("Выбрать очередь самому", f"sv:q:{p['reg']}")]])
             p["names"] = {str(x["id"]): x["value"] for x in res[:10]}
             return await _say(msg, "Выбери улицу:", lang, [[(x["value"], f"sv:s:{x['id']}")] for x in res[:10]])
+        if inn:
+            rows = await asyncio.to_thread(inneti, p["reg"], "pw_address_queues", **{"city.id": p["cid"], "street.id": p["sid"]})
+            grp = house_group(rows, q)
+            if not grp:
+                return await _say(msg, "Такой дом пока не нашёл. Напиши номер ещё раз, например 12 или 12А", lang,
+                                  [[("Выбрать очередь самому", f"sv:q:{p['reg']}")]])
+            return await subscribed(msg, uid, lang, p["reg"], grp, f"{p.get('cname', '')}, {p.get('sname', '')} {q}".strip(", "))
         res = await asyncio.to_thread(_addr, p["reg"], "houses", streetId=p["sid"], query=q)
         exact = [x for x in res if x["value"].lower() == q.lower()]
         if len(exact) == 1:
@@ -434,6 +547,10 @@ async def button(cb: CallbackQuery):
         await region_chosen(m, uid, lang, a[2])
     elif a[1] == "q" and a[2] in REG:
         await queues(m, uid, lang, a[2])
+    elif a[1] == "c" and uid in PEND:
+        p = PEND[uid]
+        p.update(st="street", cid=int(a[2]), cname=(p.get("cities") or {}).get(a[2], ""))
+        await _say(m, f"{p['cname']}\nНапиши улицу.\nНапример: Корзо", lang)
     elif a[1] == "s" and uid in PEND:
         p = PEND[uid]
         p.update(st="house", sid=int(a[2]), sname=(p.get("names") or {}).get(a[2], ""))

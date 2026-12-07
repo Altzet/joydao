@@ -3410,7 +3410,6 @@
 "Захочется отложить": "I'll want to put it off",
 "Предупрежу об отключении света заранее — успеешь сохранить работу и выключить компьютер.": "I'll warn you about power outages in advance, so you have time to save your work and shut down your computer.",
 "Где ты живёшь?": "Where do you live?",
-"Сейчас графики есть для Киева, Киевской, Днепропетровской и Одесской областей. Другие области добавим.": "Schedules are available for Kyiv, Kyiv, Dnipropetrovsk and Odesa regions. More regions are coming.",
 "Через {} мин выключат свет: с {} до {}, очередь {}": "Power goes off in {} min: from {} to {}, queue {}",
 "Сохрани работу и выключи компьютер": "Save your work and shut down your computer",
 "{} свет выключат: {}": "{} power will be off: {}",
@@ -3455,5 +3454,12 @@
 "Сохрани работу и выключи компьютер 💻": "Save your work and shut down your computer 💻",
 "📍 Днепр и область (ДТЭК)": "📍 Dnipro and region (DTEK)",
 "Сегодня по графику свет весь день 💡": "Today the schedule shows power all day 💡",
-"Завтра по графику свет весь день 💡": "Tomorrow the schedule shows power all day 💡"
+"Завтра по графику свет весь день 💡": "Tomorrow the schedule shows power all day 💡",
+"Сейчас графики есть для Киева, Киевской, Днепропетровской, Одесской и Закарпатской областей. Другие области добавим.": "Schedules are available for Kyiv and the Kyiv, Dnipropetrovsk, Odesa and Zakarpattia regions. More regions are coming.",
+"Закарпатская область": "Zakarpattia region",
+"Напиши свой город или село — найду твою очередь по адресу.": "Type your town or village, and I'll find your queue by address.",
+"Такой населённый пункт пока не нашёл. Напиши часть названия": "I haven't found that place yet. Type part of the name",
+"Выбери населённый пункт:": "Pick your town or village:",
+"Напиши улицу.": "Type your street.",
+"Например: Корзо": "For example: Korzo"
 }

@@ -70,7 +70,9 @@ def test_texts_translated():
              "Узнать очередь по адресу", "Такую улицу пока не нашёл. Напиши часть названия, например «Шевч»", "Выбери улицу:",
              "Номер дома?", "Выбери дом:", "Такой дом пока не нашёл. Напиши номер ещё раз, например 12 или 12А",
              "Поиск по адресу сейчас отдыхает. Выбери очередь сам 👇", "За сколько минут предупреждать?",
-             "Предупреждения выключены. Включить снова — /svet"] + [r[0] for r in svet.REG.values()]
+             "Предупреждения выключены. Включить снова — /svet", "📍 Закарпатская область",
+             "Напиши свой город или село — найду твою очередь по адресу.", "Такой населённый пункт пока не нашёл. Напиши часть названия",
+             "Выбери населённый пункт:", "Напиши улицу.", "Например: Корзо"] + [r[0] for r in svet.REG.values()]
     for lang in ("en", "uk"):
         left = [t for t in texts if (i18n.CYR.search(i18n.tr(t, lang)) if lang == "en"
                                      else i18n.tr(t, lang) == t)]
@@ -95,3 +97,55 @@ def test_fallback_to_mirror(monkeypatch):
         return {"fact": {"data": {ts: {"GPV1.1": {"1": "no"}}}}}
     g, days = svet.schedule("kyiv", get)
     assert g["1.1"] == [(T(7, 0), T(7, 1))] and svet.schedule("kyiv", None)[0] == g  # второй раз — из памяти
+
+
+def _gpv_png(off: dict) -> bytes:
+    """Картинка как у Закарпатьеоблэнерго 07.12.2026: 2020×530, чёрные линии по 2 px, 2 столбца подписей,
+    24 часа по 75 px, 12 строк по 28 px, между очередями двойная линия; off — {строка: [половинки часа]}."""
+    from io import BytesIO
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (2020, 530), "white")
+    d = ImageDraw.Draw(im)
+    xs = [2, 10, 103, 195] + [202 + 75 * i for i in range(25)]
+    ys, y = [2, 10, 49, 119], 125
+    for q in range(6):
+        ys += [y, y + 30, y + 60]
+        y += 66
+    for n in range(12):
+        ya = ys[4 + n // 2 * 3 + n % 2] + 2
+        d.rectangle([12, ya, 100, ya + 27], fill=(254, 255, 0))  # подписи тоже цветные — их не читаем
+        for h in off.get(n, []):
+            x = 204 + h // 2 * 75 + h % 2 * 37
+            d.rectangle([x, ya, x + 36, ya + 27], fill=(148, 207, 81))
+    for x in xs:
+        d.rectangle([x, 2, x + 1, 527], fill="black")
+    for y in ys + [527]:
+        d.rectangle([2, y, 2017, y + 1], fill="black")
+    b = BytesIO()
+    im.save(b, "PNG")
+    return b.getvalue()
+
+
+def test_gpv_png():
+    png = _gpv_png({0: list(range(24, 30)), 7: list(range(16, 21)), 11: [46, 47]})
+    g = svet.from_gpv_png(png, date(2026, 12, 7))
+    assert len(g) == 12 and g["1.1"] == [(T(7, 12), T(7, 15))] and g["4.2"] == [(T(7, 8), T(7, 10, 30))]
+    assert g["6.2"] == [(T(7, 23), T(8, 0))] and g["3.1"] == []
+
+
+def test_inneti(monkeypatch):
+    png = _gpv_png({1: [0, 1]})
+    def get(u, raw=False):
+        if raw:
+            return png
+        v = "/media/x.png" if "today" in u else ""
+        return {"hydra:member": [{"value": v}]}
+    g, days = svet.from_inneti("https://h", get)
+    today = datetime.now(K).date()
+    assert g["1.2"][0][0].date() == today and days["1.2"] == {today}
+
+
+def test_house_group():
+    rows = [{"buildingNames": ", 10, 11, 12А, 17(2поверх,приміщення №2)", "chergGpv": "4.2"}, {"buildingNames": "20", "chergGpv": "6.2"}]
+    assert svet.house_group(rows, "12а") == "4.2" and svet.house_group(rows, "20") == "6.2" and svet.house_group(rows, "99") is None
+    assert svet.house_group([{"buildingNames": "1, 2", "chergGpv": "3.1"}], "7") == "3.1"  # вся улица в одной очереди
