@@ -17,7 +17,7 @@ from aiogram.filters import Command
 from aiogram.types import (CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonWebApp, Message,
                            WebAppInfo)
 from fastapi import FastAPI, Request
-from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
 from . import admin_more, config, db, i18n_web, landing, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, pages, rules
 from .nunu import remind_loop  # имя nunu ниже занято маршрутом /nunu
@@ -362,6 +362,11 @@ async def page_poselenie():
 @app.get("/esli-to")
 async def page_esli_to():
     return pages.render("esli-to")
+
+
+@app.get("/if-then")  # короткий адрес генератора плана
+async def page_if_then():
+    return RedirectResponse("/esli-to#plan", status_code=301)
 
 
 @app.get("/ot-avtora")
