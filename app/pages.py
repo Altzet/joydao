@@ -77,7 +77,7 @@ CHECK = """<section class="gen" id="check" aria-labelledby="sch"><h2 id="sch">П
   $("s-adr").open=false;step(A.mode);A.cid=A.sid="";msg("")}
  $("s-q").oninput=function(){clearTimeout(tm);var q=this.value.trim();if(q.length<(A.st==="house"?1:2))return;
   tm=setTimeout(function(){addr(q).then(function(d){if(d.err)return msg("Поиск по адресу сейчас отдыхает. Выбери очередь сам 👇");
-   if("grp" in d)return pick(d.grp);if(!d.list.length)return msg(A.st==="house"?"Такой дом пока не нашёл. Напиши номер ещё раз, например 12 или 12А":"Пока не нашёл. Напиши часть названия");
+   if("grp" in d)return pick(d.grp);if(!d.list.length)return msg(A.st==="house"?"Такой дом пока не нашёл. Напиши номер ещё раз, например 12 или 12А":A.st==="street"?"Такую улицу пока не нашёл. Если её переименовали, напиши старое название: облэнерго часто знает только его":"Пока не нашёл. Напиши часть названия");
    msg("");$("s-list").innerHTML=d.list.map(function(x){return '<button type="button" data-id="'+E(x[0])+'">'+E(x[1])+"</button>"}).join("")})},400)};
  $("s-list").onclick=function(e){var b=e.target.closest("button");if(!b)return;var id=b.dataset.id;
   if(A.st==="city"){A.cid=id;A.city=b.textContent.replace(/ \(.*$/,"");step("street")}else if(A.st==="street"){A.sid=id;step("house")}

@@ -772,7 +772,7 @@ async def typed(msg: Message):
                    await asyncio.to_thread(streets, p["reg"], q, p.get("cid", ""), p.get("cname", ""))]
         if p["st"] == "street":
             if not res:
-                return await _say(msg, "Такую улицу пока не нашёл. Напиши часть названия, например «Шевч»", lang,
+                return await _say(msg, "Такую улицу пока не нашёл. Если её переименовали, напиши старое название: облэнерго часто знает только его", lang,
                                   [[("Выбрать очередь самому", f"sv:q:{p['reg']}")]])
             p["names"] = {str(x["id"]): x["value"] for x in res[:10]}
             return await _say(msg, "Выбери улицу:", lang, [[(x["value"], f"sv:s:{x['id']}")] for x in res[:10]])
