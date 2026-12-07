@@ -1,0 +1,257 @@
+"""Отключения света (app/svet.py): разбор графиков Yasno и ДТЭК, предупреждения за N минут, график на завтра."""
+from datetime import date, datetime, timedelta
+
+from app import i18n_web as i18n, nunu, svet
+
+K = svet.KYIV
+YASNO = {  # кусок настоящего ответа Yasno 07.12.2026 (Киев)
+    "1.1": {"today": {"slots": [{"start": 0, "end": 360, "type": "NotPlanned"}, {"start": 360, "end": 660, "type": "Definite"},
+                                {"start": 660, "end": 1260, "type": "NotPlanned"}, {"start": 1260, "end": 1440, "type": "Definite"}],
+                      "date": "2026-12-07T00:00:00+02:00", "status": "ScheduleApplies"},
+            "tomorrow": {"slots": [{"start": 0, "end": 60, "type": "Definite"}], "date": "2026-12-08T00:00:00+02:00",
+                         "status": "ScheduleApplies"}, "updatedOn": "2026-12-06T22:00:02+00:00"},
+    "2.1": {"today": {"slots": [], "date": "2026-12-07T00:00:00+02:00", "status": "ScheduleApplies"},
+            "tomorrow": {"slots": [{"start": 0, "end": 600, "type": "Definite"}], "date": "2026-12-08T00:00:00+02:00",
+                         "status": "WaitingForSchedule"}},
+}
+T = lambda d, h, m=0: datetime(2026, 12, d, h, m, tzinfo=K)
+
+
+def test_yasno():
+    g, days = svet.from_yasno(YASNO)
+    assert g["1.1"] == [(T(7, 6), T(7, 11)), (T(7, 21), T(8, 1))]  # через полночь — одно отключение
+    assert days["1.1"] == {date(2026, 12, 7), date(2026, 12, 8)}
+    assert g["2.1"] == [] and days["2.1"] == {date(2026, 12, 7)}  # у 2.1 завтра «ждём график» — не «свет весь день»
+    assert svet.spans(g["1.1"], date(2026, 12, 7)) == "06:00–11:00, 21:00–24:00"
+    assert svet.spans(g["1.1"], date(2026, 12, 8)) == "00:00–01:00"
+
+
+def test_mirror():
+    ts = str(int(datetime(2026, 12, 7, tzinfo=K).timestamp()))
+    hours = {str(h): "yes" for h in range(1, 25)} | {"7": "no", "8": "first", "15": "second", "16": "no"}
+    g, days = svet.from_mirror({"fact": {"data": {ts: {"GPV3.1": hours}}}})
+    assert g["3.1"] == [(T(7, 6), T(7, 7, 30)), (T(7, 14, 30), T(7, 16))] and days == {"3.1": {date(2026, 12, 7)}}
+
+
+def test_region_by():
+    assert svet.region_by(50.45, 30.52) == "kyiv" and svet.region_by(50.06, 30.2) == "kyiv-region"
+    assert svet.region_by(46.48, 30.72) == "odesa" and svet.region_by(49.84, 24.03) == "lviv" and svet.region_by(49.99, 36.23) is None  # Харьков — пока нет
+
+
+def test_due(tmp_path, monkeypatch):
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    svet.save(1, "kyiv", "1.1", "", "ru")
+    sch = lambda reg: svet.from_yasno(YASNO)
+    run = lambda d, h, m: [t for _, t, _ in svet.due(T(d, h, m), sch)]
+    assert run(7, 5, 0) == ["🗓 График на завтра, очередь 1.1\nЗавтра свет выключат: 00:00–01:00"]  # сегодня не повторяем
+    assert run(7, 5, 29) == [] and run(7, 5, 30)[0].startswith("⚡ Через 30 мин выключат свет: с 06:00 до 11:00")
+    assert run(7, 5, 35) == [] and run(7, 5, 50)[0].startswith("⚡ Через 10 мин") and run(7, 5, 55) == []
+    late = run(7, 20, 55)  # перезапуск: сразу за 5 минут — одно сообщение
+    assert len(late) == 1 and "с 21:00 до 01:00" in late[0]
+    y2 = {**YASNO, "1.1": {**YASNO["1.1"], "tomorrow": {**YASNO["1.1"]["tomorrow"], "slots": []}}}
+    assert run(7, 22, 0) == []
+    svet.save(2, "kyiv", "2.1", "", "ru")  # у 2.1 график на завтра ещё готовится — про завтра молчим
+    assert [u for u, _, _ in svet.due(T(7, 22, 0), sch)] == []
+    assert [t for _, t, _ in svet.due(T(7, 22, 1), lambda reg: svet.from_yasno(y2))] == \
+        ["🔄 График изменился, очередь 1.1\nЗавтра по графику свет весь день 💡"]
+
+
+def test_texts_translated():
+    g, _ = svet.from_yasno(YASNO)
+    d = date(2026, 12, 7)
+    texts = [svet.INTRO, svet.ABOUT_REG, svet.warn_text(30, "1.1", T(7, 6), T(7, 11)), "Сохрани работу и выключи компьютер 💻",
+             svet.day_text(g["1.1"], d, "Сегодня", True), svet.day_text([], d, "Завтра", True), svet.day_text([], d, "Сегодня", True), svet.day_text([], d, "Сегодня", False),
+             "🗓 График на завтра, очередь 1.1", "🔄 График изменился, очередь 1.1", "✅ Готово: очередь 1.1",
+             "💡 Предупреждаю об отключениях, очередь 19.1", "📍 Киев", "За 30 и 10 мин до отключения",
+             "За 60 и 15 мин", "За 5 мин", "📍 Сменить адрес", "⏱ За сколько минут", "Выключить предупреждения", "⚙ Настроить",
+             "📍 По геолокации", "🏡 По месту моего участка", "📍 Отправить геолокацию", "Нажми кнопку внизу — по точке выберу место 👇",
+             "📍 Днепр и область (ДТЭК)", "Напиши улицу — найду твою очередь по адресу.", "Например: Хрещатик",
+             "Выбрать очередь самому", "Выбрать очередь", "Выбрать место", "Выбери свою очередь. Её видно на сайте по адресу 👇",
+             "Узнать очередь по адресу", "Такую улицу пока не нашёл. Напиши часть названия, например «Шевч»", "Выбери улицу:",
+             "Номер дома?", "Выбери дом:", "Такой дом пока не нашёл. Напиши номер ещё раз, например 12 или 12А",
+             "Поиск по адресу сейчас отдыхает. Выбери очередь сам 👇", "За сколько минут предупреждать?",
+             "Предупреждения выключены. Включить снова — /svet", "📍 Закарпатская область", "📍 Волынская область", "📍 Львовская область", "📍 Николаевская область", "📍 Черкасская область", "📍 Запорожская область", "📍 Черновицкая область",
+             "Напиши свой город или село — найду твою очередь по адресу.", "Такой населённый пункт пока не нашёл. Напиши часть названия",
+             "Выбери населённый пункт:", "Напиши улицу.", "Например: Корзо"] + [r[0] for r in svet.REG.values()]
+    for lang in ("en", "uk"):
+        left = [t for t in texts if (i18n.CYR.search(i18n.tr(t, lang)) if lang == "en"
+                                     else i18n.tr(t, lang) == t)]
+        assert not left, (lang, left[:5])
+
+
+def test_address(monkeypatch):
+    urls = []
+    def get(u):
+        urls.append(u)
+        return {"group": 19, "subgroup": 1}
+    assert svet.find_group("kyiv", 907, 41972, get) == "19.1"
+    assert urls == [svet.YS + "addresses/v2/group?regionId=25&streetId=907&houseId=41972&dsoId=902"]
+
+
+def test_fallback_to_mirror(monkeypatch):
+    monkeypatch.setattr(svet, "CACHE", {})
+    ts = str(int(datetime(2026, 12, 7, tzinfo=K).timestamp()))
+    def get(u):
+        if "yasno" in u:
+            raise OSError("closed")
+        return {"fact": {"data": {ts: {"GPV1.1": {"1": "no"}}}}}
+    g, days = svet.schedule("kyiv", get)
+    assert g["1.1"] == [(T(7, 0), T(7, 1))] and svet.schedule("kyiv", None)[0] == g  # второй раз — из памяти
+
+
+def _gpv_png(off: dict) -> bytes:
+    """Картинка как у Закарпатьеоблэнерго 07.12.2026: 2020×530, чёрные линии по 2 px, 2 столбца подписей,
+    24 часа по 75 px, 12 строк по 28 px, между очередями двойная линия; off — {строка: [половинки часа]}."""
+    from io import BytesIO
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (2020, 530), "white")
+    d = ImageDraw.Draw(im)
+    xs = [2, 10, 103, 195] + [202 + 75 * i for i in range(25)]
+    ys, y = [2, 10, 49, 119], 125
+    for q in range(6):
+        ys += [y, y + 30, y + 60]
+        y += 66
+    for n in range(12):
+        ya = ys[4 + n // 2 * 3 + n % 2] + 2
+        d.rectangle([12, ya, 100, ya + 27], fill=(254, 255, 0))  # подписи тоже цветные — их не читаем
+        for h in off.get(n, []):
+            x = 204 + h // 2 * 75 + h % 2 * 37
+            d.rectangle([x, ya, x + 36, ya + 27], fill=(148, 207, 81))
+    for x in xs:
+        d.rectangle([x, 2, x + 1, 527], fill="black")
+    for y in ys + [527]:
+        d.rectangle([2, y, 2017, y + 1], fill="black")
+    b = BytesIO()
+    im.save(b, "PNG")
+    return b.getvalue()
+
+
+def test_gpv_png():
+    png = _gpv_png({0: list(range(24, 30)), 7: list(range(16, 21)), 11: [46, 47]})
+    g = svet.from_gpv_png(png, date(2026, 12, 7))
+    assert len(g) == 12 and g["1.1"] == [(T(7, 12), T(7, 15))] and g["4.2"] == [(T(7, 8), T(7, 10, 30))]
+    assert g["6.2"] == [(T(7, 23), T(8, 0))] and g["3.1"] == []
+
+
+def test_inneti(monkeypatch):
+    png = _gpv_png({1: [0, 1]})
+    def get(u, raw=False):
+        if raw:
+            return png
+        v = "/media/x.png" if "today" in u else ""
+        return [{"value": v}] if "today" in u else {"hydra:member": [{"value": v}]}  # бывает и так, и так
+    g, days = svet.from_inneti(("inneti", "https://h", "gpv", True), get)
+    today = datetime.now(K).date()
+    assert g["1.2"][0][0].date() == today and days["1.2"] == {today}
+
+
+def test_house_group():
+    rows = [{"buildingNames": ", 10, 11, 12А, 17(2поверх,приміщення №2)", "chergGpv": "4.2"}, {"buildingNames": "20", "chergGpv": "6.2"}]
+    assert svet.house_group(rows, "12а") == "4.2" and svet.house_group(rows, "20") == "6.2" and svet.house_group(rows, "99") is None
+    assert svet.house_group([{"buildingNames": "1, 2", "chergGpv": "3.1"}], "7") == "3.1"  # вся улица в одной очереди
+
+
+def _voe_png(off: set) -> bytes:
+    """Картинка как у Волыньоблэнерго 07.12.2026: 1750×2250, клетки 62×57 со щелями 3 px, шапка таблицы — синяя
+    с белым текстом; off — номера получасов (0…47) без света у очереди 3.1."""
+    from io import BytesIO
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (1750, 2250), "white")
+    d = ImageDraw.Draw(im)
+    for t, top in ((0, 420), (1, 1311)):
+        d.rectangle([176, top - 70, 1732, top - 4], fill=(68, 110, 155))  # шапка с часами
+        for k in range(0, 60, 7):
+            d.rectangle([176, top - 70 + k, 1732, top - 70 + k + 2], fill="white")  # белый текст рвёт шапку
+        for r in range(12):
+            y = top + r * 60
+            d.rectangle([15, y, 80, y + 56], fill=(185, 200, 215))
+            d.rectangle([83, y, 172, y + 56], fill=(185, 200, 215))
+            for c in range(24):
+                x = 176 + c * 65
+                dark = r == 4 and t * 24 + c in off
+                d.rectangle([x, y, x + 61, y + 56], fill=(68, 110, 155) if dark else (185, 200, 215))
+    b = BytesIO()
+    im.save(b, "PNG")
+    return b.getvalue()
+
+
+def test_voe_png():
+    g = svet.from_voe_png(_voe_png({23, 30, 31, 47}), date(2026, 12, 7))
+    assert len(g) == 12 and g["1.1"] == []
+    assert g["3.1"] == [(T(7, 11, 30), T(7, 12)), (T(7, 15), T(7, 16)), (T(7, 23, 30), T(8, 0))]
+
+
+LOE = ("<div><p><b>Графік погодинних відключень на 07.12.2026</b></p>\n<p><b>Інформація станом на 12:25 07.12.2026</b></p>\n"
+       "<p>Група 1.1. Електроенергії немає з 12:00 до 16:00.</p>\n"
+       "<p>Група 3.2. Електроенергії немає з 08:00 до 12:00, з 17:00 до 19:00, з 22:00 до 24:00.</p>\n"
+       "<p>Група 4.1. Електроенергія є.</p></div>")
+
+
+def test_lviv():
+    get = lambda u: [{"menuItems": [{"name": "Today", "rawHtml": LOE}, {"name": "Tomorrow", "rawHtml": ""}, {"name": "Arhiv", "rawHtml": LOE}]}]
+    g, days = svet.from_loe(("loe", "u"), get)
+    assert g["1.1"] == [(T(7, 12), T(7, 16))] and g["4.1"] == [] and days["4.1"] == {date(2026, 12, 7)}
+    assert g["3.2"] == [(T(7, 8), T(7, 12)), (T(7, 17), T(7, 19)), (T(7, 22), T(8, 0))]
+
+
+def test_mykolaiv():
+    def get(u):
+        if "by-type" in u:
+            return [{"id": 14, "name": "1.1"}, {"id": 19, "name": "3.1"}]
+        if "time-series" in u:
+            return [{"id": i + 1, "start": f"{i // 2:02d}:{i % 2 * 30:02d}:00"} for i in range(48)]
+        return [{"from": "2026-12-06T22:00:00.000000Z", "series": [
+            {"time_series_id": 25, "outage_queue_id": 19, "type": "OFF"}, {"time_series_id": 26, "outage_queue_id": 19, "type": "SURE_OFF"},
+            {"time_series_id": 30, "outage_queue_id": 19, "type": "PROBABLY_OFF"}, {"time_series_id": 1, "outage_queue_id": 99, "type": "OFF"}]}]
+    g, days = svet.from_mk(("mk", "api"), get)
+    assert g["3.1"] == [(T(7, 12), T(7, 13))] and g["1.1"] == [] and days["1.1"] == {date(2026, 12, 7)}
+
+
+CK = ('<p style=""><span>Оновлення графіка погодинних відключень (ГПВ) на 7 грудня</span></p><p><b>Години відсутності '
+      'електропостачання для всіх споживачів Черкаської області</b><b>:</b></p><p>1.1&nbsp;<span>16</span><span>:00 - 20:00</span></p>'
+      '<p>3.1&nbsp;<span>12</span><span>:00 - 16:00</span><span>, </span><span>19</span><span>:00 - 22:00</span></p>'
+      '<p>5.2&nbsp; 14  :30 - 19:00  , 22  :00 - 24:00</p>')
+
+
+def test_cherkasy():
+    posts = {"success": True, "data": [
+        {"title": "Оновлено графік погодинних відключень (ГПВ) на 7 грудня", "slug": "new", "publishedAt": "2026-12-07T14:00:00"},
+        {"title": "Графік погодинних відключень (ГПВ) на 7 грудня", "slug": "old", "publishedAt": "2026-12-06T20:10:00"},
+        {"title": "Свято в ліцеї", "slug": "x", "publishedAt": "2026-12-07T12:05:00"}]}
+    seen = []
+    def get(u):
+        if "main" in u:
+            return posts
+        seen.append(u)
+        return {"data": {"content": CK}}
+    g, days = svet.from_cherkasy(("ck", "api"), get)
+    assert seen == ["api/posts/new?lang=uk"] and days["1.1"] == {date(2026, 12, 7)}
+    assert g["1.1"] == [(T(7, 16), T(7, 20))] and g["3.1"] == [(T(7, 12), T(7, 16)), (T(7, 19), T(7, 22))]
+    assert g["5.2"] == [(T(7, 14, 30), T(7, 19)), (T(7, 22), T(8, 0))]
+
+
+ZOE = """<main><p>Перелік адрес для кожної з черг</p>
+<h2>ОНОВЛЕНО ГПВ НА 7 ГРУДНЯ ПО ЗАПОРІЗЬКІЙ ОБЛАСТІ (оновлено 08:34)</h2>
+<p>За вказівкою НЕК “Укренерго” оновлено ГПВ на 7 Грудня.<br>Години відсутності електропостачання по чергам (підчергам):</p>
+<p>1.1: 12:00 – 17:00, 22:00 – 24:00<br>2.1: 00:00 – 04:00, 09:00 – 13:30<br>6.2: 04:00 – 09:00</p>
+<h2>ОНОВЛЕНО ГПВ НА 7 ГРУДНЯ ПО ЗАПОРІЗЬКІЙ ОБЛАСТІ (оновлено 06:04)</h2>
+<p>1.1: 10:00 – 11:00</p>
+<h2>ГПВ НА 6 ГРУДНЯ</h2><p>1.1: 01:00 – 02:00</p></main>"""
+
+
+def test_page():
+    g, days = svet.from_page(ZOE, date(2026, 12, 7))
+    assert g["1.1"] == [(T(6, 1), T(6, 2)), (T(7, 12), T(7, 17)), (T(7, 22), T(8, 0))]  # 7-е — только свежий блок
+    assert g["2.1"] == [(T(7, 0), T(7, 4)), (T(7, 9), T(7, 13, 30))] and days["6.2"] == {date(2026, 12, 7)}
+    assert svet.day_of("2", "січня", date(2026, 12, 31)) == date(2027, 1, 2)
+
+
+CV = ('<div id="gsv" highlight="0"><ul><p>07.12.2026\n</p><li id="grp1" data-id="1">Група<b>1</b></li></ul></div>'
+      '<div id="inf1" data-id="1"><u class="active">з</u><o>в</o><o>в</o><s>мз</s><u>з</u><o>в</o></div>'
+      '<div id="inf2" data-id="2"><o class="active">в</o><o>в</o><o>в</o><o>в</o><o>в</o><o>в</o></div>')
+
+
+def test_chernivtsi():
+    g, days = svet.from_cv(("cv", "u"), lambda u, raw=False: CV.encode())
+    assert g["1"] == [(T(7, 21, 30), T(7, 22, 30)), (T(7, 23, 30), T(8, 0))] and g["2"] == [(T(7, 21), T(8, 0))]
+    assert days["1"] == {date(2026, 12, 7)}
