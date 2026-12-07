@@ -140,7 +140,7 @@ def default() -> dict:
         "order": ["hero", "doors", "how", "features", "author", "science", "faq", "cta"],
         "off": [],
         "hero": {"kicker": "Площадка JoyDAO", "title": "JoyDAO — мосты\nвзаимопонимания",
-                 "sub": "Семь мостов, один путь: пойми друга, стань ближе, вырасти своё дело, делись изобилием, построй участок мечты, загляни в поселение и будь готов к отключениям света. Каждый мост делает богаче оба острова.",
+                 "sub": "",
                  "cta": "Ступить на первый мост", "cta2": "Во что мы верим", "img": ""},
         "doors": {"title": "Попробуй сразу", "sub": "Выбери мост и начни сразу. Результат сохранишь потом, одним входом через Telegram.", "items": [
             {"t": "Взаимопонимание", "d": "Карточки с вопросами. Отвечаешь за себя и за друга. Чем лучше понимаете друг друга, тем крепче мост. Для компании и группового чата.", "img": "/img/dver-drug.webp", "u": "/ugadai"},
@@ -399,21 +399,21 @@ background:radial-gradient(40% 34% at 50% 34%,#FFF6DD 0,rgba(255,246,221,0) 70%)
 .isl-p{display:block;position:relative;z-index:1;width:100%;height:auto;aspect-ratio:1/.8;object-fit:cover;-webkit-mask:radial-gradient(50% 50% at 50% 50%,#000 70%,transparent 100%);mask:radial-gradient(50% 50% at 50% 50%,#000 70%,transparent 100%)}
 .isl-r{display:block;width:96%;margin:-20% 2% 0;position:relative;filter:drop-shadow(0 16px 14px rgba(90,50,10,.28))}
 .isl-t{display:block;margin:6px -6% 0;text-align:center;background:rgba(255,250,241,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:16px;padding:12px 14px;box-shadow:0 12px 30px -18px rgba(120,70,10,.5)}
-.isl-t small{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--amber-ink)}
-.isl-t b{display:block;font:500 18px/1.25 Unbounded,"Golos Text",sans-serif;margin:3px 0 4px}.isl-t b:after{content:" →";color:var(--amber)}
+.isl-t small{display:block;font-size:clamp(9px,.85vw,12px);font-weight:700;letter-spacing:.04em;white-space:nowrap;text-transform:uppercase;color:var(--amber-ink)}
+.isl-t b{display:block;font:500 clamp(13px,1.05vw,18px)/1.25 Unbounded,"Golos Text",sans-serif;margin:3px 0 4px}.isl-t b:after{content:" →";color:var(--amber)}
 .isl-t>span{display:block;font-size:14px;line-height:1.45;color:var(--muted)}
 .isl:hover .isl-f,.isl:focus-visible .isl-f{transform:translateY(-10px) scale(1.03)}.isl:hover .isl-p{filter:brightness(1.06) saturate(1.08)}
 @keyframes bob{50%{translate:0 -7px}}
 .hero.ih{position:relative;overflow:hidden;padding:56px 0 24px;background:radial-gradient(40% 30% at 50% 42%,#FFF6DD 0,rgba(255,246,221,0) 70%),linear-gradient(180deg,#F2BE86 0,#F7D7AC 30%,#FBE9CF 62%,#FBF3E6 100%)}
 .hero.ih:after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:url(/img/oblaka.webp) center bottom/cover;-webkit-mask:linear-gradient(transparent,#000 40%,#000 80%,transparent);mask:linear-gradient(transparent,#000 40%,#000 80%,transparent);opacity:.9}
-.hero.ih .w{display:block;position:relative;z-index:1}.ih-t{text-align:center}.ih h1{font-size:clamp(32px,4.6vw,56px)}.ih .lead{margin:18px auto 26px;max-width:640px}.ih .acts{justify-content:center}
+.hero.ih .w{display:block;position:relative;z-index:1}.ih-t{text-align:center}.ih h1{font-size:clamp(32px,4.6vw,56px)}.ih .lead{margin:18px auto 26px;max-width:640px}.ih .acts{justify-content:center}.ih h1+.acts{margin-top:28px}
 .ih .arch{margin-top:12px}.ih .arch-sky{display:none}#doors{scroll-margin-top:70px}
 @media(prefers-reduced-motion:reduce){.isl-f{animation:none}.arch-br .fly{display:none}}
 @media(max-width:1000px){.hero.ih{padding:36px 0 8px}.arch{aspect-ratio:auto;display:flex;flex-direction:column;max-width:580px;margin:0 auto;padding:8px 0 28px}
 .arch-sky{border-radius:24px}.arch-br.pc{display:none}
 .isl{position:relative;left:auto;top:auto;width:auto;display:flex;align-items:center;gap:6px}.isl.r{flex-direction:row-reverse}
 .isl-f{width:44%;flex:none}.isl-t{flex:1;min-width:0;margin:0;padding:10px;text-align:left}.isl.r .isl-t{text-align:right}
-.isl-t b{font-size:clamp(11px,3.3vw,15px)}.isl-t>span{font-size:13px}
+.isl-t small{font-size:11px;white-space:normal}.isl-t b{font-size:clamp(11px,3.3vw,15px)}.isl-t>span{font-size:13px}
 .isl-c{display:block;width:100%;height:84px;margin:-50px 0 -34px;position:relative;z-index:0}.isl-c.m{transform:scaleX(-1)}}"""
 
 
@@ -436,18 +436,20 @@ def render(lp: dict) -> str:
         if k == "hero" and "doors" not in off and lp["doors"].get("items"):
             # первый экран = слоган + острова-двери с мостами; блок «Двери» уже здесь
             kick = '<span class="kick">%s</span>' % E(b["kicker"]) if b.get("kicker") else ""
+            lead = '<p class="lead">%s</p>' % _p(b["sub"]) if (b.get("sub") or "").strip() else ""  # пустое поле в админке — без абзаца
             two = '<a class="btn g" href="#how">%s</a>' % E(b["cta2"]) if b.get("cta2") and "how" not in off else ""
             parts.append(f'<section class="hero ih"><div class="w"><div class="rv ih-t">{kick}<h1>{_p(b["title"])}</h1>'
-                         f'<p class="lead">{_p(b["sub"])}</p><div class="acts"><a class="btn" href="#doors">{E(b["cta"])} →</a>{two}</div></div>'
+                         f'{lead}<div class="acts"><a class="btn" href="#doors">{E(b["cta"])} →</a>{two}</div></div>'
                          f'<div id="doors">{_islands(lp["doors"], play)}</div></div></section>')
         elif k == "doors" and "hero" not in off:
             continue  # острова уже на первом экране
         elif k == "hero":
             pic = '<img src="%s" alt="" width="1100" height="825" fetchpriority="high">' % E(b.get("img") or HERO_IMG)  # картинка-настроение, смысл — в заголовке
             kick = '<span class="kick">%s</span>' % E(b["kicker"]) if b.get("kicker") else ""
+            lead = '<p class="lead">%s</p>' % _p(b["sub"]) if (b.get("sub") or "").strip() else ""  # пустое поле в админке — без абзаца
             two = '<a class="btn g" href="#how">%s</a>' % E(b["cta2"]) if b.get("cta2") and "how" not in off else ""
             parts.append(f'<section class="hero"><div class="w"><div class="rv">{kick}<h1>{_p(b["title"])}</h1>'
-                         f'<p class="lead">{_p(b["sub"])}</p><div class="acts"><a class="btn" href="{"#doors" if "doors" not in off and lp["doors"].get("items") else play}">{E(b["cta"])} →</a>'
+                         f'{lead}<div class="acts"><a class="btn" href="{"#doors" if "doors" not in off and lp["doors"].get("items") else play}">{E(b["cta"])} →</a>'
                          f'{two}</div></div><div class="rv">{pic}</div></div></section>')
         elif k == "doors" and b["items"]:
             sub = '<p class="lead rv">%s</p>' % _p(b["sub"]) if b.get("sub") else ""
