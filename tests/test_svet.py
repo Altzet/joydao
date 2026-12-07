@@ -35,7 +35,7 @@ def test_mirror():
 
 def test_region_by():
     assert svet.region_by(50.45, 30.52) == "kyiv" and svet.region_by(50.06, 30.2) == "kyiv-region"
-    assert svet.region_by(46.48, 30.72) == "odesa" and svet.region_by(49.84, 24.03) is None  # Львов — пока нет
+    assert svet.region_by(46.48, 30.72) == "odesa" and svet.region_by(49.84, 24.03) == "lviv" and svet.region_by(49.99, 36.23) is None  # Харьков — пока нет
 
 
 def test_due(tmp_path, monkeypatch):
@@ -70,7 +70,7 @@ def test_texts_translated():
              "Узнать очередь по адресу", "Такую улицу пока не нашёл. Напиши часть названия, например «Шевч»", "Выбери улицу:",
              "Номер дома?", "Выбери дом:", "Такой дом пока не нашёл. Напиши номер ещё раз, например 12 или 12А",
              "Поиск по адресу сейчас отдыхает. Выбери очередь сам 👇", "За сколько минут предупреждать?",
-             "Предупреждения выключены. Включить снова — /svet", "📍 Закарпатская область",
+             "Предупреждения выключены. Включить снова — /svet", "📍 Закарпатская область", "📍 Волынская область", "📍 Львовская область", "📍 Николаевская область",
              "Напиши свой город или село — найду твою очередь по адресу.", "Такой населённый пункт пока не нашёл. Напиши часть названия",
              "Выбери населённый пункт:", "Напиши улицу.", "Например: Корзо"] + [r[0] for r in svet.REG.values()]
     for lang in ("en", "uk"):
@@ -140,7 +140,7 @@ def test_inneti(monkeypatch):
             return png
         v = "/media/x.png" if "today" in u else ""
         return [{"value": v}] if "today" in u else {"hydra:member": [{"value": v}]}  # бывает и так, и так
-    g, days = svet.from_inneti("https://h", get)
+    g, days = svet.from_inneti(("inneti", "https://h", "gpv", True), get)
     today = datetime.now(K).date()
     assert g["1.2"][0][0].date() == today and days["1.2"] == {today}
 
@@ -149,3 +149,59 @@ def test_house_group():
     rows = [{"buildingNames": ", 10, 11, 12А, 17(2поверх,приміщення №2)", "chergGpv": "4.2"}, {"buildingNames": "20", "chergGpv": "6.2"}]
     assert svet.house_group(rows, "12а") == "4.2" and svet.house_group(rows, "20") == "6.2" and svet.house_group(rows, "99") is None
     assert svet.house_group([{"buildingNames": "1, 2", "chergGpv": "3.1"}], "7") == "3.1"  # вся улица в одной очереди
+
+
+def _voe_png(off: set) -> bytes:
+    """Картинка как у Волыньоблэнерго 07.12.2026: 1750×2250, клетки 62×57 со щелями 3 px, шапка таблицы — синяя
+    с белым текстом; off — номера получасов (0…47) без света у очереди 3.1."""
+    from io import BytesIO
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", (1750, 2250), "white")
+    d = ImageDraw.Draw(im)
+    for t, top in ((0, 420), (1, 1311)):
+        d.rectangle([176, top - 70, 1732, top - 4], fill=(68, 110, 155))  # шапка с часами
+        for k in range(0, 60, 7):
+            d.rectangle([176, top - 70 + k, 1732, top - 70 + k + 2], fill="white")  # белый текст рвёт шапку
+        for r in range(12):
+            y = top + r * 60
+            d.rectangle([15, y, 80, y + 56], fill=(185, 200, 215))
+            d.rectangle([83, y, 172, y + 56], fill=(185, 200, 215))
+            for c in range(24):
+                x = 176 + c * 65
+                dark = r == 4 and t * 24 + c in off
+                d.rectangle([x, y, x + 61, y + 56], fill=(68, 110, 155) if dark else (185, 200, 215))
+    b = BytesIO()
+    im.save(b, "PNG")
+    return b.getvalue()
+
+
+def test_voe_png():
+    g = svet.from_voe_png(_voe_png({23, 30, 31, 47}), date(2026, 12, 7))
+    assert len(g) == 12 and g["1.1"] == []
+    assert g["3.1"] == [(T(7, 11, 30), T(7, 12)), (T(7, 15), T(7, 16)), (T(7, 23, 30), T(8, 0))]
+
+
+LOE = ("<div><p><b>Графік погодинних відключень на 07.12.2026</b></p>\n<p><b>Інформація станом на 12:25 07.12.2026</b></p>\n"
+       "<p>Група 1.1. Електроенергії немає з 12:00 до 16:00.</p>\n"
+       "<p>Група 3.2. Електроенергії немає з 08:00 до 12:00, з 17:00 до 19:00, з 22:00 до 24:00.</p>\n"
+       "<p>Група 4.1. Електроенергія є.</p></div>")
+
+
+def test_lviv():
+    get = lambda u: [{"menuItems": [{"name": "Today", "rawHtml": LOE}, {"name": "Tomorrow", "rawHtml": ""}, {"name": "Arhiv", "rawHtml": LOE}]}]
+    g, days = svet.from_loe(("loe", "u"), get)
+    assert g["1.1"] == [(T(7, 12), T(7, 16))] and g["4.1"] == [] and days["4.1"] == {date(2026, 12, 7)}
+    assert g["3.2"] == [(T(7, 8), T(7, 12)), (T(7, 17), T(7, 19)), (T(7, 22), T(8, 0))]
+
+
+def test_mykolaiv():
+    def get(u):
+        if "by-type" in u:
+            return [{"id": 14, "name": "1.1"}, {"id": 19, "name": "3.1"}]
+        if "time-series" in u:
+            return [{"id": i + 1, "start": f"{i // 2:02d}:{i % 2 * 30:02d}:00"} for i in range(48)]
+        return [{"from": "2026-12-06T22:00:00.000000Z", "series": [
+            {"time_series_id": 25, "outage_queue_id": 19, "type": "OFF"}, {"time_series_id": 26, "outage_queue_id": 19, "type": "SURE_OFF"},
+            {"time_series_id": 30, "outage_queue_id": 19, "type": "PROBABLY_OFF"}, {"time_series_id": 1, "outage_queue_id": 99, "type": "OFF"}]}]
+    g, days = svet.from_mk(("mk", "api"), get)
+    assert g["3.1"] == [(T(7, 12), T(7, 13))] and g["1.1"] == [] and days["1.1"] == {date(2026, 12, 7)}

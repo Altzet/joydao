@@ -3455,11 +3455,14 @@
 "📍 Днепр и область (ДТЭК)": "📍 Dnipro and region (DTEK)",
 "Сегодня по графику свет весь день 💡": "Today the schedule shows power all day 💡",
 "Завтра по графику свет весь день 💡": "Tomorrow the schedule shows power all day 💡",
-"Сейчас графики есть для Киева, Киевской, Днепропетровской, Одесской и Закарпатской областей. Другие области добавим.": "Schedules are available for Kyiv and the Kyiv, Dnipropetrovsk, Odesa and Zakarpattia regions. More regions are coming.",
 "Закарпатская область": "Zakarpattia region",
 "Напиши свой город или село — найду твою очередь по адресу.": "Type your town or village, and I'll find your queue by address.",
 "Такой населённый пункт пока не нашёл. Напиши часть названия": "I haven't found that place yet. Type part of the name",
 "Выбери населённый пункт:": "Pick your town or village:",
 "Напиши улицу.": "Type your street.",
-"Например: Корзо": "For example: Korzo"
+"Например: Корзо": "For example: Korzo",
+"Волынская область": "Volyn region",
+"Сейчас графики есть для Киева и областей: Киевской, Днепропетровской, Одесской, Закарпатской, Волынской, Львовской, Николаевской. Другие области добавим.": "Schedules are available for Kyiv and these regions: Kyiv, Dnipropetrovsk, Odesa, Zakarpattia, Volyn, Lviv, Mykolaiv. More regions are coming.",
+"Львовская область": "Lviv region",
+"Николаевская область": "Mykolaiv region"
 }

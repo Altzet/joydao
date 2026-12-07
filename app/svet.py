@@ -18,6 +18,7 @@ import asyncio
 import json
 import logging
 import math
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -36,7 +37,8 @@ log = logging.getLogger("svet")
 KYIV = ZoneInfo("Europe/Kyiv")
 YS = "https://app.yasno.ua/api/blackout-service/public/shutdowns/"
 MIRROR = "https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/{}.json"
-# место: название, (регион, ДСО) Yasno, файл зеркала, сайт, где узнать очередь, API облэнерго на платформе inneti
+# место: название, (регион, ДСО) Yasno, файл зеркала, сайт, где узнать очередь,
+# свой источник облэнерго: ("inneti", адрес API, вид картинки, есть ли поиск по адресу) | ("loe", адрес) | ("mk", адрес)
 REG = {
     "kyiv": ("Киев", (25, 902), "kyiv", "https://www.dtek-kem.com.ua/ua/shutdowns", None),
     "kyiv-region": ("Киевская область", None, "kyiv-region", "https://www.dtek-krem.com.ua/ua/shutdowns", None),
@@ -44,11 +46,16 @@ REG = {
     "dnipro-cek": ("Днепропетровщина (ЦЭК)", (3, 303), None, "https://cek.dp.ua", None),
     "odesa": ("Одесская область", None, "odesa", "https://www.dtek-oem.com.ua/ua/shutdowns", None),
     "zakarpattia": ("Закарпатская область", None, None, "https://outage.zakarpat.energy/schedule_queues",
-                    "https://api-outage-zakarpat-energy.inneti.net"),
+                    ("inneti", "https://api-outage-zakarpat-energy.inneti.net", "gpv", True)),
+    "volyn": ("Волынская область", None, None, "https://www.voe.com.ua/disconnection/detailed",
+              ("inneti", "https://api-voe-poweron.inneti.net", "voe", False)),
+    "lviv": ("Львовская область", None, None, "https://poweron.loe.lviv.ua",
+             ("loe", "https://api.loe.lviv.ua/api/menus?page=1&type=photo-grafic")),
+    "mykolaiv": ("Николаевская область", None, None, "https://off.energy.mk.ua", ("mk", "https://off.energy.mk.ua/api")),
 }
 # ponytail: место по координатам — ближайший центр в радиусе (км); границы областей точнее не нужны, человек поправит
 NEAR = (("kyiv", 50.45, 30.52, 17), ("dnipro", 48.46, 35.04, 25), ("odesa", 46.48, 30.73, 25),
-        ("zakarpattia", 48.45, 23.2, 120), ("kyiv-region", 50.3, 30.6, 140), ("dnipro", 48.4, 35.1, 160), ("odesa", 46.7, 30.2, 220))
+        ("zakarpattia", 48.45, 23.2, 120), ("volyn", 51.2, 25.0, 110), ("lviv", 49.7, 24.0, 110), ("mykolaiv", 47.2, 31.9, 130), ("kyiv-region", 50.3, 30.6, 140), ("dnipro", 48.4, 35.1, 160), ("odesa", 46.7, 30.2, 220))
 LEADS = ("30,10", "60,15", "15", "5")
 TTL = 300  # график из источника — не чаще раза в 5 минут на место
 PEND: dict[int, dict] = {}  # кто сейчас вводит улицу/дом (в памяти: после перезапуска просто начать заново)
@@ -168,8 +175,86 @@ def _gaps(lines: list, min_w: int) -> list:
     return out
 
 
-def from_inneti(host: str, get=_get) -> tuple[dict, dict]:
+def from_voe_png(png: bytes, day: date) -> dict:
+    """{очередь: отрезки} из картинки Волыньоблэнерго: две таблицы (00–12 и 12–24), в каждой 12 строк (1.1…6.2) ×
+    24 получаса; клетки голубые (свет есть) и тёмно-синие (нет), между клетками белые щели. Клетки — полосы шириной
+    и высотой 40–80 px, где почти всё голубое/синее; шапки с белым текстом рвутся на узкие куски и отпадают. Сверено с 07.12.2026."""
+    from PIL import Image
+    im = Image.open(BytesIO(png)).convert("RGB")
+    W, H = im.size
+    px = im.load()
+    cell = lambda x, y: (lambda p: p[2] - p[0] > 20 and p[2] > 120)(px[x, y])
+    cx = [sum(cell(x, y) for y in range(0, H, 2)) for x in range(W)]
+    cols = [(a, b) for a, b in _runs(v > max(cx) * 0.5 for v in cx) if 40 <= b - a <= 80][-24:]
+    if len(cols) < 24:
+        raise ValueError("не нашёл 24 получаса в картинке")
+    xa, xb = cols[0][0], cols[-1][1]
+    ry = [sum(cell(x, y) for x in range(xa, xb, 2)) / ((xb - xa) / 2) for y in range(H)]
+    rows = [(a, b) for a, b in _runs(v > 0.9 for v in ry) if 40 <= b - a <= 80]
+    if len(rows) != 24:
+        raise ValueError(f"строк в картинке {len(rows)}, жду 24")
+    base, halves = datetime(day.year, day.month, day.day), {}
+    for n, (ya, yb) in enumerate(rows):
+        y = (ya + yb) // 2
+        halves.setdefault(n % 12, []).extend(sum(px[(a + b) // 2, y]) < 450 for a, b in cols)
+    return {f"{n // 2 + 1}.{n % 2 + 1}": [(at(base, i * 30), at(base, j * 30)) for i, j in _runs(h)] for n, h in halves.items()}
+
+
+PNG = {"gpv": from_gpv_png, "voe": from_voe_png}
+TIME_RE = re.compile(r"(\d{1,2}):(\d\d)\D{1,4}?(\d{1,2}):(\d\d)")
+
+
+def from_text(text: str) -> tuple[dict, dict]:
+    """График текстом, как у Львовоблэнерго: «…на 07.12.2026 … Група 1.1. Електроенергії немає з 12:00 до 16:00, з 22:00 до 24:00.»"""
+    t = re.sub(r"<[^>]+>", "\n", text)
+    m = re.search(r"на (\d\d)\.(\d\d)\.(\d{4})", t)
+    if not m:
+        return {}, {}
+    day = date(int(m[3]), int(m[2]), int(m[1]))
+    base, groups, days = datetime(day.year, day.month, day.day), {}, {}
+    for g, rest in re.findall(r"Груп[аи]\s+(\d+\.\d+)\.?([^\n]*)", t):
+        groups[g] = merge([(at(base, int(a) * 60 + int(b)), at(base, int(c) * 60 + int(d)))
+                           for a, b, c, d in TIME_RE.findall(rest) if "немає" in rest])
+        days[g] = {day}
+    return groups, days
+
+
+def from_loe(src: tuple, get=_get) -> tuple[dict, dict]:
+    """Львовоблэнерго: пункты «Today» и «Tomorrow» с графиком текстом (rawHtml)."""
+    groups, days = {}, {}
+    for m in get(src[1])[0].get("menuItems") or []:
+        if m.get("name") in ("Today", "Tomorrow") and m.get("rawHtml"):
+            g, d = from_text(m["rawHtml"])
+            for k, iv in g.items():
+                groups[k] = merge(groups.get(k, []) + iv)
+                days.setdefault(k, set()).update(d[k])
+    return groups, days
+
+
+def from_mk(src: tuple, get=_get) -> tuple[dict, dict]:
+    """Николаевоблэнерго: активные графики (сутки) — получасы (time_series) × очереди ГПВ (тип 3), OFF/SURE_OFF — нет света."""
+    api = src[1]
+    names = {q["id"]: q["name"] for q in get(f"{api}/outage-queue/by-type/3")}
+    slots = {t["id"]: t["start"][:5] for t in get(f"{api}/schedule/time-series")}
+    groups, days = {g: [] for g in names.values()}, {}
+    for sch in get(f"{api}/v2/schedule/active"):
+        day = datetime.fromisoformat(sch["from"].replace(".000000Z", "+00:00")).astimezone(KYIV).date()
+        base = datetime(day.year, day.month, day.day)
+        for g in names.values():
+            days.setdefault(g, set()).add(day)
+        for x in sch.get("series") or []:
+            g, st = names.get(x.get("outage_queue_id")), slots.get(x.get("time_series_id"))
+            if g and st and x.get("type") in ("OFF", "SURE_OFF"):
+                m = int(st[:2]) * 60 + int(st[3:])
+                groups[g].append((at(base, m), at(base, m + 30)))
+    return {g: merge(iv) for g, iv in groups.items()}, days
+
+
+
+
+def from_inneti(inn: tuple, get=_get) -> tuple[dict, dict]:
     """График облэнерго на платформе inneti: картинки «сегодня» и «завтра» (пустая — графика ещё нет)."""
+    _, host, kind, _ = inn
     groups, days, today = {}, {}, datetime.now(KYIV).date()
     for key, day in (("pw_gpv_image_today", today), ("pw_gpv_image_tomorrow", today + timedelta(days=1))):
         j = get(f"{host}/api/options?option_key={key}")
@@ -177,10 +262,13 @@ def from_inneti(host: str, get=_get) -> tuple[dict, dict]:
         if not o.get("value"):
             continue
         # ponytail: «сегодня» верим по ключу; если облэнерго не сменит картинку после полуночи — покажем вчерашнюю
-        for g, iv in from_gpv_png(get(host + o["value"], raw=True), day).items():
+        for g, iv in PNG[kind](get(host + o["value"], raw=True), day).items():
             groups[g] = merge(groups.get(g, []) + iv)
             days.setdefault(g, set()).add(day)
     return groups, days
+
+
+SRC = {"inneti": from_inneti, "loe": from_loe, "mk": from_mk}
 
 
 def schedule(reg: str, get=_get) -> tuple[dict, dict]:
@@ -192,7 +280,7 @@ def schedule(reg: str, get=_get) -> tuple[dict, dict]:
     data = ({}, {})
     if inn:
         try:
-            data = from_inneti(inn, get)
+            data = SRC[inn[0]](inn, get)
         except Exception as e:
             log.info("Облэнерго %s: %s", reg, e)
     if ys:
@@ -218,7 +306,7 @@ def _addr(reg: str, what: str, get=_get, **q):
 
 def inneti(reg: str, what: str, get=_get, **q):
     q = {"pagination": "false", **q}
-    return get(f"{REG[reg][4]}/api/{what}?{urllib.parse.urlencode(q)}")
+    return get(f"{REG[reg][4][1]}/api/{what}?{urllib.parse.urlencode(q)}")
 
 
 def house_group(rows: list, house: str) -> str | None:
@@ -387,7 +475,7 @@ async def _say(m: Message, text: str, lang: str, rows=None, reply_markup=None):
 
 
 INTRO = "💡 Предупрежу об отключении света заранее — успеешь сохранить работу и выключить компьютер.\nГде ты живёшь?"
-ABOUT_REG = "Сейчас графики есть для Киева, Киевской, Днепропетровской, Одесской и Закарпатской областей. Другие области добавим."
+ABOUT_REG = "Сейчас графики есть для Киева и областей: Киевской, Днепропетровской, Одесской, Закарпатской, Волынской, Львовской, Николаевской. Другие области добавим."
 
 
 async def ask_place(m: Message, uid: int, lang: str) -> None:
@@ -414,7 +502,7 @@ async def status(m: Message, uid: int, lang: str) -> None:
 
 async def region_chosen(m: Message, uid: int, lang: str, reg: str) -> None:
     name, ys, _, site, inn = REG[reg]
-    if inn:
+    if inn and inn[0] == "inneti" and inn[3]:
         PEND[uid] = {"st": "city", "reg": reg}
         await _say(m, f"📍 {name}\nНапиши свой город или село — найду твою очередь по адресу.", lang,
                    [[("Выбрать очередь самому", f"sv:q:{reg}")]])
@@ -472,7 +560,7 @@ async def typed(msg: Message):
     if q.startswith("/"):
         PEND.pop(uid, None)
         return
-    inn = REG[p["reg"]][4]
+    inn = bool(REG[p["reg"]][4])
     try:
         if p["st"] == "city":
             res = (await asyncio.to_thread(inneti, p["reg"], "pw_cities", name=q))[:10]
