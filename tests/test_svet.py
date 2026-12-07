@@ -337,16 +337,17 @@ def test_karta_lines(monkeypatch):
 
 
 def test_renamed_street(monkeypatch):
-    """Облэнерго знает старое название улицы, человек пишет новое: ищем через old_name в OpenStreetMap."""
-    from app import svet_karta
+    """Облэнерго знает старое название улицы, человек пишет новое: ищем старые имена в OSM (Nominatim, namedetails)."""
     svet.OLD.clear()
     qs = []
 
-    def overpass(q, timeout=60):
-        qs.append(q)
-        return [{"tags": {"name": "вулиця Кароя Тарці", "old_name": "вулиця Золтана Пашкуя",
-                          "old_name:-2022": "вулиця Михайла Щепкіна"}}]  # как в OSM 07.12
-    monkeypatch.setattr(svet_karta, "overpass", overpass)
+    def nominatim(url, raw=False):
+        qs.append(url)
+        return [  # как ответил Nominatim 07.12 (сокращено)
+            {"namedetails": {"name": "вулиця Кароя Тарці", "old_name": "вулиця Золтана Пашкуя",
+                             "old_name:-2022": "вулиця Михайла Щепкіна", "old_name:ru:-2022": "улица Михаила Щепкина"}},
+            {"namedetails": {"name": "вулиця Золтана Пашкуя", "old_name": "вулиця Кароя Тарці"}}]  # другая улица
+    monkeypatch.setattr(svet, "_get", nominatim)
     monkeypatch.setattr(svet, "schedule", lambda reg: ({}, {}))
 
     def get(url):
@@ -354,6 +355,10 @@ def test_renamed_street(monkeypatch):
             return [{"id": 5, "name": "вул. Щепкіна"}] if url.endswith("name=%D0%A9%D0%B5%D0%BF%D0%BA%D1%96%D0%BD%D0%B0") else []
     assert svet.web_addr("zakarpattia", "street", "вул. Кароя Тарці", cid="7", city="м. Мукачево", get=get) == \
         {"list": [[5, "вул. Щепкіна (сейчас: вулиця Кароя Тарці)"]]}
-    assert 'area["name"="Мукачево"]' in qs[0] and '"Кароя Тарці"' in qs[0] and '[~"^old_name"~"."]' in qs[0]
+    assert "nominatim" in qs[0] and "city=%D0%9C%D1%83%D0%BA%D0%B0%D1%87%D0%B5%D0%B2%D0%BE" in qs[0]
+    assert svet.OLD[("мукачево", "кароя тарці")] == [("Золтана Пашкуя", "вулиця Кароя Тарці"), ("Михайла Щепкіна", "вулиця Кароя Тарці")]
     svet.web_addr("zakarpattia", "street", "Кароя Тарці", cid="7", city="Мукачево", get=get)
     assert len(qs) == 1  # из кэша
+    svet.OLD.clear()  # набор по буквам на сайте (full=False) — в OSM не ходим
+    assert svet.web_addr("zakarpattia", "street", "Кароя Тарці", cid="7", city="Мукачево", get=get, full=False) == {"list": []}
+    assert len(qs) == 1

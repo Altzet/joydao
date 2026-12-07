@@ -19,6 +19,7 @@ import json
 import logging
 import math
 import re
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -70,7 +71,7 @@ router = Router()
 
 # ---------- данные ----------
 def _get(url: str, raw: bool = False):
-    req = urllib.request.Request(url, headers={"User-Agent": "joydao-svet/1.0", "Accept": "application/json"})
+    req = urllib.request.Request(url, headers={"User-Agent": "joydao-svet/1.0 (+https://joydao.org/svet)", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=15) as r:
         b = r.read()
     return b if raw else json.loads(b.decode("utf-8"))
@@ -460,47 +461,56 @@ def web(reg: str = "", grp: str = "") -> dict:
 CITY = {"kyiv": "Київ", "dnipro": "Дніпро", "dnipro-cek": "Дніпро"}  # город Yasno для поиска переименованных улиц
 KIND = r"(вулиця|вул\.?|провулок|пров\.?|площа|пл\.?|проспект|просп\.?|бульвар|бул\.?|узвіз|тупик)\s*"
 OLD: dict = {}
+NOMI = [threading.Lock(), 0.0]  # Nominatim: не чаще 1 запроса в секунду на весь сервер (правила OSM)
 
 
 def renamed(city: str, q: str) -> list:
-    """[(старое имя, новое)] улиц города по новому имени — из OpenStreetMap (old_name). Облэнерго часто знает только
+    """[(старое имя, новое)] улиц города по новому имени — из OpenStreetMap (old_name*). Облэнерго часто знает только
     старые названия, а люди — новые (07.12: Щепкіна → Кароя Тарці в Мукачеве)."""
     city = re.sub(r"^(м\.|с\.|смт\.?|селище)\s*", "", city.strip())
     q = re.sub(KIND, "", re.sub(r"[^\w\s'’-]", "", q), flags=re.I).strip()
     if len(q) < 3 or not city:
         return []
     key = (city.lower(), q.lower())
-    if key not in OLD:
-        from . import svet_karta
-        els = svet_karta.overpass(f'[out:json][timeout:25];area["name"="{city}"]["boundary"="administrative"]->.a;'
-                                  f'way(area.a)["highway"]["name"~"{q}",i][~"^old_name"~"."];out tags;', timeout=30)
-        if els is None:
+    if key not in OLD:  # Nominatim (поиск OSM): Overpass часто перегружен, а namedetails отдаёт все old_name*
+        try:
+            with NOMI[0]:  # ponytail: общий замок — запросы встают в очередь; хватит, пока поиск редкий
+                time.sleep(max(0.0, NOMI[1] + 1.1 - time.monotonic()))
+                NOMI[1] = time.monotonic()
+                res = _get("https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(
+                    {"street": q, "city": city, "country": "Україна", "format": "jsonv2", "namedetails": 1, "limit": 10}))
+        except Exception as e:
+            log.info("Nominatim %s %s: %s", city, q, e)
             return []
         out = []
-        for e in els:  # old_name и old_name:-2022 и т. п. — улицу переименовывали не раз
-            for o in ";".join(v for k, v in e["tags"].items() if k.startswith("old_name")).split(";"):
+        for e in res:
+            nd = e.get("namedetails") or {}
+            if q.lower() not in (nd.get("name") or "").lower():
+                continue  # нечёткие совпадения: другая улица, у которой «q» лишь в прошлом
+            for o in ";".join(v for k, v in nd.items() if k.startswith("old_name") and k.count(":") <= 1).split(";"):
                 core = re.sub(KIND, "", o, flags=re.I).strip()
-                if core and (core, e["tags"]["name"]) not in out:
-                    out.append((core, e["tags"]["name"]))
+                if core and (core, nd["name"]) not in out:
+                    out.append((core, nd["name"]))
         OLD[key] = out[:4]
     return OLD[key]
 
 
-def streets(reg: str, q: str, cid="", city: str = "", get=_get) -> list:
-    """[[id, название]] улиц облэнерго; ничего — пробуем старые названия улицы (переименованные)."""
+def streets(reg: str, q: str, cid="", city: str = "", get=_get, full=True) -> list:
+    """[[id, название]] улиц облэнерго; ничего — пробуем старые названия улицы (переименованные).
+    full=False — набор на сайте по буквам: в OSM не ходим, сайт спросит full, когда человек допишет."""
     def find(s):
         if REG[reg][4] and REG[reg][4][0] == "inneti":
             return [[x["id"], x["name"]] for x in inneti(reg, "pw_streets", get, **{"city.id": cid, "name": s})]
         return [[x["id"], x["value"]] for x in _addr(reg, "streets", get, query=s)]
     out = find(q)[:10]
-    if not out:
+    if not out and full:
         for old, new in renamed(city or CITY.get(reg, ""), q):
             hit = find(old) or (find(old.split()[-1]) if " " in old else [])  # «Михайла Щепкіна» → «Щепкіна»
             out += [[i, f"{n} (сейчас: {new})"] for i, n in hit[:5] if [i, f"{n} (сейчас: {new})"] not in out]
     return out[:10]
 
 
-def web_addr(reg: str, step: str, q: str = "", cid: str = "", sid: str = "", city: str = "", get=_get) -> dict:
+def web_addr(reg: str, step: str, q: str = "", cid: str = "", sid: str = "", city: str = "", get=_get, full=True) -> dict:
     """GET /svet/addr — очередь по адресу на сайте, тот же путь, что в боте: (город →) улица → дом → очередь."""
     if reg not in REG:
         return {}
@@ -509,7 +519,7 @@ def web_addr(reg: str, step: str, q: str = "", cid: str = "", sid: str = "", cit
         return {"list": [[x["id"], x["name"] + (f" ({x['otg']['name']})" if (x.get("otg") or {}).get("name") else "")]
                          for x in inneti(reg, "pw_cities", get, name=q)[:10]]}
     if step == "street":
-        return {"list": streets(reg, q, cid, city[:60], get)}
+        return {"list": streets(reg, q, cid, city[:60], get, full)}
     if step == "house" and inn:
         return {"grp": house_group(inneti(reg, "pw_address_queues", get, **{"city.id": cid, "street.id": sid}), q)}
     if step == "house":
