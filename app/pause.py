@@ -14,12 +14,12 @@ from pathlib import Path
 import uvicorn
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.filters import Command
-from aiogram.types import (CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonWebApp, Message,
+from aiogram.types import (BotCommand, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonWebApp, Message,
                            WebAppInfo)
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
-from . import admin_more, config, db, i18n_web, landing, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, pages, rules
+from . import admin_more, config, db, i18n_web, landing, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, pages, rules, svet
 from .nunu import remind_loop  # имя nunu ниже занято маршрутом /nunu
 
 TEXT = (
@@ -43,9 +43,9 @@ TEXTS = {
            "Your goals sprout in the Garden of intentions, and in the Exchange you share harvest, things and skills.\n\n"
            "Tap “Open” 👇"),
 }
-BTN = {"ru": ("🌱 Открыть JoyDAO", "📢 Канал", "💬 Общий чат", "Открыть"),
-       "uk": ("🌱 Відкрити JoyDAO", "📢 Канал", "💬 Спільний чат", "Відкрити"),
-       "en": ("🌱 Open JoyDAO", "📢 Channel", "💬 Group chat", "Open")}
+BTN = {"ru": ("🌱 Открыть JoyDAO", "📢 Канал", "💬 Общий чат", "Открыть", "💡 Предупреждать об отключениях света"),
+       "uk": ("🌱 Відкрити JoyDAO", "📢 Канал", "💬 Спільний чат", "Відкрити", "💡 Попереджати про відключення світла"),
+       "en": ("🌱 Open JoyDAO", "📢 Channel", "💬 Group chat", "Open", "💡 Power outage alerts")}
 
 
 def lang_of(code: str | None) -> str:
@@ -58,6 +58,7 @@ def kb(lang: str = "ru") -> InlineKeyboardMarkup:
     b = BTN[lang]
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text=b[0], url=GAME_URL)],
+        [InlineKeyboardButton(text=b[4], callback_data="sv:start")],  # app/svet.py
         [InlineKeyboardButton(text=b[1], url=CHANNEL_URL)],
         [InlineKeyboardButton(text=b[2], url=config.COMMUNITY_CHAT_URL)],
     ])
@@ -440,7 +441,7 @@ async def setup_profile(bot: Bot) -> None:
             await bot.set_my_short_description(ABOUT)
         if (await bot.get_my_description()).description != DESCRIPTION:
             await bot.set_my_description(DESCRIPTION)
-        await bot.delete_my_commands()
+        await bot.set_my_commands([BotCommand(command="svet", description="💡 Предупреждать об отключениях света")])
         if config.WEBAPP_URL:  # кнопка слева от поля ввода: игра с аккаунтом в один тап
             u = urlsplit(config.WEBAPP_URL)
             await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(
@@ -476,11 +477,13 @@ async def main() -> None:
     bot = Bot(token=config.BOT_TOKEN)
     await setup_profile(bot)
     dp = Dispatcher()
+    dp.include_router(svet.router)  # раньше общего: ввод улицы и геолокация для графика света
     dp.include_router(router)
     server = uvicorn.Server(uvicorn.Config(app, host=config.HOST, port=config.PORT, log_level="info"))
     tasks = [asyncio.create_task(dp.start_polling(bot)), asyncio.create_task(server.serve()),
              asyncio.create_task(remind_loop()), asyncio.create_task(nunu_subs.loop()),
-             asyncio.create_task(nunu_wx.loop(bot)), asyncio.create_task(nunu_mood.loop(bot))]
+             asyncio.create_task(nunu_wx.loop(bot)), asyncio.create_task(nunu_mood.loop(bot)),
+             asyncio.create_task(svet.loop(bot))]
     _, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
     for t in pending:
         t.cancel()

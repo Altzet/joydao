@@ -1,0 +1,451 @@
+"""💡 Отключения света: человек выбирает место и очередь, бот заранее предупреждает (по умолчанию за 30 и 10 минут),
+чтобы успеть сохранить работу и выключить компьютер. Ещё присылает график на завтра и пишет, если график изменился.
+
+Источники (07.12.2026):
+- Yasno (ДТЭК) — официальный API: Киев (регион 25, ДСО 902), Днепр ДТЭК (3/301), Днепропетровщина ЦЭК (3/303);
+  там же поиск очереди по адресу (улица → дом → очередь).
+- ДТЭК Киевские региональные и Одесские сети: сайты ДТЭК закрыты от программ, берём их же данные из открытого
+  зеркала uapowerguardkit/outage-data-ua (копия графика с сайта ДТЭК каждые несколько минут). Оно же — запасной
+  источник для Киева и Днепра, если Yasno не отвечает серверу. Очередь — выбрать самому (подсказка: сайт ДТЭК).
+- Прочие области (Львов, Николаев, Черкассы…) публикуют картинки и посты — добавлять по одной, когда попросят.
+Аварийные отключения графиков не имеют — о них бот не знает.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import math
+import time
+import urllib.parse
+import urllib.request
+from contextlib import closing
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+from aiogram import F, Router
+from aiogram.types import (CallbackQuery, InlineKeyboardButton as B, InlineKeyboardMarkup, KeyboardButton, Message,
+                           ReplyKeyboardMarkup, ReplyKeyboardRemove)
+
+from . import i18n_web, nunu
+
+log = logging.getLogger("svet")
+KYIV = ZoneInfo("Europe/Kyiv")
+YS = "https://app.yasno.ua/api/blackout-service/public/shutdowns/"
+MIRROR = "https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/{}.json"
+# место: название, (регион, ДСО) Yasno, файл зеркала, сайт ДТЭК, где узнать очередь
+REG = {
+    "kyiv": ("Киев", (25, 902), "kyiv", "https://www.dtek-kem.com.ua/ua/shutdowns"),
+    "kyiv-region": ("Киевская область", None, "kyiv-region", "https://www.dtek-krem.com.ua/ua/shutdowns"),
+    "dnipro": ("Днепр и область (ДТЭК)", (3, 301), "dnipro", "https://www.dtek-dnem.com.ua/ua/shutdowns"),
+    "dnipro-cek": ("Днепропетровщина (ЦЭК)", (3, 303), None, "https://cek.dp.ua"),
+    "odesa": ("Одесская область", None, "odesa", "https://www.dtek-oem.com.ua/ua/shutdowns"),
+}
+# ponytail: место по координатам — ближайший центр в радиусе (км); границы областей точнее не нужны, человек поправит
+NEAR = (("kyiv", 50.45, 30.52, 17), ("dnipro", 48.46, 35.04, 25), ("odesa", 46.48, 30.73, 25),
+        ("kyiv-region", 50.3, 30.6, 140), ("dnipro", 48.4, 35.1, 160), ("odesa", 46.7, 30.2, 220))
+LEADS = ("30,10", "60,15", "15", "5")
+TTL = 300  # график из источника — не чаще раза в 5 минут на место
+PEND: dict[int, dict] = {}  # кто сейчас вводит улицу/дом (в памяти: после перезапуска просто начать заново)
+CACHE: dict[str, tuple[float, dict]] = {}
+router = Router()
+
+
+# ---------- данные ----------
+def _get(url: str):
+    req = urllib.request.Request(url, headers={"User-Agent": "joydao-svet/1.0", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def merge(iv: list) -> list:
+    """Отрезки «нет света» по порядку, стыкующиеся склеены (в т. ч. через полночь)."""
+    out = []
+    for a, b in sorted(iv):
+        if out and a <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
+
+
+def from_yasno(j: dict) -> tuple[dict, set]:
+    """({очередь: [(начало, конец)]}, {дни с готовым графиком}) из Yasno: минуты от полуночи, Definite = свет выключат."""
+    out, days = {}, set()
+    for g, v in j.items():
+        if not isinstance(v, dict):
+            continue
+        iv = []
+        for day in ("today", "tomorrow"):
+            d = v.get(day) or {}
+            st = str(d.get("status") or "")
+            if not d.get("date") or st == "WaitingForSchedule" or "Emergency" in st:
+                continue  # графика ещё нет или действуют аварийные — по нему не предупреждаем
+            base = datetime.fromisoformat(d["date"]).replace(tzinfo=None, hour=0, minute=0)
+            days.add(base.date())
+            iv += [(at(base, s["start"]), at(base, s["end"])) for s in d.get("slots") or []
+                   if s.get("type") == "Definite"]
+        out[g] = merge(iv)
+    return out, days
+
+
+def at(base: datetime, mins: int) -> datetime:
+    return (base + timedelta(minutes=mins)).replace(tzinfo=KYIV)
+
+
+def from_mirror(j: dict) -> tuple[dict, set]:
+    """Тот же вид из данных ДТЭК: по часам "1".."24": no — весь час без света, first/second — первые/вторые 30 минут."""
+    out, days = {}, set()
+    for ts, groups in ((j.get("fact") or {}).get("data") or {}).items():
+        base = datetime.fromtimestamp(int(ts), KYIV).replace(tzinfo=None, hour=0, minute=0)
+        days.add(base.date())
+        for gk, hours in groups.items():
+            g = gk.replace("GPV", "")
+            iv = out.setdefault(g, [])
+            for h in range(1, 25):
+                v = hours.get(str(h))
+                for half, off in ((0, v in ("no", "first")), (30, v in ("no", "second"))):
+                    if off:
+                        m = (h - 1) * 60 + half
+                        iv.append((at(base, m), at(base, m + 30)))
+    return {g: merge(iv) for g, iv in out.items()}, days
+
+
+def schedule(reg: str, get=_get) -> tuple[dict, set]:
+    """График места ({очередь: отрезки}, {дни}): сначала Yasno, если нет — зеркало ДТЭК. Пусто — источники молчат."""
+    hit = CACHE.get(reg)
+    if hit and time.time() - hit[0] < TTL:
+        return hit[1]
+    _, ys, mirror, _ = REG[reg]
+    data = ({}, set())
+    if ys:
+        try:
+            data = from_yasno(get(f"{YS}regions/{ys[0]}/dsos/{ys[1]}/planned-outages"))
+        except Exception as e:
+            log.info("Yasno %s: %s", reg, e)
+    if not data[0] and mirror:
+        try:
+            data = from_mirror(get(MIRROR.format(mirror)))
+        except Exception as e:
+            log.info("Зеркало %s: %s", reg, e)
+    if data[0] or not hit:
+        CACHE[reg] = (time.time(), data)
+    return data if data[0] or not hit else hit[1]
+
+
+def _addr(reg: str, what: str, get=_get, **q):
+    r, d = REG[reg][1]
+    q = {"regionId": r, **q, "dsoId": d}
+    return get(f"{YS}addresses/v2/{what}?{urllib.parse.urlencode(q)}")
+
+
+def find_group(reg: str, street: int, house: int, get=_get) -> str:
+    j = _addr(reg, "group", get, streetId=street, houseId=house)
+    return f"{j['group']}.{j['subgroup']}"
+
+
+def region_by(lat: float, lon: float) -> str | None:
+    for reg, a, b, km in NEAR:
+        if math.hypot((lat - a) * 111, (lon - b) * 111 * math.cos(math.radians(a))) <= km:
+            return reg
+    return None
+
+
+def plot_ll(uid: int):
+    """Координаты участка из игры (Мой участок → место), если человек их указал."""
+    try:
+        with closing(nunu._db()) as c:
+            ll = (((nunu._owner_state(c, uid).get("nunu-plot") or {}).get("site") or {}).get("ll") or "")
+        a, b = (float(x) for x in str(ll).split(","))
+        return a, b
+    except Exception:
+        return None
+
+
+# ---------- тексты ----------
+def spans(iv: list, day) -> str:
+    """«06:00–11:00, 14:30–21:00» — отрезки, задевающие этот день; через полночь — до 24:00 / с 00:00."""
+    out = []
+    for a, b in iv:
+        if a.date() <= day <= (b - timedelta(seconds=1)).date():
+            s = a.strftime("%H:%M") if a.date() == day else "00:00"
+            e = b.strftime("%H:%M") if b.date() == day else "24:00"
+            out.append(f"{s}–{e}")
+    return ", ".join(out)
+
+
+def day_text(iv: list, day, word: str, known: bool) -> str:
+    if not known:
+        return f"{word}: график ещё готовится"
+    s = spans(iv, day)
+    return f"{word} свет выключат: {s}" if s else f"{word} по графику свет весь день 💡"
+
+
+def leads_text(leads: str) -> str:
+    return " и ".join(leads.split(","))
+
+
+def warn_text(mins: int, grp: str, a: datetime, b: datetime) -> str:
+    return (f"⚡ Через {mins} мин выключат свет: с {a.strftime('%H:%M')} до {b.strftime('%H:%M')}, очередь {grp}\n"
+            "Сохрани работу и выключи компьютер 💻")
+
+
+# ---------- подписки ----------
+def _db():
+    c = nunu._db()
+    c.execute("CREATE TABLE IF NOT EXISTS svet (tg_id INTEGER PRIMARY KEY, reg TEXT NOT NULL, grp TEXT NOT NULL, "
+              "leads TEXT NOT NULL DEFAULT '30,10', addr TEXT NOT NULL DEFAULT '', lang TEXT NOT NULL DEFAULT 'ru')")
+    return c
+
+
+def sub_of(uid: int):
+    with closing(_db()) as c:
+        r = c.execute("SELECT * FROM svet WHERE tg_id=?", (uid,)).fetchone()
+    return dict(r) if r else None
+
+
+def save(uid: int, reg: str, grp: str, addr: str, lang: str) -> None:
+    with closing(_db()) as c, c:
+        c.execute("INSERT INTO svet(tg_id, reg, grp, addr, lang) VALUES(?,?,?,?,?) ON CONFLICT(tg_id) DO UPDATE SET "
+                  "reg=excluded.reg, grp=excluded.grp, addr=excluded.addr, lang=excluded.lang", (uid, reg, grp, addr, lang))
+        c.execute("DELETE FROM reminders WHERE tg_id=? AND kind LIKE 'sv%'", (uid,))
+
+
+def mark(c, uid: int, kind: str, val: str) -> None:
+    c.execute("INSERT INTO reminders VALUES(?,?,?) ON CONFLICT(tg_id, kind) DO UPDATE SET at=excluded.at", (uid, kind, val))
+
+
+def seen(c, uid: int, kind: str):
+    r = c.execute("SELECT at FROM reminders WHERE tg_id=? AND kind=?", (uid, kind)).fetchone()
+    return r["at"] if r else None
+
+
+def due(now: datetime, sched=schedule) -> list[tuple[int, str, str]]:
+    """Что разослать сейчас: (tg_id, текст, язык). Предупреждение — когда до отключения меньше выбранных минут
+    (один раз на отключение и порог); график на завтра — когда появился; на сегодня/завтра — когда изменился."""
+    out = []
+    with closing(_db()) as c, c:
+        subs = [dict(r) for r in c.execute("SELECT * FROM svet")]
+        for s in subs:
+            uid, grp = s["tg_id"], s["grp"]
+            sch, days = sched(s["reg"])
+            if grp not in sch:
+                continue
+            iv = sch[grp]
+            nxt = next(((a, b) for a, b in iv if a > now), None)
+            if nxt:
+                mins = (nxt[0] - now).total_seconds() / 60
+                lead = min((int(x) for x in s["leads"].split(",") if mins <= int(x) + 0.5), default=None)
+                last = (seen(c, uid, "svw") or "|").split("|")
+                if lead is not None and (last[0] != nxt[0].isoformat() or int(last[1] or 999) > lead):
+                    mark(c, uid, "svw", f"{nxt[0].isoformat()}|{lead}")
+                    out.append((uid, warn_text(max(1, round(mins)), grp, *nxt), s["lang"]))
+            today, tomorrow = now.date(), now.date() + timedelta(days=1)
+            for day, word in ((today, "Сегодня"), (tomorrow, "Завтра")):
+                if day not in days:
+                    continue
+                sig, kind = spans(iv, day) or "-", f"svd:{day.isoformat()}"
+                prev = seen(c, uid, kind)
+                if prev == sig:
+                    continue
+                mark(c, uid, kind, sig)
+                if prev is None and day == today:
+                    continue  # про сегодня рассказали при подписке или вчера вечером
+                head = "🔄 График изменился" if prev is not None else "🗓 График на завтра"
+                out.append((uid, f"{head}, очередь {grp}\n{day_text(iv, day, word, True)}", s["lang"]))
+            c.execute("DELETE FROM reminders WHERE tg_id=? AND kind LIKE 'svd:%' AND kind<?", (uid, f"svd:{today.isoformat()}"))
+    return out
+
+
+async def loop(bot) -> None:
+    """Раз в минуту: кому пора написать. Ночью (23–7) — без звука, кроме предупреждений."""
+    while True:
+        await asyncio.sleep(60 - time.time() % 60 + 1)
+        try:
+            now = datetime.now(KYIV)
+            for uid, text, lang in await asyncio.to_thread(due, now):
+                quiet = not text.startswith("⚡") and (now.hour >= 23 or now.hour < 7)
+                try:
+                    await bot.send_message(uid, i18n_web.tr(text, lang), disable_notification=quiet,
+                                           reply_markup=_kb([[("⚙ Настроить", "sv:menu")]], lang))
+                except Exception as e:
+                    log.info("Не отправил свет %s: %s", uid, e)
+                await asyncio.sleep(0.05)
+        except Exception as e:
+            log.warning("Свет: %s", e)
+
+
+# ---------- разговор в боте ----------
+def _lang(uid: int, code: str | None) -> str:
+    """Язык: выбранный в игре, иначе язык Telegram."""
+    with closing(nunu._db()) as c:
+        g = (nunu._owner_state(c, uid).get("nunu-prefs") or {}).get("lang")
+    if g in ("ru", "uk", "en"):
+        return g
+    c = (code or "ru").lower()
+    return "uk" if c.startswith("uk") else "en" if c.startswith("en") else "ru"
+
+
+def _kb(rows, lang: str) -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(inline_keyboard=[[B(text=i18n_web.tr(t, lang), **({"url": d} if d.startswith("http") else {"callback_data": d}))
+                                                  for t, d in row] for row in rows])
+
+
+async def _say(m: Message, text: str, lang: str, rows=None, reply_markup=None):
+    await m.answer(i18n_web.tr(text, lang), reply_markup=_kb(rows, lang) if rows else reply_markup)
+
+
+INTRO = "💡 Предупрежу об отключении света заранее — успеешь сохранить работу и выключить компьютер.\nГде ты живёшь?"
+ABOUT_REG = "Сейчас графики есть для Киева, Киевской, Днепропетровской и Одесской областей. Другие области добавим."
+
+
+async def ask_place(m: Message, uid: int, lang: str) -> None:
+    PEND.pop(uid, None)
+    rows = [[(REG[k][0], f"sv:r:{k}")] for k in REG] + [[("📍 По геолокации", "sv:geo")]]
+    if plot_ll(uid):
+        rows.append([("🏡 По месту моего участка", "sv:plot")])
+    await _say(m, f"{INTRO}\n\n{ABOUT_REG}", lang, rows)
+
+
+async def status(m: Message, uid: int, lang: str) -> None:
+    s = sub_of(uid)
+    if not s:
+        return await ask_place(m, uid, lang)
+    now = datetime.now(KYIV)
+    sch, days = await asyncio.to_thread(schedule, s["reg"])
+    iv, tm = sch.get(s["grp"], []), now.date() + timedelta(days=1)
+    where = f"📍 {REG[s['reg']][0]}" + (f"\n🏠 {s['addr']}" if s["addr"] else "")
+    t = (f"💡 Предупреждаю об отключениях, очередь {s['grp']}\n{where}\nЗа {leads_text(s['leads'])} мин до отключения\n\n"
+         + day_text(iv, now.date(), "Сегодня", now.date() in days) + ("\n" + day_text(iv, tm, "Завтра", True) if tm in days else ""))
+    await _say(m, t, lang, [[("📍 Сменить адрес", "sv:chg"), ("⏱ За сколько минут", "sv:lm")], [("Выключить предупреждения", "sv:off")]])
+
+
+async def region_chosen(m: Message, uid: int, lang: str, reg: str) -> None:
+    name, ys, _, site = REG[reg]
+    if ys:
+        PEND[uid] = {"st": "street", "reg": reg}
+        await _say(m, f"📍 {name}\nНапиши улицу — найду твою очередь по адресу.\nНапример: Хрещатик", lang,
+                   [[("Выбрать очередь самому", f"sv:q:{reg}")]])
+    else:
+        await queues(m, uid, lang, reg)
+
+
+async def queues(m: Message, uid: int, lang: str, reg: str) -> None:
+    PEND.pop(uid, None)
+    sch, _ = await asyncio.to_thread(schedule, reg)
+    gs = sorted(sch, key=lambda g: tuple(int(x) for x in g.split(".") if x.isdigit())) or \
+        [f"{a}.{b}" for a in range(1, 7) for b in (1, 2)]
+    rows = [[(g, f"sv:g:{reg}:{g}") for g in gs[i:i + 6]] for i in range(0, len(gs), 6)]
+    await _say(m, f"📍 {REG[reg][0]}\nВыбери свою очередь. Её видно на сайте по адресу 👇", lang,
+               [[("Узнать очередь по адресу", REG[reg][3])]] + rows)
+
+
+async def subscribed(m: Message, uid: int, lang: str, reg: str, grp: str, addr: str = "") -> None:
+    PEND.pop(uid, None)
+    await asyncio.to_thread(save, uid, reg, grp, addr, lang)
+    now = datetime.now(KYIV)
+    sch, days = await asyncio.to_thread(schedule, reg)
+    with closing(_db()) as c, c:  # то, что покажем сейчас, второй раз не присылать
+        for d in (now.date(), now.date() + timedelta(days=1)):
+            if d in days:
+                mark(c, uid, f"svd:{d.isoformat()}", spans(sch.get(grp, []), d) or "-")
+    await _say(m, f"✅ Готово: очередь {grp}", lang)
+    await status(m, uid, lang)
+
+
+@router.message(F.chat.type == "private", F.text.regexp(r"^/(svet|start svet)\b"))
+async def cmd(msg: Message):
+    await status(msg, msg.from_user.id, _lang(msg.from_user.id, msg.from_user.language_code))
+
+
+@router.message(F.chat.type == "private", F.location)
+async def got_location(msg: Message):
+    uid, lang = msg.from_user.id, _lang(msg.from_user.id, msg.from_user.language_code)
+    reg = region_by(msg.location.latitude, msg.location.longitude)
+    await msg.answer("📍", reply_markup=ReplyKeyboardRemove())
+    if not reg:
+        return await _say(msg, ABOUT_REG, lang, [[("Выбрать место", "sv:chg")]])
+    await region_chosen(msg, uid, lang, reg)
+
+
+@router.message(F.chat.type == "private", F.text, F.func(lambda m: m.from_user and m.from_user.id in PEND))
+async def typed(msg: Message):
+    uid, lang = msg.from_user.id, _lang(msg.from_user.id, msg.from_user.language_code)
+    p, q = PEND[uid], (msg.text or "").strip()[:40]
+    if q.startswith("/"):
+        PEND.pop(uid, None)
+        return
+    try:
+        if p["st"] == "street":
+            res = await asyncio.to_thread(_addr, p["reg"], "streets", query=q)
+            if not res:
+                return await _say(msg, "Такую улицу пока не нашёл. Напиши часть названия, например «Шевч»", lang,
+                                  [[("Выбрать очередь самому", f"sv:q:{p['reg']}")]])
+            p["names"] = {str(x["id"]): x["value"] for x in res[:10]}
+            return await _say(msg, "Выбери улицу:", lang, [[(x["value"], f"sv:s:{x['id']}")] for x in res[:10]])
+        res = await asyncio.to_thread(_addr, p["reg"], "houses", streetId=p["sid"], query=q)
+        exact = [x for x in res if x["value"].lower() == q.lower()]
+        if len(exact) == 1:
+            return await found(msg, uid, lang, exact[0]["id"], exact[0]["value"])
+        if not res:
+            return await _say(msg, "Такой дом пока не нашёл. Напиши номер ещё раз, например 12 или 12А", lang)
+        p["houses"] = {str(x["id"]): x["value"] for x in res[:24]}
+        rows = [[(x["value"], f"sv:h:{x['id']}") for x in res[i:i + 4]] for i in range(0, min(len(res), 24), 4)]
+        await _say(msg, "Выбери дом:", lang, rows)
+    except Exception as e:
+        log.info("Адрес %s: %s", p, e)
+        await _say(msg, "Поиск по адресу сейчас отдыхает. Выбери очередь сам 👇", lang, [[("Выбрать очередь", f"sv:q:{p['reg']}")]])
+
+
+async def found(m: Message, uid: int, lang: str, hid, house: str) -> None:
+    p = PEND.get(uid) or {}
+    try:
+        grp = await asyncio.to_thread(find_group, p["reg"], p["sid"], int(hid))
+    except Exception as e:
+        log.info("Очередь %s: %s", p, e)
+        return await queues(m, uid, lang, p.get("reg", "kyiv"))
+    await subscribed(m, uid, lang, p["reg"], grp, f"{p.get('sname', '')} {house}".strip())
+
+
+@router.callback_query(F.data.startswith("sv:"))
+async def button(cb: CallbackQuery):
+    await cb.answer()
+    m, uid = cb.message, cb.from_user.id
+    if not m:
+        return
+    lang = _lang(uid, cb.from_user.language_code)
+    a = cb.data.split(":")
+    if a[1] in ("start", "menu"):
+        await status(m, uid, lang)
+    elif a[1] == "chg":
+        await ask_place(m, uid, lang)
+    elif a[1] == "geo":
+        kb = ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text=i18n_web.tr("📍 Отправить геолокацию", lang), request_location=True)]],
+                                 resize_keyboard=True, one_time_keyboard=True)
+        await _say(m, "Нажми кнопку внизу — по точке выберу место 👇", lang, reply_markup=kb)
+    elif a[1] == "plot":
+        ll = plot_ll(uid)
+        reg = region_by(*ll) if ll else None
+        await (region_chosen(m, uid, lang, reg) if reg else _say(m, ABOUT_REG, lang, [[("Выбрать место", "sv:chg")]]))
+    elif a[1] == "r" and a[2] in REG:
+        await region_chosen(m, uid, lang, a[2])
+    elif a[1] == "q" and a[2] in REG:
+        await queues(m, uid, lang, a[2])
+    elif a[1] == "s" and uid in PEND:
+        p = PEND[uid]
+        p.update(st="house", sid=int(a[2]), sname=(p.get("names") or {}).get(a[2], ""))
+        await _say(m, f"{p['sname']}\nНомер дома?", lang)
+    elif a[1] == "h" and uid in PEND:
+        await found(m, uid, lang, a[2], (PEND[uid].get("houses") or {}).get(a[2], ""))
+    elif a[1] == "g" and len(a) == 4 and a[2] in REG:
+        await subscribed(m, uid, lang, a[2], a[3])
+    elif a[1] == "lm":
+        await _say(m, "За сколько минут предупреждать?", lang, [[(f"За {leads_text(x)} мин", f"sv:l:{x}")] for x in LEADS])
+    elif a[1] == "l" and a[2] in LEADS:
+        with closing(_db()) as c, c:
+            c.execute("UPDATE svet SET leads=? WHERE tg_id=?", (a[2], uid))
+        await status(m, uid, lang)
+    elif a[1] == "off":
+        with closing(_db()) as c, c:
+            c.execute("DELETE FROM svet WHERE tg_id=?", (uid,))
+        await _say(m, "Предупреждения выключены. Включить снова — /svet", lang)
