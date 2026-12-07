@@ -15,7 +15,7 @@ SITE = re.sub(r"/nunu/?$", "", (config.WEBAPP_URL or "https://joydao.org").rstri
 # ---------- общее меню всех страниц сайта ----------
 # Сайт и игра — одно целое: что можно сделать на сайте (обмен, правила, статьи), делается на сайте;
 # игра тоже: кнопка «Играть» ведёт на /nunu (вход через Telegram). Открыли страницу внутри JoyDAO (Mini App) —
-# кнопка становится «← К моим мостам», ссылки t.me открывает Telegram, чужие сайты — браузер.
+# кнопка становится «← На карту», ссылки t.me открывает Telegram, чужие сайты — браузер.
 # Языки: русский — исходный; украинский и английский переводит static/i18n.js прямо в браузере.
 I18N = '<script src="/i18n.js"></script>'
 LANGS = '<span class="langs" translate="no">' + " · ".join(
@@ -55,7 +55,7 @@ IC = {"home": '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path
       "mosty": '<path d="M3 15c3-5 15-5 18 0"/><path d="M3 15v4M21 15v4M7.5 11.6V19M12 10.6V19M16.5 11.6V19M3 19h18"/>',
       "sad": '<path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6z"/><path d="M12 14c0-3.5 2.5-5.5 7-5.5 0 3.5-2.5 5.5-7 5.5z"/>',
       "more": '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'}
-TABS = (("/", "Главная", "home"), ("/obmen", "Обмен", "obmen"), ("/nunu?to=map", "Мои мосты", "mosty"), ("/sad", "Сад", "sad"))
+TABS = (("/", "Главная", "home"), ("/obmen", "Обмен", "obmen"), ("/nunu?to=map", "Карта", "mosty"), ("/sad", "Сад", "sad"))
 # профиль в шапке: вход общий для всего сайта (localStorage "obmen-login", его же читают /obmen и /nunu, живёт 30 дней).
 # Вошёл — аватар и имя ведут на свой остров; нет — «Войти» в один тап: окно Telegram (кто уже входил в этом
 # браузере, только подтверждает). Внутри Telegram вход и так автоматический — кнопка не нужна.
@@ -81,7 +81,7 @@ LOGO = ('<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rec
         '<path d="M18.5 18.5q3.5-2.5 6.5-1" stroke="#BA7517" stroke-width="1.6" fill="none"/><ellipse cx="26" cy="19.5" rx="3" ry="1.6" fill="#F3E8CF"/></svg>')
 TG_JS = """<script>(function(){var d;try{d=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){}
 if(!d&&!/tgWebAppData/.test(location.hash))return;
-document.querySelectorAll('a[href^="https://t.me/%(bot)s/"],a[href="/nunu"],a[href="/nunu?to=map"]').forEach(function(a){var m=a.classList.contains("play")||a.classList.contains("sp")||a.classList.contains("tb-m");a.href=m?"/nunu?to=map":"/nunu";if(a.classList.contains("play"))a.textContent="← К моим мостам"});
+document.querySelectorAll('a[href^="https://t.me/%(bot)s/"],a[href="/nunu"],a[href="/nunu?to=map"]').forEach(function(a){var m=a.classList.contains("play")||a.classList.contains("sp")||a.classList.contains("tb-m");a.href=m?"/nunu?to=map":"/nunu";if(a.classList.contains("play"))a.textContent="← На карту"});
 function go(){if(!window.Telegram)return;var W=Telegram.WebApp;W.ready();if(document.body.dataset.back!=="own")try{W.BackButton.show();W.BackButton.onClick(function(){history.length>1?history.back():location.href="/nunu"})}catch(e){}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.origin===location.origin)return;e.preventDefault();
 /^https:\/\/t\.me\//.test(a.href)?W.openTelegramLink(a.href):W.openLink(a.href)},true)}
@@ -98,7 +98,7 @@ def header(cur: str, brand: str = "JoyDAO") -> str:
     """Шапка с меню: одна на весь сайт, текущая страница отмечена."""
     nav = "".join(f'<a href="{u}"{" aria-current=page" if u == cur else ""}>{t}</a>' for u, t in MENU)
     return (f'<header class="site"><div class="sw"><a class="logo" href="/">{LOGO}{_brand(brand)}</a>'
-            f'<nav aria-label="Разделы сайта">{nav}</nav>{LANGS}<button class="me out" type="button" hidden>Войти</button><a class="play" href="/nunu?to=map">Мои мосты</a></div></header>'
+            f'<nav aria-label="Разделы сайта">{nav}</nav>{LANGS}<button class="me out" type="button" hidden>Войти</button><a class="play" href="/nunu?to=map">Карта</a></div></header>'
             + tabbar(cur) + ME_JS % {"bot": config.BOT_TOKEN.split(":")[0]})
 
 
@@ -472,7 +472,7 @@ def render(lp: dict) -> str:
         elif k == "cta":
             sub = "<p>%s</p>" % _p(b["sub"]) if b.get("sub") else ""
             parts.append(f'<section class="cta"><div class="w rv"><h2>{_p(b["title"])}</h2>{sub}'
-                         f'<a class="btn" href="{play}">{E(b["btn"] or "К моим мостам")} →</a></div></section>')
+                         f'<a class="btn" href="{play}">{E(b["btn"] or "На карту")} →</a></div></section>')
         elif k == "faq" and b["items"]:
             parts.append(f'<section id="faq" class="alt"><div class="w faq"><h2 class="rv">{E(b["title"])}</h2>'
                          + "".join(f'<details class="rv"><summary>{E(x["q"])}</summary><p>{_p(x["a"])}</p></details>' for x in b["items"])
@@ -500,6 +500,6 @@ def render(lp: dict) -> str:
 <meta name="theme-color" content="#FBF7EE">{ICON}<script>document.documentElement.className="js"</script><style>{CSS}{HEADER_CSS}</style></head><body>
 {header("/")}
 <main>{"".join(parts)}</main>
-<footer><div class="w"><span>{E(lp["footer"])}</span>{foot}<a class="sp" href="{play}">К моим мостам →</a></div></footer>
+<footer><div class="w"><span>{E(lp["footer"])}</span>{foot}<a class="sp" href="{play}">На карту →</a></div></footer>
 <script>(()=>{{const o=new IntersectionObserver(es=>es.forEach(e=>{{if(e.isIntersecting){{e.target.classList.add("in");o.unobserve(e.target)}}}}),{{rootMargin:"0px 0px -8% 0px"}});
 document.querySelectorAll(".rv").forEach(e=>o.observe(e))}})()</script>{tg_js()}</body></html>"""
