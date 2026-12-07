@@ -309,10 +309,11 @@ def _islands(b: dict, play: str) -> str:
         px, py = pc[i]
         st = ISL_STEP.get(x.get("u", ""))
         step = f'<small>{i + 1} · {E(st)}</small>' if st else ""
-        img = f'<img class="isl-p" {_src(x["img"], "(max-width:1000px) 44vw, 240px")} alt="" loading="lazy" width="840" height="560">' if x.get("img") else '<span class="isl-p"></span>'
+        u, k = x.get("u") or play, INTRO_BY_URL.get(x.get("u", ""))
+        src = x.get("img") or (INTRO[k]["img"] if k else "")  # без картинки в админке — картинка моста из кода
+        img = f'<img class="isl-p" {_src(src, "(max-width:1000px) 44vw, 240px")} alt="" loading="lazy" width="840" height="560">' if src else '<span class="isl-p"></span>'
         if i:
             isl.append(TEL_BR.replace('class="isl-c"', 'class="isl-c m"') if i % 2 == 0 else TEL_BR)
-        u, k = x.get("u") or play, INTRO_BY_URL.get(x.get("u", ""))
         go = f'href="/pro-{k}" data-intro="{k}" data-go="{INTRO[k].get("to", INTRO[k]["u"])}"' if k else f'href="{E(u)}"'
         isl.append(f'<a class="isl rv{" r" if i % 2 else ""}" {go} style="--x:{px};--y:{py};--d:-{i * 1.7:.1f}s">'
                    f'<span class="isl-f">{img}{ROCK}</span><span class="isl-t">{step}<b>{E(x["t"])}</b><span>{_p(x["d"])}</span></span></a>')

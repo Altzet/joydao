@@ -178,7 +178,7 @@ ${F(`${k}.items.${i}.${a[0]}`,a[1],x[a[0]],{max:120})}${F(`${k}.items.${i}.${b[0
 ${P[k].items.length<mx?`<div class="bar" style="border:0;padding-top:10px"><button data-add="${k}">＋ Добавить</button></div>`:""}`,
 blk={hero:()=>`${F("hero.kicker","Надпись над заголовком",P.hero.kicker,{max:60})}${F("hero.title","Заголовок",P.hero.title,{ta:1,max:120,h:56})}${F("hero.sub","Текст под заголовком",P.hero.sub,{ta:1,max:400})}
 <div class="g2"><div>${F("hero.cta","Главная кнопка (ведёт к мостам главной; если блок скрыт — на карту)",P.hero.cta,{max:40})}</div><div>${F("hero.cta2","Вторая кнопка (к блоку «Ценности»)",P.hero.cta2,{max:40})}</div></div>${img("hero.img",P.hero.img,"своя не загружена — показан сад на парящем острове")}`,
-doors:()=>`${F("doors.title","Заголовок блока",P.doors.title,{max:80})}${F("doors.sub","Текст под заголовком",P.doors.sub||"",{ta:1,max:300,h:56})}${items("doors",["t","Название"],["d","Описание"],6,1)}`,
+doors:()=>`${F("doors.title","Заголовок блока",P.doors.title,{max:80})}${F("doors.sub","Текст под заголовком",P.doors.sub||"",{ta:1,max:300,h:56})}${items("doors",["t","Название"],["d","Описание"],8,1)}`,
 how:()=>`${F("how.title","Заголовок блока",P.how.title,{max:80})}${items("how",["t","Шаг"],["d","Пояснение"],6)}`,
 features:()=>`${F("features.title","Заголовок блока",P.features.title,{max:80})}${items("features",["t","Название"],["d","Описание"],8,1)}`,
 author:()=>`${F("author.title","Заголовок",P.author.title,{max:80})}${F("author.text","Текст (пустая строка — новый абзац)",P.author.text,{ta:1,max:2000,h:200})}${F("author.sign","Подпись",P.author.sign,{max:80})}${img("author.img",P.author.img,"нет фото — показан росток")}`,
