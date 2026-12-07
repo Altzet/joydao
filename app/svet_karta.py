@@ -25,18 +25,26 @@ def lines(lat: float, lon: float) -> dict:
         return hit[1]
     b = f"{lat - .05},{lon - .07},{lat + .05},{lon + .07}"
     q = (f'[out:json][timeout:40];(way["power"~"^(line|minor_line|cable)$"]({b});way["power"="substation"]({b});'
-         f'way["highway"]["name"~"Щепкіна|Щепкина"]({b}););out geom;')
+         f'way["highway"]["name"~"Щепкіна|Щепкина"]({b});way["highway"]["old_name"~"Щепкіна|Щепкина"]({b}););out geom;')
+    els = overpass(q)
+    if els is None:
+        return hit[1] if hit else {"elements": []}
+    j = {"elements": [e for e in els if e.get("geometry")]}
+    CACHE[(lat, lon)] = (time.time(), j)
+    return j
+
+
+def overpass(q: str, timeout: int = 60):
+    """Ответ Overpass (elements) с первого живого адреса; None — все молчат."""
     for url in OVERPASS:
         try:
             req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": q}).encode(),
                                          headers={"User-Agent": "joydao-svet/1.0"})
-            with urllib.request.urlopen(req, timeout=60) as r:
-                j = {"elements": [e for e in json.loads(r.read())["elements"] if e.get("geometry")]}
-            CACHE[(lat, lon)] = (time.time(), j)
-            return j
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read())["elements"]
         except Exception as e:
             log.info("Overpass %s: %s", url, e)
-    return hit[1] if hit else {"elements": []}
+    return None
 
 PAGE = """<!doctype html><html lang="ru"><head><meta charset="utf-8">%(i18n)s<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Свет: карта линий и реальная ситуация · JoyDAO</title><meta name="robots" content="noindex">%(icon)s
@@ -54,7 +62,7 @@ PAGE = """<!doctype html><html lang="ru"><head><meta charset="utf-8">%(i18n)s<me
 .leg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);padding:10px 4px 2px}
 .leg i{display:inline-block;width:22px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
 .src{font-size:14px;color:var(--muted)}.st{font-size:14px;color:var(--muted)}
-.leaflet-tile-container img{width:256.5px!important;height:256.5px!important}
+.leaflet-tile-container img{width:256.5px!important;height:256.5px!important;mix-blend-mode:plus-lighter}
 .ex{align-self:flex-start;background:#FBE9D2;color:#7A4A0E;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
 </style></head><body>%(header)s
 <main class="k"><span class="ex">Макет · пример данных</span>

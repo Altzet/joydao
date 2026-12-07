@@ -334,3 +334,25 @@ def test_karta_lines(monkeypatch):
     monkeypatch.setattr(svet_karta.urllib.request, "urlopen", urlopen)
     assert len(svet_karta.lines(48.4394, 22.7178)["elements"]) == 1 and len(calls) == 2
     assert len(svet_karta.lines(48.44, 22.72)["elements"]) == 1 and len(calls) == 2  # из кэша
+
+
+def test_renamed_street(monkeypatch):
+    """Облэнерго знает старое название улицы, человек пишет новое: ищем через old_name в OpenStreetMap."""
+    from app import svet_karta
+    svet.OLD.clear()
+    qs = []
+
+    def overpass(q, timeout=60):
+        qs.append(q)
+        return [{"tags": {"name": "вулиця Кароя Тарці", "old_name": "вулиця Щепкіна"}}]
+    monkeypatch.setattr(svet_karta, "overpass", overpass)
+    monkeypatch.setattr(svet, "schedule", lambda reg: ({}, {}))
+
+    def get(url):
+        if "pw_streets" in url:
+            return [{"id": 5, "name": "вул. Щепкіна"}] if "%D0%A9%D0%B5%D0%BF" in url else []
+    assert svet.web_addr("zakarpattia", "street", "вул. Кароя Тарці", cid="7", city="м. Мукачево", get=get) == \
+        {"list": [[5, "вул. Щепкіна (сейчас: вулиця Кароя Тарці)"]]}
+    assert 'area["name"="Мукачево"]' in qs[0] and '"Кароя Тарці"' in qs[0]
+    svet.web_addr("zakarpattia", "street", "Кароя Тарці", cid="7", city="Мукачево", get=get)
+    assert len(qs) == 1  # из кэша

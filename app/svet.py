@@ -457,7 +457,49 @@ def web(reg: str = "", grp: str = "") -> dict:
     return out
 
 
-def web_addr(reg: str, step: str, q: str = "", cid: str = "", sid: str = "", get=_get) -> dict:
+CITY = {"kyiv": "Київ", "dnipro": "Дніпро", "dnipro-cek": "Дніпро"}  # город Yasno для поиска переименованных улиц
+KIND = r"(вулиця|вул\.?|провулок|пров\.?|площа|пл\.?|проспект|просп\.?|бульвар|бул\.?|узвіз|тупик)\s*"
+OLD: dict = {}
+
+
+def renamed(city: str, q: str) -> list:
+    """[(старое имя, новое)] улиц города по новому имени — из OpenStreetMap (old_name). Облэнерго часто знает только
+    старые названия, а люди — новые (07.12: Щепкіна → Кароя Тарці в Мукачеве)."""
+    city = re.sub(r"^(м\.|с\.|смт\.?|селище)\s*", "", city.strip())
+    q = re.sub(KIND, "", re.sub(r"[^\w\s'’-]", "", q), flags=re.I).strip()
+    if len(q) < 3 or not city:
+        return []
+    key = (city.lower(), q.lower())
+    if key not in OLD:
+        from . import svet_karta
+        els = svet_karta.overpass(f'[out:json][timeout:25];area["name"="{city}"]["boundary"="administrative"]->.a;'
+                                  f'way(area.a)["highway"]["name"~"{q}",i]["old_name"];out tags;', timeout=30)
+        if els is None:
+            return []
+        out = []
+        for e in els:
+            for o in e["tags"]["old_name"].split(";"):
+                core = re.sub(KIND, "", o, flags=re.I).strip()
+                if core and (core, e["tags"]["name"]) not in out:
+                    out.append((core, e["tags"]["name"]))
+        OLD[key] = out[:3]
+    return OLD[key]
+
+
+def streets(reg: str, q: str, cid="", city: str = "", get=_get) -> list:
+    """[[id, название]] улиц облэнерго; ничего — пробуем старые названия улицы (переименованные)."""
+    def find(s):
+        if REG[reg][4] and REG[reg][4][0] == "inneti":
+            return [[x["id"], x["name"]] for x in inneti(reg, "pw_streets", get, **{"city.id": cid, "name": s})]
+        return [[x["id"], x["value"]] for x in _addr(reg, "streets", get, query=s)]
+    out = find(q)[:10]
+    if not out:
+        for old, new in renamed(city or CITY.get(reg, ""), q):
+            out += [[i, f"{n} (сейчас: {new})"] for i, n in find(old)[:5]]
+    return out[:10]
+
+
+def web_addr(reg: str, step: str, q: str = "", cid: str = "", sid: str = "", city: str = "", get=_get) -> dict:
     """GET /svet/addr — очередь по адресу на сайте, тот же путь, что в боте: (город →) улица → дом → очередь."""
     if reg not in REG:
         return {}
@@ -465,10 +507,8 @@ def web_addr(reg: str, step: str, q: str = "", cid: str = "", sid: str = "", get
     if step == "city" and inn:
         return {"list": [[x["id"], x["name"] + (f" ({x['otg']['name']})" if (x.get("otg") or {}).get("name") else "")]
                          for x in inneti(reg, "pw_cities", get, name=q)[:10]]}
-    if step == "street" and inn:
-        return {"list": [[x["id"], x["name"]] for x in inneti(reg, "pw_streets", get, **{"city.id": cid, "name": q})[:10]]}
     if step == "street":
-        return {"list": [[x["id"], x["value"]] for x in _addr(reg, "streets", get, query=q)[:10]]}
+        return {"list": streets(reg, q, cid, city[:60], get)}
     if step == "house" and inn:
         return {"grp": house_group(inneti(reg, "pw_address_queues", get, **{"city.id": cid, "street.id": sid}), q)}
     if step == "house":
@@ -727,11 +767,9 @@ async def typed(msg: Message):
             p["cities"] = {str(x["id"]): x["name"] for x in res}
             return await _say(msg, "Выбери населённый пункт:", lang,
                               [[(x["name"] + (f" ({x['otg']['name']})" if (x.get("otg") or {}).get("name") else ""), f"sv:c:{x['id']}")] for x in res])
-        if p["st"] == "street" and inn:
-            res = [{"id": x["id"], "value": x["name"]} for x in
-                   await asyncio.to_thread(inneti, p["reg"], "pw_streets", **{"city.id": p["cid"], "name": q})]
-        elif p["st"] == "street":
-            res = await asyncio.to_thread(_addr, p["reg"], "streets", query=q)
+        if p["st"] == "street":
+            res = [{"id": i, "value": n} for i, n in
+                   await asyncio.to_thread(streets, p["reg"], q, p.get("cid", ""), p.get("cname", ""))]
         if p["st"] == "street":
             if not res:
                 return await _say(msg, "Такую улицу пока не нашёл. Напиши часть названия, например «Шевч»", lang,
