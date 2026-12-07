@@ -308,8 +308,6 @@ def _islands(b: dict, play: str) -> str:
     pc = [(100 * (i + .5) / n, 9 if i % 2 == 0 else 22) for i in range(n)]
     for i, x in enumerate(items):
         px, py = pc[i]
-        st = ISL_STEP.get(x.get("u", ""))
-        step = f'<small>{i + 1} · {E(st)}</small>' if st else ""
         u, k = x.get("u") or play, INTRO_BY_URL.get(x.get("u", ""))
         src = x.get("img") or (INTRO[k]["img"] if k else "")  # без картинки в админке — картинка моста из кода
         img = f'<img class="isl-p" {_src(src, "(max-width:1000px) 44vw, 240px")} alt="" loading="lazy" width="840" height="560">' if src else '<span class="isl-p"></span>'
@@ -317,7 +315,7 @@ def _islands(b: dict, play: str) -> str:
             isl.append(TEL_BR.replace('class="isl-c"', 'class="isl-c m"') if i % 2 == 0 else TEL_BR)
         go = f'href="/pro-{k}" data-intro="{k}" data-go="{INTRO[k].get("to", INTRO[k]["u"])}"' if k else f'href="{E(u)}"'
         isl.append(f'<a class="isl rv{" r" if i % 2 else ""}" {go} style="--x:{px};--y:{py};--d:-{i * 1.7:.1f}s">'
-                   f'<span class="isl-f">{img}{ROCK}</span><span class="isl-t">{step}<b>{E(x["t"])}</b><span>{_p(x["d"])}</span></span></a>')
+                   f'<span class="isl-f">{img}{ROCK}</span><span class="isl-t"><b>{E(x["t"])}</b><span>{_p(x["d"])}</span></span></a>')
     return (f'<div class="arch" style="--w:{w:.1f}"><div class="arch-sky"></div>'
             + _bridges(pc, 1200, 640, w * 12, w * 7.9, 22, "pc")
             + "".join(isl) + "</div>" + SKIP_JS)
@@ -399,8 +397,7 @@ background:radial-gradient(40% 34% at 50% 34%,#FFF6DD 0,rgba(255,246,221,0) 70%)
 .isl-p{display:block;position:relative;z-index:1;width:100%;height:auto;aspect-ratio:1/.8;object-fit:cover;-webkit-mask:radial-gradient(50% 50% at 50% 50%,#000 70%,transparent 100%);mask:radial-gradient(50% 50% at 50% 50%,#000 70%,transparent 100%)}
 .isl-r{display:block;width:96%;margin:-20% 2% 0;position:relative;filter:drop-shadow(0 16px 14px rgba(90,50,10,.28))}
 .isl-t{display:block;margin:6px -6% 0;text-align:center;background:rgba(255,250,241,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:16px;padding:12px 14px;box-shadow:0 12px 30px -18px rgba(120,70,10,.5)}
-.isl-t small{display:block;font-size:clamp(9px,.85vw,12px);font-weight:700;letter-spacing:.04em;white-space:nowrap;text-transform:uppercase;color:var(--amber-ink)}
-.isl-t b{display:block;font:500 clamp(13px,1.05vw,18px)/1.25 Unbounded,"Golos Text",sans-serif;margin:3px 0 4px}.isl-t b:after{content:" →";color:var(--amber)}
+.isl-t b{display:block;font:500 clamp(12px,.95vw,18px)/1.25 Unbounded,"Golos Text",sans-serif;margin:3px 0 4px}.isl-t b:after{content:" →";color:var(--amber)}
 .isl-t>span{display:block;font-size:14px;line-height:1.45;color:var(--muted)}
 .isl:hover .isl-f,.isl:focus-visible .isl-f{transform:translateY(-10px) scale(1.03)}.isl:hover .isl-p{filter:brightness(1.06) saturate(1.08)}
 @keyframes bob{50%{translate:0 -7px}}
@@ -413,7 +410,7 @@ background:radial-gradient(40% 34% at 50% 34%,#FFF6DD 0,rgba(255,246,221,0) 70%)
 .arch-sky{border-radius:24px}.arch-br.pc{display:none}
 .isl{position:relative;left:auto;top:auto;width:auto;display:flex;align-items:center;gap:6px}.isl.r{flex-direction:row-reverse}
 .isl-f{width:44%;flex:none}.isl-t{flex:1;min-width:0;margin:0;padding:10px;text-align:left}.isl.r .isl-t{text-align:right}
-.isl-t small{font-size:11px;white-space:normal}.isl-t b{font-size:clamp(11px,3.3vw,15px)}.isl-t>span{font-size:13px}
+.isl-t b{font-size:clamp(11px,3.3vw,15px)}.isl-t>span{font-size:13px}
 .isl-c{display:block;width:100%;height:84px;margin:-50px 0 -34px;position:relative;z-index:0}.isl-c.m{transform:scaleX(-1)}}"""
 
 
