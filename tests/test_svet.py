@@ -255,3 +255,25 @@ def test_chernivtsi():
     g, days = svet.from_cv(("cv", "u"), lambda u, raw=False: CV.encode())
     assert g["1"] == [(T(7, 21, 30), T(7, 22, 30)), (T(7, 23, 30), T(8, 0))] and g["2"] == [(T(7, 21), T(8, 0))]
     assert days["1"] == {date(2026, 12, 7)}
+
+
+def test_api_svet(monkeypatch, tmp_path):
+    """Кнопка внутри Telegram: бот присылает настройку в чат сам (ссылка ?start=svet на Android молчит)."""
+    from types import SimpleNamespace
+    from fastapi.testclient import TestClient
+    from app import nunu_subs, pause
+    sent = []
+
+    class Bot:
+        session = SimpleNamespace(close=lambda: __import__("asyncio").sleep(0))
+
+        async def send_message(self, uid, text, reply_markup=None):
+            sent.append((uid, text))
+
+    monkeypatch.setattr(nunu, "_user", lambda d: SimpleNamespace(id=5, language_code="ru") if d == "ok" else (_ for _ in ()).throw(nunu.HTTPException(401)))
+    monkeypatch.setattr(nunu_subs, "_bot", Bot)
+    monkeypatch.setattr(svet, "status", lambda m, uid, lang: m.answer(f"меню {uid} {lang}"))
+    c = TestClient(pause.app)
+    assert c.post("/nunu/api/svet", headers={"X-Init-Data": "ok"}).json() == {"ok": True}
+    assert sent == [(5, "меню 5 ru")]
+    assert c.post("/nunu/api/svet").status_code == 401

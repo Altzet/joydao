@@ -27,6 +27,7 @@ from datetime import date, datetime, timedelta
 from io import BytesIO
 from zoneinfo import ZoneInfo
 
+from fastapi import Header
 from aiogram import F, Router
 from aiogram.types import (CallbackQuery, InlineKeyboardButton as B, InlineKeyboardMarkup, KeyboardButton, Message,
                            ReplyKeyboardMarkup, ReplyKeyboardRemove)
@@ -562,6 +563,28 @@ def _lang(uid: int, code: str | None) -> str:
 def _kb(rows, lang: str) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=[[B(text=i18n_web.tr(t, lang), **({"url": d} if d.startswith("http") else {"callback_data": d}))
                                                   for t, d in row] for row in rows])
+
+
+class To:
+    """Вместо Message, когда пишем человеку не в ответ (кнопка на сайте внутри Telegram)."""
+    def __init__(self, bot, uid: int):
+        self.bot, self.uid = bot, uid
+
+    async def answer(self, text: str, reply_markup=None):
+        await self.bot.send_message(self.uid, text, reply_markup=reply_markup)
+
+
+async def api(x_init_data: str | None = Header(default=None)):
+    """POST /nunu/api/svet. Ссылка t.me/<бот>?start=svet из мини-приложения того же бота на Android не срабатывает,
+    поэтому внутри Telegram страница просит бота прислать настройку в чат сам."""
+    from . import nunu_subs
+    u = nunu._user(x_init_data)
+    bot = nunu_subs._bot()
+    try:
+        await status(To(bot, u.id), u.id, _lang(u.id, getattr(u, "language_code", None)))
+    finally:
+        await bot.session.close()
+    return {"ok": True}
 
 
 async def _say(m: Message, text: str, lang: str, rows=None, reply_markup=None):
