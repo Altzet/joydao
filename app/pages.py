@@ -71,7 +71,7 @@ CHECK = """<section class="gen" id="check" aria-labelledby="sch"><h2 id="sch">П
  var A={},PH={city:"Город или село",street:"Улица, например Хрещатик",house:"Дом, например 12А"},tm;
  function msg(t){$("s-msg").textContent=t}
  function step(st){A.st=st;$("s-q").value="";$("s-q").placeholder=PH[st]||"";$("s-list").innerHTML="";msg("")}
- function addr(q){return get(Object.assign({reg:A.reg,step:A.st,q:q},A.cid?{cid:A.cid}:{},A.sid?{sid:A.sid}:{})).catch(function(){return {err:1}})}
+ function addr(q){return get(Object.assign({reg:A.reg,step:A.st,q:q},A.cid?{cid:A.cid,city:A.city}:{},A.sid?{sid:A.sid}:{})).catch(function(){return {err:1}})}
  function pick(g){if(!g)return msg(A.st==="house"?"Такой дом пока не нашёл. Напиши номер ещё раз, например 12 или 12А":"Пока не нашёл. Напиши часть названия");
   if(![].some.call($("s-grp").options,function(o){return o.value===g}))$("s-grp").innerHTML+=opt(g,g);$("s-grp").value=g;show();
   $("s-adr").open=false;step(A.mode);A.cid=A.sid="";msg("")}
@@ -80,7 +80,7 @@ CHECK = """<section class="gen" id="check" aria-labelledby="sch"><h2 id="sch">П
    if("grp" in d)return pick(d.grp);if(!d.list.length)return msg(A.st==="house"?"Такой дом пока не нашёл. Напиши номер ещё раз, например 12 или 12А":"Пока не нашёл. Напиши часть названия");
    msg("");$("s-list").innerHTML=d.list.map(function(x){return '<button type="button" data-id="'+E(x[0])+'">'+E(x[1])+"</button>"}).join("")})},400)};
  $("s-list").onclick=function(e){var b=e.target.closest("button");if(!b)return;var id=b.dataset.id;
-  if(A.st==="city"){A.cid=id;step("street")}else if(A.st==="street"){A.sid=id;step("house")}
+  if(A.st==="city"){A.cid=id;A.city=b.textContent.replace(/ \(.*$/,"");step("street")}else if(A.st==="street"){A.sid=id;step("house")}
   else{A.st="group";addr(id).then(function(d){A.st="house";d.err?msg("Поиск по адресу сейчас отдыхает. Выбери очередь сам 👇"):pick(d.grp)})}};
  function get(q){return fetch((q.step?"/svet/addr?":"/svet/api?")+new URLSearchParams(q)).then(function(r){return r.json()})}
  $("s-reg").onchange=function(){$("s-grp").value="";show()};$("s-grp").onchange=show;setInterval(function(){$("s-reg").value&&show()},300000)})()</script>"""

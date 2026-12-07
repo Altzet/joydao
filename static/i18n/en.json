@@ -3569,5 +3569,6 @@
 "Улица, например Хрещатик": "Street, e.g. Khreshchatyk",
 "Дом, например 12А": "House, e.g. 12A",
 "Пока не нашёл. Напиши часть названия": "Nothing found yet. Type part of the name",
-"Очередь на сайте облэнерго": "Queue on the power company's site"
+"Очередь на сайте облэнерго": "Queue on the power company's site",
+"{} (сейчас: {})": "{} (now: {})"
 }
