@@ -473,16 +473,16 @@ def renamed(city: str, q: str) -> list:
     if key not in OLD:
         from . import svet_karta
         els = svet_karta.overpass(f'[out:json][timeout:25];area["name"="{city}"]["boundary"="administrative"]->.a;'
-                                  f'way(area.a)["highway"]["name"~"{q}",i]["old_name"];out tags;', timeout=30)
+                                  f'way(area.a)["highway"]["name"~"{q}",i][~"^old_name"~"."];out tags;', timeout=30)
         if els is None:
             return []
         out = []
-        for e in els:
-            for o in e["tags"]["old_name"].split(";"):
+        for e in els:  # old_name и old_name:-2022 и т. п. — улицу переименовывали не раз
+            for o in ";".join(v for k, v in e["tags"].items() if k.startswith("old_name")).split(";"):
                 core = re.sub(KIND, "", o, flags=re.I).strip()
                 if core and (core, e["tags"]["name"]) not in out:
                     out.append((core, e["tags"]["name"]))
-        OLD[key] = out[:3]
+        OLD[key] = out[:4]
     return OLD[key]
 
 
@@ -495,7 +495,8 @@ def streets(reg: str, q: str, cid="", city: str = "", get=_get) -> list:
     out = find(q)[:10]
     if not out:
         for old, new in renamed(city or CITY.get(reg, ""), q):
-            out += [[i, f"{n} (сейчас: {new})"] for i, n in find(old)[:5]]
+            hit = find(old) or (find(old.split()[-1]) if " " in old else [])  # «Михайла Щепкіна» → «Щепкіна»
+            out += [[i, f"{n} (сейчас: {new})"] for i, n in hit[:5] if [i, f"{n} (сейчас: {new})"] not in out]
     return out[:10]
 
 
