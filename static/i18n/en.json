@@ -3570,5 +3570,6 @@
 "Дом, например 12А": "House, e.g. 12A",
 "Пока не нашёл. Напиши часть названия": "Nothing found yet. Type part of the name",
 "Очередь на сайте облэнерго": "Queue on the power company's site",
-"{} (сейчас: {})": "{} (now: {})"
+"{} (сейчас: {})": "{} (now: {})",
+"Такую улицу пока не нашёл. Если её переименовали, напиши старое название: облэнерго часто знает только его": "Couldn't find that street yet. If it was renamed, type the old name: the power company often knows only that one"
 }
