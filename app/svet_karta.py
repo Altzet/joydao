@@ -1,9 +1,42 @@
 """Прототип /svet/karta: настоящая карта (OpenStreetMap) с ЛЭП и отметками «свет выключили/включили».
 ponytail: пока макет — отметки примерные (одна, из сообщения пользователя 07.12), ЛЭП берутся из OSM в браузере
 через Overpass; сервер ничего не хранит. Рабочая версия: таблица отметок + сверка с svet.schedule."""
+import json
+import logging
+import time
+import urllib.parse
+import urllib.request
+
 from fastapi.responses import HTMLResponse
 
 from . import landing
+
+log = logging.getLogger("joydao")
+OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter")
+CACHE: dict = {}  # ponytail: в памяти на сутки; ЛЭП меняются редко
+
+
+def lines(lat: float, lon: float) -> dict:
+    """ЛЭП, подстанции и улица из примера вокруг точки — через сервер: Overpass из браузера часто отказывает."""
+    lat, lon = round(lat, 2), round(lon, 2)
+    hit = CACHE.get((lat, lon))
+    if hit and time.time() - hit[0] < 86400:
+        return hit[1]
+    b = f"{lat - .05},{lon - .07},{lat + .05},{lon + .07}"
+    q = (f'[out:json][timeout:40];(way["power"~"^(line|minor_line|cable)$"]({b});way["power"="substation"]({b});'
+         f'way["highway"]["name"~"Щепкіна|Щепкина"]({b}););out geom;')
+    for url in OVERPASS:
+        try:
+            req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": q}).encode(),
+                                         headers={"User-Agent": "joydao-svet/1.0"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                j = {"elements": [e for e in json.loads(r.read())["elements"] if e.get("geometry")]}
+            CACHE[(lat, lon)] = (time.time(), j)
+            return j
+        except Exception as e:
+            log.info("Overpass %s: %s", url, e)
+    return hit[1] if hit else {"elements": []}
 
 PAGE = """<!doctype html><html lang="ru"><head><meta charset="utf-8">%(i18n)s<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Свет: карта линий и реальная ситуация · JoyDAO</title><meta name="robots" content="noindex">%(icon)s
@@ -21,6 +54,7 @@ PAGE = """<!doctype html><html lang="ru"><head><meta charset="utf-8">%(i18n)s<me
 .leg{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted);padding:10px 4px 2px}
 .leg i{display:inline-block;width:22px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle}
 .src{font-size:14px;color:var(--muted)}.st{font-size:14px;color:var(--muted)}
+.leaflet-tile-container img{width:256.5px!important;height:256.5px!important}
 .ex{align-self:flex-start;background:#FBE9D2;color:#7A4A0E;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
 </style></head><body>%(header)s
 <main class="k"><span class="ex">Макет · пример данных</span>
@@ -39,9 +73,8 @@ PAGE = """<!doctype html><html lang="ru"><head><meta charset="utf-8">%(i18n)s<me
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>(function(){var C=[48.4394,22.7178],m=L.map("map").setView(C,14),st=document.getElementById("st");
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(m);
-var b=[C[0]-.05,C[1]-.07,C[0]+.05,C[1]+.07].join(","),q='[out:json][timeout:25];(way["power"~"^(line|minor_line|cable)$"]('+b+');way["power"="substation"]('+b+');way["highway"]["name"~"Щепкіна|Щепкина"]('+b+'););out geom;';
 function d(a,p){var k=Math.cos(a[0]*Math.PI/180);return Math.hypot((a[0]-p.lat)*111,(a[1]-p.lon)*111*k)}
-fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q)}).then(function(r){return r.json()}).then(function(j){
+fetch("/svet/lines?lat="+C[0]+"&lon="+C[1]).then(function(r){return r.json()}).then(function(j){
  var ws=j.elements.filter(function(e){return e.geometry}),me=null;
  ws.forEach(function(e){if(e.tags.highway){var g=e.geometry[Math.floor(e.geometry.length/2)];me=me||[g.lat,g.lon]}});
  var n=0;ws.forEach(function(e){var t=e.tags,ll=e.geometry.map(function(p){return [p.lat,p.lon]});

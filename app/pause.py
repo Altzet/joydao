@@ -375,6 +375,11 @@ async def page_svet_karta():
     return svet_karta.page()
 
 
+@app.get("/svet/lines")
+async def svet_lines(lat: float = 48.44, lon: float = 22.72):
+    return await asyncio.to_thread(svet_karta.lines, lat, lon)
+
+
 @app.get("/svet/api")
 async def svet_api(reg: str = "", grp: str = ""):
     return await asyncio.to_thread(svet.web, reg, grp)

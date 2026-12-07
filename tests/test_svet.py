@@ -317,3 +317,20 @@ def test_web_addr(monkeypatch):
     assert svet.web_addr("kyiv", "street", "Хрещ", get=get)["list"] == [[11, "вул. Хрещатик"]]
     assert svet.web_addr("kyiv", "house", "1", sid="11", get=get)["list"][1] == [23, "12А"]
     assert svet.web_addr("kyiv", "group", "23", sid="11", get=get) == {"grp": "19.1"}
+
+
+def test_karta_lines(monkeypatch):
+    """ЛЭП для карты — через сервер: первый Overpass отказал, второй ответил; ответ кэшируется."""
+    import io
+    from app import svet_karta
+    svet_karta.CACHE.clear()
+    calls = []
+
+    def urlopen(req, timeout):
+        calls.append(req.full_url)
+        if len(calls) == 1:
+            raise OSError("429")
+        return io.BytesIO(b'{"elements":[{"type":"way","tags":{"power":"line"},"geometry":[{"lat":1,"lon":2}]},{"type":"node"}]}')
+    monkeypatch.setattr(svet_karta.urllib.request, "urlopen", urlopen)
+    assert len(svet_karta.lines(48.4394, 22.7178)["elements"]) == 1 and len(calls) == 2
+    assert len(svet_karta.lines(48.44, 22.72)["elements"]) == 1 and len(calls) == 2  # из кэша
