@@ -172,7 +172,8 @@ def from_inneti(host: str, get=_get) -> tuple[dict, dict]:
     """График облэнерго на платформе inneti: картинки «сегодня» и «завтра» (пустая — графика ещё нет)."""
     groups, days, today = {}, {}, datetime.now(KYIV).date()
     for key, day in (("pw_gpv_image_today", today), ("pw_gpv_image_tomorrow", today + timedelta(days=1))):
-        o = (get(f"{host}/api/options?option_key={key}").get("hydra:member") or [{}])[0]
+        j = get(f"{host}/api/options?option_key={key}")
+        o = ((j if isinstance(j, list) else j.get("hydra:member")) or [{}])[0]  # с Accept: json — просто список
         if not o.get("value"):
             continue
         # ponytail: «сегодня» верим по ключу; если облэнерго не сменит картинку после полуночи — покажем вчерашнюю

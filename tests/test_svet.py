@@ -139,7 +139,7 @@ def test_inneti(monkeypatch):
         if raw:
             return png
         v = "/media/x.png" if "today" in u else ""
-        return {"hydra:member": [{"value": v}]}
+        return [{"value": v}] if "today" in u else {"hydra:member": [{"value": v}]}  # бывает и так, и так
     g, days = svet.from_inneti("https://h", get)
     today = datetime.now(K).date()
     assert g["1.2"][0][0].date() == today and days["1.2"] == {today}
