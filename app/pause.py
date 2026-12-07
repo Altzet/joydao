@@ -386,9 +386,9 @@ async def svet_api(reg: str = "", grp: str = ""):
 
 
 @app.get("/svet/addr")
-async def svet_addr(reg: str = "", step: str = "", q: str = "", cid: str = "", sid: str = "", city: str = ""):
+async def svet_addr(reg: str = "", step: str = "", q: str = "", cid: str = "", sid: str = "", city: str = "", full: int = 0):
     try:
-        return await asyncio.to_thread(svet.web_addr, reg, step, q, cid, sid, city)
+        return await asyncio.to_thread(svet.web_addr, reg, step, q, cid, sid, city, svet._get, bool(full))
     except Exception as e:
         logging.info("Адрес на сайте %s %s: %s", reg, step, e)
         return {"err": 1}

@@ -19,6 +19,7 @@ import json
 import logging
 import math
 import re
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -460,6 +461,7 @@ def web(reg: str = "", grp: str = "") -> dict:
 CITY = {"kyiv": "Київ", "dnipro": "Дніпро", "dnipro-cek": "Дніпро"}  # город Yasno для поиска переименованных улиц
 KIND = r"(вулиця|вул\.?|провулок|пров\.?|площа|пл\.?|проспект|просп\.?|бульвар|бул\.?|узвіз|тупик)\s*"
 OLD: dict = {}
+NOMI = [threading.Lock(), 0.0]  # Nominatim: не чаще 1 запроса в секунду на весь сервер (правила OSM)
 
 
 def renamed(city: str, q: str) -> list:
@@ -472,8 +474,11 @@ def renamed(city: str, q: str) -> list:
     key = (city.lower(), q.lower())
     if key not in OLD:  # Nominatim (поиск OSM): Overpass часто перегружен, а namedetails отдаёт все old_name*
         try:
-            res = _get("https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(
-                {"street": q, "city": city, "country": "Україна", "format": "jsonv2", "namedetails": 1, "limit": 10}))
+            with NOMI[0]:  # ponytail: общий замок — запросы встают в очередь; хватит, пока поиск редкий
+                time.sleep(max(0.0, NOMI[1] + 1.1 - time.monotonic()))
+                NOMI[1] = time.monotonic()
+                res = _get("https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(
+                    {"street": q, "city": city, "country": "Україна", "format": "jsonv2", "namedetails": 1, "limit": 10}))
         except Exception as e:
             log.info("Nominatim %s %s: %s", city, q, e)
             return []
@@ -490,21 +495,22 @@ def renamed(city: str, q: str) -> list:
     return OLD[key]
 
 
-def streets(reg: str, q: str, cid="", city: str = "", get=_get) -> list:
-    """[[id, название]] улиц облэнерго; ничего — пробуем старые названия улицы (переименованные)."""
+def streets(reg: str, q: str, cid="", city: str = "", get=_get, full=True) -> list:
+    """[[id, название]] улиц облэнерго; ничего — пробуем старые названия улицы (переименованные).
+    full=False — набор на сайте по буквам: в OSM не ходим, сайт спросит full, когда человек допишет."""
     def find(s):
         if REG[reg][4] and REG[reg][4][0] == "inneti":
             return [[x["id"], x["name"]] for x in inneti(reg, "pw_streets", get, **{"city.id": cid, "name": s})]
         return [[x["id"], x["value"]] for x in _addr(reg, "streets", get, query=s)]
     out = find(q)[:10]
-    if not out:
+    if not out and full:
         for old, new in renamed(city or CITY.get(reg, ""), q):
             hit = find(old) or (find(old.split()[-1]) if " " in old else [])  # «Михайла Щепкіна» → «Щепкіна»
             out += [[i, f"{n} (сейчас: {new})"] for i, n in hit[:5] if [i, f"{n} (сейчас: {new})"] not in out]
     return out[:10]
 
 
-def web_addr(reg: str, step: str, q: str = "", cid: str = "", sid: str = "", city: str = "", get=_get) -> dict:
+def web_addr(reg: str, step: str, q: str = "", cid: str = "", sid: str = "", city: str = "", get=_get, full=True) -> dict:
     """GET /svet/addr — очередь по адресу на сайте, тот же путь, что в боте: (город →) улица → дом → очередь."""
     if reg not in REG:
         return {}
@@ -513,7 +519,7 @@ def web_addr(reg: str, step: str, q: str = "", cid: str = "", sid: str = "", cit
         return {"list": [[x["id"], x["name"] + (f" ({x['otg']['name']})" if (x.get("otg") or {}).get("name") else "")]
                          for x in inneti(reg, "pw_cities", get, name=q)[:10]]}
     if step == "street":
-        return {"list": streets(reg, q, cid, city[:60], get)}
+        return {"list": streets(reg, q, cid, city[:60], get, full)}
     if step == "house" and inn:
         return {"grp": house_group(inneti(reg, "pw_address_queues", get, **{"city.id": cid, "street.id": sid}), q)}
     if step == "house":

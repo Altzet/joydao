@@ -71,13 +71,13 @@ CHECK = """<section class="gen" id="check" aria-labelledby="sch"><h2 id="sch">П
  var A={},PH={city:"Город или село",street:"Улица, например Хрещатик",house:"Дом, например 12А"},tm;
  function msg(t){$("s-msg").textContent=t}
  function step(st){A.st=st;$("s-q").value="";$("s-q").placeholder=PH[st]||"";$("s-list").innerHTML="";msg("")}
- function addr(q){return get(Object.assign({reg:A.reg,step:A.st,q:q},A.cid?{cid:A.cid,city:A.city}:{},A.sid?{sid:A.sid}:{})).catch(function(){return {err:1}})}
+ function addr(q,f){return get(Object.assign({reg:A.reg,step:A.st,q:q},f?{full:1}:{},A.cid?{cid:A.cid,city:A.city}:{},A.sid?{sid:A.sid}:{})).catch(function(){return {err:1}})}
  function pick(g){if(!g)return msg(A.st==="house"?"Такой дом пока не нашёл. Напиши номер ещё раз, например 12 или 12А":"Пока не нашёл. Напиши часть названия");
   if(![].some.call($("s-grp").options,function(o){return o.value===g}))$("s-grp").innerHTML+=opt(g,g);$("s-grp").value=g;show();
   $("s-adr").open=false;step(A.mode);A.cid=A.sid="";msg("")}
  $("s-q").oninput=function(){clearTimeout(tm);var q=this.value.trim();if(q.length<(A.st==="house"?1:2))return;
-  tm=setTimeout(function(){addr(q).then(function(d){if(d.err)return msg("Поиск по адресу сейчас отдыхает. Выбери очередь сам 👇");
-   if("grp" in d)return pick(d.grp);if(!d.list.length)return msg(A.st==="house"?"Такой дом пока не нашёл. Напиши номер ещё раз, например 12 или 12А":A.st==="street"?"Такую улицу пока не нашёл. Если её переименовали, напиши старое название: облэнерго часто знает только его":"Пока не нашёл. Напиши часть названия");
+  tm=setTimeout(function s(f){addr(q,f).then(function(d){if(d.err)return msg("Поиск по адресу сейчас отдыхает. Выбери очередь сам 👇");
+   if("grp" in d)return pick(d.grp);if(!d.list.length&&A.st==="street"&&!f&&$("s-q").value.trim()===q)return tm=setTimeout(s,1500,1);if(!d.list.length)return msg(A.st==="house"?"Такой дом пока не нашёл. Напиши номер ещё раз, например 12 или 12А":A.st==="street"?"Такую улицу пока не нашёл. Если её переименовали, напиши старое название: облэнерго часто знает только его":"Пока не нашёл. Напиши часть названия");
    msg("");$("s-list").innerHTML=d.list.map(function(x){return '<button type="button" data-id="'+E(x[0])+'">'+E(x[1])+"</button>"}).join("")})},400)};
  $("s-list").onclick=function(e){var b=e.target.closest("button");if(!b)return;var id=b.dataset.id;
   if(A.st==="city"){A.cid=id;A.city=b.textContent.replace(/ \(.*$/,"");step("street")}else if(A.st==="street"){A.sid=id;step("house")}

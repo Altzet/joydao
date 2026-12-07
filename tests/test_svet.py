@@ -359,3 +359,6 @@ def test_renamed_street(monkeypatch):
     assert svet.OLD[("мукачево", "кароя тарці")] == [("Золтана Пашкуя", "вулиця Кароя Тарці"), ("Михайла Щепкіна", "вулиця Кароя Тарці")]
     svet.web_addr("zakarpattia", "street", "Кароя Тарці", cid="7", city="Мукачево", get=get)
     assert len(qs) == 1  # из кэша
+    svet.OLD.clear()  # набор по буквам на сайте (full=False) — в OSM не ходим
+    assert svet.web_addr("zakarpattia", "street", "Кароя Тарці", cid="7", city="Мукачево", get=get, full=False) == {"list": []}
+    assert len(qs) == 1
