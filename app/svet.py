@@ -52,12 +52,13 @@ REG = {
     "lviv": ("Львовская область", None, None, "https://poweron.loe.lviv.ua",
              ("loe", "https://api.loe.lviv.ua/api/menus?page=1&type=photo-grafic")),
     "mykolaiv": ("Николаевская область", None, None, "https://off.energy.mk.ua", ("mk", "https://off.energy.mk.ua/api")),
+    "zaporizhzhia": ("Запорожская область", None, None, "https://www.zoe.com.ua/outage/", ("page", "https://www.zoe.com.ua/outage/")),
     "cherkasy": ("Черкасская область", None, None, "https://www.cherkasyoblenergo.com",
                  ("ck", "https://www.cherkasyoblenergo.com/api/v1")),
 }
 # ponytail: место по координатам — ближайший центр в радиусе (км); границы областей точнее не нужны, человек поправит
 NEAR = (("kyiv", 50.45, 30.52, 17), ("dnipro", 48.46, 35.04, 25), ("odesa", 46.48, 30.73, 25),
-        ("zakarpattia", 48.45, 23.2, 120), ("volyn", 51.2, 25.0, 110), ("lviv", 49.7, 24.0, 110), ("mykolaiv", 47.2, 31.9, 130), ("cherkasy", 49.2, 31.6, 120), ("kyiv-region", 50.3, 30.6, 140), ("dnipro", 48.4, 35.1, 160), ("odesa", 46.7, 30.2, 220))
+        ("zakarpattia", 48.45, 23.2, 120), ("volyn", 51.2, 25.0, 110), ("lviv", 49.7, 24.0, 110), ("mykolaiv", 47.2, 31.9, 130), ("cherkasy", 49.2, 31.6, 120), ("zaporizhzhia", 47.6, 35.6, 130), ("kyiv-region", 50.3, 30.6, 140), ("dnipro", 48.4, 35.1, 160), ("odesa", 46.7, 30.2, 220))
 LEADS = ("30,10", "60,15", "15", "5")
 TTL = 300  # график из источника — не чаще раза в 5 минут на место
 PEND: dict[int, dict] = {}  # кто сейчас вводит улицу/дом (в памяти: после перезапуска просто начать заново)
@@ -301,8 +302,7 @@ def from_cherkasy(src: tuple, get=_get) -> tuple[dict, dict]:
         if not m:
             continue
         pub = datetime.fromisoformat(p["publishedAt"][:19])
-        mon = MONTHS.index(m[2]) + 1
-        day = date(pub.year + (mon < pub.month - 6), mon, int(m[1]))
+        day = day_of(m[1], m[2], pub.date())
         if day not in best or p["publishedAt"] > best[day]["publishedAt"]:
             best[day] = p
     groups, days = {}, {}
@@ -313,7 +313,36 @@ def from_cherkasy(src: tuple, get=_get) -> tuple[dict, dict]:
     return groups, days
 
 
-SRC = {"inneti": from_inneti, "loe": from_loe, "mk": from_mk, "ck": from_cherkasy}
+def day_of(d: str, mon: str, now: date | None = None) -> date:
+    """«7», «грудня» → дата ближе всего к сегодня (на стыке декабря и января — с нужным годом)."""
+    now = now or datetime.now(KYIV).date()
+    m = MONTHS.index(mon.lower()) + 1
+    return min((date(y, m, int(d)) for y in (now.year - 1, now.year, now.year + 1)), key=lambda x: abs((x - now).days))
+
+
+def from_page(text: str, now: date | None = None) -> tuple[dict, dict]:
+    """Страница с новостями-графиками, свежие сверху, как у Запорожьеоблэнерго:
+    «ОНОВЛЕНО ГПВ НА 7 ГРУДНЯ …» и строки «1.1: 12:00 – 17:00, 22:00 – 24:00». На каждый день — первый (свежий) блок."""
+    t = plain(text)
+    rx = re.compile(r"(?i)(?:ГПВ|графік\w*)[^\n]{0,60}?\bна (\d{1,2}) (" + "|".join(MONTHS) + ")")
+    heads = list(rx.finditer(t))
+    groups, days = {}, {}
+    for i, m in enumerate(heads):
+        day = day_of(m[1], m[2], now)
+        if any(day in d for d in days.values()):
+            continue  # этот день уже взят из более свежего блока
+        block = t[m.end():heads[i + 1].start() if i + 1 < len(heads) else len(t)]
+        for g, iv in from_lines(block, day).items():
+            groups[g] = merge(groups.get(g, []) + iv)
+            days.setdefault(g, set()).add(day)
+    return groups, days
+
+
+def from_html(src: tuple, get=_get) -> tuple[dict, dict]:
+    return from_page(get(src[1], raw=True).decode("utf-8", "ignore"))
+
+
+SRC = {"inneti": from_inneti, "loe": from_loe, "mk": from_mk, "ck": from_cherkasy, "page": from_html}
 
 
 def schedule(reg: str, get=_get) -> tuple[dict, dict]:
@@ -520,7 +549,7 @@ async def _say(m: Message, text: str, lang: str, rows=None, reply_markup=None):
 
 
 INTRO = "💡 Предупрежу об отключении света заранее — успеешь сохранить работу и выключить компьютер.\nГде ты живёшь?"
-ABOUT_REG = "Сейчас графики есть для Киева и областей: Киевской, Днепропетровской, Одесской, Закарпатской, Волынской, Львовской, Николаевской, Черкасской. Другие области добавим."
+ABOUT_REG = "Сейчас графики есть для Киева и областей: Киевской, Днепропетровской, Одесской, Закарпатской, Волынской, Львовской, Николаевской, Черкасской, Запорожской. Другие области добавим."
 
 
 async def ask_place(m: Message, uid: int, lang: str) -> None:
