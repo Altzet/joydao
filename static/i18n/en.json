@@ -3553,5 +3553,15 @@
 "Семь мостов, один путь: пойми друга, стань ближе, вырасти своё дело, делись изобилием, построй участок мечты, загляни в поселение и будь готов к отключениям света. Каждый мост делает богаче оба острова.": "Seven bridges, one path: understand a friend, grow closer, grow your project, share your abundance, build your dream plot, visit the settlement and be ready for power outages. Every bridge makes both islands richer.",
 "7 · Будь готов": "7 · Be ready",
 "Пн Сх Пд Зх": "N E S W",
-"С В Ю З": "N E S W"
+"С В Ю З": "N E S W",
+"Проверь свой график": "Check your schedule",
+"Выбери область": "Choose a region",
+"Очередь": "Queue",
+"Выбери очередь": "Choose a queue",
+"💡 Предупреждать в Telegram": "💡 Get alerts in Telegram",
+"Здесь появится график твоей очереди": "Your queue's schedule will appear here",
+"Проверить свой график": "Check your schedule",
+"График открыт всем без входа. Предупреждения за 30 и 10 минут присылает бот @JOYDAO_bot.": "The schedule is open to everyone, no sign-in needed. Alerts 30 and 10 minutes ahead come from the @JOYDAO_bot bot.",
+"✓ Бот прислал настройку в чат": "✓ The bot sent the setup to your chat",
+"Напиши боту @JOYDAO_bot команду /svet": "Send the @JOYDAO_bot bot the /svet command"
 }

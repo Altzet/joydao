@@ -437,6 +437,24 @@ def plot_ll(uid: int):
 
 
 # ---------- тексты ----------
+def groups(sch: dict) -> list:
+    return sorted(sch, key=lambda g: tuple(int(x) for x in g.split(".") if x.isdigit())) or \
+        [f"{a}.{b}" for a in range(1, 7) for b in (1, 2)]
+
+
+def web(reg: str = "", grp: str = "") -> dict:
+    """GET /svet/api — гостевой режим на сайте: график очереди без бота и без входа."""
+    if reg not in REG:
+        return {"regs": [[k, v[0]] for k, v in REG.items()]}
+    sch, dd = schedule(reg)
+    out = {"groups": groups(sch), "site": REG[reg][3]}
+    if grp in out["groups"]:
+        d, iv, days = datetime.now(KYIV).date(), sch.get(grp, []), dd.get(grp, set())
+        t = d + timedelta(days=1)
+        out["days"] = [day_text(iv, d, "Сегодня", d in days)] + ([day_text(iv, t, "Завтра", True)] if t in days else [])
+    return out
+
+
 def spans(iv: list, day) -> str:
     """«06:00–11:00, 14:30–21:00» — отрезки, задевающие этот день; через полночь — до 24:00 / с 00:00."""
     out = []
@@ -634,8 +652,7 @@ async def region_chosen(m: Message, uid: int, lang: str, reg: str) -> None:
 async def queues(m: Message, uid: int, lang: str, reg: str) -> None:
     PEND.pop(uid, None)
     sch, _ = await asyncio.to_thread(schedule, reg)
-    gs = sorted(sch, key=lambda g: tuple(int(x) for x in g.split(".") if x.isdigit())) or \
-        [f"{a}.{b}" for a in range(1, 7) for b in (1, 2)]
+    gs = groups(sch)
     rows = [[(g, f"sv:g:{reg}:{g}") for g in gs[i:i + 6]] for i in range(0, len(gs), 6)]
     await _say(m, f"📍 {REG[reg][0]}\nВыбери свою очередь. Её видно на сайте по адресу 👇", lang,
                [[("Узнать очередь по адресу", REG[reg][3])]] + rows)

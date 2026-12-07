@@ -277,3 +277,15 @@ def test_api_svet(monkeypatch, tmp_path):
     assert c.post("/nunu/api/svet", headers={"X-Init-Data": "ok"}).json() == {"ok": True}
     assert sent == [(5, "меню 5 ru")]
     assert c.post("/nunu/api/svet").status_code == 401
+
+
+def test_web_guest(monkeypatch):
+    """Гостевой режим на сайте: области, очереди, график очереди — без бота."""
+    now = datetime.now(K)
+    iv = [(now.replace(hour=6, minute=0, second=0, microsecond=0), now.replace(hour=11, minute=0, second=0, microsecond=0))]
+    monkeypatch.setattr(svet, "schedule", lambda reg: ({"1.1": iv, "2.1": []}, {"1.1": {now.date()}, "2.1": {now.date()}}))
+    assert ["zakarpattia", "Закарпатская область"] in svet.web()["regs"]
+    d = svet.web("kyiv")
+    assert d["groups"] == ["1.1", "2.1"] and "days" not in d and d["site"].startswith("https://")
+    assert svet.web("kyiv", "1.1")["days"] == ["Сегодня свет выключат: 06:00–11:00"]
+    assert svet.web("kyiv", "2.1")["days"] == ["Сегодня по графику свет весь день 💡"]

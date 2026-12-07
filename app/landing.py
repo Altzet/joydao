@@ -84,7 +84,7 @@ if(!d&&!/tgWebAppData/.test(location.hash))return;
 document.querySelectorAll('a[href^="https://t.me/%(bot)s/"],a[href="/nunu"],a[href="/nunu?to=map"]').forEach(function(a){var m=a.classList.contains("play")||a.classList.contains("sp")||a.classList.contains("tb-m");a.href=m?"/nunu?to=map":"/nunu";if(a.classList.contains("play"))a.textContent="← На карту"});
 function go(){if(!window.Telegram)return;var W=Telegram.WebApp;W.ready();if(document.body.dataset.back!=="own")try{W.BackButton.show();W.BackButton.onClick(function(){history.length>1?history.back():location.href="/nunu"})}catch(e){}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.origin===location.origin)return;e.preventDefault();
-if(/[?&]start=svet\b/.test(a.href)&&W.initData){fetch("/nunu/api/svet",{method:"POST",headers:{"X-Init-Data":W.initData}}).then(function(r){if(!r.ok)throw 0;W.close()}).catch(function(){W.openTelegramLink(a.href)});return}
+if(/[?&]start=svet\b/.test(a.href)&&W.initData){var t=a.textContent;a.textContent="…";fetch("/nunu/api/svet",{method:"POST",headers:{"X-Init-Data":W.initData}}).then(function(r){if(!r.ok)throw 0;a.textContent="✓ Бот прислал настройку в чат"}).catch(function(){a.textContent=t;a.insertAdjacentHTML("afterend","<p>Напиши боту @%(bot)s команду /svet</p>")});return}
 /^https:\/\/t\.me\//.test(a.href)?W.openTelegramLink(a.href):W.openLink(a.href)},true)}
 if(window.Telegram&&Telegram.WebApp)go();else{var s=document.createElement("script");s.src="https://telegram.org/js/telegram-web-app.js";s.onload=go;document.head.appendChild(s)}})()</script>"""
 

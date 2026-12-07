@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from . import landing
 
 IMG = Path(__file__).resolve().parent.parent / "static" / "img"
-CSS = """.gen{display:grid;gap:8px;max-width:640px;margin:8px 0 32px;padding:22px;border-radius:18px;background:rgba(255,250,241,.8);box-shadow:inset 0 0 0 1px var(--line)}.gen h2{margin:0 0 6px}.gen label{font-weight:600;font-size:15px;margin-top:6px}.gen input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;width:100%}.gch{display:flex;flex-wrap:wrap;gap:6px}.gch button{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}.gout{margin-top:8px;padding:14px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.gout p{margin:.2em 0}.gen .acts{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0}.gen .btn.g{border:0;cursor:pointer;background:rgba(255,250,241,.75);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}main.r{max-width:1200px;margin:0 auto;padding:40px clamp(20px,4vw,64px) 80px}main.r h1{font-size:2.2rem;line-height:1.15;margin:.2em 0 .4em}
+CSS = """.gen{display:grid;gap:8px;max-width:640px;margin:8px 0 32px;padding:22px;border-radius:18px;background:rgba(255,250,241,.8);box-shadow:inset 0 0 0 1px var(--line)}.gen h2{margin:0 0 6px}.gen label{font-weight:600;font-size:15px;margin-top:6px}.gen input,.gen select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;width:100%}.gch{display:flex;flex-wrap:wrap;gap:6px}.gch button{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}.gout{margin-top:8px;padding:14px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.gout p{margin:.2em 0}.gen .acts{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0}.gen .btn.g{border:0;cursor:pointer;background:rgba(255,250,241,.75);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}main.r{max-width:1200px;margin:0 auto;padding:40px clamp(20px,4vw,64px) 80px}main.r h1{font-size:2.2rem;line-height:1.15;margin:.2em 0 .4em}
 main.r h2{font-size:1.4rem;margin:2em 0 .6em}main.r p,main.r li{font-size:17px;line-height:1.6}main.r .lead{font-size:19px;color:var(--muted)}
 main.r figure{margin:1.6em 0}main.r figure img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
 main.r figcaption{color:var(--muted);font-size:14px;margin-top:6px}main.r .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -47,6 +47,27 @@ PLAN = """<section class="gen" id="plan" aria-labelledby="genh"><h2 id="genh">С
  document.querySelectorAll(".gen input").forEach(function(i){i.oninput=upd});
  $("g-copy").onclick=function(){var t=text().join("\\n");if(!t)return;var done=function(){$("g-copy").textContent="Скопировано"};
   if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,function(){});};upd()})()</script>"""
+
+CHECK = """<section class="gen" id="check" aria-labelledby="sch"><h2 id="sch">Проверь свой график</h2>
+<label for="s-reg">Область</label><select id="s-reg"><option value="">Выбери область</option></select>
+<label for="s-grp">Очередь</label><select id="s-grp" disabled><option value="">Выбери очередь</option></select>
+<a class="src" id="s-site" target="_blank" rel="noopener" hidden>Узнать очередь по адресу</a>
+<div class="gout" id="s-out" aria-live="polite"></div>
+<p class="acts"><a class="btn" href="https://t.me/JOYDAO_bot?start=svet">💡 Предупреждать в Telegram</a></p>
+<p class="src">График открыт всем без входа. Предупреждения за 30 и 10 минут присылает бот @JOYDAO_bot.</p></section>
+<script>(function(){var $=function(i){return document.getElementById(i)},K="jd-svet",S={};try{S=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
+ var E=function(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+ var opt=function(v,t,on){return '<option value="'+E(v)+'"'+(on?" selected":"")+">"+E(t)+"</option>"};
+ function get(q){return fetch("/svet/api?"+new URLSearchParams(q)).then(function(r){return r.json()})}
+ function show(){var r=$("s-reg").value,g=$("s-grp").value;try{localStorage.setItem(K,JSON.stringify({reg:r,grp:g}))}catch(e){}
+  if(!r){$("s-grp").disabled=true;$("s-site").hidden=true;$("s-out").innerHTML="";return}
+  get({reg:r,grp:g}).then(function(d){$("s-grp").disabled=false;
+   $("s-grp").innerHTML=opt("","Выбери очередь",!g)+d.groups.map(function(x){return opt(x,x,x===g)}).join("");
+   $("s-site").href=d.site;$("s-site").hidden=false;
+   $("s-out").innerHTML=d.days?d.days.map(function(x){return "<p>"+E(x)+"</p>"}).join(""):"<p class='src'>Здесь появится график твоей очереди</p>"})}
+ get({}).then(function(d){$("s-reg").innerHTML+=d.regs.map(function(x){return opt(x[0],x[1],x[0]===S.reg)}).join("");
+  if(S.reg){$("s-grp").innerHTML=opt(S.grp||"",S.grp||"Выбери очередь",1);show()}});
+ $("s-reg").onchange=function(){$("s-grp").value="";show()};$("s-grp").onchange=show;setInterval(function(){$("s-reg").value&&show()},300000)})()</script>"""
 
 PAGES = {
     "uchastok": {
@@ -269,7 +290,7 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
 <script type="application/ld+json">{ldj}</script>
 {landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{CSS}{rules.CSS if slug == "rules" else ""}</style></head><body>
 {landing.header("/" + slug)}
-<main class="r"><h1>{E(p["h1"])}</h1>{DEMO3D if slug == "uchastok" else PLAN if slug == "esli-to" else ""}{p["body"]}{MANIFEST_END if slug == "manifest" else ""}<p><a class="btn go" href="/#doors">Открыть JoyDAO</a></p>
+<main class="r"><h1>{E(p["h1"])}</h1>{DEMO3D if slug == "uchastok" else PLAN if slug == "esli-to" else CHECK if slug == "svet" else ""}{p["body"]}{MANIFEST_END if slug == "manifest" else ""}<p><a class="btn go" href="/#doors">Открыть JoyDAO</a></p>
 {faq}<h2>Ещё</h2><p>{other}</p></main>
 <footer><div class="w"><span>JoyDAO</span><a class="sp" href="{play}">На карту →</a></div></footer>{landing.tg_js()}</body></html>""")
 
@@ -312,8 +333,8 @@ INTRO = {
                  "pts": ["Чертёж в метрах: дом, грядки, теплица, пруд, деревья и ещё около 30 видов объектов.",
                          "Солнце и тени по сезону и часу подсказывают лучшее место для грядок и отдыха.",
                          "Рисуешь сразу, без входа; сохранить — одним входом через Telegram."]},
-    "tech": {"t": "Полезные технологии", "u": "/svet", "img": "/img/dver-tech2.webp", "go": "Предупреждать об отключениях",
-             "to": "https://t.me/JOYDAO_bot?start=svet", "more": ("/svet", "Подробнее о графиках отключений"),
+    "tech": {"t": "Полезные технологии", "u": "/svet", "img": "/img/dver-tech2.webp", "go": "Проверить свой график",
+             "to": "/svet#check", "more": ("/svet", "Подробнее о графиках отключений"),
              "lead": "Инструменты, которые берегут время, силы и технику. Первый — бот предупреждает об отключении света за 30 и 10 минут.",
              "pts": ["Графики отключений из официальных источников: облэнерго и Yasno.",
                      "Очередь по адресу: бот сам находит её для Киева, Днепропетровщины и Закарпатья.",
