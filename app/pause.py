@@ -370,6 +370,11 @@ async def page_svet():
     return pages.render("svet")
 
 
+@app.get("/svet/api")
+async def svet_api(reg: str = "", grp: str = ""):
+    return await asyncio.to_thread(svet.web, reg, grp)
+
+
 app.post("/nunu/api/svet")(svet.api)  # кнопка внутри Telegram: бот присылает настройку в чат
 
 
