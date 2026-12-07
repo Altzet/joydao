@@ -751,6 +751,7 @@ wxBind(o,draw,()=>{$("er").textContent=""});$("bk").onclick=garden;if($("wd"))$(
 $("ws").onclick=()=>{const m=wxMiss(o);if(m){$("er").textContent=m;return}x.pid=x.pid||Math.random().toString(36).slice(2,10);x.wx=wxOut(o,what,where);saveSeeds();garden()}};draw()}
 function stepWeek(fr,what,loc){setNav("week");fr=typeof fr==="string"?fr:"";let w=0,o=0,tg=!!fr,mateSel=fr?{id:curFid,name:fr}:null;
 const own={what:typeof what==="string"?what:"",due:"",at:"",where:"",act:"",who:"",obs:"",sky:false,...wxNew()},ins=insight(),W=["✏️ Своё дело",...SW],O=[...SO,"Свой вариант…"],FR=(W0()||{friends:[]}).friends||[];
+if(window.PRE){own.obs=PRE.obs;own.act=PRE.act;if(own.obs)o=SO.length;window.PRE=null}  /* план с сайта (/esli-to): помеха и запасной ход уже заполнены */
 const obs=()=>{const x=o<SO.length?SO[o]:own.obs.trim()||"…";return x[0].toLowerCase()+x.slice(1)},ownAct=()=>w===0||o===SO.length;
 const plan=()=>{const d=own.due?fmtD(own.due)+(own.at?" в "+own.at:""):own.at?"в "+own.at:"";if(w>0&&o<SO.length)return(d?d+". ":"")+SP[w-1][o];
 const head=w===0?`«${own.what||"…"}»${d?" — "+d:""}${own.where.trim()?", "+own.where.trim():""}`:`${W[w]}${d?" — "+d:""}`;return`${head}. Если ${obs()}, то ${own.act.trim().replace(/[.!]$/,"")||"…"}${own.act.trim()?".":""}`};
@@ -839,8 +840,10 @@ function tgWidget(id){const sc=document.createElement("script");sc.async=true;sc
    «Назад» и перезагрузка не начинают заново */
 let doorUsed=0;const navType=()=>{try{return performance.getEntriesByType("navigation")[0].type}catch(e){return ""}};
 function doorNow(){const d=(location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe)/)||[])[1];if(!d||doorUsed)return null;doorUsed=1;const t=navType();return t&&t!=="navigate"?null:d}
+/* генератор на /esli-to передаёт план в адресе: ?to=week&what=…&obs=…&act=… */
+function prePlan(){const q=new URLSearchParams(location.search),g=(k,n)=>(q.get(k)||"").trim().slice(0,n);window.PRE={what:g("what",120),obs:g("obs",80),act:g("act",100)};return PRE.what}
 function home(){if(API)return world();setNav(null);
-if(new URLSearchParams(location.search).get("to")==="week")return stepWeek("");  /* «Составить свой план» — гость сразу в «Удиви себя» */
+if(new URLSearchParams(location.search).get("to")==="week")return stepWeek("",prePlan());  /* «Составить свой план» — гость сразу в «Удиви себя» */
 if(new URLSearchParams(location.search).get("startapp")==="plot")return plotMap();  /* сайт (01.12): участок пробуют без входа — хранится в браузере, «Сохранить» = вход через Telegram */
 const dr=doorNow();if(dr==="ugadai")return fresh("solo");if(dr==="blizhe")return fresh("duo",{lv:1});  /* двери: «Взаимопонимание» — сразу партия, «Узнай ближе» — о себе и о партнёре */
 if(/^\/(?:en\/|uk\/)?sad/.test(location.pathname))return seeds.some(inGarden)?garden():stepWeek("");  /* дверь «Сад намерений»: гость сразу сажает первое семя */
@@ -2703,7 +2706,7 @@ if(dirty)flush();
 if(!rulesOk())await new Promise(res=>rulesGate(res));
 const sp0=TG?(TG.initDataUnsafe||{}).start_param:new URLSearchParams(location.search).get("startapp"),dp=(location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe|sad)/)||[])[1],
   sp=dp?(dp==="sad"?"garden":null):(sp0&&sp0.indexOf("src_")!==0?sp0:null);  /* адрес двери главнее: start_param в Telegram живёт всё окно (открыли из напоминания — «garden») */
-if(new URLSearchParams(location.search).get("to")==="week"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}curFid=null;return stepWeek("")}  /* «Составить свой план» на сайте (/esli-to) — в «Удиви себя» */
+if(new URLSearchParams(location.search).get("to")==="week"){const pw=prePlan();try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}curFid=null;return stepWeek("",pw)}  /* «Составить свой план» на сайте (/esli-to) — в «Удиви себя» */
 if(new URLSearchParams(location.search).get("startapp")==="plot"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}return plotMap()}  /* «Нарисовать свой участок» с сайта: в Telegram start_param окна свой, а прошлый экран восстанавливался — всегда редактор участка */
 if(new URLSearchParams(location.search).get("to")==="map"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}return world()}  /* кнопка «Карта» / «На карту» на сайте — всегда на карту */
 if(!(dp&&doorUsed===0&&navType()==="navigate")&&hRestore())return;  /* вернулись со страницы сайта — на тот же экран; переход в дверь (со странички двери) — в саму дверь */

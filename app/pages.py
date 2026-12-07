@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from . import landing
 
 IMG = Path(__file__).resolve().parent.parent / "static" / "img"
-CSS = """main.r{max-width:1200px;margin:0 auto;padding:40px clamp(20px,4vw,64px) 80px}main.r h1{font-size:2.2rem;line-height:1.15;margin:.2em 0 .4em}
+CSS = """.gen{display:grid;gap:8px;max-width:640px;margin:8px 0 32px;padding:22px;border-radius:18px;background:rgba(255,250,241,.8);box-shadow:inset 0 0 0 1px var(--line)}.gen h2{margin:0 0 6px}.gen label{font-weight:600;font-size:15px;margin-top:6px}.gen input{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;width:100%}.gch{display:flex;flex-wrap:wrap;gap:6px}.gch button{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}.gout{margin-top:8px;padding:14px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.gout p{margin:.2em 0}.gen .acts{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0}.gen .btn.g{border:0;cursor:pointer;background:rgba(255,250,241,.75);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}main.r{max-width:1200px;margin:0 auto;padding:40px clamp(20px,4vw,64px) 80px}main.r h1{font-size:2.2rem;line-height:1.15;margin:.2em 0 .4em}
 main.r h2{font-size:1.4rem;margin:2em 0 .6em}main.r p,main.r li{font-size:17px;line-height:1.6}main.r .lead{font-size:19px;color:var(--muted)}
 main.r figure{margin:1.6em 0}main.r figure img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
 main.r figcaption{color:var(--muted);font-size:14px;margin-top:6px}main.r .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -30,7 +30,23 @@ DEMO3D = """<a class="demo3d" href="/nunu?demo"><img src="/img/uchastok-maket.we
 <p style="text-align:center"><span style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:10px"><a class="btn" href="/nunu?demo">Открыть пример в 3D</a><a class="btn" href="/nunu?startapp=plot">Нарисовать свой участок</a></span><span class="src">Пример можно покрутить, приблизить, выбрать время года и пройтись по дорожкам. Свой участок рисуется сразу, без входа; чтобы сохранить его, войдите через Telegram.</span></p>"""
 
 # гость (02.12): свой план «если — то» составляется сразу, без входа — дверь «Сад намерений» (/sad), семя хранится в браузере
-PLAN = """<p style="text-align:center"><a class="btn" href="/nunu?to=week">Составить свой план</a><br><span class="src">Первый план составляется сразу, без входа. Чтобы сохранить его и получать напоминания, войдите через Telegram.</span></p>"""
+PLAN = """<section class="gen" id="plan" aria-labelledby="genh"><h2 id="genh">Составь свой план за минуту</h2>
+<label for="g-what">Что хочешь делать?</label><input id="g-what" maxlength="120" placeholder="Например: гулять по вечерам">
+<label for="g-when">Когда и где? Ситуация, которая будет сигналом</label><input id="g-when" maxlength="80" placeholder="Например: приду домой после работы">
+<label for="g-obs">Что может помешать?</label><div class="gch" id="g-chips"></div><input id="g-obs" maxlength="80" placeholder="Своя помеха">
+<label for="g-act">Если помешает, что ты сделаешь?</label><input id="g-act" maxlength="100" placeholder="Например: сделаю хотя бы 5 минут">
+<div class="gout" id="g-out" aria-live="polite"></div>
+<p class="acts"><a class="btn" id="g-go" href="/nunu?to=week">Посадить в саду намерений</a><button type="button" class="btn g" id="g-copy">Скопировать план</button></p>
+<p class="src">Первый план сажается сразу, без входа. Чтобы сохранить его и получать напоминания, войдите через Telegram.</p></section>
+<script>(function(){var $=function(i){return document.getElementById(i)},chips=["Устану","Забуду","Испортится погода","Мало времени","Захочется отложить"];$("g-chips").innerHTML=chips.map(function(c){return '<button type="button">'+c+'</button>'}).join("");
+ $("g-chips").onclick=function(e){var b=e.target.closest("button");if(!b)return;$("g-obs").value=b.textContent;upd()};
+ var lc=function(x){return x?x[0].toLowerCase()+x.slice(1):x},v=function(i){return $(i).value.trim().replace(/[.!]$/,"")};
+ function text(){var w=v("g-what"),t=v("g-when"),o=v("g-obs"),a=v("g-act"),L=[];if(w)L.push("Цель: "+w+".");if(w&&t)L.push("Если "+lc(t)+", то: "+lc(w)+".");if(o&&a)L.push("Если "+lc(o)+", то: "+lc(a)+".");return L}
+ function upd(){var L=text();$("g-out").innerHTML=L.length?L.map(function(x){return "<p>"+x.replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+"</p>"}).join(""):"<p class='src'>Здесь появится твой план</p>";
+  var w=v("g-what"),t=v("g-when"),q=new URLSearchParams({to:"week"});if(w)q.set("what",t?w+", когда "+lc(t):w);if(v("g-obs"))q.set("obs",v("g-obs"));if(v("g-act"))q.set("act",v("g-act"));$("g-go").href="/nunu?"+q}
+ document.querySelectorAll(".gen input").forEach(function(i){i.oninput=upd});
+ $("g-copy").onclick=function(){var t=text().join("\\n");if(!t)return;var done=function(){$("g-copy").textContent="Скопировано"};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,function(){});};upd()})()</script>"""
 
 PAGES = {
     "uchastok": {
