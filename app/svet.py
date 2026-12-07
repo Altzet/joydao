@@ -447,12 +447,35 @@ def web(reg: str = "", grp: str = "") -> dict:
     if reg not in REG:
         return {"regs": [[k, v[0]] for k, v in REG.items()]}
     sch, dd = schedule(reg)
-    out = {"groups": groups(sch), "site": REG[reg][3]}
-    if grp in out["groups"]:
+    inn, ys = REG[reg][4], REG[reg][1]
+    out = {"groups": groups(sch), "site": REG[reg][3],
+           "addr": "city" if inn and inn[0] == "inneti" and inn[3] else "street" if ys and not inn else ""}
+    if grp in out["groups"] or re.fullmatch(r"\d{1,2}\.\d", grp):  # очередь по адресу может быть вне списка
         d, iv, days = datetime.now(KYIV).date(), sch.get(grp, []), dd.get(grp, set())
         t = d + timedelta(days=1)
         out["days"] = [day_text(iv, d, "Сегодня", d in days)] + ([day_text(iv, t, "Завтра", True)] if t in days else [])
     return out
+
+
+def web_addr(reg: str, step: str, q: str = "", cid: str = "", sid: str = "", get=_get) -> dict:
+    """GET /svet/addr — очередь по адресу на сайте, тот же путь, что в боте: (город →) улица → дом → очередь."""
+    if reg not in REG:
+        return {}
+    q, inn = q.strip()[:40], web(reg)["addr"] == "city"  # ponytail: web() берёт график из кэша — лишнего запроса нет
+    if step == "city" and inn:
+        return {"list": [[x["id"], x["name"] + (f" ({x['otg']['name']})" if (x.get("otg") or {}).get("name") else "")]
+                         for x in inneti(reg, "pw_cities", get, name=q)[:10]]}
+    if step == "street" and inn:
+        return {"list": [[x["id"], x["name"]] for x in inneti(reg, "pw_streets", get, **{"city.id": cid, "name": q})[:10]]}
+    if step == "street":
+        return {"list": [[x["id"], x["value"]] for x in _addr(reg, "streets", get, query=q)[:10]]}
+    if step == "house" and inn:
+        return {"grp": house_group(inneti(reg, "pw_address_queues", get, **{"city.id": cid, "street.id": sid}), q)}
+    if step == "house":
+        return {"list": [[x["id"], x["value"]] for x in _addr(reg, "houses", get, streetId=sid, query=q)[:24]]}
+    if step == "group":
+        return {"grp": find_group(reg, int(sid), int(q), get)}
+    return {}
 
 
 def spans(iv: list, day) -> str:

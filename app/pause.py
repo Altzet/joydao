@@ -375,6 +375,15 @@ async def svet_api(reg: str = "", grp: str = ""):
     return await asyncio.to_thread(svet.web, reg, grp)
 
 
+@app.get("/svet/addr")
+async def svet_addr(reg: str = "", step: str = "", q: str = "", cid: str = "", sid: str = ""):
+    try:
+        return await asyncio.to_thread(svet.web_addr, reg, step, q, cid, sid)
+    except Exception as e:
+        logging.info("Адрес на сайте %s %s: %s", reg, step, e)
+        return {"err": 1}
+
+
 app.post("/nunu/api/svet")(svet.api)  # кнопка внутри Telegram: бот присылает настройку в чат
 
 

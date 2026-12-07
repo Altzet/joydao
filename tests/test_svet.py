@@ -289,3 +289,31 @@ def test_web_guest(monkeypatch):
     assert d["groups"] == ["1.1", "2.1"] and "days" not in d and d["site"].startswith("https://")
     assert svet.web("kyiv", "1.1")["days"] == ["Сегодня свет выключат: 06:00–11:00"]
     assert svet.web("kyiv", "2.1")["days"] == ["Сегодня по графику свет весь день 💡"]
+
+
+def test_web_addr(monkeypatch):
+    """Очередь по адресу на сайте: Закарпатье — город → улица → дом; Киев (Yasno) — улица → дом → очередь."""
+    monkeypatch.setattr(svet, "schedule", lambda reg: ({}, {}))
+    calls = []
+
+    def get(url):
+        calls.append(url)
+        if "pw_cities" in url:
+            return [{"id": 7, "name": "Ужгород", "otg": {"name": "Ужгородська"}}]
+        if "pw_streets" in url:
+            return [{"id": 9, "name": "вул. Минайська"}]
+        if "pw_address_queues" in url:
+            return [{"buildingNames": "1,2,12А", "chergGpv": "3.1"}, {"buildingNames": "5", "chergGpv": "4.2"}]
+        if "/streets?" in url:
+            return [{"id": 11, "value": "вул. Хрещатик"}]
+        if "/houses?" in url:
+            return [{"id": 22, "value": "1"}, {"id": 23, "value": "12А"}]
+        if "/group?" in url:
+            return {"group": 19, "subgroup": 1}
+    assert svet.web("zakarpattia")["addr"] == "city" and svet.web("kyiv")["addr"] == "street" and svet.web("lviv")["addr"] == ""
+    assert svet.web_addr("zakarpattia", "city", "Ужг", get=get) == {"list": [[7, "Ужгород (Ужгородська)"]]}
+    assert svet.web_addr("zakarpattia", "street", "Мин", cid="7", get=get) == {"list": [[9, "вул. Минайська"]]}
+    assert svet.web_addr("zakarpattia", "house", "12а", cid="7", sid="9", get=get) == {"grp": "3.1"}
+    assert svet.web_addr("kyiv", "street", "Хрещ", get=get)["list"] == [[11, "вул. Хрещатик"]]
+    assert svet.web_addr("kyiv", "house", "1", sid="11", get=get)["list"][1] == [23, "12А"]
+    assert svet.web_addr("kyiv", "group", "23", sid="11", get=get) == {"grp": "19.1"}
