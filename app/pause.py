@@ -19,7 +19,7 @@ from aiogram.types import (BotCommand, CallbackQuery, InlineKeyboardButton, Inli
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
-from . import admin_more, config, db, i18n_web, landing, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, pages, rules, svet
+from . import admin_more, config, db, i18n_web, landing, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, pages, rules, svet, svet_karta
 from .nunu import remind_loop  # имя nunu ниже занято маршрутом /nunu
 
 TEXT = (
@@ -368,6 +368,11 @@ async def page_esli_to():
 @app.get("/svet")
 async def page_svet():
     return pages.render("svet")
+
+
+@app.get("/svet/karta")
+async def page_svet_karta():
+    return svet_karta.page()
 
 
 @app.get("/svet/api")
