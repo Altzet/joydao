@@ -344,15 +344,16 @@ def test_renamed_street(monkeypatch):
 
     def overpass(q, timeout=60):
         qs.append(q)
-        return [{"tags": {"name": "вулиця Кароя Тарці", "old_name": "вулиця Щепкіна"}}]
+        return [{"tags": {"name": "вулиця Кароя Тарці", "old_name": "вулиця Золтана Пашкуя",
+                          "old_name:-2022": "вулиця Михайла Щепкіна"}}]  # как в OSM 07.12
     monkeypatch.setattr(svet_karta, "overpass", overpass)
     monkeypatch.setattr(svet, "schedule", lambda reg: ({}, {}))
 
     def get(url):
         if "pw_streets" in url:
-            return [{"id": 5, "name": "вул. Щепкіна"}] if "%D0%A9%D0%B5%D0%BF" in url else []
+            return [{"id": 5, "name": "вул. Щепкіна"}] if url.endswith("name=%D0%A9%D0%B5%D0%BF%D0%BA%D1%96%D0%BD%D0%B0") else []
     assert svet.web_addr("zakarpattia", "street", "вул. Кароя Тарці", cid="7", city="м. Мукачево", get=get) == \
         {"list": [[5, "вул. Щепкіна (сейчас: вулиця Кароя Тарці)"]]}
-    assert 'area["name"="Мукачево"]' in qs[0] and '"Кароя Тарці"' in qs[0]
+    assert 'area["name"="Мукачево"]' in qs[0] and '"Кароя Тарці"' in qs[0] and '[~"^old_name"~"."]' in qs[0]
     svet.web_addr("zakarpattia", "street", "Кароя Тарці", cid="7", city="Мукачево", get=get)
     assert len(qs) == 1  # из кэша

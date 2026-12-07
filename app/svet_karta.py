@@ -25,7 +25,7 @@ def lines(lat: float, lon: float) -> dict:
         return hit[1]
     b = f"{lat - .05},{lon - .07},{lat + .05},{lon + .07}"
     q = (f'[out:json][timeout:40];(way["power"~"^(line|minor_line|cable)$"]({b});way["power"="substation"]({b});'
-         f'way["highway"]["name"~"Щепкіна|Щепкина"]({b});way["highway"]["old_name"~"Щепкіна|Щепкина"]({b}););out geom;')
+         f'way["highway"]["name"~"Щепкіна|Щепкина"]({b});way["highway"][~"^old_name"~"Щепкіна|Щепкина"]({b}););out geom;')
     els = overpass(q)
     if els is None:
         return hit[1] if hit else {"elements": []}
