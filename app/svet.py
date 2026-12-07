@@ -70,7 +70,7 @@ router = Router()
 
 # ---------- данные ----------
 def _get(url: str, raw: bool = False):
-    req = urllib.request.Request(url, headers={"User-Agent": "joydao-svet/1.0", "Accept": "application/json"})
+    req = urllib.request.Request(url, headers={"User-Agent": "joydao-svet/1.0 (+https://joydao.org/svet)", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=15) as r:
         b = r.read()
     return b if raw else json.loads(b.decode("utf-8"))
@@ -463,25 +463,29 @@ OLD: dict = {}
 
 
 def renamed(city: str, q: str) -> list:
-    """[(старое имя, новое)] улиц города по новому имени — из OpenStreetMap (old_name). Облэнерго часто знает только
+    """[(старое имя, новое)] улиц города по новому имени — из OpenStreetMap (old_name*). Облэнерго часто знает только
     старые названия, а люди — новые (07.12: Щепкіна → Кароя Тарці в Мукачеве)."""
     city = re.sub(r"^(м\.|с\.|смт\.?|селище)\s*", "", city.strip())
     q = re.sub(KIND, "", re.sub(r"[^\w\s'’-]", "", q), flags=re.I).strip()
     if len(q) < 3 or not city:
         return []
     key = (city.lower(), q.lower())
-    if key not in OLD:
-        from . import svet_karta
-        els = svet_karta.overpass(f'[out:json][timeout:25];area["name"="{city}"]["boundary"="administrative"]->.a;'
-                                  f'way(area.a)["highway"]["name"~"{q}",i][~"^old_name"~"."];out tags;', timeout=30)
-        if els is None:
+    if key not in OLD:  # Nominatim (поиск OSM): Overpass часто перегружен, а namedetails отдаёт все old_name*
+        try:
+            res = _get("https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(
+                {"street": q, "city": city, "country": "Україна", "format": "jsonv2", "namedetails": 1, "limit": 10}))
+        except Exception as e:
+            log.info("Nominatim %s %s: %s", city, q, e)
             return []
         out = []
-        for e in els:  # old_name и old_name:-2022 и т. п. — улицу переименовывали не раз
-            for o in ";".join(v for k, v in e["tags"].items() if k.startswith("old_name")).split(";"):
+        for e in res:
+            nd = e.get("namedetails") or {}
+            if q.lower() not in (nd.get("name") or "").lower():
+                continue  # нечёткие совпадения: другая улица, у которой «q» лишь в прошлом
+            for o in ";".join(v for k, v in nd.items() if k.startswith("old_name") and k.count(":") <= 1).split(";"):
                 core = re.sub(KIND, "", o, flags=re.I).strip()
-                if core and (core, e["tags"]["name"]) not in out:
-                    out.append((core, e["tags"]["name"]))
+                if core and (core, nd["name"]) not in out:
+                    out.append((core, nd["name"]))
         OLD[key] = out[:4]
     return OLD[key]
 
