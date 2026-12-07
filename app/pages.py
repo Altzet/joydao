@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from . import landing
 
 IMG = Path(__file__).resolve().parent.parent / "static" / "img"
-CSS = """.gen{display:grid;gap:8px;max-width:640px;margin:8px 0 32px;padding:22px;border-radius:18px;background:rgba(255,250,241,.8);box-shadow:inset 0 0 0 1px var(--line)}.gen h2{margin:0 0 6px}.gen label{font-weight:600;font-size:15px;margin-top:6px}.gen input,.gen select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;width:100%}.gch{display:flex;flex-wrap:wrap;gap:6px}.gch button{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}.gout{margin-top:8px;padding:14px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.gout p{margin:.2em 0}.gen .acts{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0}.gen .btn.g{border:0;cursor:pointer;background:rgba(255,250,241,.75);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}main.r{max-width:1200px;margin:0 auto;padding:40px clamp(20px,4vw,64px) 80px}main.r h1{font-size:2.2rem;line-height:1.15;margin:.2em 0 .4em}
+CSS = """.gen{display:grid;gap:8px;max-width:640px;margin:8px 0 32px;padding:22px;border-radius:18px;background:rgba(255,250,241,.8);box-shadow:inset 0 0 0 1px var(--line)}.gen h2{margin:0 0 6px}.gen label{font-weight:600;font-size:15px;margin-top:6px}.gen summary{cursor:pointer;color:var(--acc);font-weight:600}.gen details[open]{display:grid;gap:8px}.gen input,.gen select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;width:100%}.gch{display:flex;flex-wrap:wrap;gap:6px}.gch button{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}.gout{margin-top:8px;padding:14px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.gout p{margin:.2em 0}.gen .acts{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0}.gen .btn.g{border:0;cursor:pointer;background:rgba(255,250,241,.75);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}main.r{max-width:1200px;margin:0 auto;padding:40px clamp(20px,4vw,64px) 80px}main.r h1{font-size:2.2rem;line-height:1.15;margin:.2em 0 .4em}
 main.r h2{font-size:1.4rem;margin:2em 0 .6em}main.r p,main.r li{font-size:17px;line-height:1.6}main.r .lead{font-size:19px;color:var(--muted)}
 main.r figure{margin:1.6em 0}main.r figure img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
 main.r figcaption{color:var(--muted);font-size:14px;margin-top:6px}main.r .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -51,22 +51,38 @@ PLAN = """<section class="gen" id="plan" aria-labelledby="genh"><h2 id="genh">С
 CHECK = """<section class="gen" id="check" aria-labelledby="sch"><h2 id="sch">Проверь свой график</h2>
 <label for="s-reg">Область</label><select id="s-reg"><option value="">Выбери область</option></select>
 <label for="s-grp">Очередь</label><select id="s-grp" disabled><option value="">Выбери очередь</option></select>
-<a class="src" id="s-site" target="_blank" rel="noopener" hidden>Узнать очередь по адресу</a>
+<details id="s-adr" hidden><summary>Найти очередь по адресу</summary><input id="s-q" maxlength="40" autocomplete="off">
+<div class="gch" id="s-list"></div><p class="src" id="s-msg"></p></details>
+<a class="src" id="s-site" target="_blank" rel="noopener" hidden>Очередь на сайте облэнерго</a>
 <div class="gout" id="s-out" aria-live="polite"></div>
 <p class="acts"><a class="btn" href="https://t.me/JOYDAO_bot?start=svet">💡 Предупреждать в Telegram</a></p>
 <p class="src">График открыт всем без входа. Предупреждения за 30 и 10 минут присылает бот @JOYDAO_bot.</p></section>
 <script>(function(){var $=function(i){return document.getElementById(i)},K="jd-svet",S={};try{S=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
  var E=function(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
  var opt=function(v,t,on){return '<option value="'+E(v)+'"'+(on?" selected":"")+">"+E(t)+"</option>"};
- function get(q){return fetch("/svet/api?"+new URLSearchParams(q)).then(function(r){return r.json()})}
  function show(){var r=$("s-reg").value,g=$("s-grp").value;try{localStorage.setItem(K,JSON.stringify({reg:r,grp:g}))}catch(e){}
-  if(!r){$("s-grp").disabled=true;$("s-site").hidden=true;$("s-out").innerHTML="";return}
+  if(!r){$("s-grp").disabled=true;$("s-site").hidden=$("s-adr").hidden=true;$("s-out").innerHTML="";return}
   get({reg:r,grp:g}).then(function(d){$("s-grp").disabled=false;
-   $("s-grp").innerHTML=opt("","Выбери очередь",!g)+d.groups.map(function(x){return opt(x,x,x===g)}).join("");
-   $("s-site").href=d.site;$("s-site").hidden=false;
+   $("s-grp").innerHTML=opt("","Выбери очередь",!g)+(d.groups.indexOf(g)<0&&g?[g]:[]).concat(d.groups).map(function(x){return opt(x,x,x===g)}).join("");
+   $("s-site").href=d.site;$("s-site").hidden=false;if(A.reg!==r){A={reg:r,mode:d.addr};step(d.addr)}$("s-adr").hidden=!d.addr;
    $("s-out").innerHTML=d.days?d.days.map(function(x){return "<p>"+E(x)+"</p>"}).join(""):"<p class='src'>Здесь появится график твоей очереди</p>"})}
  get({}).then(function(d){$("s-reg").innerHTML+=d.regs.map(function(x){return opt(x[0],x[1],x[0]===S.reg)}).join("");
   if(S.reg){$("s-grp").innerHTML=opt(S.grp||"",S.grp||"Выбери очередь",1);show()}});
+ var A={},PH={city:"Город или село",street:"Улица, например Хрещатик",house:"Дом, например 12А"},tm;
+ function msg(t){$("s-msg").textContent=t}
+ function step(st){A.st=st;$("s-q").value="";$("s-q").placeholder=PH[st]||"";$("s-list").innerHTML="";msg("")}
+ function addr(q){return get(Object.assign({reg:A.reg,step:A.st,q:q},A.cid?{cid:A.cid}:{},A.sid?{sid:A.sid}:{})).catch(function(){return {err:1}})}
+ function pick(g){if(!g)return msg(A.st==="house"?"Такой дом пока не нашёл. Напиши номер ещё раз, например 12 или 12А":"Пока не нашёл. Напиши часть названия");
+  if(![].some.call($("s-grp").options,function(o){return o.value===g}))$("s-grp").innerHTML+=opt(g,g);$("s-grp").value=g;show();
+  $("s-adr").open=false;step(A.mode);A.cid=A.sid="";msg("")}
+ $("s-q").oninput=function(){clearTimeout(tm);var q=this.value.trim();if(q.length<(A.st==="house"?1:2))return;
+  tm=setTimeout(function(){addr(q).then(function(d){if(d.err)return msg("Поиск по адресу сейчас отдыхает. Выбери очередь сам 👇");
+   if("grp" in d)return pick(d.grp);if(!d.list.length)return msg(A.st==="house"?"Такой дом пока не нашёл. Напиши номер ещё раз, например 12 или 12А":"Пока не нашёл. Напиши часть названия");
+   msg("");$("s-list").innerHTML=d.list.map(function(x){return '<button type="button" data-id="'+E(x[0])+'">'+E(x[1])+"</button>"}).join("")})},400)};
+ $("s-list").onclick=function(e){var b=e.target.closest("button");if(!b)return;var id=b.dataset.id;
+  if(A.st==="city"){A.cid=id;step("street")}else if(A.st==="street"){A.sid=id;step("house")}
+  else{A.st="group";addr(id).then(function(d){A.st="house";d.err?msg("Поиск по адресу сейчас отдыхает. Выбери очередь сам 👇"):pick(d.grp)})}};
+ function get(q){return fetch((q.step?"/svet/addr?":"/svet/api?")+new URLSearchParams(q)).then(function(r){return r.json()})}
  $("s-reg").onchange=function(){$("s-grp").value="";show()};$("s-grp").onchange=show;setInterval(function(){$("s-reg").value&&show()},300000)})()</script>"""
 
 PAGES = {

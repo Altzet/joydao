@@ -3563,5 +3563,11 @@
 "Проверить свой график": "Check your schedule",
 "График открыт всем без входа. Предупреждения за 30 и 10 минут присылает бот @JOYDAO_bot.": "The schedule is open to everyone, no sign-in needed. Alerts 30 and 10 minutes ahead come from the @JOYDAO_bot bot.",
 "✓ Бот прислал настройку в чат": "✓ The bot sent the setup to your chat",
-"Напиши боту @JOYDAO_bot команду /svet": "Send the @JOYDAO_bot bot the /svet command"
+"Напиши боту @JOYDAO_bot команду /svet": "Send the @JOYDAO_bot bot the /svet command",
+"Найти очередь по адресу": "Find your queue by address",
+"Город или село": "Town or village",
+"Улица, например Хрещатик": "Street, e.g. Khreshchatyk",
+"Дом, например 12А": "House, e.g. 12A",
+"Пока не нашёл. Напиши часть названия": "Nothing found yet. Type part of the name",
+"Очередь на сайте облэнерго": "Queue on the power company's site"
 }
