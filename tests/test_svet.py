@@ -20,7 +20,8 @@ T = lambda d, h, m=0: datetime(2026, 12, d, h, m, tzinfo=K)
 def test_yasno():
     g, days = svet.from_yasno(YASNO)
     assert g["1.1"] == [(T(7, 6), T(7, 11)), (T(7, 21), T(8, 1))]  # через полночь — одно отключение
-    assert g["2.1"] == [] and days == {date(2026, 12, 7), date(2026, 12, 8)}  # «ждём график» не считаем
+    assert days["1.1"] == {date(2026, 12, 7), date(2026, 12, 8)}
+    assert g["2.1"] == [] and days["2.1"] == {date(2026, 12, 7)}  # у 2.1 завтра «ждём график» — не «свет весь день»
     assert svet.spans(g["1.1"], date(2026, 12, 7)) == "06:00–11:00, 21:00–24:00"
     assert svet.spans(g["1.1"], date(2026, 12, 8)) == "00:00–01:00"
 
@@ -29,7 +30,7 @@ def test_mirror():
     ts = str(int(datetime(2026, 12, 7, tzinfo=K).timestamp()))
     hours = {str(h): "yes" for h in range(1, 25)} | {"7": "no", "8": "first", "15": "second", "16": "no"}
     g, days = svet.from_mirror({"fact": {"data": {ts: {"GPV3.1": hours}}}})
-    assert g["3.1"] == [(T(7, 6), T(7, 7, 30)), (T(7, 14, 30), T(7, 16))] and days == {date(2026, 12, 7)}
+    assert g["3.1"] == [(T(7, 6), T(7, 7, 30)), (T(7, 14, 30), T(7, 16))] and days == {"3.1": {date(2026, 12, 7)}}
 
 
 def test_region_by():
@@ -49,6 +50,8 @@ def test_due(tmp_path, monkeypatch):
     assert len(late) == 1 and "с 21:00 до 01:00" in late[0]
     y2 = {**YASNO, "1.1": {**YASNO["1.1"], "tomorrow": {**YASNO["1.1"]["tomorrow"], "slots": []}}}
     assert run(7, 22, 0) == []
+    svet.save(2, "kyiv", "2.1", "", "ru")  # у 2.1 график на завтра ещё готовится — про завтра молчим
+    assert [u for u, _, _ in svet.due(T(7, 22, 0), sch)] == []
     assert [t for _, t, _ in svet.due(T(7, 22, 1), lambda reg: svet.from_yasno(y2))] == \
         ["🔄 График изменился, очередь 1.1\nЗавтра по графику свет весь день 💡"]
 

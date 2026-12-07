@@ -70,8 +70,9 @@ def merge(iv: list) -> list:
 
 
 def from_yasno(j: dict) -> tuple[dict, set]:
-    """({очередь: [(начало, конец)]}, {дни с готовым графиком}) из Yasno: минуты от полуночи, Definite = свет выключат."""
-    out, days = {}, set()
+    """({очередь: [(начало, конец)]}, {очередь: {дни с готовым графиком}}) из Yasno: минуты от полуночи, Definite = свет выключат.
+    Дни — у каждой очереди свои: одна уже с графиком, другая ещё ждёт."""
+    out, days = {}, {}
     for g, v in j.items():
         if not isinstance(v, dict):
             continue
@@ -82,7 +83,7 @@ def from_yasno(j: dict) -> tuple[dict, set]:
             if not d.get("date") or st == "WaitingForSchedule" or "Emergency" in st:
                 continue  # графика ещё нет или действуют аварийные — по нему не предупреждаем
             base = datetime.fromisoformat(d["date"]).replace(tzinfo=None, hour=0, minute=0)
-            days.add(base.date())
+            days.setdefault(g, set()).add(base.date())
             iv += [(at(base, s["start"]), at(base, s["end"])) for s in d.get("slots") or []
                    if s.get("type") == "Definite"]
         out[g] = merge(iv)
@@ -93,14 +94,14 @@ def at(base: datetime, mins: int) -> datetime:
     return (base + timedelta(minutes=mins)).replace(tzinfo=KYIV)
 
 
-def from_mirror(j: dict) -> tuple[dict, set]:
+def from_mirror(j: dict) -> tuple[dict, dict]:
     """Тот же вид из данных ДТЭК: по часам "1".."24": no — весь час без света, first/second — первые/вторые 30 минут."""
-    out, days = {}, set()
+    out, days = {}, {}
     for ts, groups in ((j.get("fact") or {}).get("data") or {}).items():
         base = datetime.fromtimestamp(int(ts), KYIV).replace(tzinfo=None, hour=0, minute=0)
-        days.add(base.date())
         for gk, hours in groups.items():
             g = gk.replace("GPV", "")
+            days.setdefault(g, set()).add(base.date())
             iv = out.setdefault(g, [])
             for h in range(1, 25):
                 v = hours.get(str(h))
@@ -111,13 +112,13 @@ def from_mirror(j: dict) -> tuple[dict, set]:
     return {g: merge(iv) for g, iv in out.items()}, days
 
 
-def schedule(reg: str, get=_get) -> tuple[dict, set]:
+def schedule(reg: str, get=_get) -> tuple[dict, dict]:
     """График места ({очередь: отрезки}, {дни}): сначала Yasno, если нет — зеркало ДТЭК. Пусто — источники молчат."""
     hit = CACHE.get(reg)
     if hit and time.time() - hit[0] < TTL:
         return hit[1]
     _, ys, mirror, _ = REG[reg]
-    data = ({}, set())
+    data = ({}, {})
     if ys:
         try:
             data = from_yasno(get(f"{YS}regions/{ys[0]}/dsos/{ys[1]}/planned-outages"))
@@ -228,10 +229,10 @@ def due(now: datetime, sched=schedule) -> list[tuple[int, str, str]]:
         subs = [dict(r) for r in c.execute("SELECT * FROM svet")]
         for s in subs:
             uid, grp = s["tg_id"], s["grp"]
-            sch, days = sched(s["reg"])
+            sch, dd = sched(s["reg"])
             if grp not in sch:
                 continue
-            iv = sch[grp]
+            iv, days = sch[grp], dd.get(grp, set())
             nxt = next(((a, b) for a, b in iv if a > now), None)
             if nxt:
                 mins = (nxt[0] - now).total_seconds() / 60
@@ -312,7 +313,8 @@ async def status(m: Message, uid: int, lang: str) -> None:
     if not s:
         return await ask_place(m, uid, lang)
     now = datetime.now(KYIV)
-    sch, days = await asyncio.to_thread(schedule, s["reg"])
+    sch, dd = await asyncio.to_thread(schedule, s["reg"])
+    days = dd.get(s["grp"], set())
     iv, tm = sch.get(s["grp"], []), now.date() + timedelta(days=1)
     where = f"📍 {REG[s['reg']][0]}" + (f"\n🏠 {s['addr']}" if s["addr"] else "")
     t = (f"💡 Предупреждаю об отключениях, очередь {s['grp']}\n{where}\nЗа {leads_text(s['leads'])} мин до отключения\n\n"
@@ -344,7 +346,8 @@ async def subscribed(m: Message, uid: int, lang: str, reg: str, grp: str, addr: 
     PEND.pop(uid, None)
     await asyncio.to_thread(save, uid, reg, grp, addr, lang)
     now = datetime.now(KYIV)
-    sch, days = await asyncio.to_thread(schedule, reg)
+    sch, dd = await asyncio.to_thread(schedule, reg)
+    days = dd.get(grp, set())
     with closing(_db()) as c, c:  # то, что покажем сейчас, второй раз не присылать
         for d in (now.date(), now.date() + timedelta(days=1)):
             if d in days:
