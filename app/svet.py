@@ -53,12 +53,13 @@ REG = {
              ("loe", "https://api.loe.lviv.ua/api/menus?page=1&type=photo-grafic")),
     "mykolaiv": ("Николаевская область", None, None, "https://off.energy.mk.ua", ("mk", "https://off.energy.mk.ua/api")),
     "zaporizhzhia": ("Запорожская область", None, None, "https://www.zoe.com.ua/outage/", ("page", "https://www.zoe.com.ua/outage/")),
+    "chernivtsi": ("Черновицкая область", None, None, "https://oblenergo.cv.ua/shutdowns/", ("cv", "https://oblenergo.cv.ua/shutdowns/")),
     "cherkasy": ("Черкасская область", None, None, "https://www.cherkasyoblenergo.com",
                  ("ck", "https://www.cherkasyoblenergo.com/api/v1")),
 }
 # ponytail: место по координатам — ближайший центр в радиусе (км); границы областей точнее не нужны, человек поправит
 NEAR = (("kyiv", 50.45, 30.52, 17), ("dnipro", 48.46, 35.04, 25), ("odesa", 46.48, 30.73, 25),
-        ("zakarpattia", 48.45, 23.2, 120), ("volyn", 51.2, 25.0, 110), ("lviv", 49.7, 24.0, 110), ("mykolaiv", 47.2, 31.9, 130), ("cherkasy", 49.2, 31.6, 120), ("zaporizhzhia", 47.6, 35.6, 130), ("kyiv-region", 50.3, 30.6, 140), ("dnipro", 48.4, 35.1, 160), ("odesa", 46.7, 30.2, 220))
+        ("zakarpattia", 48.45, 23.2, 120), ("volyn", 51.2, 25.0, 110), ("lviv", 49.7, 24.0, 110), ("mykolaiv", 47.2, 31.9, 130), ("cherkasy", 49.2, 31.6, 120), ("zaporizhzhia", 47.6, 35.6, 130), ("chernivtsi", 48.3, 25.9, 70), ("kyiv-region", 50.3, 30.6, 140), ("dnipro", 48.4, 35.1, 160), ("odesa", 46.7, 30.2, 220))
 LEADS = ("30,10", "60,15", "15", "5")
 TTL = 300  # график из источника — не чаще раза в 5 минут на место
 PEND: dict[int, dict] = {}  # кто сейчас вводит улицу/дом (в памяти: после перезапуска просто начать заново)
@@ -342,7 +343,26 @@ def from_html(src: tuple, get=_get) -> tuple[dict, dict]:
     return from_page(get(src[1], raw=True).decode("utf-8", "ignore"))
 
 
-SRC = {"inneti": from_inneti, "loe": from_loe, "mk": from_mk, "ck": from_cherkasy, "page": from_html}
+def from_cv(src: tuple, get=_get) -> tuple[dict, dict]:
+    """Черновцыоблэнерго: таблица на странице — группы 1…12 (div id="infN"), клетки по полчаса от текущего часа
+    до 23:30: «в» — отключены, «з» — заживлены, «мз» — возможно заживлены (не предупреждаем)."""
+    t = get(src[1], raw=True).decode("utf-8", "ignore")
+    m = re.search(r'id="gsv".*?(\d\d)\.(\d\d)\.(\d{4})', t, re.S)
+    if not m:
+        return {}, {}
+    day = date(int(m[3]), int(m[2]), int(m[1]))
+    base, groups, days = datetime(day.year, day.month, day.day), {}, {}
+    for g, body in re.findall(r'id="inf(\d+)"[^>]*>(.*?)</div>', t, re.S):
+        if g in groups:
+            continue
+        cells = re.findall(r">\s*(в|з|мз)\s*<", body)
+        start = 24 * 60 - 30 * len(cells)  # последняя клетка — 23:30
+        groups[g] = [(at(base, start + i * 30), at(base, start + j * 30)) for i, j in _runs(c == "в" for c in cells)]
+        days[g] = {day}
+    return groups, days
+
+
+SRC = {"inneti": from_inneti, "loe": from_loe, "mk": from_mk, "ck": from_cherkasy, "page": from_html, "cv": from_cv}
 
 
 def schedule(reg: str, get=_get) -> tuple[dict, dict]:
@@ -549,7 +569,7 @@ async def _say(m: Message, text: str, lang: str, rows=None, reply_markup=None):
 
 
 INTRO = "💡 Предупрежу об отключении света заранее — успеешь сохранить работу и выключить компьютер.\nГде ты живёшь?"
-ABOUT_REG = "Сейчас графики есть для Киева и областей: Киевской, Днепропетровской, Одесской, Закарпатской, Волынской, Львовской, Николаевской, Черкасской, Запорожской. Другие области добавим."
+ABOUT_REG = "Сейчас графики есть для Киева и областей: Киевской, Днепропетровской, Одесской, Закарпатской, Волынской, Львовской, Николаевской, Черкасской, Запорожской, Черновицкой. Другие области добавим."
 
 
 async def ask_place(m: Message, uid: int, lang: str) -> None:
