@@ -438,13 +438,13 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 const u=a.getAttribute("href").replace(/&amp;/g,"&");if(new URL(u,location.href).origin===location.origin){location.href=u;return}try{/^https:\/\/t\.me\//.test(u)?TG.openTelegramLink(u):TG.openLink(u)}catch(er){window.open(u,"_blank")}},true);  /* t.me (боты, каналы) — внутри Telegram, openLink их на ПК не открывает */
 /* свод правил (app/rules.py → window.NUNU_RULES): прежде чем играть — прочитать и принять; поменялась версия — принять заново */
 const RL=window.NUNU_RULES||{v:1,main:[]},rulesOk=()=>!RL.main.length||!!(prefs.rules&&prefs.rules.v===RL.v),
-openRules=()=>{location.href="/rules"};  /* страница сайта открывается здесь же, в игре: наверху «← К мостам» */
+openRules=()=>{location.href="/rules"};  /* страница сайта открывается здесь же, в игре: наверху «← На карту» */
 function rulesGate(done){const nv=$("nav"),re=prefs.rules&&prefs.rules.v;if(nv)nv.hidden=true;
 card(`<h2>${re?"Правила обновились":"Правила JoyDAO"}</h2><p style="margin:0">Прежде чем начать — пять главных правил. Полный свод — по ссылке ниже.</p>
 <ol style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px">${RL.main.map(([t,x])=>`<li><b style="font-weight:500">${esc(t)}.</b> ${esc(x)}</li>`).join("")}</ol>
 <button class="n" id="rlf" style="align-self:flex-start">📜 Полный свод правил</button>
 <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" id="rlc" style="width:22px;height:22px;flex:none;margin:0"><span>Я прочитал правила и принимаю их</span></label>
-<button class="main-btn" id="rlok" disabled>Принимаю — к мостам</button>`);
+<button class="main-btn" id="rlok" disabled>Принимаю — на карту</button>`);
 $("rlf").onclick=openRules;$("rlc").onchange=()=>{$("rlok").disabled=!$("rlc").checked};
 $("rlok").onclick=()=>{prefs.rules={v:RL.v,at:new Date().toISOString().slice(0,10)};ls.set("nunu-prefs",prefs);push();if(nv)nv.hidden=false;done()}}
 function go(){setNav(null);if(!st.name||!(st.seed>=0)||!st.started)return home();if(st.s.length<GN()||st.g.length<GN())return play(st.g.length);const M=st.mode||(st.solo?"solo":"duo");if(M!=="guess"&&!st.planted){plant();st.planted=1;save()}
@@ -2450,7 +2450,7 @@ mosty:'<path d="M3 15c3-5 15-5 18 0"/><path d="M3 15v4M21 15v4M7.5 11.6V19M12 10
 sad:'<path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6z"/><path d="M12 14c0-3.5 2.5-5.5 7-5.5 0 3.5-2.5 5.5-7 5.5z"/>',
 more:'<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'};
 const NAV=[["home","Главная","home",()=>{location.href="/"}],["obmen","Обмен","obmen",()=>{location.href="/obmen"}],
-["map","Мосты","mosty",()=>API?world():home()],["garden","Сад","sad",()=>API||seeds.some(inGarden)?garden():stepWeek("")],
+["map","Карта","mosty",()=>API?world():home()],["garden","Сад","sad",()=>API||seeds.some(inGarden)?garden():stepWeek("")],
 ["more","Ещё","more",()=>$("navx").classList.toggle("on")]];
 const MORE=()=>[...(API?[["week",TX["nav.week"]||"Удиви себя",()=>{curFid=null;stepWeek()}],["settings",TX["nav.settings"]||"Настройки",()=>settings()]]:[]),
 ["/uchastok","Участок"],["/esli-to","План"],["/manifest","Манифест"],["/ot-avtora","От автора"]];
@@ -2705,7 +2705,7 @@ const sp0=TG?(TG.initDataUnsafe||{}).start_param:new URLSearchParams(location.se
   sp=dp?(dp==="sad"?"garden":null):(sp0&&sp0.indexOf("src_")!==0?sp0:null);  /* адрес двери главнее: start_param в Telegram живёт всё окно (открыли из напоминания — «garden») */
 if(new URLSearchParams(location.search).get("to")==="week"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}curFid=null;return stepWeek("")}  /* «Составить свой план» на сайте (/esli-to) — в «Удиви себя» */
 if(new URLSearchParams(location.search).get("startapp")==="plot"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}return plotMap()}  /* «Нарисовать свой участок» с сайта: в Telegram start_param окна свой, а прошлый экран восстанавливался — всегда редактор участка */
-if(new URLSearchParams(location.search).get("to")==="map"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}return world()}  /* кнопка «Мосты» / «К мостам» на сайте — всегда на карту */
+if(new URLSearchParams(location.search).get("to")==="map"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}return world()}  /* кнопка «Карта» / «На карту» на сайте — всегда на карту */
 if(!(dp&&doorUsed===0&&navType()==="navigate")&&hRestore())return;  /* вернулись со страницы сайта — на тот же экран; переход в дверь (со странички двери) — в саму дверь */
 if(sp==="obmen"){let d;try{d=sessionStorage.getItem("nunu-ob");sessionStorage.setItem("nunu-ob",1)}catch(e){}if(d)return world();location.href="/obmen";return}  /* назад из обмена, открытого ссылкой, — на карту, а не снова в обмен */
 if(sp==="garden")return garden();if(sp==="plot")return SITE?plotMap():plotPick();  /* ссылки бота: напоминания — в сад, гости и общее дело на участке — на участок */

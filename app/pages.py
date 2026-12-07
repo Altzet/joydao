@@ -207,7 +207,7 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
 {landing.header("/" + slug)}
 <main class="r"><h1>{E(p["h1"])}</h1>{DEMO3D if slug == "uchastok" else PLAN if slug == "esli-to" else ""}{p["body"]}{MANIFEST_END if slug == "manifest" else ""}<p><a class="btn go" href="/#doors">Открыть JoyDAO</a></p>
 {faq}<h2>Ещё</h2><p>{other}</p></main>
-<footer><div class="w"><span>JoyDAO</span><a class="sp" href="{play}">К мостам →</a></div></footer>{landing.tg_js()}</body></html>""")
+<footer><div class="w"><span>JoyDAO</span><a class="sp" href="{play}">На карту →</a></div></footer>{landing.tg_js()}</body></html>""")
 
 
 def img(name: str) -> FileResponse:
@@ -218,7 +218,7 @@ def img(name: str) -> FileResponse:
 
 
 # ---------- страничка-объяснение двери (05.12): что это и зачем, потом — в саму дверь ----------
-# Остров на главной ведёт сюда; галочка «Сразу открывать эту дверь» (localStorage "jd-intro-<дверь>", гостю тоже)
+# Остров на главной ведёт сюда; галочка «Сразу открывать этот мост» (localStorage "jd-intro-<дверь>", гостю тоже)
 # — и главная ведёт прямо в дверь. Сама страничка открывается всегда: здесь галочку можно снять.
 INTRO = {
     "ugadai": {"t": "Взаимопонимание", "u": "/ugadai", "img": "/img/dver-drug.webp", "go": "Начать партию",
@@ -283,10 +283,10 @@ def intro(k: str) -> HTMLResponse:
 {landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{INTRO_CSS}</style></head><body>
 {landing.header("/pro-" + k)}
 <main class="dv"><img {_src(p["img"], "(max-width:760px) 92vw, 460px")} alt="" width="840" height="560" fetchpriority="high">
-<div><span class="kick">Дверь {n}{" · " + E(step) if step else ""}</span><h1>{E(p["t"])}</h1><p class="lead">{E(p["lead"])}</p>
+<div><span class="kick">Мост {n}{" · " + E(step) if step else ""}</span><h1>{E(p["t"])}</h1><p class="lead">{E(p["lead"])}</p>
 <ul>{"".join(f"<li>{E(x)}</li>" for x in p["pts"])}</ul>
-<div class="acts"><a class="btn" href="{p.get("to", p["u"])}">{E(p["go"])} →</a><a class="btn g" href="/#doors">← Ко всем дверям</a></div>{more}
-<label><input type="checkbox" id="skip"> Сразу открывать эту дверь</label></div>
+<div class="acts"><a class="btn" href="{p.get("to", p["u"])}">{E(p["go"])} →</a><a class="btn g" href="/#doors">← Ко всем мостам</a></div>{more}
+<label><input type="checkbox" id="skip"> Сразу открывать этот мост</label></div>
 <p class="slo">JoyDAO — мосты взаимопонимания</p></main>
 <script>(function(){{var c=document.getElementById("skip"),K="jd-intro-{k}";try{{c.checked=localStorage.getItem(K)==="1"}}catch(e){{}}
 c.onchange=function(){{try{{c.checked?localStorage.setItem(K,"1"):localStorage.removeItem(K)}}catch(e){{}}}}}})()</script>
