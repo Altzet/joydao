@@ -65,7 +65,7 @@ CHECK = """<section class="gen" id="check" aria-labelledby="sch"><h2 id="sch">П
   get({reg:r,grp:g}).then(function(d){$("s-grp").disabled=false;
    $("s-grp").innerHTML=opt("","Выбери очередь",!g)+(d.groups.indexOf(g)<0&&g?[g]:[]).concat(d.groups).map(function(x){return opt(x,x,x===g)}).join("");
    $("s-site").href=d.site;$("s-site").hidden=false;if(A.reg!==r){A={reg:r,mode:d.addr};step(d.addr)}$("s-adr").hidden=!d.addr;
-   $("s-out").innerHTML=d.days?d.days.map(function(x){return "<p>"+E(x)+"</p>"}).join(""):"<p class='src'>Здесь появится график твоей очереди</p>"})}
+   $("s-out").innerHTML=d.days?d.days.map(function(x){return "<p>"+E(x)+"</p>"}).join("")+"<p><a href='/svet/"+E(r)+"/"+E(g)+"'>Полоса дня и график на завтра →</a></p>":"<p class='src'>Здесь появится график твоей очереди</p>"})}
  get({}).then(function(d){$("s-reg").innerHTML+=d.regs.map(function(x){return opt(x[0],x[1],x[0]===S.reg)}).join("");
   if(S.reg){$("s-grp").innerHTML=opt(S.grp||"",S.grp||"Выбери очередь",1);show()}});
  var A={},PH={city:"Город или село",street:"Улица, например Хрещатик",house:"Дом, например 12А"},tm;
@@ -304,11 +304,89 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
 <meta property="og:type" content="article"><meta property="og:title" content="{E(p["h1"])}"><meta property="og:description" content="{E(p["desc"])}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{landing.absu(p["img"])}"><meta property="og:locale" content="ru_RU"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{ldj}</script>
-{landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{CSS}{rules.CSS if slug == "rules" else ""}</style></head><body>
+{landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{CSS}{rules.CSS if slug == "rules" else ""}{SV_CSS if slug == "svet" else ""}</style></head><body>
 {landing.header("/" + slug)}
-<main class="r"><h1>{E(p["h1"])}</h1>{DEMO3D if slug == "uchastok" else PLAN if slug == "esli-to" else CHECK if slug == "svet" else ""}{p["body"]}{MANIFEST_END if slug == "manifest" else ""}<p><a class="btn go" href="/#doors">Открыть JoyDAO</a></p>
+<main class="r"><h1>{E(p["h1"])}</h1>{DEMO3D if slug == "uchastok" else PLAN if slug == "esli-to" else CHECK + SV_LINKS() if slug == "svet" else ""}{p["body"]}{MANIFEST_END if slug == "manifest" else ""}<p><a class="btn go" href="/#doors">Открыть JoyDAO</a></p>
 {faq}<h2>Ещё</h2><p>{other}</p></main>
 <footer><div class="w"><span>JoyDAO</span><a class="sp" href="{play}">На карту →</a></div></footer>{landing.tg_js()}</body></html>""")
+
+
+def SV_LINKS() -> str:
+    from . import svet
+    return '<h2>Графики по областям</h2><div class="chips">' + "".join(
+        f'<a href="/svet/{k}">{html.escape(v[0])}</a>' for k, v in svet.REG.items()) + "</div>"
+
+
+# ---------- 09.12: страница каждой очереди и каждой области: /svet/<место>, /svet/<место>/<очередь> ----------
+# Люди ищут «графік черга 1.2 Мукачево» — у каждой очереди свой адрес с сегодня/завтра, полосой дня и кнопкой бота.
+SV_CSS = """.sv{max-width:720px}main.r.sv h1{font-size:clamp(1.5rem,5vw,2rem)}.sv .now{font-size:1.15rem;font-weight:600;margin:.4em 0 1em}.bar{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin:6px 0 2px}
+.bar i{height:26px;border-radius:4px;background:#7FB069}.bar i.o{background:#D9534F}.bar i.p{background:linear-gradient(90deg,#D9534F 50%,#7FB069 50%)}
+.hrs{display:grid;grid-template-columns:repeat(8,1fr);font-size:12px;color:var(--mut,#7a6a58);margin-bottom:14px}.day{margin:18px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 24px}.chips a{padding:5px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:inherit;background:#fff}.chips a.on{background:var(--acc);color:#fff}
+.lst{border-collapse:collapse;width:100%}.lst td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}"""
+
+
+def _bar(iv, day) -> str:
+    from . import svet
+    cells = svet.bar(iv, day).replace("\n", "").replace("00 ", "").replace("12 ", "")
+    cls = {"🟥": ' class="o"', "🟨": ' class="p"', "🟩": ""}
+    return ('<div class="bar" role="img" aria-label="Часы без света отмечены красным">' + "".join(f"<i{cls[c]}></i>" for c in cells)
+            + '</div><div class="hrs">' + "".join(f"<span>{h:02d}</span>" for h in range(0, 24, 3)) + "</div>")
+
+
+def svet_page(reg: str, grp: str = "") -> HTMLResponse:
+    from datetime import datetime, timedelta
+    from . import svet
+    if reg not in svet.REG or (grp and not __import__("re").fullmatch(r"\d{1,2}\.\d", grp)):
+        raise HTTPException(404)
+    E, name = html.escape, svet.REG[reg][0]
+    sch, dd = svet.schedule(reg)
+    gs = svet.groups(sch)
+    if grp and grp not in gs:
+        raise HTTPException(404)
+    now = datetime.now(svet.KYIV)
+    today, tm = now.date(), now.date() + timedelta(days=1)
+    got = datetime.fromtimestamp(svet.CACHE.get(reg, (now.timestamp(),))[0], svet.KYIV).strftime("%H:%M")
+    path = f"/svet/{reg}" + (f"/{grp}" if grp else "")
+    if grp:
+        iv, days = sch.get(grp, []), dd.get(grp, set())
+        h1 = f"График отключений света: очередь {grp}, {name}"
+        title = f"Очередь {grp} — график отключений света, {name} · Графік відключень черга {grp}"
+        desc = f"Когда выключат свет в очереди {grp} ({name}) сегодня и завтра. Бот JoyDAO предупредит за 30 минут."
+
+        def day(d, word):
+            if d not in days:
+                return f'<div class="day"><h2>{word}</h2><p>График готовится — бот пришлёт его, как только облэнерго опубликует.</p></div>'
+            m = svet.off_min(iv, d)
+            return (f'<div class="day"><h2>{word}</h2><p>{E(svet.day_text(iv, d, word, True))}</p>'
+                    + (f"<p>Без света {E(svet.dur(m))}</p>{_bar(iv, d)}" if m else "") + "</div>")
+        body = ((f'<p class="now">{E(svet.now_text(iv, now))}</p>' if today in days else "")
+                + day(today, "Сегодня") + day(tm, "Завтра")
+                + f'<p class="acts"><a class="btn" href="https://t.me/JOYDAO_bot?start=svet-{reg}-{grp.replace(".", "_")}">💡 Предупреждать об очереди {grp} в Telegram</a></p>'
+                + f'<h2>Другие очереди: {E(name)}</h2><div class="chips">'
+                + "".join(f'<a href="/svet/{reg}/{g}"{" class=on" if g == grp else ""}>{g}</a>' for g in gs) + "</div>")
+    else:
+        h1 = f"Графики отключений света: {name}"
+        title = f"Графики отключений света сегодня — {name} · Графік відключень світла"
+        desc = f"Все очереди ({name}): когда выключат свет сегодня и завтра. Бот JoyDAO предупредит за 30 минут."
+        rows = "".join(f'<tr><td><a href="/svet/{reg}/{g}">Очередь {g}</a></td><td>'
+                       + E(svet.spans(sch.get(g, []), today) or "свет весь день" if today in dd.get(g, set()) else "график готовится")
+                       + "</td></tr>" for g in gs)
+        body = (f'<p>Сегодня, по очередям. Нажми свою очередь — там полоса дня, график на завтра и кнопка бота.</p>'
+                f'<table class="lst">{rows}</table>'
+                f'<p class="acts"><a class="btn" href="https://t.me/JOYDAO_bot?start=svet">💡 Предупреждать в Telegram</a></p>')
+    others = "".join(f'<a href="/svet/{k}"{" class=on" if k == reg else ""}>{E(v[0])}</a>' for k, v in svet.REG.items())
+    url = landing.SITE + path
+    return HTMLResponse(f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">
+<meta property="og:title" content="{E(h1)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{landing.absu("/img/dver-tech2.webp")}">
+{landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{CSS}{SV_CSS}</style></head><body>
+{landing.header("/svet")}
+<main class="r sv"><p><a href="/svet">← Все графики</a></p><h1>{E(h1)}</h1>{body}
+<p class="src">Источник: <a href="{E(svet.REG[reg][3])}" target="_blank" rel="noopener">официальный сайт облэнерго</a> · проверено в {got}</p>
+<p class="src">{E(svet.ASIDE)}</p>
+<h2>Области</h2><div class="chips">{others}</div></main>
+<footer><div class="w"><span>JoyDAO</span><a class="sp" href="/svet">Графики отключений →</a></div></footer>{landing.tg_js()}</body></html>""")
 
 
 def img(name: str) -> FileResponse:
