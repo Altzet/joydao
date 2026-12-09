@@ -3623,5 +3623,14 @@
 "🚪 Входы · 1 этаж": "🚪 Entrances · floor 1",
 "🧱 Крыша · трубы": "🧱 Roof · chimneys",
 "🪟 Окна ·": "🪟 Windows ·",
-"🪵 Столбы": "🪵 Posts"
+"🪵 Столбы": "🪵 Posts",
+"1. Этаж": "1. Floor",
+"2. Что ставим": "2. What to place",
+"· полуподвал": "· semi-basement",
+"Вход в полуподвал — прямо с земли.": "The semi-basement entrance opens right from the ground.",
+"🚪 Входы ·": "🚪 Entrances ·",
+"🪟 Окно": "🪟 Window",
+"🪵 Столб": "🪵 Post",
+"Лестница вниз ко входу": "Stairs down to the entrance",
+"Без лестницы": "No stairs"
 }
