@@ -627,7 +627,6 @@
 "Дождевая вода": "Rainwater",
 "Дождусь, пока появится кто-то помоложе": "I'll wait until someone younger shows up",
 "Документалка о том, как я три часа выбирал чайник": "A documentary about how I spent three hours choosing a kettle",
-"Долгое нажатие на карту — и дело («поставить теплицу», «разбить грядки») появится ростком в этом месте и напомнит о себе.": "Long-press the map — and a deed (\"put up a greenhouse\", \"lay out beds\") will appear as a sprout in that spot and remind you about itself.",
 "Доля жалоб": "Share of reports",
 "Дом": "House",
 "Домиком": "Like a little house",
@@ -3598,5 +3597,17 @@
 "Снимок: Google": "Imagery: Google",
 "в земле": "in the soil",
 "пока пусто": "empty for now",
-"🤝 С друзьями": "🤝 With friends"
+"🤝 С друзьями": "🤝 With friends",
+"Режимы — кнопками слева на карте. Долгое нажатие — меню: объект или намерение прямо там. Нажатие на объект — изменить.": "Modes — with the buttons on the left of the map. Long-press — a menu: an object or an intention right there. Tap an object — edit it.",
+"Долгое нажатие на карту → «🌱 Намерение сюда» — и дело («поставить теплицу», «разбить грядки») появится ростком в этом месте и напомнит о себе.": "Long-press the map → “🌱 Intention here” — and a deed (\"put up a greenhouse\", \"lay out beds\") will appear as a sprout in that spot and remind you about itself.",
+"＋ Объект сюда": "＋ Object here",
+"🌱 Намерение сюда": "🌱 Intention here",
+"✋ Выбрать: ": "✋ Select: ",
+"Карта участка. Двигай пальцем, щипок — масштаб, долгое нажатие — меню": "Plot map. Drag with a finger, pinch to zoom, long-press for a menu",
+"объект": "object",
+"✋ Выбрать:": "✋ Select:",
+"{} — потом перетащи и задай размер.": "{} — then drag it and set the size.",
+"— потом перетащи и задай размер.": "— then drag it and set the size.",
+"Появится в центре экрана": "It will appear in the centre of the screen",
+"Появится там, где ты нажал": "It will appear where you pressed"
 }
