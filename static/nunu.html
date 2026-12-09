@@ -113,6 +113,16 @@ body.guest #pmode,body.guest #pu,body.guest #pvw,body.guest .pslope{display:none
 @keyframes mfShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-1px)}75%{transform:translateX(1px)}}@keyframes mfSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.mfig g{animation:none}}
 /* план по шагам: крупные заметные кнопки — старшим так понятнее, куда нажимать */
+/* 09.12: выбор цели — кнопки-семена: картина в форме семени, росток сверху, подпись ниже */
+.kpick{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+.kp{background:none;border:0;padding:0;color:var(--fg);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;cursor:pointer;min-height:0}
+.kseed{position:relative;width:100%;max-width:132px;aspect-ratio:100/122;margin-top:22px;filter:drop-shadow(0 6px 10px var(--shade));transition:transform .15s,filter .15s}
+.kseed::before{content:"";position:absolute;left:50%;top:-22px;width:44px;height:30px;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40'%3E%3Cpath d='M30 40V18' stroke='%231F7A5C' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M30 20C26 8 14 4 4 6C6 16 16 24 30 20Z' fill='%23A9D872' stroke='%231F7A5C' stroke-width='2'/%3E%3Cpath d='M30 16C34 4 46 0 56 2C54 12 44 20 30 16Z' fill='%23A9D872' stroke='%231F7A5C' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat;transform-origin:50% 100%;transition:transform .2s}
+.kseed i{position:absolute;inset:0;background:#17120E center/cover no-repeat;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130' preserveAspectRatio='none'%3E%3Cpath d='M50 3C76 16 97 46 97 80C97 110 76 127 50 127C24 127 3 110 3 80C3 46 24 16 50 3Z'/%3E%3C/svg%3E") 0 0/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 130' preserveAspectRatio='none'%3E%3Cpath d='M50 3C76 16 97 46 97 80C97 110 76 127 50 127C24 127 3 110 3 80C3 46 24 16 50 3Z'/%3E%3C/svg%3E") 0 0/100% 100%}
+.kp b{font-family:var(--disp);font-weight:500;font-size:1rem;line-height:1.2;margin-top:6px}.kp>span:last-child{font-size:.875rem;line-height:1.3;color:var(--muted)}
+.kp:hover .kseed,.kp:focus-visible .kseed{transform:translateY(-3px);filter:drop-shadow(0 0 2px #E8A33D) drop-shadow(0 0 2px #E8A33D) drop-shadow(0 8px 12px var(--shade))}
+.kp:hover .kseed::before,.kp:focus-visible .kseed::before{transform:translateX(-50%) scale(1.15)}.kp:focus-visible{outline:none}.kp:active .kseed{transform:scale(.97)}
+@media (min-width:700px){.kpick{grid-template-columns:repeat(4,1fr)}}
 .wz h2{font-size:1.375rem}.wz .row{flex-direction:column;align-items:stretch;gap:10px}.wz .row button,.wz .row label.n,.wz .main-btn{min-height:54px;font-size:1.0625rem;width:100%}
 .wz .row .n{border:2px solid var(--acc);color:var(--acc);font-weight:600;background:var(--card)}.wz .row .n[aria-pressed=true]{background:var(--acc);color:var(--acc-fg)}.wz .row button{justify-content:center;text-align:center}.wz #pv{border-color:var(--line);color:var(--muted);font-weight:500}
 .wz input,.wz select,.wz textarea{min-height:52px;font-size:1.0625rem;border-width:2px}.wz .zone{font-size:.9375rem;color:var(--fg)}.goal .gtree{flex:none}.tag{font-size:0.75rem;padding:2px 8px;border-radius:99px;display:inline-block}
@@ -834,7 +844,8 @@ let picData="",kind=fr?"friend":loc?"plot":"own",toGoal=false,cur=null,focus=fal
 /* 24.11: наверху — «Посади семена своих намерений» и виды дел; карточка цели и подсказка острова отсюда убраны, всё внимание — плану */
 const KINDS=[["goal","🎯 Большие цели"],["own","🌱 Маленькие цели"],["friend","🤝 С другом"],["plot","📍 На участке"]];
 /* пояснение — после того как человек сам выбрал вид (24.11) */
-let picked=!!(fr||loc);const KIND_WHY={goal:"Большая цель — то, к чему идёшь месяцами. Каждое дело здесь — шаг к ней, и её дерево в саду растёт.",
+let picked=!!(fr||loc),canPick=!(fr||loc||own.what),chosen=!canPick;  /* 09.12: сначала экран выбора цели, потом форма */
+const KIND_WHY={goal:"Большая цель — то, к чему идёшь месяцами. Каждое дело здесь — шаг к ней, и её дерево в саду растёт.",
 own:"Маленькая цель — одно дело на день или неделю, само по себе. Посадишь семя — и отметишь, когда сделаешь.",
 friend:"Дело вдвоём с другом. Когда сделаете — мост между вами получит +3 доски.",
 plot:"Дело в своём месте на участке: отметь точку на карте — семя прорастёт прямо там."};
@@ -866,9 +877,16 @@ friend:()=>`<h2>Вместе с другом?</h2><label class="note" style="dis
 ${tg?(FR.length?`<select id="cf" style="width:100%"><option value="">— выбери друга —</option>${FR.map(f=>`<option value="${f.id}"${mateSel&&mateSel.id===f.id?" selected":""}>${esc(f.name)}</option>`).join("")}</select>`:"")
 +(!mateSel?`<input id="oc" maxlength="30" placeholder="${FR.length?"Или впиши имя друга":"Впиши имя друга"}" value="${esc(own.who)}">`:"")+`<p class="note" style="margin:0" id="bn">${esc(bonus())}</p>`:""}`,
 plan:()=>`<h2>Твой план</h2><div class="q" id="pl">${esc(plan())}</div>${fr?`<p class="note" style="margin:0" id="bn">${esc(bonus())}</p>`:""}`};
-const draw=()=>{const G=goalNow(),K=keys();if(!K.includes(cur))cur=K[0];const i=K.indexOf(cur);
+const KIMG={goal:"cel-derevo-480",own:"dver-sad-480",friend:"dver-tech-480",plot:"dver-uchastok-480"},
+KSUB={goal:"К чему идёшь месяцами",own:"Одно дело на день или неделю",friend:"Вместе — и мост крепче",plot:"Дело в точке на карте участка"};
+const drawPick=()=>{nav.back=null;app.innerHTML=`<h1>Семена намерений</h1>${gnAsk()}<p class="note" style="margin:0">Что хочешь посадить?</p>
+<div class="kpick" role="group" aria-label="Вид дела">${KINDS.map(([k,l])=>`<button class="kp" data-kd="${k}"><span class="kseed"><i style="background-image:url(/img/${KIMG[k]}.webp)"></i></span><b>${l.replace(/^\S+ /,"")}</b><span>${KSUB[k]}</span></button>`).join("")}</div>
+<div class="row"><button class="n" id="pv">← Назад</button></div>`;$("pv").onclick=goBack;
+app.querySelectorAll("[data-kd]").forEach(b=>b.onclick=()=>{const k=b.dataset.kd;if(k==="plot"&&!loc){guestExit();plotMap();return}
+kind=k;picked=chosen=true;toGoal=k==="goal";tg=k==="friend"||(!!fr&&k!=="own");cur=k==="goal"?"goal":"what";draw();scrollTo(0,0)});hSync()};
+const draw=()=>{if(!chosen)return drawPick();const G=goalNow(),K=keys();if(!K.includes(cur))cur=K[0];const i=K.indexOf(cur);
 const fx=focus||i>0;app.innerHTML=`<h1${fx?' style="font-size:1.25rem"':""}>Семена намерений</h1>${fx?"":gnAsk()}
-<div class="row" role="group" aria-label="Вид дела" style="gap:6px">${KINDS.map(([k,l])=>`<button class="${kind===k?"t":"n"}" data-kd="${k}" aria-pressed="${kind===k}">${l}</button>`).join("")}</div>${picked&&!fx?`<p class="note" style="margin:0" aria-live="polite">${KIND_WHY[kind]}</p>`:""}
+${canPick?`<span class="tag open" style="align-self:flex-start">${KINDS.find(x=>x[0]===kind)[1]}</span>`:""}${picked&&!fx?`<p class="note" style="margin:0" aria-live="polite">${KIND_WHY[kind]}</p>`:""}
 ${loc?`<span class="tag open" style="align-self:flex-start">📍 На участке${loc.name?": "+esc(loc.name):""}</span>`:""}
 <div class="card wz" id="wz"><div style="display:flex;gap:4px" aria-label="Шаг ${i+1} из ${K.length}">${K.map((k,j)=>`<i style="flex:1;height:4px;border-radius:2px;background:${j<=i?"var(--acc)":"var(--line)"}"></i>`).join("")}</div>
 ${K.slice(0,i).map(k=>`<button class="n" data-go="${k}" style="display:flex;gap:10px;align-items:center;text-align:left;width:100%;justify-content:flex-start"><span class="note" style="margin:0;flex:none;min-width:64px">${TIT[k]}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(SUM[k]())}</span><span aria-hidden="true" style="color:var(--muted)">✎</span></button>`).join("")}
@@ -881,13 +899,12 @@ const shrink=f=>new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL
 c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.8))};im.onerror=no;im.src=u});
 ["pgal"].forEach(id=>{if($(id))$(id).onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;shrink(f).then(d=>{picData=d;draw()},()=>{$("er").textContent="Не получилось открыть картинку"})}});
 if($("pdel"))$("pdel").onclick=()=>{picData="";draw()};if($("gadd"))$("gadd").onclick=()=>goalEdit(back2,false,true);
-app.querySelectorAll("[data-kd]").forEach(b=>b.onclick=()=>{const k=b.dataset.kd;if(k==="plot"&&!loc){guestExit();plotMap();return}
-kind=k;picked=true;toGoal=k==="goal";tg=k==="friend"||(!!fr&&k!=="own");cur=k==="goal"?"goal":"what";draw()});if($("gnew"))$("gnew").onclick=()=>goalEdit(redraw);if($("ged"))$("ged").onclick=()=>goalEdit(back2);if($("gwx"))$("gwx").onclick=()=>goalEdit(redraw,true);
+if($("gnew"))$("gnew").onclick=()=>goalEdit(redraw);if($("ged"))$("ged").onclick=()=>goalEdit(back2);if($("gwx"))$("gwx").onclick=()=>goalEdit(redraw,true);
 app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{cur=b.dataset.go;draw()});
 if($("nx"))$("nx").onclick=()=>{const m=need(cur);if(m){$("er").textContent=m;return}step(1)};
 if($("sk"))$("sk").onclick=()=>{const m=need(cur);if(m){$("er").textContent=m;return}const k=keys()[i+1];  /* «Без напоминаний» и т. п.: следующий шаг пустой, идём через него */
 if(k==="when"){own.due="";own.at=""}if(k==="where"){own.where="";own.sky=false}if(k==="friend"){tg=false;mateSel=null}step(2)};
-$("pv").onclick=()=>i?step(-1):goBack();nav.back=i?()=>step(-1):null;hSync();
+const up=i?()=>step(-1):canPick?()=>{chosen=false;focus=false;draw();scrollTo(0,0)}:null;$("pv").onclick=up||goBack;nav.back=up;hSync();  /* первый шаг → к выбору цели */
 if($("co"))$("co").onchange=e=>{o=+e.target.value;if(w===0&&SO[o]==="Испортится погода"&&!own.sky){own.sky=true;if(!own.act)own.act="перенесу на первый подходящий день"}ownAct()?draw():step(1)};  /* помеха-погода → погодное семя */
 app.querySelectorAll("[data-dd]").forEach(b=>b.onclick=()=>{own.due=own.due===b.dataset.dd?"":b.dataset.dd;draw()});
 if($("od"))$("od").onchange=$("od").oninput=()=>{own.due=$("od").value&&$("od").value>=today()?$("od").value:"";$("er").textContent=""};if($("ot"))$("ot").onchange=()=>{own.at=$("ot").value||"";draw()};
