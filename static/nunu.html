@@ -1634,7 +1634,7 @@ ${PS.guest?`<div class="gbar"><span>🏡 В гостях: <b>${esc(PS.guest.name
 fitMap();pPanel();pCtl();pModeFit();addEventListener("resize",pModeFit);$("grab").onclick=()=>$("sh").classList.toggle("min");if($("ghome"))$("ghome").onclick=()=>{guestExit();world()};
 $("sh").addEventListener("click",e=>{const s=e.currentTarget;if(s.classList.contains("min")&&!e.target.closest("button,input,select,label,a"))s.classList.remove("min")});
 if(opt.fresh!=null){try{TG&&TG.HapticFeedback&&TG.HapticFeedback.notificationOccurred("success")}catch(e){}setTimeout(()=>{PS.fresh=null},1400)}}
-function pCtl(){const svg=$("pm"),{W,H,X0,Y0,key}=pDim(),pad=Math.max(2.5,Math.max(W-X0,H-Y0)*.12),base={x:X0-pad,y:Y0-pad,w:W-X0+2*pad,h:H-Y0+2*pad};
+function pCtl(){const svg=$("pm"),{W,H,X0,Y0,key}=pDim(),pad=Math.max(2.5,Math.max(W-X0,H-Y0)*(pSatOn()?.3:.12)),base={x:X0-pad,y:Y0-pad,w:W-X0+2*pad,h:H-Y0+2*pad};
 const fit=()=>{const r=svg.getBoundingClientRect(),sh=$("sh"),cw=r.width||360,ch=r.height||600,vis=sh&&!sh.classList.contains("min")&&sh.offsetWidth>r.width*.6?Math.max(.35,Math.min(1,(sh.getBoundingClientRect().top-r.top-8)/ch)):1,
 L=62,k=Math.min((cw-L-8)/base.w,ch*vis/base.h),w=cw/k,h=ch/k;  /* слева место под кнопки режимов */
 return{x:base.x-(L+(cw-L-base.w*k)/2)/k,y:base.y-(ch*vis-base.h*k)/2/k,w,h,W,H}};
@@ -1642,7 +1642,7 @@ if(!pv||pv.K!==key)pv={...fit(),K:key};
 const set=v=>{const cx=Math.min(Math.max(v.x+v.w/2,base.x),base.x+base.w),cy=Math.min(Math.max(v.y+v.h/2,base.y),base.y+base.h);
 pv={x:cx-v.w/2,y:cy-v.h/2,w:v.w,h:v.h,K:key};svg.setAttribute("viewBox",`${pv.x.toFixed(2)} ${pv.y.toFixed(2)} ${pv.w.toFixed(2)} ${pv.h.toFixed(2)}`);pLbl()};
 const toSvg=(x,y)=>{const p=new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse());return[p.x,p.y]};
-const zoomAt=(px,py,k)=>{const w=Math.min(Math.max(pv.w/k,2.5),Math.max(base.w,base.h*pv.w/pv.h)*1.6);  /* длинный участок на широком экране: отдалить до всей высоты */k=pv.w/w;set({x:px-(px-pv.x)/k,y:py-(py-pv.y)/k,w,h:pv.h/k})};
+const zoomAt=(px,py,k)=>{const w=Math.min(Math.max(pv.w/k,2.5),Math.max(base.w,base.h*pv.w/pv.h)*(pSatOn()?3:1.6));  /* длинный участок на широком экране: отдалить до всей высоты */k=pv.w/w;set({x:px-(px-pv.x)/k,y:py-(py-pv.y)/k,w,h:pv.h/k})};
 let anim=0;const flyTo=(cx,cy,w)=>{const a={...pv},h=w*a.h/a.w,z={x:cx-w/2,y:cy-h/2,w,h},t0=performance.now(),D=matchMedia("(prefers-reduced-motion: reduce)").matches?0:380,id=++anim;
 const step=n=>{if(id!==anim)return;const p=D?1:Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);set({x:a.x+(z.x-a.x)*e,y:a.y+(z.y-a.y)*e,w:a.w+(z.w-a.w)*e,h:a.h+(z.h-a.h)*e});if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
 set(pv);
@@ -2479,11 +2479,11 @@ ${PS.sun?`<div class="row" style="align-items:center"><input type="range" id="sh
 <div class="row">${chip("hm0","Переносное видно",!PS.hideMob)}${chip("hm1","Только стационарное",PS.hideMob)}</div>
 <div class="zone">Уклон</div><p style="margin:0">${esc((plot.site||{}).slope||"Не задан")}</p>${(plot.site||{}).slopeSrc?`<p class="note" style="margin:0">По ${esc(plot.site.slopeSrc)} — общий наклон местности вокруг, не микрорельеф.</p>`:""}
 <button class="n" id="pslb" style="align-self:flex-start">🛰 ${(plot.site||{}).slopePct!=null?"Обновить":"Взять"} из данных рельефа</button><span class="err" id="psle"></span>
-<div class="zone">Спутник</div><div class="row">${chip("sat0","Выкл",!pSatOn())}${chip("sat1","🛰 Снимок",pSatOn())}${pSatOn()?chip("satz","Детальнее: "+((plot.sat.z||19)===19?"да":"нет"),(plot.sat.z||19)===19):""}</div><span class="err" id="sate"></span>
+<div class="zone">Спутник</div><div class="row">${chip("sat0","Выкл",!pSatOn())}${chip("sat1","🛰 Снимок",pSatOn())}${pSatOn()&&GS?chip("satg","Google",pSrc()==="g")+chip("sate2","Esri",pSrc()==="e"):""}</div><span class="err" id="sate"></span>
 ${pSatOn()?`<div class="row" style="align-items:center"><span class="note">Прозрачность</span><input type="range" id="sop" min=".3" max="1" step=".05" value="${plot.sat.op??1}" style="flex:1" aria-label="Прозрачность снимка"></div>
 <div class="row">${[["←",-1,0],["→",1,0],["↑",0,-1],["↓",0,1]].map(([t,x,y])=>`<button class="n pi" data-nx="${x},${y}" aria-label="Сдвинуть снимок ${t}">${t}</button>`).join("")}<button class="n pi" data-nr="-1" aria-label="Повернуть против часовой">⟲</button><button class="n pi" data-nr="1" aria-label="Повернуть по часовой">⟳</button><button class="n" id="sat-r">Сброс</button></div>
 <button class="main-btn" id="satm" style="align-self:flex-start">✋ Подогнать снимок руками</button>
-<p class="note" style="margin:0">Или кнопками: шаг 0,5 м и 1°. Забор на снимке должен лечь на жёлтый контур. Потом 📏 рулеткой меряй по снимку и записывай стороны и диагонали.${plot.sat.cal?` Калибровка: ${pm1(plot.sat.cal.real)} м рулеткой = ${pm1(plot.sat.cal.map)} м на снимке.`:""} Снимок: Esri, Maxar, Earthstar Geographics.</p>`:""}
+<p class="note" style="margin:0">Или кнопками: шаг 0,5 м и 1°. Забор на снимке должен лечь на жёлтый контур. Потом 📏 рулеткой меряй по снимку и записывай стороны и диагонали.${plot.sat.cal?` Калибровка: ${pm1(plot.sat.cal.real)} м рулеткой = ${pm1(plot.sat.cal.map)} м на снимке.`:""}${pSrc()==="g"?" Снимок: Google"+(GS.c?", "+esc(GS.c):"")+". Другой источник — сдвиг снимка может отличаться на пару метров, подгони заново.":" Снимок: Esri, Maxar, Earthstar Geographics."}</p>`:""}
 ${(()=>{const j=Object.entries(plot.meas||{}).sort((a,b)=>String(b[1].t).localeCompare(String(a[1].t))).slice(0,12);return j.length?`<div class="zone">Журнал замеров</div>${j.map(([id,x])=>`<div class="prow"><button class="n" data-jm="${id}" style="flex:1;text-align:left;min-width:0">${esc(x.note||"Замер")} — ${pm1(x.d)} м${x.az!=null?", "+dir8(x.az):""}${x.dz?`, ${x.dz<0?"ниже":"выше"} на ${pm1(Math.abs(x.dz))} м`:""} <span class="note">${esc(x.src||"")}</span></button><button class="n pi" data-jd="${id}" aria-label="Убрать замер">×</button></div>`).join("")}`:""})()}
 <button class="n" id="pq" style="align-self:flex-start">📋 Анкета участка</button>`:""}`;
 pn.innerHTML=h;
@@ -2501,7 +2501,7 @@ const sat=f=>{pHist();f(plot.sat);pSave();pSatDraw();pDraw();pPanel()};
 $("sat0").onclick=()=>{if(plot.sat)sat(S=>S.on=0)};
 $("sat1").onclick=()=>{const go=()=>{plot.sat=plot.sat||{k:1};sat(S=>S.on=1)};if(pLL())return go();const b=$("sat1");b.textContent="Ищу координаты…";
 pSlope((r,msg)=>{if(r)return go();b.textContent="🛰 Снимок";$("sate").textContent=msg})};
-if($("satz"))$("satz").onclick=()=>sat(S=>S.z=(S.z||19)===19?18:19);
+if($("satg"))$("satg").onclick=()=>sat(S=>delete S.src),$("sate2").onclick=()=>sat(S=>S.src="e");
 if($("sop"))$("sop").oninput=()=>{plot.sat.op=+$("sop").value;pSatDraw()},$("sop")&&($("sop").onchange=pSave);
 pn.querySelectorAll("[data-nx]").forEach(b=>b.onclick=()=>{const[x,y]=b.dataset.nx.split(",").map(Number);sat(S=>{S.dx=psnap((S.dx||0)+x*.5);S.dy=psnap((S.dy||0)+y*.5)})});
 pn.querySelectorAll("[data-nr]").forEach(b=>b.onclick=()=>sat(S=>S.r=psnap((S.r||0)+ +b.dataset.nr)));
@@ -2518,18 +2518,24 @@ const pMeasTxt=M=>(M.az==null?"сторона света не задана":`н�
 Слой отдельный от чертежа: перерисовка при перетаскивании объектов не перезагружает плитки. */
 function pLL(){const s=plot.site||{},m=String(s.ll||s.map||"").match(/(-?\d{1,2}[.]\d+)\s*,\s*(-?\d{1,3}[.]\d+)/);return m?[+m[1],+m[2]]:null}
 const pSatOn=()=>!!(plot.sat&&plot.sat.on&&pLL());
-function pBg(){const{W,H,X0,Y0}=pDim(),w=W-X0,h=H-Y0;let g=`<rect x="${f2(X0-w*3)}" y="${f2(Y0-h*3)}" width="${f2(w*7)}" height="${f2(h*7)}" fill="#D3DEC6"/>`;if(!pSatOn())return g;
-const S=plot.sat,ll=pLL(),z=S.z||19,n2=2**z,la=ll[0]*Math.PI/180,X=(ll[1]+180)/360*n2,Y=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n2,m=40075016.686*Math.cos(la)/n2,
-R=Math.hypot(w,h)/2+30,r=Math.ceil(R/m);let t="";
-for(let ty=Math.floor(Y)-r;ty<=Math.floor(Y)+r;ty++)for(let tx=Math.floor(X)-r;tx<=Math.floor(X)+r;tx++)t+=`<svg x="${f2((tx-X)*m)}" y="${f2((ty-Y)*m)}" width="${f2(m+.1)}" height="${f2(m+.1)}" viewBox="0 0 256 256" preserveAspectRatio="none"><image href="/nunu/api/tile/${z}/${((tx%n2)+n2)%n2}/${ty}" width="256" height="256" data-t="${z},${((tx%n2)+n2)%n2},${ty}" onerror="pUp(this)"/></svg>`;
-return g+`<g id="psg" transform="${pSatTr()}" opacity="${S.op??1}">${t}</g>`}
+function pBg(){const{W,H,X0,Y0}=pDim(),w=W-X0,h=H-Y0;let g=`<rect x="${f2(X0-w*3)}" y="${f2(Y0-h*3)}" width="${f2(w*7)}" height="${f2(h*7)}" fill="#D3DEC6"/>`;if(!pSatOn())return g;pGS();
+const S=plot.sat,ll=pLL(),src=pSrc(),zi=src==="g"?20:19,la=ll[0]*Math.PI/180,D=Math.hypot(w,h);
+/* два слоя (09.12): вокруг участка — самый детальный масштаб, дальше, до края отдаления, — на 2 масштаба грубее (в 16 раз меньше плиток) */
+const L=(z,R)=>{const n2=2**z,X=(ll[1]+180)/360*n2,Y=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n2,m=40075016.686*Math.cos(la)/n2,r=Math.ceil(R/m);let t="";
+for(let ty=Math.floor(Y)-r;ty<=Math.floor(Y)+r;ty++)for(let tx=Math.floor(X)-r;tx<=Math.floor(X)+r;tx++){const x=((tx%n2)+n2)%n2;t+=`<svg x="${f2((tx-X)*m)}" y="${f2((ty-Y)*m)}" width="${f2(m+.1)}" height="${f2(m+.1)}" viewBox="0 0 256 256" preserveAspectRatio="none"><image href="${pTU(src,z,x,ty)}" width="256" height="256" data-t="${src},${z},${x},${ty}" onerror="pUp(this)"/></svg>`}return t};
+return g+`<g id="psg" transform="${pSatTr()}" opacity="${S.op??1}">${L(zi-2,D*3+100)}${L(zi,D/2+30)}</g>`}
 function pSatTr(){const S=plot.sat,{W,H,X0,Y0}=pDim(),a=S.a||(S.a=[psnap((X0+W)/2),psnap((Y0+H)/2)]);return`translate(${f2(a[0]+(S.dx||0))} ${f2(a[1]+(S.dy||0))}) rotate(${f2(-(pTheta()??0)+(S.r||0))}) scale(${S.k||1})`}
 const pSatT=()=>{const g=$("psg");if(g)g.setAttribute("transform",pSatTr())};
+/* источник снимка: Google (если на сервере есть ключ, /nunu/api/sat) — чётче; Esri — через наш сервер с кэшем. Выбор — plot.sat.src */
+var GS;const pSrc=()=>GS&&plot.sat.src!=="e"?"g":"e";
+const pTU=(src,z,x,y)=>src==="g"?`https://tile.googleapis.com/v1/2dtiles/${z}/${x}/${y}?session=${GS.s}&key=${GS.key}`:`/nunu/api/tile/${z}/${x}/${y}`;
+function pGS(){if(GS!==undefined)return;GS=null;fetch("/nunu/api/sat").then(r=>r.json()).then(j=>{if(!j.g)return;GS=j.g;pSatDraw();const ll=pLL()||[48.4,22.7];
+fetch(`https://tile.googleapis.com/tile/v1/viewport?session=${GS.s}&key=${GS.key}&zoom=18&north=${ll[0]+.002}&south=${ll[0]-.002}&east=${ll[1]+.003}&west=${ll[1]-.003}`).then(r=>r.json()).then(v=>{GS.c=v.copyright||"";pSatDraw()},()=>{})},()=>{})}
 /* нет детального снимка → берём плитку на уровень крупнее и показываем её нужную четверть (и так до масштаба 16) */
-function pUp(img){const[z,x,y]=img.dataset.t.split(",").map(Number),sv=img.parentNode,v=(sv.getAttribute("viewBox")||"0 0 256 256").split(" ").map(Number);
-if(z<=16)return img.remove();sv.setAttribute("viewBox",[v[0]/2+(x&1)*128,v[1]/2+(y&1)*128,v[2]/2,v[3]/2].join(" "));img.dataset.t=[z-1,x>>1,y>>1].join(",");img.setAttribute("href",`/nunu/api/tile/${z-1}/${x>>1}/${y>>1}`)}
+function pUp(img){const t=img.dataset.t.split(","),[z,x,y]=t.slice(1).map(Number),sv=img.parentNode,v=(sv.getAttribute("viewBox")||"0 0 256 256").split(" ").map(Number);
+if(z<=16)return img.remove();sv.setAttribute("viewBox",[v[0]/2+(x&1)*128,v[1]/2+(y&1)*128,v[2]/2,v[3]/2].join(" "));img.dataset.t=[t[0],z-1,x>>1,y>>1].join(",");img.setAttribute("href",pTU(t[0],z-1,x>>1,y>>1))}
 /* вид карты: одна кнопка — спутник ⇄ схема; на спутнике в ней же подпись источника */
-const pVwTxt=()=>pSatOn()?`🗺 Схема<br><span style="font-size:9px;opacity:.75">© Esri, Maxar</span>`:"🛰 Спутник";
+const pVwTxt=()=>pSatOn()?`🗺 Схема<br><span style="font-size:9px;opacity:.75">${pSrc()==="g"?"Google"+(GS.c?" · "+esc(GS.c):""):"© Esri, Maxar"}</span>`:"🛰 Спутник";
 function pSatDraw(){const g=$("psat");if(g)g.innerHTML=pBg();const a=$("pvw");if(a)a.innerHTML=pVwTxt()}
 
 /* 05.12 нижнее меню — то же, что на сайте (landing.TABS/IC): Главная · Обмен · Мосты · Сад · Ещё, те же значки и порядок,

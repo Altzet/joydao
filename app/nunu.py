@@ -1042,6 +1042,33 @@ async def tile(z: int, x: int, y: int):
                     headers={"Cache-Control": "public, max-age=2592000"})
 
 
+# Google Map Tiles API (2D, satellite): там, где у Esri только масштаб 18 (Закарпатье), у Google чёткий 20. Включается ключом
+# GOOGLE_MAPS_KEY в .env (Google Cloud, API «Map Tiles API», ограничение ключа по сайту joydao.org/*). Плитки браузер берёт
+# у Google сам — так велят условия Google (без кэша на нашем диске); сервер только выдаёт сеанс. Без ключа — {} и остаётся Esri.
+_GSES: dict = {}
+
+
+@router.get("/sat")
+async def sat_src():
+    key = os.environ.get("GOOGLE_MAPS_KEY", "")
+    if not key:
+        return {}
+    if _GSES.get("exp", 0) < time.time() + 86400:
+        def mk():
+            req = urllib.request.Request("https://tile.googleapis.com/v1/createSession?key=" + urllib.parse.quote(key),
+                                         data=json.dumps({"mapType": "satellite", "language": "ru-RU", "region": "UA"}).encode(),
+                                         headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return json.loads(r.read())
+        try:
+            j = await asyncio.to_thread(mk)
+        except Exception as e:
+            log.warning("google tiles session: %s", e)
+            return {}
+        _GSES.update(s=j["session"], exp=int(j.get("expiry") or time.time() + 7 * 86400))
+    return {"g": {"key": key, "s": _GSES["s"]}}
+
+
 @router.get("/world")
 def world(x_init_data: str | None = Header(default=None)):
     """Карта: мой остров и острова тех, с кем есть хоть одна партия или приглашение.
