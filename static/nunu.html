@@ -317,6 +317,7 @@ ${window.I18N?`<div class="card"><h2>Язык</h2><div class="row" translate="no
 <div class="card"><h2>Как к тебе обращаться?</h2><div class="row">${GNK.map(([k,l])=>b("gn-"+k,l,prefs.gn===k)).join("")}</div><p class="note" style="margin:0">Так это звучит: «${gMe("Ты принял правила","Ты приняла правила","Правила приняты")}», «${SAME()}». Друзья видят фразы о тебе так же.</p></div>
 <div class="card"><h2>Правила</h2><p style="margin:0">${prefs.rules?gMe("Ты принял правила ","Ты приняла правила ","Правила приняты ")+esc(fmtD(prefs.rules.at))+".":"Как мы общаемся, что видят друзья, как работают жалобы."}</p><button class="n" id="rlset" style="align-self:flex-start">📜 Свод правил</button></div>
 <div class="card"><h2>Тема</h2><div class="row">${b("th-auto","Как в Telegram",prefs.theme==="auto")}${b("th-light","Светлая",prefs.theme==="light")}${b("th-dark","Тёмная",prefs.theme==="dark")}</div></div>
+<div class="card"><h2>Вид сада</h2><div class="row">${GSK.map(([k,l])=>`<button class="${(prefs.gs||"meadow")===k?"t":"n"}" data-gs="${k}" aria-pressed="${(prefs.gs||"meadow")===k}">${l}</button>`).join("")}</div><div style="max-width:360px">${gardenScene()}</div></div>
 <div class="card"><h2>Цвет</h2><div class="row">${Object.entries(ACC).map(([k,a])=>`<button class="sw" data-a="${k}" aria-label="${a[0]}" aria-pressed="${prefs.acc===k}" style="background:${r_dark()?a[3]:a[1]}"></button>`).join("")}</div>
 <p class="note" style="margin:0">${ACC[prefs.acc][0]}: кнопки, меню и выделение.</p><button class="main-btn" style="align-self:flex-start">Так выглядит кнопка</button></div>
 <div class="card"><h2>Размер текста</h2><div class="row" style="align-items:center"><button class="n" id="fs-" aria-label="Мельче" ${i<=0?"disabled":""}>А−</button>
@@ -340,7 +341,7 @@ const save2=()=>{ls.set("nunu-prefs",prefs);applyPrefs();settings()};
 ["ru","uk","en"].forEach(l=>{if($("lg-"+l))$("lg-"+l).onclick=()=>{if(I18N.lang!==l)I18N.set(l)}});
 ["auto","light","dark"].forEach(k=>$("th-"+k).onclick=()=>{prefs.theme=k;save2()});GNK.forEach(([k])=>$("gn-"+k).onclick=()=>{prefs.gn=k;save2()});
 [["go","visitClosed"],["gv","visitOff"],["gc","commOff"]].forEach(([id,k])=>{if(!$(id+"-on"))return;$(id+"-on").onclick=()=>{delete prefs[k];save2()};$(id+"-off").onclick=()=>{prefs[k]=1;save2()}});
-app.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>{prefs.acc=x.dataset.a;save2()});
+app.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>{prefs.acc=x.dataset.a;save2()});app.querySelectorAll("[data-gs]").forEach(x=>x.onclick=()=>{prefs.gs=x.dataset.gs;save2()});
 $("ms-on").onclick=()=>{prefs.moodShare=1;save2()};$("ma-on").onclick=()=>{delete prefs.moodAsk;save2()};$("ma-off").onclick=()=>{prefs.moodAsk=false;save2()};$("ms-off").onclick=()=>{delete prefs.moodShare;save2()};
 $("rm-on").onclick=()=>{prefs.remind=true;save2()};$("rm-off").onclick=()=>{prefs.remind=false;save2()};
 $("fs-").onclick=()=>{prefs.fs=FS[Math.max(0,i-1)];save2()};$("fs+").onclick=()=>{prefs.fs=FS[Math.min(FS.length-1,i+1)];save2()}}
@@ -570,7 +571,7 @@ return fold("goals",0,`<span class="who">Большие цели</span><span cla
 /* картина сада (29.11): акварель из данных игрока. Цели — деревья (растут по шагам, сбывшиеся — с яблоками),
 взошедшие семена — розовые цветы, проросшие иначе — синие, ждущие — ростки в земле, общие дела с друзьями — кувшинки в пруду.
 Раскладка из хэша id семени: картина та же при каждом открытии, новое семя добавляет цветок, остальные стоят на местах. */
-function gardenScene(){const G=seeds.filter(inGarden),A=gAct(),past=goals.filter(x=>x.done&&!x.gone),hs=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0)/4294967296},
+function gardenMeadow(){const G=seeds.filter(inGarden),A=gAct(),past=goals.filter(x=>x.done&&!x.gone),hs=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0)/4294967296},
 f1=v=>v.toFixed(1),out=[],W=360,PX=96,PY=176,PR=[46,17],inPond=(x,y)=>((x-PX)/(PR[0]+14))**2+((y-PY)/(PR[1]+10))**2<1,
 shared=G.filter(x=>x.with),lil=shared.filter(x=>x.life&&x.life.same).length,bud=shared.filter(x=>!x.life).length;
 /* небо, холмы, забор */
@@ -615,6 +616,73 @@ return`<svg class="gscene" viewBox="0 0 ${W} 220" role="img" aria-label="Кар�
 <filter id="gwc" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/><feGaussianBlur stdDeviation=".5"/></filter>
 <filter id="gpp"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .09 0"/></filter></defs>
 ${out.join("")}<rect width="${W}" height="220" filter="url(#gpp)" pointer-events="none"/></svg>`}
+/* 09.12: виды сада (Настройки → «Вид сада»): луг (как было), остров в облаках, вечерний сад, план сверху. Данные те же */
+const GSK=[["meadow","Луг"],["island","Остров в облаках"],["dusk","Вечерний сад"],["plan","План сверху"]];
+function gardenScene(){return({island:gIsland,dusk:gDusk,plan:gPlan}[prefs.gs]||gardenMeadow)()}
+function gData(){const G=seeds.filter(inGarden),A=gAct(),past=goals.filter(x=>x.done&&!x.gone),shared=G.filter(x=>x.with);
+return{G,shared,lil:shared.filter(x=>x.life&&x.life.same).length,bud:shared.filter(x=>!x.life).length,
+T:[...A.map(g=>[g.id,GST.filter(x=>gSteps(g).done>=x[0]).length-1,g.t]),...past.slice(-4).map(g=>[g.id,5,g.t])].slice(0,7),
+F:G.filter(x=>!x.with||!(x.life&&x.life.same)).slice(-60).map((s,i)=>[s,s.pid||(s.q||"")+(s.r||"")+(s.d||"")+i])}}
+const gHs=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return(h>>>0)/4294967296},g1=v=>v.toFixed(1);
+/* цветок семени: взошло — цветок, проросло иначе — синий колосок, ждёт — семя с ростком (glow — светится в сумерках) */
+function gFlower(s,id,x,y,k,glow){const L=s.life;
+if(!L)return(glow?`<circle cx="${g1(x)}" cy="${g1(y-2)}" r="${g1(6*k)}" fill="#F7C46A" opacity=".5" filter="url(#ggl)"/>`:"")+`<ellipse cx="${g1(x)}" cy="${g1(y)}" rx="${g1(5*k)}" ry="${g1(2*k)}" fill="${glow?"#C98A3C":"#8A5A2B"}" opacity=".8"/><path d="M${g1(x)} ${g1(y)} v${g1(-4*k)} M${g1(x)} ${g1(y-4*k)} q-3 -2 -4 0 q2 2 4 0 q3 -2 4 0 q-2 2 -4 0" stroke="#4E8A3E" stroke-width="1" fill="#7DBA62"/>`;
+const c=(L.same?(glow?["#F29AB6","#F4B860","#F7E0A0"]:["#E0709A","#F2A7C3","#D4537E"]):["#5B8FD9","#8DB7F0","#378ADD"])[Math.floor(gHs(id)*3)];
+let g=`<path d="M${g1(x)} ${g1(y)} q-1 ${g1(-8*k)} 0 ${g1(-12*k)}" stroke="#4E8A3E" stroke-width="1.2" fill="none"/><path d="M${g1(x)} ${g1(y-4*k)} q-6 -3 -7 -1 q4 3 7 1 M${g1(x)} ${g1(y-6*k)} q6 -3 7 -1 q-4 3 -7 1" fill="#6FAE4A"/>`;
+return g+(L.same?[0,1,2,3,4].map(p=>{const a=p*1.2566+gHs(id)*2;return`<circle cx="${g1(x+Math.cos(a)*3.2*k)}" cy="${g1(y-12*k+Math.sin(a)*3.2*k)}" r="${g1(2.6*k)}" fill="${c}" opacity=".92"/>`}).join("")+`<circle cx="${g1(x)}" cy="${g1(y-12*k)}" r="${g1(1.6*k)}" fill="${glow?"#FFF3C8":"#F7D66A"}"/>`
+:[0,1,2,3].map(p=>`<ellipse cx="${g1(x)}" cy="${g1(y-11*k-p*3.4*k)}" rx="${g1((3.2-p*.5)*k)}" ry="${g1(2*k)}" fill="${c}" opacity="${.95-p*.12}"/>`).join(""))}
+/* дерево цели: lv 0 семя … 5 урожай (яблоки) */
+function gTree(id,lv,t,x,y,cc){const h=[8,18,30,42,52,56][lv],r=[0,7,12,17,22,24][lv];let g=`<g><title>${esc(t)} · ${lv===5?"Урожай":GST[lv][1]}</title><ellipse cx="${g1(x)}" cy="${g1(y+2)}" rx="${g1(8+r*.6)}" ry="3" fill="#2E4A2A" opacity=".35"/>`;
+if(!lv)return g+`<ellipse cx="${g1(x)}" cy="${g1(y)}" rx="6" ry="3.5" fill="#8A5A2B" opacity=".85"/></g>`;
+const cy=y-h-r*.35,c=cc||(lv===5?"#6FAE5A":["","#8DC46C","#7DBA62","#5FA352","#4E9446"][lv]);
+g+=`<path d="M${g1(x)} ${g1(y)} Q${g1(x-1)} ${g1(y-h*.5)} ${g1(x)} ${g1(y-h)}" stroke="#6B4528" stroke-width="${lv>=3?3.2:2}" fill="none" stroke-linecap="round"/><g filter="url(#gwc)"><circle cx="${g1(x)}" cy="${g1(cy)}" r="${r}" fill="${c}" opacity=".9"/><circle cx="${g1(x-r*.4)}" cy="${g1(cy+r*.25)}" r="${g1(r*.7)}" fill="${c}" opacity=".6"/><circle cx="${g1(x+r*.45)}" cy="${g1(cy-r*.2)}" r="${g1(r*.6)}" fill="#A9D872" opacity=".45"/></g>`;
+if(lv===5)for(let k=0;k<6;k++){const a=k*2.4+gHs(id)*6;g+=`<circle cx="${g1(x+Math.cos(a)*r*.6)}" cy="${g1(cy+Math.sin(a)*r*.55)}" r="2.6" fill="#E2533F"/>`}return g+"</g>"}
+function gSvg(H,label,defs,body){return`<svg class="gscene" viewBox="0 0 360 ${H}" role="img" aria-label="${label}" style="display:block;width:100%;height:auto;border-radius:14px"><defs>${defs}<filter id="gwc" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/><feGaussianBlur stdDeviation=".5"/></filter><filter id="ggl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter></defs>${body}</svg>`}
+const gLbl=d=>`Картина сада: ${d.T.length} ${pl(d.T.length,["дерево","дерева","деревьев"])}, ${d.G.length} ${pl(d.G.length,["семя","семени","семян"])}`,
+gCloud=(x,y,s,c)=>`<g filter="url(#gwc)" opacity=".92">${[[-22,4,20,10],[0,-2,26,14],[24,4,20,10]].map(([a,b,rx,ry])=>`<ellipse cx="${g1(x+a*s)}" cy="${g1(y+b*s)}" rx="${g1(rx*s)}" ry="${g1(ry*s)}" fill="${c}"/>`).join("")}</g>`;
+/* остров в облаках: сад — парящий остров на закате; доски моста к другу — общие дела */
+function gIsland(){const d=gData(),o=[],CX=176,CY=128,RX=126,RY=20,fl=[];
+o.push(`<rect width="360" height="240" fill="url(#gia)"/><circle cx="292" cy="52" r="28" fill="#FFE7B0" opacity=".9" filter="url(#ggl)"/><circle cx="292" cy="52" r="16" fill="#FFF1CF"/>${gCloud(40,44,1,"#FFF6EC")}${gCloud(160,26,.7,"#FFF6EC")}${gCloud(50,214,1.3,"#FFF6EC")}${gCloud(300,226,1.4,"#FFF6EC")}`);
+o.push(`<g filter="url(#gwc)"><path d="M${CX-RX-4} ${CY+2} C${CX-RX} ${CY+30} ${CX-60} ${CY+84} ${CX+4} ${CY+96} C${CX+60} ${CY+88} ${CX+RX-10} ${CY+40} ${CX+RX+4} ${CY+2}Z" fill="#8A5A36"/><path d="M${CX-RX+26} ${CY+22} C${CX-40} ${CY+70} ${CX+40} ${CY+72} ${CX+RX-20} ${CY+22} C${CX+40} ${CY+52} ${CX-40} ${CY+52} ${CX-RX+26} ${CY+22}Z" fill="#6B4528"/><ellipse cx="${CX}" cy="${CY+4}" rx="${RX+6}" ry="${RY+6}" fill="#86B96A"/><ellipse cx="${CX}" cy="${CY}" rx="${RX}" ry="${RY}" fill="#9CC87A"/></g>`);
+o.push(`<path d="M${CX-20} ${CY+92} q4 14 -2 22 M${CX+24} ${CY+86} q2 16 6 22" stroke="#5E8A3E" stroke-width="2" fill="none" opacity=".7"/>`);
+const PX=CX-62,PY=CY+2,pond=d.shared.length;
+if(pond){o.push(`<g><title>Общие дела с друзьями: ${d.lil} сделано${d.bud?", "+d.bud+" впереди":""}</title><ellipse cx="${PX}" cy="${PY}" rx="26" ry="7" fill="#7FBFD8" filter="url(#gwc)"/><ellipse cx="${PX-6}" cy="${PY-2}" rx="12" ry="2.6" fill="#D8F0F8" opacity=".7"/></g>`);
+/* мост к другу: доска за каждое общее дело (до 9) */
+const n=Math.min(9,d.lil+d.bud);o.push(`<path d="M${CX+RX} ${CY} Q${CX+RX+30} ${CY-14} 368 ${CY-6}" stroke="#8A5A36" stroke-width="5" fill="none"/>`);
+for(let k=1;k<=n;k++){const t=k/(n+1),x=CX+RX+t*(368-CX-RX),y=CY+(1-t)*(1-t)*0+2*(1-t)*t*-14+t*t*-6;o.push(`<path d="M${g1(x)} ${g1(y)} v-6" stroke="${k<=d.lil?"#E8A33D":"#D9C2A0"}" stroke-width="5"/>`)}}
+d.T.forEach(([id,lv,t],i)=>{const x=d.T.length===1?CX+60:CX-RX+30+i*((2*RX-60)/Math.max(1,d.T.length-1)),y=CY-RY*.55+gHs(id+"y")*4;fl.push([y,gTree(id,lv,t,x,y)])});
+d.F.forEach(([s,id])=>{let x,y,n=0;do{const a=gHs(id+"a"+n)*Math.PI*2,r=Math.sqrt(gHs(id+"r"+n))*.9;x=CX+Math.cos(a)*RX*r;y=CY+Math.sin(a)*RY*r+4;n++}while(pond&&((x-PX)/34)**2+((y-PY)/11)**2<1&&n<8);
+fl.push([y,gFlower(s,id,x,y,.95)])});fl.sort((a,b)=>a[0]-b[0]).forEach(z=>o.push(z[1]));
+if(!d.G.length&&!d.T.length)o.push(`<text x="180" y="196" text-anchor="middle" font-size="12" fill="#6B4528">Посади первое семя — и остров зацветёт</text>`);
+return gSvg(240,gLbl(d),`<linearGradient id="gia" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6C7A0"/><stop offset=".55" stop-color="#F8D9B4"/><stop offset="1" stop-color="#FBEBD6"/></linearGradient>`,o.join(""))}
+/* вечерний сад: сумерки, взошедшее — цветы, ждущие семена светятся, светлячки — по числу взошедших */
+function gDusk(){const d=gData(),o=[],fl=[],up=d.G.filter(x=>x.life&&x.life.same).length;
+o.push(`<rect width="360" height="240" fill="url(#gda)"/>${Array.from({length:36},(_,i)=>{const u=(i*.7548777+.3)%1,v=(i*.5698403+.6)%1;return`<circle cx="${g1(u*360)}" cy="${g1(v*84)}" r="${g1(.5+(i*.618)%1)}" fill="#FFF3D6" opacity="${g1(.35+(i*.382)%1*.5)}"/>`}).join("")}<circle cx="64" cy="46" r="12" fill="#FFF1CF"/><circle cx="70" cy="42" r="11" fill="#3B2D4A"/>
+<path d="M-10 120 C80 96 160 112 220 102 S330 96 370 110 V240 H-10Z" fill="#3E5A44" filter="url(#gwc)"/><path d="M-10 140 C90 128 190 136 260 130 S340 128 370 134 V240 H-10Z" fill="#2F4A36" filter="url(#gwc)"/>
+<path d="M150 240 C160 210 196 190 188 164 C184 152 194 144 206 140" stroke="#C9A06A" stroke-width="18" fill="none" opacity=".45" filter="url(#gwc)" stroke-linecap="round"/>`);
+if(d.shared.length)o.push(`<g><title>Общие дела с друзьями: ${d.lil} сделано${d.bud?", "+d.bud+" впереди":""}</title><ellipse cx="86" cy="196" rx="44" ry="13" fill="#4A6E8A" filter="url(#gwc)"/><ellipse cx="78" cy="192" rx="12" ry="3" fill="#FFF1CF" opacity=".55"/>${Array.from({length:Math.min(9,d.lil+d.bud)},(_,k)=>{const a=k/Math.min(9,d.lil+d.bud)*6.28+.6,x=86+Math.cos(a)*26,y=196+Math.sin(a)*7;return`<ellipse cx="${g1(x)}" cy="${g1(y)}" rx="6" ry="3" fill="#2F6A40"/>`+(k<d.lil?`<circle cx="${g1(x)}" cy="${g1(y-2)}" r="2.4" fill="#F29AB6"/>`:"")}).join("")}</g>`);
+/* фонари: у каждой большой цели — фонарь, у достигнутой — горит ярче */
+d.T.forEach(([id,lv,t],i)=>{const x=d.T.length===1?280:30+i*(300/Math.max(1,d.T.length-1))+(gHs(id)-.5)*12,y=136+gHs(id+"y")*6;fl.push([y,gTree(id,lv,t,x,y,lv===5?"#3F6E46":"#47784A")]);
+if(lv)fl.push([y+.1,`<path d="M${g1(x+14)} ${g1(y)} v-26" stroke="#2A1E16" stroke-width="2"/><circle cx="${g1(x+14)}" cy="${g1(y-31)}" r="${lv===5?14:9}" fill="#F7C46A" opacity="${lv===5?.55:.35}" filter="url(#ggl)"/><rect x="${g1(x+10)}" y="${g1(y-36)}" width="8" height="10" rx="2.5" fill="#FFD98A"/>`])});
+d.F.forEach(([s,id])=>{let x,y,n=0;do{x=14+gHs(id+"x"+n)*332;y=150+gHs(id+"y"+n)*84;n++}while((d.shared.length&&((x-86)/52)**2+((y-196)/18)**2<1||Math.abs(x-(150+(240-y)*.45))<12)&&n<8);
+fl.push([y,gFlower(s,id,x,y,1+(y-150)/84*.5,true)])});fl.sort((a,b)=>a[0]-b[0]).forEach(z=>o.push(z[1]));
+o.push(Array.from({length:Math.min(24,up)},(_,i)=>{const x=g1((i*.7548777+.1)%1*360),y=g1(100+(i*.5698403+.4)%1*120);return`<circle cx="${x}" cy="${y}" r="2.2" fill="#FFE9A0" filter="url(#ggl)"/><circle cx="${x}" cy="${y}" r="1.1" fill="#FFF6D0"/>`}).join(""));
+if(!d.G.length&&!d.T.length)o.push(`<text x="180" y="186" text-anchor="middle" font-size="12" fill="#F7E0A0">Посади первое семя — и сад засветится</text>`);
+return gSvg(240,gLbl(d),`<linearGradient id="gda" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2140"/><stop offset=".45" stop-color="#6B4A5E"/><stop offset=".75" stop-color="#E8A06A"/><stop offset="1" stop-color="#F0C08A"/></linearGradient>`,o.join(""))}
+/* план сверху: четыре грядки по видам намерений, как в «Посадить намерение» (KINDS) */
+function gPlan(){const d=gData(),o=[],G=d.G,goalS=G.filter(x=>x.goal),plotS=G.filter(x=>!x.goal&&!x.with&&(x.place||x.loc)),ownS=G.filter(x=>!x.goal&&!x.with&&!x.place&&!x.loc),
+st=a=>{const u=a.filter(x=>x.life&&x.life.same).length,i=a.filter(x=>x.life&&!x.life.same).length;return[u&&u+" взошло",i&&i+" иначе",a.length-u-i&&a.length-u-i+" в земле"].filter(Boolean).join(" · ")||"пока пусто"},
+bed=(x,y,c,t,sub)=>`<g filter="url(#gwc)"><rect x="${x}" y="${y}" width="152" height="112" rx="14" fill="${c}"/></g><text x="${x+10}" y="${y+18}" font-size="11" font-weight="600" fill="#2F3A26">${t}</text><text x="${x+10}" y="${y+104}" font-size="9.5" fill="#3F3424">${sub}</text>`,
+grid=(a,x0,y0,cols,max)=>a.slice(-max).map((s,i)=>gFlower(s,s.pid||(s.q||"")+(s.r||"")+(s.d||"")+i,x0+(i%cols)*16+(Math.floor(i/cols)%2)*6,y0+Math.floor(i/cols)*17,.62)).join("");
+o.push(`<rect width="360" height="268" fill="#F4ECD8"/><g filter="url(#gwc)"><rect x="8" y="8" width="344" height="252" rx="22" fill="#B9D89A"/></g><path d="M180 14 V254 M14 134 H346" stroke="#E6D2A8" stroke-width="10" filter="url(#gwc)"/>`);
+o.push(bed(18,18,"#9CC47E","🎯 Большие цели",d.T.length?`${d.T.length} ${pl(d.T.length,["дерево","дерева","деревьев"])}${d.T.filter(t=>t[1]===5).length?" · 🍎 "+d.T.filter(t=>t[1]===5).length:""}`:"пока пусто"));
+d.T.forEach(([id,lv,t],i)=>{const r=[4,8,11,14,16,17][lv],x=40+(i%4)*34,y=58+Math.floor(i/4)*34;o.push(`<g><title>${esc(t)}</title><g filter="url(#gwc)"><circle cx="${x}" cy="${y}" r="${r}" fill="${lv?"#4E9446":"#8A5A2B"}"/>${lv?`<circle cx="${g1(x-r*.3)}" cy="${g1(y-r*.3)}" r="${g1(r*.6)}" fill="#7DBA62"/>`:""}</g>${lv===5?[0,1,2,3,4].map(k=>`<circle cx="${g1(x+Math.cos(k*2.3)*r*.6)}" cy="${g1(y+Math.sin(k*2.3)*r*.6)}" r="2.4" fill="#E2533F"/>`).join(""):""}</g>`)});
+o.push(bed(190,18,"#A07A52","🌱 Маленькие цели",st(ownS))+grid(ownS,204,56,8,24));
+o.push(bed(18,144,"#9CC47E","🤝 С друзьями",st(d.shared)));
+if(d.shared.length){o.push(`<ellipse cx="94" cy="196" rx="54" ry="26" fill="#7FBFD8" filter="url(#gwc)"/>`);const n=Math.min(10,d.shared.length);for(let k=0;k<n;k++){const a=k/n*6.28,x=94+Math.cos(a)*32,y=196+Math.sin(a)*14;o.push(`<ellipse cx="${g1(x)}" cy="${g1(y)}" rx="7" ry="4" fill="#3F8A4E"/>`+(k<d.lil?`<circle cx="${g1(x)}" cy="${g1(y-1)}" r="2.6" fill="#F2A7C3"/><circle cx="${g1(x)}" cy="${g1(y-1)}" r="1" fill="#F7D66A"/>`:""))}}
+o.push(bed(190,144,"#A9C98A","📍 На участке",st(plotS))+`<g filter="url(#gwc)"><rect x="300" y="160" width="30" height="22" fill="#C9705A"/><path d="M296 162 L315 148 L334 162Z" fill="#8A4A3A"/></g>`+grid(plotS,206,196,6,12));
+if(!G.length&&!d.T.length)o.push(`<text x="180" y="138" text-anchor="middle" font-size="12" fill="#2F3A26">Посади первое семя — грядки ждут</text>`);
+return gSvg(268,gLbl(d),"",`<g font-family="inherit">${o.join("")}</g>`)}
 /* фото семян: в памяти, у гостя — на устройстве, после входа — с сервера (только хозяину) */
 const PIC={},picURL=pid=>PIC[pid]?Promise.resolve(PIC[pid]):(ls.get("nunu-pics")||{})[pid]?Promise.resolve((ls.get("nunu-pics")||{})[pid])
 :AUTH?fetch("/nunu/api/seedpic/"+pid,{headers:{"X-Init-Data":AUTH}}).then(r=>r.ok?r.blob():null).then(b=>b?PIC[pid]=URL.createObjectURL(b):null,()=>null):Promise.resolve(null),
