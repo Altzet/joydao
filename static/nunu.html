@@ -877,7 +877,7 @@ friend:()=>`<h2>Вместе с другом?</h2><label class="note" style="dis
 ${tg?(FR.length?`<select id="cf" style="width:100%"><option value="">— выбери друга —</option>${FR.map(f=>`<option value="${f.id}"${mateSel&&mateSel.id===f.id?" selected":""}>${esc(f.name)}</option>`).join("")}</select>`:"")
 +(!mateSel?`<input id="oc" maxlength="30" placeholder="${FR.length?"Или впиши имя друга":"Впиши имя друга"}" value="${esc(own.who)}">`:"")+`<p class="note" style="margin:0" id="bn">${esc(bonus())}</p>`:""}`,
 plan:()=>`<h2>Твой план</h2><div class="q" id="pl">${esc(plan())}</div>${fr?`<p class="note" style="margin:0" id="bn">${esc(bonus())}</p>`:""}`};
-const KIMG={goal:"cel-derevo-480",own:"dver-sad-480",friend:"dver-tech-480",plot:"dver-uchastok-480"},
+const KIMG={goal:"semya-bolshaya-360",own:"semya-malaya-360",friend:"semya-drug-360",plot:"semya-uchastok-360"},
 KSUB={goal:"К чему идёшь месяцами",own:"Одно дело на день или неделю",friend:"Вместе — и мост крепче",plot:"Дело в точке на карте участка"};
 const drawPick=()=>{nav.back=null;app.innerHTML=`<h1>Семена намерений</h1>${gnAsk()}<p class="note" style="margin:0">Что хочешь посадить?</p>
 <div class="kpick" role="group" aria-label="Вид дела">${KINDS.map(([k,l])=>`<button class="kp" data-kd="${k}"><span class="kseed"><i style="background-image:url(/img/${KIMG[k]}.webp)"></i></span><b>${l.replace(/^\S+ /,"")}</b><span>${KSUB[k]}</span></button>`).join("")}</div>
