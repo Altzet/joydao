@@ -126,7 +126,7 @@ def absu(u: str) -> str:
     return SITE + u if u.startswith("/") else u
 
 
-BLOCKS = {"hero": "Первый экран", "doors": "Мосты", "how": "Ценности", "author": "От автора", "features": "Инструменты",
+BLOCKS = {"hero": "Первый экран", "doors": "Мосты", "start": "Как начать", "how": "Ценности", "author": "От автора", "features": "Инструменты",
           "science": "Куда мы идём", "cta": "Призыв", "faq": "Вопросы"}
 
 
@@ -138,7 +138,7 @@ def default() -> dict:
                 "desc": "Площадка JoyDAO: как понять друга, узнать ближе любимого человека, вырастить сад намерений и добрых дел, поделиться урожаем, вещами и умениями с друзьями. Мосты JoyDAO."},
         "links": {"play": f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", "channel": f"https://t.me/{ch}",
                   "chat": config.COMMUNITY_CHAT_URL},
-        "order": ["hero", "doors", "how", "features", "author", "science", "faq", "cta"],
+        "order": ["hero", "doors", "start", "how", "features", "author", "science", "faq", "cta"],
         "off": [],
         "hero": {"kicker": "Площадка JoyDAO", "title": "JoyDAO — мосты\nвзаимопонимания",
                  "sub": "",
@@ -151,6 +151,10 @@ def default() -> dict:
             {"t": "Участок мечты", "d": "Нарисуй дом и сад своей мечты поверх снимка со спутника и пройдись по ним в 3D.", "img": "/img/dver-uchastok.webp", "u": "/nunu?startapp=plot"},
             {"t": "Поселение JoyDAO", "d": "Экскурсия по модели 3D-поселения, где живут по правилам ресурсо-ориентированной экономики.", "img": "/img/dver-poselenie.webp", "u": "/poselenie"},
             {"t": "Полезные технологии", "d": "Инструменты, которые берегут время и технику. Бот предупредит об отключении света за 30 минут.", "img": "/img/dver-tech2.webp", "u": "/svet"}]},
+        "start": {"title": "Как начать за 30 секунд", "items": [
+            {"t": "Выбери мост", "d": "Нажми на любой остров выше. Регистрация и анкета подождут: сначала попробуй."},
+            {"t": "Сделай первый шаг", "d": "Ответь на пару вопросов, посади намерение на неделю или выложи то, чем готов поделиться."},
+            {"t": "Позови друга", "d": "Отправь ссылку другу: его ответы покажут, насколько вы понимаете друг друга. Результат сохранишь входом через Telegram."}]},
         "how": {"title": "Во что мы верим", "items": [
             {"t": "Доверие впереди сделки", "d": "Сначала мост, потом обмен. Доверие растёт понемногу: из сдержанных слов и дел, сделанных вместе."},
             {"t": "Ценность создают дела", "d": "Время, руки, умения, урожай и запасы — вот настоящее богатство. Час жизни одного человека равен часу другого."},
@@ -232,7 +236,7 @@ def check(lp) -> list[str]:
         e.append("Лендинг, «От автора»: текст до 2000 знаков")
     if not _str(lp["doors"].get("sub", ""), 300):
         e.append("Лендинг, «Мосты»: текст до 300 знаков")
-    for k, mx in (("doors", 8), ("how", 6), ("features", 8), ("science", 6), ("faq", 20)):
+    for k, mx in (("doors", 8), ("start", 6), ("how", 6), ("features", 8), ("science", 6), ("faq", 20)):
         b, items = lp[k], lp[k].get("items")
         if not _str(b.get("title"), 80) or not isinstance(items, list) or len(items) > mx:
             e.append(f"Лендинг, «{BLOCKS[k]}»: до {mx} пунктов")
@@ -345,7 +349,7 @@ h1,h2{font-family:Unbounded,"Golos Text",system-ui,sans-serif;font-weight:500}
 .hero{padding:84px 0 96px}.hero .w{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
 .kick{display:inline-block;font-size:13px;font-weight:600;color:var(--acc);background:var(--acc-soft);border-radius:99px;padding:5px 12px;margin-bottom:22px}
 h1{font-size:clamp(36px,5.4vw,60px);line-height:1.08;letter-spacing:-.02em;margin:0}
-.lead{font-size:19px;color:var(--muted);max-width:540px;margin:24px 0 34px}.acts{display:flex;gap:12px;flex-wrap:wrap}
+.lead{font-size:19px;color:var(--muted);max-width:540px;margin:24px 0 34px}.acts{display:flex;gap:12px;flex-wrap:wrap}#start .acts{margin-top:32px}
 .hero img{width:100%;height:auto;border-radius:22px;display:block}
 .phone{width:290px;margin:0 auto;border:10px solid var(--ink);border-radius:44px;background:var(--bg);padding:22px 16px 26px}
 .scr{display:flex;flex-direction:column;gap:10px}.ph-top{display:flex;justify-content:space-between;font-size:14px}.ph-top span{color:var(--muted)}
@@ -456,6 +460,11 @@ def render(lp: dict) -> str:
             parts.append(f'<section id="how"><div class="w"><h2 class="rv">{E(b["title"])}</h2><div class="steps">'
                          + "".join(f'<div class="rv"><div class="n">0{i + 1}</div><h3>{E(x["t"])}</h3><p>{_p(x["d"])}</p></div>'
                                    for i, x in enumerate(b["items"])) + "</div></div></section>")
+        elif k == "start" and b["items"]:  # ponytail: тот же вид, что «Ценности» (.steps), плюс кнопка к мостам
+            go = '<div class="acts rv"><a class="btn" href="#doors">Выбрать мост →</a></div>' if "doors" not in off and lp["doors"].get("items") else ""
+            parts.append(f'<section id="start" class="alt"><div class="w"><h2 class="rv">{E(b["title"])}</h2><div class="steps">'
+                         + "".join(f'<div class="rv"><div class="n">{i + 1}</div><h3>{E(x["t"])}</h3><p>{_p(x["d"])}</p></div>'
+                                   for i, x in enumerate(b["items"])) + f"</div>{go}</div></section>")
         elif k == "features" and b["items"]:
             parts.append(f'<section id="features" class="alt"><div class="w"><h2 class="rv">{E(b["title"])}</h2><div class="cards">'
                          + "".join('<div class="card rv">%s<h3>%s</h3><p>%s</p>%s</div>' % (
