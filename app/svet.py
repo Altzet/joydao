@@ -547,13 +547,75 @@ def day_text(iv: list, day, word: str, known: bool) -> str:
     return f"{word} свет выключат: {s}" if s else f"{word} по графику свет весь день 💡"
 
 
+def off_min(iv: list, day) -> int:
+    """Сколько минут этого дня без света по графику."""
+    d0 = datetime.combine(day, datetime.min.time(), KYIV)
+    return round(sum(max(0, (min(b, d0 + timedelta(days=1)) - max(a, d0)).total_seconds()) for a, b in iv) / 60)
+
+
+def dur(mins: int) -> str:
+    """«2 ч 10 мин», «3 ч», «45 мин»."""
+    h, m = divmod(max(0, round(mins)), 60)
+    return f"{h} ч {m} мин" if h and m else f"{h} ч" if h else f"{m} мин"
+
+
+def bar(iv: list, day) -> str:
+    """День в две строки по 12 часов: 🟩 свет есть, 🟥 нет, 🟨 часть часа."""
+    d0 = datetime.combine(day, datetime.min.time(), KYIV)
+    cells = []
+    for h in range(24):
+        a0, b0 = d0 + timedelta(hours=h), d0 + timedelta(hours=h + 1)
+        off = sum(max(0, (min(b, b0) - max(a, a0)).total_seconds()) for a, b in iv)
+        cells.append("🟥" if off >= 3540 else "🟨" if off > 60 else "🟩")
+    return f"00 {''.join(cells[:12])}\n12 {''.join(cells[12:])}"
+
+
+def day_block(iv: list, day, word: str, known: bool) -> str:
+    """Строка дня + сколько без света + полоса."""
+    t = day_text(iv, day, word, known)
+    m = off_min(iv, day) if known else 0
+    return f"{t}\nБез света {dur(m)}\n{bar(iv, day)}" if m else t
+
+
+def now_text(iv: list, now: datetime) -> str:
+    """Что сейчас: свет есть/нет и когда это изменится."""
+    cur = next(((a, b) for a, b in iv if a <= now < b), None)
+    if cur:
+        return f"Сейчас света нет по графику. Включат в {cur[1].strftime('%H:%M')} — через {dur((cur[1] - now).total_seconds() / 60)}"
+    nxt = next((a for a, _ in iv if a > now), None)
+    if nxt and nxt - now < timedelta(hours=36):
+        return f"Сейчас свет есть ✅ Выключат в {nxt.strftime('%H:%M')} — через {dur((nxt - now).total_seconds() / 60)}"
+    return "Сейчас свет есть ✅"
+
+
+def sig_min(sig: str) -> int:
+    """Минуты без света по подписи дня «06:00–11:00, 21:00–24:00» (так хранится прошлый график)."""
+    t = lambda x: int(x[:2]) * 60 + int(x[3:5])
+    return sum(t(p[6:11]) - t(p[:5]) for p in sig.split(", ") if len(p) == 11)
+
+
+def changed_text(grp: str, iv: list, day, word: str, prev: str) -> str:
+    """«Было → стало»: новый график дня, старые часы, итог без света."""
+    old, new = sig_min(prev), off_min(iv, day)
+    t = f"🔄 График изменился, очередь {grp}\n{day_text(iv, day, word, True)}\nБыло: {prev if prev != '-' else 'свет весь день'}"
+    if new and old and old != new:
+        t += f"\nБез света {dur(new)} вместо {dur(old)}" + (" 👍" if new < old else "")
+    elif new:
+        t += f"\nБез света {dur(new)}"
+    return t + (f"\n{bar(iv, day)}" if new else "")
+
+
 def leads_text(leads: str) -> str:
     return " и ".join(leads.split(","))
 
 
 def warn_text(mins: int, grp: str, a: datetime, b: datetime) -> str:
     return (f"⚡ Через {mins} мин выключат свет: с {a.strftime('%H:%M')} до {b.strftime('%H:%M')}, очередь {grp}\n"
-            "Сохрани работу и выключи компьютер 💻")
+            f"Свет вернётся через {dur((b - a).total_seconds() / 60)}\n"
+            "Сохрани работу, заряди телефон и павербанк 🔋")
+
+
+ASIDE = "Аварийные отключения бывают и вне графика — держи павербанк заряженным 🔋"
 
 
 # ---------- подписки ----------
@@ -617,8 +679,8 @@ def due(now: datetime, sched=schedule) -> list[tuple[int, str, str]]:
                 mark(c, uid, kind, sig)
                 if prev is None and day == today:
                     continue  # про сегодня рассказали при подписке или вчера вечером
-                head = "🔄 График изменился" if prev is not None else "🗓 График на завтра"
-                out.append((uid, f"{head}, очередь {grp}\n{day_text(iv, day, word, True)}", s["lang"]))
+                out.append((uid, changed_text(grp, iv, day, word, prev) if prev is not None
+                            else f"🗓 График на завтра, очередь {grp}\n{day_block(iv, day, word, True)}", s["lang"]))
             c.execute("DELETE FROM reminders WHERE tg_id=? AND kind LIKE 'svd:%' AND kind<?", (uid, f"svd:{today.isoformat()}"))
     return out
 
@@ -704,9 +766,14 @@ async def status(m: Message, uid: int, lang: str) -> None:
     days = dd.get(s["grp"], set())
     iv, tm = sch.get(s["grp"], []), now.date() + timedelta(days=1)
     where = f"📍 {REG[s['reg']][0]}" + (f"\n🏠 {s['addr']}" if s["addr"] else "")
+    got = CACHE.get(s["reg"], (time.time(),))[0]
     t = (f"💡 Предупреждаю об отключениях, очередь {s['grp']}\n{where}\nЗа {leads_text(s['leads'])} мин до отключения\n\n"
-         + day_text(iv, now.date(), "Сегодня", now.date() in days) + ("\n" + day_text(iv, tm, "Завтра", True) if tm in days else ""))
-    await _say(m, t, lang, [[("📍 Сменить адрес", "sv:chg"), ("⏱ За сколько минут", "sv:lm")], [("Выключить предупреждения", "sv:off")]])
+         + (now_text(iv, now) + "\n\n" if now.date() in days else "")
+         + day_block(iv, now.date(), "Сегодня", now.date() in days) + "\n\n"
+         + (day_block(iv, tm, "Завтра", True) if tm in days else "Завтра: пришлю график, как только его опубликуют")
+         + f"\n\nПроверено в {datetime.fromtimestamp(got, KYIV).strftime('%H:%M')}\n{ASIDE}")
+    await _say(m, t, lang, [[("📍 Сменить адрес", "sv:chg"), ("⏱ За сколько минут", "sv:lm")],
+                            [("🌐 Официальный график", REG[s["reg"]][3])], [("Выключить предупреждения", "sv:off")]])
 
 
 async def region_chosen(m: Message, uid: int, lang: str, reg: str) -> None:
