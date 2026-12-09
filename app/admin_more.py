@@ -35,6 +35,7 @@ DEFAULTS = {
     "remind": {"hour": 8, "garden_every": 7, "on": True},  # hour — по Киеву
     "pages": {},  # slug → {title, desc, h1, body}; пусто — текст из кода
     "me": {"uid": 0},  # куда слать пробную рассылку
+    "garden": {"order": ["stats", "ins", "goals", "how", "list", "scene"]},  # порядок разделов экрана «Сад добрых дел»
 }
 
 
@@ -307,6 +308,21 @@ async def remind_put(req: Request, x_admin_key: str | None = Header(default=None
     return _put("remind", {"hour": max(0, min(23, int(b.get("hour", 8)))),
                            "garden_every": max(1, min(60, int(b.get("garden_every", 7)))), "on": bool(b.get("on", True))})
 
+
+
+# ---------- 5б. Порядок разделов сада ----------
+@admin.get("/garden")
+def garden_get(req: Request, x_admin_key: str | None = Header(default=None)):
+    _a(req, x_admin_key)
+    return get("garden")
+
+
+@admin.put("/garden")
+async def garden_put(req: Request, x_admin_key: str | None = Header(default=None)):
+    _a(req, x_admin_key)
+    known = DEFAULTS["garden"]["order"]
+    o = [k for k in (await req.json()).get("order", []) if k in known]
+    return _put("garden", {"order": list(dict.fromkeys(o + known))})
 
 # ---------- 6. Страницы сайта ----------
 def _page_over(slug: str, b: dict) -> dict:

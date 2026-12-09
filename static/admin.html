@@ -79,11 +79,11 @@ W.DEEP.forEach(i=>{if(!L.DEEP.includes(i))r.push(["S",i,"стала личной
 if(J([W.SW,W.SO,W.SP])!==J([L.SW,L.SO,L.SP]))r.push(["SW",0,"дела недели"]);if(J(clean(W.T))!==J(clean(L.T||{})))r.push(["T",0,"названия"]);if(W.LP&&J(W.LP)!==J(L.LP))r.push(["LP",0,"лендинг"]);return r}
 const clean=T=>Object.fromEntries(Object.entries(T||{}).filter(([k,v])=>v&&v!==TEXTS[k]).sort());
 /* ---------- каркас ---------- */
-const SECS=[["home","Обзор"],["FUN","Путь игрока"],["PPL","Люди"],["OBM","Обмен"],["S","Ситуации"],["C0","Разминка"],["C1","Кто я, по-твоему?"],["C3","Личное"],["SW","Дела недели"],["T","Названия"],["LP","Лендинг"],["SUB","Ситуации участников"],["REP","Жалобы"],["MX","Опыт: Как ты сейчас?"],["RUL","Правила"],["BC","Рассылка"],["REM","Напоминания"],["PG","Страницы сайта"],["SYS","Копия базы"],["pub","Публикация"]];
+const SECS=[["home","Обзор"],["FUN","Путь игрока"],["PPL","Люди"],["OBM","Обмен"],["S","Ситуации"],["C0","Разминка"],["C1","Кто я, по-твоему?"],["C3","Личное"],["SW","Дела недели"],["T","Названия"],["LP","Лендинг"],["SUB","Ситуации участников"],["REP","Жалобы"],["MX","Опыт: Как ты сейчас?"],["RUL","Правила"],["BC","Рассылка"],["REM","Напоминания"],["GRD","Сад: порядок"],["PG","Страницы сайта"],["SYS","Копия базы"],["pub","Публикация"]];
 function render(){const sy=scrollY;app.innerHTML=`<div class="top"><b>JoyDAO · админка</b><span id="st" class="st"></span><button class="s" id="lo">Выйти</button></div>
 <div class="wrap"><nav>${SECS.map(([k,t])=>`<button id="nb-${k}" data-s="${k}"${sec===k?' aria-current="page"':""}>${t}<span class="n">${KINDS[k]?W[k].length:""}</span></button>`).join("")}</nav><main id="m"></main></div>`;
 app.querySelector("nav").onclick=e=>{const b=e.target.closest("[data-s]");if(b){sec=b.dataset.s;msg="";render();scrollTo(0,0)}};$("#lo").onclick=()=>logout();
-const F={home,SW:deeds,T:texts,LP:lpSec,SUB:subSec,REP:repSec,MX:mxSec,RUL:rulSec,FUN:funSec,PPL:pplSec,OBM:obmSec,BC:bcSec,REM:remSec,PG:pgSec,SYS:sysSec,pub};F[sec]?F[sec]():kind(sec);stBar();scrollTo(0,sy)}
+const F={home,SW:deeds,T:texts,LP:lpSec,SUB:subSec,REP:repSec,MX:mxSec,RUL:rulSec,FUN:funSec,PPL:pplSec,OBM:obmSec,BC:bcSec,REM:remSec,GRD:grdSec,PG:pgSec,SYS:sysSec,pub};F[sec]?F[sec]():kind(sec);stBar();scrollTo(0,sy)}
 /* ---------- обзор ---------- */
 async function home(){const m=$("#m");m.innerHTML=`<h1>Обзор</h1><p class="sub">Как живёт приложение. Колода — набор карточек для новых партий: сейчас №${Math.max(1,...Object.keys(DECKS).map(Number))}.</p><div id="sts" class="empty">Загружаю…</div>`;
 try{stats=await api("stats")}catch(e){$("#sts").textContent=e.message;return}const s=stats;if(sec!=="home"||!$("#sts"))return;
@@ -307,6 +307,13 @@ $("#rb2").outerHTML=`<div class="box"><label class="chk"><input type="checkbox" 
 <div class="g3"><div><label>Утренние — в час по Киеву</label><input id="rh" type="number" min="3" max="23" value="${d.hour}"></div><div><label>Про сад — не чаще раза в, дней</label><input id="rg" type="number" min="1" max="60" value="${d.garden_every}"></div></div>
 <div class="bar"><button class="p" id="rsv2">Сохранить</button></div></div>`;
 $("#rsv2").onclick=async()=>{try{await api(X("remind"),{method:"PUT",body:J({on:$("#ron").checked,hour:+$("#rh").value,garden_every:+$("#rg").value})});remSec()}catch(e){alert(e.message)}}}
+const GRDN={stats:"Статистика: Взошло · Проросло иначе · Ждут в земле, график по неделям",ins:"Что показал твой остров",goals:"Большие цели",how:"Как это работает",list:"Намерения: фильтры и карточки",scene:"Картина сада"};
+async function grdSec(){const m=$("#m");m.innerHTML=`<h1>Сад: порядок разделов</h1><p class="sub">Порядок блоков на экране «Сад добрых дел» сверху вниз. Стрелками меняй местами и жми «Сохранить» — у игроков сразу, перезапуск не нужен (открытое приложение обновится при следующем запуске).</p><div id="grb" class="empty">Загружаю…</div>`;
+const d=await xload("grb","garden","GRD");if(!d)return;let o=d.order.slice();
+const draw=()=>{$("#grb").innerHTML=`<div class="box">${o.map((k,i)=>`<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #0001"><b style="width:22px">${i+1}</b><span style="flex:1">${GRDN[k]||k}</span><button class="s" data-u="${i}"${i?"":" disabled"}>↑</button><button class="s" data-d="${i}"${i<o.length-1?"":" disabled"}>↓</button></div>`).join("")}<div class="bar"><button class="s" id="grr">Как было по умолчанию</button><button class="p" id="grs">Сохранить</button></div></div>`;
+$("#grb").className="";$("#grb").querySelectorAll("[data-u],[data-d]").forEach(b=>b.onclick=()=>{const i=+(b.dataset.u??b.dataset.d),j=b.dataset.u!=null?i-1:i+1;[o[i],o[j]]=[o[j],o[i]];draw()});
+$("#grr").onclick=()=>{o=["stats","ins","goals","how","list","scene"];draw()};
+$("#grs").onclick=async()=>{try{await api(X("garden"),{method:"PUT",body:J({order:o})});alert("Сохранено");grdSec()}catch(e){alert(e.message)}}};draw()}
 async function pgSec(){const m=$("#m");m.innerHTML=`<h1>Страницы сайта</h1><p class="sub">Статьи для поиска Google. Справа — превью черновика, «Сохранить» делает его живым. Пустое поле — вернётся текст из кода. Текст статьи — HTML, как в коде (абзацы &lt;p&gt;, заголовки &lt;h2&gt;). Заголовок и текст обмена — в разделе «Обмен». Свод правил меняется через Claude: игроки его принимают, и смена сути требует новой версии.</p><div id="gb" class="empty">Загружаю…</div>`;
 const d=await xload("gb","pages","PG");if(!d)return;
 const ks=Object.keys(d.pages);if(!ks.includes(pgK))pgK=ks[0];const k=pgK,p=d.pages[k];let dirty=false;
