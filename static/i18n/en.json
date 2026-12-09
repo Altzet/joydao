@@ -3632,5 +3632,15 @@
 "🪟 Окно": "🪟 Window",
 "🪵 Столб": "🪵 Post",
 "Лестница вниз ко входу": "Stairs down to the entrance",
-"Без лестницы": "No stairs"
+"Без лестницы": "No stairs",
+"Балкон мансарды — на торце под фронтоном": "An attic balcony goes on the gable end",
+"Встроенный (лоджия)": "Recessed (loggia)",
+"Выносной": "Projecting",
+"Какой": "Type",
+"Тяни балкон по стене — он переедет.": "Drag the balcony along the wall to move it.",
+"🌤 Балкон · {} · {}": "🌤 Balcony · {} · {}",
+"🌤 Балкон ·": "🌤 Balcony ·",
+"🌤 Балкон": "🌤 Balcony",
+"🌤 Балконы ·": "🌤 Balconies ·",
+"🌤 Нажми на стену — балкон": "🌤 Tap a wall to add a balcony"
 }
