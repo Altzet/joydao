@@ -1639,10 +1639,10 @@ const fit=()=>{const r=svg.getBoundingClientRect(),sh=$("sh"),cw=r.width||360,ch
 L=62,k=Math.min((cw-L-8)/base.w,ch*vis/base.h),w=cw/k,h=ch/k;  /* слева место под кнопки режимов */
 return{x:base.x-(L+(cw-L-base.w*k)/2)/k,y:base.y-(ch*vis-base.h*k)/2/k,w,h,W,H}};
 if(!pv||pv.K!==key)pv={...fit(),K:key};
-const set=v=>{const cx=Math.min(Math.max(v.x+v.w/2,base.x),base.x+base.w),cy=Math.min(Math.max(v.y+v.h/2,base.y),base.y+base.h);
+const E=pSatOn()?100:0,set=v=>{const cx=Math.min(Math.max(v.x+v.w/2,base.x-E),base.x+base.w+E),cy=Math.min(Math.max(v.y+v.h/2,base.y-E),base.y+base.h+E);  /* со снимком — 100 м вокруг */
 pv={x:cx-v.w/2,y:cy-v.h/2,w:v.w,h:v.h,K:key};svg.setAttribute("viewBox",`${pv.x.toFixed(2)} ${pv.y.toFixed(2)} ${pv.w.toFixed(2)} ${pv.h.toFixed(2)}`);pLbl()};
 const toSvg=(x,y)=>{const p=new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse());return[p.x,p.y]};
-const zoomAt=(px,py,k)=>{const w=Math.min(Math.max(pv.w/k,2.5),Math.max(base.w,base.h*pv.w/pv.h)*(pSatOn()?3:1.6));  /* длинный участок на широком экране: отдалить до всей высоты */k=pv.w/w;set({x:px-(px-pv.x)/k,y:py-(py-pv.y)/k,w,h:pv.h/k})};
+const zoomAt=(px,py,k)=>{const w=Math.min(Math.max(pv.w/k,2.5),pSatOn()?Math.max(base.w*3,base.h*3*pv.w/pv.h,220,220*pv.w/pv.h):Math.max(base.w,base.h*pv.w/pv.h)*1.6)  /* со снимком — видно не меньше гектара с окрестностями */;  /* длинный участок на широком экране: отдалить до всей высоты */k=pv.w/w;set({x:px-(px-pv.x)/k,y:py-(py-pv.y)/k,w,h:pv.h/k})};
 let anim=0;const flyTo=(cx,cy,w)=>{const a={...pv},h=w*a.h/a.w,z={x:cx-w/2,y:cy-h/2,w,h},t0=performance.now(),D=matchMedia("(prefers-reduced-motion: reduce)").matches?0:380,id=++anim;
 const step=n=>{if(id!==anim)return;const p=D?1:Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);set({x:a.x+(z.x-a.x)*e,y:a.y+(z.y-a.y)*e,w:a.w+(z.w-a.w)*e,h:a.h+(z.h-a.h)*e});if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
 set(pv);
@@ -2523,7 +2523,7 @@ const S=plot.sat,ll=pLL(),src=pSrc(),zi=src==="g"?20:19,la=ll[0]*Math.PI/180,D=M
 /* два слоя (09.12): вокруг участка — самый детальный масштаб, дальше, до края отдаления, — на 2 масштаба грубее (в 16 раз меньше плиток) */
 const L=(z,R)=>{const n2=2**z,X=(ll[1]+180)/360*n2,Y=(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n2,m=40075016.686*Math.cos(la)/n2,r=Math.ceil(R/m);let t="";
 for(let ty=Math.floor(Y)-r;ty<=Math.floor(Y)+r;ty++)for(let tx=Math.floor(X)-r;tx<=Math.floor(X)+r;tx++){const x=((tx%n2)+n2)%n2;t+=`<svg x="${f2((tx-X)*m)}" y="${f2((ty-Y)*m)}" width="${f2(m+.1)}" height="${f2(m+.1)}" viewBox="0 0 256 256" preserveAspectRatio="none"><image href="${pTU(src,z,x,ty)}" width="256" height="256" data-t="${src},${z},${x},${ty}" onerror="pUp(this)"/></svg>`}return t};
-return g+`<g id="psg" transform="${pSatTr()}" opacity="${S.op??1}">${L(zi-2,D*3+100)}${L(zi,D/2+30)}</g>`}
+return g+`<g id="psg" transform="${pSatTr()}" opacity="${S.op??1}">${L(zi-2,Math.max(D*1.5,200)+150)}${L(zi,D/2+30)}</g>`}
 function pSatTr(){const S=plot.sat,{W,H,X0,Y0}=pDim(),a=S.a||(S.a=[psnap((X0+W)/2),psnap((Y0+H)/2)]);return`translate(${f2(a[0]+(S.dx||0))} ${f2(a[1]+(S.dy||0))}) rotate(${f2(-(pTheta()??0)+(S.r||0))}) scale(${S.k||1})`}
 const pSatT=()=>{const g=$("psg");if(g)g.setAttribute("transform",pSatTr())};
 /* источник снимка: Google (если на сервере есть ключ, /nunu/api/sat) — чётче; Esri — через наш сервер с кэшем. Выбор — plot.sat.src */
