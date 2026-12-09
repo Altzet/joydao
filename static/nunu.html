@@ -2081,7 +2081,10 @@ for(const q of FR?[]:pBalcs(o)){const S2=sideAt(q.k),M2=q.f==="m",y0=M2?wh:(+q.f
 P=(dp,wd,hh,u,y,m,sh=1)=>{const off=S2.off+ga+u;g.add(mesh(S2.fx?new T.BoxGeometry(dp,hh,wd):new T.BoxGeometry(wd,hh,dp),m,S2.fx?S2.fx*off:tt,y,S2.fz?S2.fz*off:tt,sh))},
 glass=M(0xDDEBF2,{transparent:true,opacity:.35,depthWrite:false}),dw2=Math.min(.9,bw-.4),dh2=M2?1.9:2.1;
 if(q.in){P(.04,bw,2.45,.02,y0+1.25,M(0x3E3833),0);P(.1,bw,.12,.06,y0+.06,M(0xB9B5AC));P(.06,bw,.9,.04,y0+.57,glass,0);P(.06,bw,.06,.05,y0+1.03,M(0xF4F1EA),0)}  /* лоджия: тёмная ниша в стене, порог и стекло ограждения в плоскости стены */
-else{P(1.2,bw,.15,.6,y0+.02,M(0xB9B5AC));P(1.2,bw,.9,.6,y0+.55,glass,0);P(.06,bw,.06,1.17,y0+1.03,M(0xF4F1EA),0)}  /* выносной: плита 1,2 м и стеклянное ограждение */
+else{const D2=1.2+ga;P(D2,bw,.18,D2/2-ga,y0,M(0xB9B5AC));P(.08,bw,.9,D2-ga-.04,y0+.55,glass,0);P(.06,bw,.06,D2-ga-.03,y0+1.03,M(0xF4F1EA),0);
+const N3=new T.Vector3(S2.fx,0,S2.fz),A3=new T.Vector3(Lv[0],0,Lv[1]),W0=new T.Vector3(S2.fx?S2.fx*S2.off:tt,0,S2.fz?S2.fz*S2.off:tt);
+for(const sa of[-1,1]){const a2=sa*(bw/2-.25),p0=W0.clone().addScaledVector(A3,a2).setY(y0-.9),p1=W0.clone().addScaledVector(A3,a2).addScaledVector(N3,D2-.15).setY(y0-.09),dv=p1.clone().sub(p0),k=mesh(new T.BoxGeometry(.12,.12,dv.length()),M(0x8C8A84),0,0,0);
+k.position.copy(p0.clone().add(p1).multiplyScalar(.5));k.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),dv.normalize());g.add(k)}}  /* выносной: плита 1,2 м на двух консолях к стене, стеклянное ограждение */
 P(.05,dw2,dh2,q.in?.045:.04,y0+dh2/2+.05,M(0x5A3A22),0);P(.06,dw2-.2,dh2*.55,q.in?.05:.045,y0+dh2*.62,gm,0)}  /* дверь на балкон */
 for(const q of DRS)if(q.porch==="canopy"&&q.f!=="b"){const S2=sideAt(q.k),y=Math.min(2.05,wh*.85)+.35;g.add(mesh(S2.fx?new T.BoxGeometry(1.1,.1,1.8):new T.BoxGeometry(1.8,.1,1.1),rc,S2.fx?S2.fx*(S2.off+.55):q.t||0,y,S2.fz?S2.fz*(S2.off+.55):q.t||0))}
 for(const q of DRS)if(q.porch==="veranda"&&q.f!=="b"){const vd=q.k,S2=sideAt(vd),wd=Math.min(S2.len,+q.vw||4.5),dp=+q.vd||2.6,vh=Math.min(2.6,wh),N=[S2.fx,S2.fz],Lv=[-S2.fz,S2.fx],
