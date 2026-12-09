@@ -2235,6 +2235,7 @@ ${pAllFull(o)||d.fp?"":`${["flat","hip","dome"].includes(pRoofK(o))?"":`<div cla
 ${!pAllFull(o)&&["s","n","w","e"].every(k=>pSideT(o,k)!=="full")?"":`<div class="zone">Материал стен</div><div class="row">${Object.entries(PWM).map(([k,t])=>ch("mat",k,t,d.mat===k)).join("")}</div>`}<div class="zone">${pAllFull(o)?"Цвет стен":"Цвет стен и каркаса"}</div><div class="row">${PWC.map(c=>sw("wc",c)).join("")}</div>`)}
 ${!d.fp&&["s","n","w","e"].some(k=>pSideT(o,k)==="full")?CAT("dw","🚪 Входы и окна",`<div class="zone">Главный вход</div><div class="row">${(()=>{const D=pDoors(o);return sides("door",D.length?D[0].k:"")+ch("door","none","Нет",!D.length)})()}</div>
 <button class="n" id="d3dr" style="align-self:flex-start">🚪🪟 Входы и окна на карте (${pDoors(o).length} / ${pWins(o).length})</button>
+${pAllFull(o)&&((+d.fl||1)>1||d.mans&&pGabK(o).length)?`<button class="n" id="d3bl" style="align-self:flex-start">🌤 Балконы на карте (${pBalcs(o).length})</button>`:""}
 <div class="zone">Гаражные ворота</div><div class="row">${sides("gd",d.gd,"Нет")}</div>
 ${pDoors(o).length?`<div class="zone">У главного входа</div>${pPorchUI(o,0)}`:""}
 
@@ -2261,6 +2262,7 @@ box.querySelectorAll("[data-em]").forEach(x=>x.onclick=()=>set(x.dataset.em));$(
 function pD3Bind(pn,o){if($("d3t"))$("d3t").onclick=()=>{PS.d3=!PS.d3;pPanel()};
 pn.querySelectorAll("[data-d3c]").forEach(b=>b.onclick=()=>{PS.d3c=b.dataset.d3c;pPanel()});
 if($("d3dr"))$("d3dr").onclick=()=>{PS.doorO=o.id;PS.doorI=PS.winI=PS.postI=PS.chI=PS.balI=null;$("sh").classList.add("min");pDraw();pPanel()};
+if($("d3bl"))$("d3bl").onclick=()=>{PS.doorO=o.id;PS.doorI=PS.winI=PS.postI=PS.chI=PS.balI=null;PS.dwT="b";PS.wf=(+(o.d3||{}).fl||1)>1?"2":"m";$("sh").classList.add("min");pDraw();pPanel()};
 pn.querySelectorAll("[data-d3]").forEach(b=>b.onclick=()=>{pHist();const d=o.d3=o.d3||{},k=b.dataset.d3,v=b.dataset.v;
 if(k==="door"){const D=pDoorsW(o);if(v==="none")D.length=0;else if(D.length)Object.assign(D[0],{k:v,t:0});else D.push({k:v,t:0});pSave();pDraw();pPanel();return}
 if(k==="fp"){pFPSet(o,v);if(v==="rect")delete d.fpk;else d.fpk=v;pSave();pDraw();pPanel();return}if(k==="walls"){delete d.ws;delete d.posts}if(v==="")delete d[k];else d[k]=k==="fl"||k==="gh"||k==="pitch"||k==="ovh"?+v:v;pSave();pDraw();pPanel()});
