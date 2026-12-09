@@ -3762,5 +3762,13 @@
 "Графики отключений": "Outage schedules",
 "Полоса дня и график на завтра": "Day bar and tomorrow's schedule",
 "Часы без света отмечены красным": "Hours without power are marked red",
-"выключат в {}": "goes off at {}"
+"выключат в {}": "goes off at {}",
+"Как начать за 30 секунд": "How to start in 30 seconds",
+"Выбери мост": "Choose a bridge",
+"Нажми на любой остров выше. Регистрация и анкета подождут: сначала попробуй.": "Tap any island above. Sign-up and forms can wait: try it first.",
+"Сделай первый шаг": "Take the first step",
+"Ответь на пару вопросов, посади намерение на неделю или выложи то, чем готов поделиться.": "Answer a couple of questions, plant an intention for the week, or post something you're ready to share.",
+"Отправь ссылку другу: его ответы покажут, насколько вы понимаете друг друга. Результат сохранишь входом через Telegram.": "Send the link to a friend: their answers will show how well you understand each other. Save the result by signing in with Telegram.",
+"Выбрать мост →": "Choose a bridge →",
+"Как начать": "How to start"
 }
