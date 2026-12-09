@@ -59,7 +59,7 @@ label.n{display:inline-flex;align-items:center;justify-content:center;gap:6px;bo
 .ask.fr{background:var(--les);color:var(--les-fg);border-color:var(--les-b)}.ask.fr .av{background:var(--les-b);color:#fff}
 .who{font-size:0.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--sand-fg);background:var(--sand);padding:4px 10px;border-radius:99px;align-self:flex-start}
 .q{font-size:1.125rem;font-weight:500;line-height:1.5}
-.zone{font-size:0.8125rem;color:var(--muted);margin-top:4px}input[type=range]{accent-color:var(--acc)}
+.zone{font-size:0.8125rem;color:var(--muted);margin-top:4px}.ptabs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:none;margin-right:-8px}.ptabs::-webkit-scrollbar{display:none}@media(min-width:700px){.ptabs{flex-wrap:wrap;margin:0}}.ptabs button{min-height:32px;padding:4px 10px;font-size:.8125rem;border-radius:999px;white-space:nowrap}.ptile{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}.ptile button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:78px;padding:8px 4px;font-size:.78rem;line-height:1.15;border-radius:12px;text-align:center;overflow-wrap:anywhere}.ptile i{font-style:normal;font-size:1.6rem;line-height:1}input[type=range]{accent-color:var(--acc)}
 .row{display:flex;flex-wrap:wrap;gap:8px}.col{flex-direction:column}
 .lad{display:flex;gap:4px;align-items:center;height:8px}.lad i{flex:1;height:5px;border-radius:3px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo button{text-align:center;padding:18px 8px;min-height:112px;border-radius:14px}.duo button::before{content:attr(data-e);display:block;font-size:2rem;line-height:1.3}
@@ -1330,6 +1330,7 @@ gate:["Въезд, ворота","🚗","e",3.5,0,0,1,"e","gate"],wicket:["Ка�
 path:["Дорожка","👣","l",.8,0,0,1,"l","path"],fence:["Забор","🧱","l",.1,0,1.8,1,"l","fence"],pipe:["Шланг или труба","〰️","l",.05,0,0,0,"l","pipe"],stream:["Ручей","🏞️","l",.6,0,0,1,"l","stream"],wall:["Стена","🧱","l",.25,0,2.5,1,"l","wallL"],posts:["Столбы","🪵","l",.15,0,2.2,1,"l","postsL"],
 lawn:["Газон","🌿","r",4,3,0,1,"z","lawn"],gravel:["Гравий","🪨","r",3,2,0,1,"z","gravel"],tiles:["Площадка из плитки","🔲","r",3,3,0,1,"z","tiles"],garden:["Огород","🥔","r",6,4,.1,1,"z","garden"],pond:["Пруд, озеро","🦆","c",4,3,0,1,"z","pond"],
 own:["Своё","✳️","r",1,1,1,0,"m","own"],ownc:["Своё","✳️","c",1,1,1,0,"m","own"]};
+const PGS={z:"Земля",e:"Въезд",b:"Постройки",w:"Вода и энергия",g:"Грядки",t:"Деревья",m:"Переносное",l:"Линии"},PGI={z:"🌿",e:"🚪",b:"🏠",w:"💧",g:"🥕",t:"🌳",m:"🪑",l:"〰️"};
 const PG=[["z","Покрытия земли"],["e","Въезд и калитка"],["b","Постройки"],["w","Вода и энергия"],["g","Грядки и компост"],["t","Деревья и кусты"],["m","Переносное"],["l","Линии"]];
 const PC={house:["#EBCDA4","#8A5A2B"],roof:["#DDBE92","#7A5530"],oven:["#D27A57","#6B2E1A"],glass:["#D5ECF1","#4A8BA0"],water:["#A5D5EA","#2E7FA3"],
 septic:["#C4C0B6","#5F5E5A"],solar:["#3E5486","#1E2A48"],bed:["#8E6C46","#5A4128"],flowers:["#F5CADA","#B0567A"],compost:["#A07F52","#5F4526"],
@@ -2344,15 +2345,20 @@ else{$("dwt-d").onclick=()=>{PS.dwT="d";pDraw();pPanel()};if($("dwt-p"))$("dwt-p
 if($("wauto"))$("wauto").onclick=()=>ed(()=>{delete o.d3.wins;delete o.d3.wr})}return}
 if(PS.place!=null){const x=PS.place==="new"?null:seeds[PS.place];h=`<div class="prow"><span style="flex:1">🌱 ${x?"Нажми, куда пересадить":"Нажми на место — посадишь там"}</span><button class="n" id="pcx">Отмена</button></div>${x?`<p class="note" style="margin:0">«${esc(x.r.slice(0,80))}»</p>`:""}<p class="note" style="margin:0">Можно прямо на грядку, печь или дерево.</p>`;
 pn.innerHTML=h;$("pcx").onclick=()=>{PS.place=null;pPanel()};return}
-if(PS.pal){h=`<div class="row" style="justify-content:space-between;align-items:center"><h2>${PS.rect?"Что ты начертил?":"Добавить на участок"}</h2><button class="n" id="pcx">Отмена</button></div>
-${PS.rect?`<p class="note" style="margin:0">${pm1(PS.rect.w)} × ${pm1(PS.rect.h)} м. Выбери, что это.</p>`:`<p class="note" style="margin:0">${PS.at?"Появится там, где ты нажал":"Появится в центре экрана"} — потом перетащи и задай размер.</p>`}
-${PG.filter(g=>!(PS.rect&&"le".includes(g[0]))).map(([g,t])=>[g,t,Object.entries(PK).filter(([k,v])=>v[7]===g&&!k.startsWith("own")&&!(PS.rect&&PS.rect.fig!=="rect"&&!pFigOK(k)))]).filter(x=>x[2].length).map(([g,t,L])=>`<div class="zone">${t}</div><div class="row">${L.map(([k,v])=>`<button class="n" data-pk="${k}">${v[1]} ${esc(v[0])}</button>`).join("")}</div>`).join("")}
-<div class="zone">Своё</div>${PS.own?`<div class="pgrid"><div class="pf w"><label class="zone" for="own-n">Что это</label><input id="own-n" maxlength="40" placeholder="Летний душ" value="${esc(PS.own.n)}"></div></div>
+if(PS.pal){/* палитра (09.12): вкладки категорий + компактная сетка значков */
+const gs=PG.filter(g=>!(PS.rect&&"le".includes(g[0]))).map(([g,t])=>[g,t,Object.entries(PK).filter(([k,v])=>v[7]===g&&!k.startsWith("own")&&!(PS.rect&&PS.rect.fig!=="rect"&&!pFigOK(k)))]).filter(x=>x[2].length),
+ownOK=!(PS.rect&&PS.rect.fig!=="rect"),tabs=[...gs.map(([g,t])=>[g,(PGI[g]||"")+" "+(PGS[g]||t)]),...(ownOK?[["own","✳️ Своё"]]:[])],cur=PS.own?"own":tabs.some(x=>x[0]===PS.pg)?PS.pg:tabs[0][0],L=(gs.find(x=>x[0]===cur)||[])[2]||[];
+h=`<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:nowrap"><h2 style="margin:0">${PS.rect?"Что ты начертил?":"Добавить на участок"}</h2><button class="n pi" id="pcx" aria-label="Отмена">✕</button></div>
+<p class="note" style="margin:0">${PS.rect?`${pm1(PS.rect.w)} × ${pm1(PS.rect.h)} м. Выбери, что это.`:`${PS.at?"Появится там, где ты нажал":"Появится в центре экрана"} — потом перетащи и задай размер.`}</p>
+<div class="ptabs" role="tablist">${tabs.map(([g,t])=>`<button class="${g===cur?"t":"n"}" role="tab" aria-selected="${g===cur}" data-pg="${g}">${t}</button>`).join("")}</div>
+${cur==="own"?(PS.own?`<div class="pgrid"><div class="pf w"><label class="zone" for="own-n">Что это</label><input id="own-n" maxlength="40" placeholder="Летний душ" value="${esc(PS.own.n)}"></div></div>
 <div class="row">${chip("own-r","▭ Прямоугольник",PS.own.c===0)}${chip("own-c","○ Круг",PS.own.c===1)}</div>
-<span class="err" id="own-e"></span><button class="main-btn" id="own-ok">Добавить</button>`:PS.rect&&PS.rect.fig!=="rect"?"":`<button class="n" id="own" style="align-self:flex-start">✳️ Своё…</button>`}`;
+<span class="err" id="own-e"></span><button class="main-btn" id="own-ok">Добавить</button>`:`<div class="ptile"><button class="n" id="own"><i>✳️</i>Своё…</button></div>`)
+:`<div class="ptile">${L.map(([k,v])=>`<button class="n" data-pk="${k}"><i>${v[1]}</i>${esc(v[0])}</button>`).join("")}</div>`}`;
 pn.innerHTML=h;$("pcx").onclick=()=>{PS.pal=false;PS.rect=null;PS.own=null;$("sh").classList.add("min");pDraw();pPanel()};
 pn.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const k=b.dataset.pk;if(PK[k][2]==="l"){PS.pal=false;PS.tool="line";PS.draft=[];PS.lineK=k;$("sh").classList.add("min");pPanel();return}const r=PS.rect,o=pAdd(k,r);if(r&&r.fig!=="rect"&&o){Object.assign(o,{x:r.x,y:r.y,w:Math.round(r.w*100)/100,h:Math.round(r.h*100)/100});const d=o.d3=o.d3||{};const E=Array.from({length:8},(_,i)=>[Math.round(Math.cos(i*Math.PI/4)*500)/1000,Math.round(Math.sin(i*Math.PI/4)*500)/1000]),v=r.v||E;d.fp={v,bz:r.v?r.bz:pSmB(E.map(p=>[p[0]*r.w,p[1]*r.h]),1)};d.fpk=r.v?"poly":"circle";pFPNorm(o);pSave();pDraw();pPanel()}});
 if($("own"))$("own").onclick=()=>{PS.own={n:"",c:0,f:0};pPanel()};
+pn.querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{PS.pg=b.dataset.pg;if(PS.pg!=="own")PS.own=null;else if(!PS.own)PS.own={n:"",c:0,f:0};pPanel()});
 if(PS.own){$("own-n").oninput=()=>{PS.own.n=$("own-n").value;$("own-e").textContent=""};$("own-r").onclick=()=>{PS.own.c=0;pPanel()};$("own-c").onclick=()=>{PS.own.c=1;pPanel()};
 
 $("own-ok").onclick=()=>{const n=PS.own.n.trim();if(!n){$("own-e").textContent="Напиши, что это";return}const o=pAdd("own",PS.rect);o.n=n.slice(0,40);o.fix=PS.own.f;o.k=PS.own.c?"ownc":"own";
