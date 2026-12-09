@@ -88,6 +88,13 @@ input,textarea,select{font:inherit;padding:9px 12px;border-radius:10px;border:1p
 .pmode{position:absolute;left:10px;top:96px;display:flex;flex-direction:column;gap:var(--pg,8px)}
 .pmode button{width:var(--pb,44px);height:var(--pb,44px);border-radius:12px;border:0;background:rgba(255,248,231,.8);color:#3B2F1A;font-size:var(--pf,19px);line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
 .pmode button[aria-pressed="true"]{background:var(--acc);color:var(--acc-fg);box-shadow:0 0 0 2px #fff}
+.pmode .tg{display:flex;align-items:stretch;gap:2px}.pmode .ar{width:16px;border-radius:8px;font-size:15px;opacity:.85;background:rgba(255,248,231,.55)}.pmode .ar[aria-expanded="true"]{opacity:1;background:rgba(255,248,231,.95)}
+#tfly{position:absolute;z-index:8;min-width:230px;max-width:calc(100% - 80px);background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px -10px rgba(0,0,0,.35);padding:6px}
+#tfly .ti{display:flex;align-items:center;border-radius:8px}#tfly .ti.on{background:var(--acc-soft,rgba(31,122,92,.12))}
+#tfly .ti button{border:0;background:none;color:inherit;font:inherit;font-size:.9375rem;padding:9px 8px;cursor:pointer;text-align:left}#tfly .ti button:first-child{flex:1;display:flex;gap:10px;align-items:center}#tfly .ti button span{width:22px;text-align:center;font-size:18px}
+#tfly .st{font-size:18px;color:#D9A21B;padding:9px 10px}#tfly p{margin:4px 8px 2px;font-size:.75rem;color:var(--muted)}
+#tfav{position:absolute;left:calc(var(--pb,44px) + 36px);top:96px;z-index:6;display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(255,248,231,.8);box-shadow:0 2px 10px rgba(0,0,0,.12);max-width:calc(100% - var(--pb,44px) - 100px);overflow-x:auto}
+#tfav button{flex:none;width:36px;height:36px;border-radius:9px;border:0;background:none;color:#3B2F1A;font-size:18px;display:flex;align-items:center;justify-content:center;padding:0}#tfav button[aria-pressed="true"]{background:var(--acc);color:var(--acc-fg)}
 .pw #sh.min{max-height:84px}@media(min-width:900px) and (min-height:560px){body[data-scr=plot] .pw #sh{left:66px;right:auto;width:400px;max-height:calc(100% - 150px)}body[data-scr=plot] .pw #sh.min{max-height:84px}}  /* большой экран: карточка сбоку, участок виден целиком */
 .pi{min-width:42px;min-height:44px;text-align:center;padding:4px;flex:none}
 .pslope{position:absolute;left:60px;top:22px;display:flex;align-items:center;gap:4px;font-size:11px;color:#1F4E66;background:rgba(255,248,231,.85);border-radius:10px;padding:3px 8px 3px 4px;pointer-events:none}.pslope:empty{display:none}
@@ -2336,13 +2343,33 @@ if(f==="g")return 0;
 if(f==="m"){const rt=d.roof||"gable",rl=(d.ridge==="short")!==L,along=(k==="s"||k==="n")===rl;if(rt==="flat"||rt==="shed")return 0;return along?Math.max(1,Math.floor(side/4)):rt==="hip"?0:side>=4?2:1}  /* мансарда: на скатах — мансардные окна, в торцах — обычные */return long?Math.max(1,Math.floor(side/3)):side>=4?1:0}
 /* ---------- нижняя карточка ---------- */
 /* режимы — кнопками на карте; карточка внизу свёрнута до одной строки: что происходит и главное действие */
-const PMODE=[["move","✋","Двигать и выбирать"],["corners","📐","Углы участка: тяни точки"],["plant","🌱","Посадить: нажми на место"],["add","＋","Добавить объект"],["rect","▭","Чертить рамку"],["line","╱","Линия: дорожка, забор, труба"],["measure","📏","Рулетка"]];
-function pModes(){const b=$("pmode");if(!b)return;b.innerHTML=PMODE.concat(pSatOn()?[["sat","🛰","Подогнать снимок: тяни пальцем, двумя — поворот"]]:[]).map(([k,i,l])=>`<button data-m="${k}" aria-label="${l}" title="${l}" aria-pressed="${k==="add"?!!PS.pal:!PS.pal&&PS.place==null&&PS.tool===k}">${i}</button>`).join("");
-b.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>pMode(x.dataset.m));pModeFit()}
+/* панель инструментов как в TradingView: группы, у группы › — список вариантов; ☆ — в избранное (отдельная панель справа от инструментов) */
+const PTL={move:["✋","Двигать и выбирать","move"],"l-line":["╱","Линия: дорожка, забор, труба","line"],"l-smooth":["〰","Плавная линия","line"],
+"r-rect":["▭","Прямоугольник","rect"],"r-oval":["◯","Овал","rect"],"r-poly":["⬠","Фигура по точкам","rect"],"r-smooth":["☁","Плавная фигура","rect"],
+add:["＋","Добавить объект","add"],plant:["🌱","Посадить намерение","plant"],measure:["📏","Рулетка","measure"],corners:["📐","Углы участка","corners"],sat:["🛰","Подогнать снимок","sat"]},
+PTG=[["move"],["l-line","l-smooth"],["r-rect","r-oval","r-poly","r-smooth"],["add","plant"],["measure","corners"],["sat"]],
+pTS=()=>ls.get("nunu-tools")||{fav:[],gl:{}},
+pTid=()=>PS.pal?"add":PS.place!=null?"":PS.tool==="rect"?"r-"+(PS.fig||"rect"):PS.tool==="line"?(PS.smooth?"l-smooth":"l-line"):PS.tool;
+function pTool(id){const m=PTL[id][2],S=pTS(),gi=PTG.findIndex(g=>g.includes(id));S.gl[gi]=id;ls.set("nunu-tools",S);PS.tfly=null;const was=pTid();
+if(m==="rect")PS.fig=id.slice(2);if(m==="line")PS.smooth=id==="l-smooth";
+if(m!=="add"&&m!=="move"&&PS.tool===m&&!PS.pal&&was!==id){PS.draft=null;pDraw();return pPanel()}  /* тот же режим, другой вариант — не выключаем */
+pMode(m)}
+function pModes(){const b=$("pmode");if(!b)return;const S=pTS(),cur=pTid(),G=PTG.filter(g=>g[0]!=="sat"||pSatOn());
+b.innerHTML=G.map(g=>{const gi=PTG.indexOf(g),id=g.includes(S.gl[gi])?S.gl[gi]:g.includes(cur)?cur:g[0],on=g.includes(cur),[i,l]=PTL[on?cur:id];
+return`<div class="tg"><button data-t="${on?cur:id}" aria-label="${l}" title="${l}" aria-pressed="${on}">${i}</button>${g.length>1?`<button class="ar" data-g="${gi}" aria-label="Ещё инструменты" aria-expanded="${PS.tfly===gi}">›</button>`:""}</div>`}).join("");
+b.querySelectorAll("[data-t]").forEach(x=>x.onclick=()=>pTool(x.dataset.t));b.querySelectorAll("[data-g]").forEach(x=>x.onclick=e=>{e.stopPropagation();PS.tfly=PS.tfly===+x.dataset.g?null:+x.dataset.g;pModes()});
+const w=$("mapw");let fl=$("tfly");if(fl)fl.remove();
+if(PS.tfly!=null&&w){const ar=b.querySelector(`[data-g="${PS.tfly}"]`),wr=w.getBoundingClientRect(),r=ar.getBoundingClientRect();fl=document.createElement("div");fl.id="tfly";fl.setAttribute("role","menu");
+fl.style.cssText=`left:${r.right-wr.left+6}px;top:${r.top-wr.top}px`;fl.innerHTML=PTG[PS.tfly].map(id=>`<div class="ti${id===cur?" on":""}"><button data-tt="${id}" role="menuitem"><span>${PTL[id][0]}</span>${PTL[id][1]}</button><button class="st" data-fv="${id}" aria-pressed="${S.fav.includes(id)}" aria-label="В избранное">${S.fav.includes(id)?"★":"☆"}</button></div>`).join("")+`<p>☆ — в избранное: такие кнопки встанут отдельной панелью рядом</p>`;
+w.appendChild(fl);fl.querySelectorAll("[data-tt]").forEach(x=>x.onclick=()=>pTool(x.dataset.tt));fl.querySelectorAll("[data-fv]").forEach(x=>x.onclick=e=>{e.stopPropagation();const S2=pTS(),k=x.dataset.fv;S2.fav=S2.fav.includes(k)?S2.fav.filter(q=>q!==k):S2.fav.concat(k);ls.set("nunu-tools",S2);pModes()})}
+let fv=$("tfav");const F=S.fav.filter(k=>PTL[k]&&(k!=="sat"||pSatOn()));if(!F.length){if(fv)fv.remove()}else if(w){if(!fv){fv=document.createElement("div");fv.id="tfav";fv.setAttribute("role","toolbar");fv.setAttribute("aria-label","Избранные инструменты");w.appendChild(fv)}
+fv.innerHTML=F.map(k=>`<button data-t="${k}" aria-label="${PTL[k][1]}" title="${PTL[k][1]}" aria-pressed="${k===cur}">${PTL[k][0]}</button>`).join("");fv.querySelectorAll("[data-t]").forEach(x=>x.onclick=()=>pTool(x.dataset.t))}
+if(!pModes.doc){pModes.doc=1;document.addEventListener("pointerdown",e=>{if(PS.tfly!=null&&!e.target.closest("#tfly,.pmode .ar")){PS.tfly=null;const f=$("tfly");if(f)f.remove();const a=document.querySelector(".pmode .ar[aria-expanded=true]");if(a)a.setAttribute("aria-expanded","false")}},true)}
+pModeFit()}
 /* кнопки режимов не уходят под нижнюю карточку: считаем по свёрнутой карточке и ужимаем до 30 px */
 function pModeFit(){const b=$("pmode"),w=$("mapw"),sh=$("sh");if(!b||!w||!sh)return;if(sh.classList.contains("min"))PS.shH=sh.getBoundingClientRect().height||PS.shH;
 const n=b.children.length,lim=w.getBoundingClientRect().bottom-(sh.offsetWidth<w.offsetWidth*.6?0:PS.shH||110)-16-b.getBoundingClientRect().top,g=lim<n*44+(n-1)*8?5:8,
-sz=Math.max(30,Math.min(44,Math.floor((lim-g*(n-1))/n)));b.style.setProperty("--pb",sz+"px");b.style.setProperty("--pg",g+"px");b.style.setProperty("--pf",sz<40?"16px":"19px")}
+sz=Math.max(30,Math.min(44,Math.floor((lim-g*(n-1))/n)));w.style.setProperty("--pb",sz+"px");w.style.setProperty("--pg",g+"px");w.style.setProperty("--pf",sz<40?"16px":"19px")}
 function pMode(m){PS.cmsg=null;PS.side=null;PS.doorO=null;PS.shp=PS.shv=null;PS.emo=false;const again=m!=="add"&&m!=="move"&&PS.tool===m&&!PS.pal;PS.draft=PS.meas=PS.rect=PS.own=PS.at=null;PS.sel=PS.seed=PS.place=null;PS.unlock=false;const sh=$("sh");
 if(m==="add"){PS.pal=!PS.pal;PS.tool="move";if(sh)sh.classList.toggle("min",!PS.pal)}else{PS.pal=false;PS.tool=again?"move":m;if(sh)sh.classList.toggle("min",PS.tool!=="sat")}
 pDraw();pPanel()}
