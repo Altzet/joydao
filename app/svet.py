@@ -786,14 +786,14 @@ class To:
         await self.bot.send_message(self.uid, text, reply_markup=reply_markup)
 
 
-async def api(x_init_data: str | None = Header(default=None)):
+async def api(start: str = "", x_init_data: str | None = Header(default=None)):
     """POST /nunu/api/svet. Ссылка t.me/<бот>?start=svet из мини-приложения того же бота на Android не срабатывает,
     поэтому внутри Telegram страница просит бота прислать настройку в чат сам."""
     from . import nunu_subs
     u = nunu._user(x_init_data)
     bot = nunu_subs._bot()
     try:
-        await status(To(bot, u.id), u.id, _lang(u.id, getattr(u, "language_code", None)))
+        await from_link(To(bot, u.id), u.id, _lang(u.id, getattr(u, "language_code", None)), start)
     finally:
         await bot.session.close()
     return {"ok": True}
@@ -890,12 +890,15 @@ async def subscribed(m: Message, uid: int, lang: str, reg: str, grp: str, addr: 
 
 @router.message(F.chat.type == "private", F.text.regexp(r"^/(svet|start svet)\b"))
 async def cmd(msg: Message):
-    uid, lang = msg.from_user.id, _lang(msg.from_user.id, msg.from_user.language_code)
-    # со страницы очереди на сайте: /start svet-<место>-<очередь с _ вместо точки> — сразу подписка, если её ещё нет
-    q = re.match(r"^/start svet-([a-z-]+)-(\d{1,2}_\d)$", msg.text or "")
+    await from_link(msg, msg.from_user.id, _lang(msg.from_user.id, msg.from_user.language_code), (msg.text or "").removeprefix("/start "))
+
+
+async def from_link(m, uid: int, lang: str, start: str) -> None:
+    """svet-<место>-<очередь с _ вместо точки> (страница очереди на сайте) — сразу подписка, если её ещё нет; иначе меню."""
+    q = re.fullmatch(r"svet-([a-z-]+)-(\d{1,2}_\d)", start or "")
     if q and q[1] in REG and not sub_of(uid):
-        return await subscribed(msg, uid, lang, q[1], q[2].replace("_", "."))
-    await status(msg, uid, lang)
+        return await subscribed(m, uid, lang, q[1], q[2].replace("_", "."))
+    await status(m, uid, lang)
 
 
 @router.message(F.chat.type == "private", F.location)

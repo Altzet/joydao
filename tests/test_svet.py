@@ -291,9 +291,15 @@ def test_api_svet(monkeypatch, tmp_path):
     monkeypatch.setattr(nunu, "_user", lambda d: SimpleNamespace(id=5, language_code="ru") if d == "ok" else (_ for _ in ()).throw(nunu.HTTPException(401)))
     monkeypatch.setattr(nunu_subs, "_bot", Bot)
     monkeypatch.setattr(svet, "status", lambda m, uid, lang: m.answer(f"меню {uid} {lang}"))
+    monkeypatch.setattr(svet, "sub_of", lambda uid: None)
+    monkeypatch.setattr(svet, "subscribed", lambda m, uid, lang, reg, grp: m.answer(f"подписка {reg} {grp}"))
     c = TestClient(pause.app)
     assert c.post("/nunu/api/svet", headers={"X-Init-Data": "ok"}).json() == {"ok": True}
     assert sent == [(5, "меню 5 ru")]
+    assert c.post("/nunu/api/svet?start=svet-kyiv-region-1_2", headers={"X-Init-Data": "ok"}).json() == {"ok": True}
+    assert sent[-1] == (5, "подписка kyiv-region 1.2")
+    from app import landing  # регулярка кнопки в Telegram: \b раньше становился символом backspace
+    assert r"start=(svet[\w-]*)" in landing.TG_JS and "\x08" not in landing.TG_JS
     assert c.post("/nunu/api/svet").status_code == 401
 
 

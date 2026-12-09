@@ -79,12 +79,13 @@ LOGO = ('<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rec
         '<ellipse cx="12" cy="20" rx="8" ry="4" fill="#F3E8CF"/><ellipse cx="12" cy="18.5" rx="6" ry="2.8" fill="#A9D872"/>'
         '<path d="M12 18v-5M12 14c-2 0-3-1-3-2.5 2 0 3 1 3 2.5zM12 14c2 0 3-1 3-2.5-2 0-3 1-3 2.5z" stroke="#2E7D5B" stroke-width="1.2" fill="none"/>'
         '<path d="M18.5 18.5q3.5-2.5 6.5-1" stroke="#BA7517" stroke-width="1.6" fill="none"/><ellipse cx="26" cy="19.5" rx="3" ry="1.6" fill="#F3E8CF"/></svg>')
-TG_JS = """<script>(function(){var d;try{d=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){}
+# raw-строка: иначе \b в регулярке JS становится символом backspace (кнопка бота в Telegram молчала до 09.12)
+TG_JS = r"""<script>(function(){var d;try{d=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){}
 if(!d&&!/tgWebAppData/.test(location.hash))return;
 document.querySelectorAll('a[href^="https://t.me/%(bot)s/"],a[href="/nunu"],a[href="/nunu?to=map"]').forEach(function(a){var m=a.classList.contains("play")||a.classList.contains("sp")||a.classList.contains("tb-m");a.href=m?"/nunu?to=map":"/nunu";if(a.classList.contains("play"))a.textContent="← На карту"});
 function go(){if(!window.Telegram)return;var W=Telegram.WebApp;W.ready();if(document.body.dataset.back!=="own")try{W.BackButton.show();W.BackButton.onClick(function(){history.length>1?history.back():location.href="/nunu"})}catch(e){}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.origin===location.origin)return;e.preventDefault();
-if(/[?&]start=svet\b/.test(a.href)&&W.initData){var t=a.textContent;a.textContent="…";fetch("/nunu/api/svet",{method:"POST",headers:{"X-Init-Data":W.initData}}).then(function(r){if(!r.ok)throw 0;a.textContent="✓ Бот прислал настройку в чат"}).catch(function(){a.textContent=t;a.insertAdjacentHTML("afterend","<p>Напиши боту @%(bot)s команду /svet</p>")});return}
+var sv=/[?&]start=(svet[\w-]*)(?![\w-])/.exec(a.href);if(sv&&W.initData){var t=a.textContent;a.textContent="…";fetch("/nunu/api/svet?start="+sv[1],{method:"POST",headers:{"X-Init-Data":W.initData}}).then(function(r){if(!r.ok)throw 0;a.textContent="✓ Бот прислал настройку в чат";setTimeout(function(){W.close()},1500)}).catch(function(){a.textContent=t;a.insertAdjacentHTML("afterend","<p>Напиши боту @%(bot)s команду /svet</p>")});return}
 /^https:\/\/t\.me\//.test(a.href)?W.openTelegramLink(a.href):W.openLink(a.href)},true)}
 if(window.Telegram&&Telegram.WebApp)go();else{var s=document.createElement("script");s.src="https://telegram.org/js/telegram-web-app.js";s.onload=go;document.head.appendChild(s)}})()</script>"""
 
