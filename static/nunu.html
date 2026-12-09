@@ -59,7 +59,7 @@ label.n{display:inline-flex;align-items:center;justify-content:center;gap:6px;bo
 .ask.fr{background:var(--les);color:var(--les-fg);border-color:var(--les-b)}.ask.fr .av{background:var(--les-b);color:#fff}
 .who{font-size:0.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--sand-fg);background:var(--sand);padding:4px 10px;border-radius:99px;align-self:flex-start}
 .q{font-size:1.125rem;font-weight:500;line-height:1.5}
-.zone{font-size:0.8125rem;color:var(--muted);margin-top:4px}.ptabs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:none;margin-right:-8px}.ptabs::-webkit-scrollbar{display:none}@media(min-width:700px){.ptabs{flex-wrap:wrap;margin:0}}.ptabs button{min-height:32px;padding:4px 10px;font-size:.8125rem;border-radius:999px;white-space:nowrap}.ptile{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}.ptile button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:78px;padding:8px 4px;font-size:.78rem;line-height:1.15;border-radius:12px;text-align:center;overflow-wrap:anywhere}.ptile i{font-style:normal;font-size:1.6rem;line-height:1}input[type=range]{accent-color:var(--acc)}
+.zone{font-size:0.8125rem;color:var(--muted);margin-top:4px}.ptabs{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;flex:none;margin-right:-8px}.ptabs::-webkit-scrollbar{display:none}@media(min-width:700px){.ptabs{flex-wrap:wrap;margin:0}}.ptabs button{min-height:32px;padding:4px 10px;font-size:.8125rem;border-radius:999px;white-space:nowrap}.otab{display:flex;flex-direction:column;gap:10px}.otab input,.otab select{min-height:40px;padding:6px 10px;font-size:.9375rem}.otab .pgrid{gap:8px 10px}.otab .err:empty{display:none}.otab .row{gap:6px}.otab .row button:not(.main-btn){min-height:36px;padding:5px 12px;font-size:.875rem}.otab .zone{margin-top:2px}.otab[hidden]{display:none}.ofoot{border-top:1px solid #0001;padding-top:8px}.ofoot button{min-height:36px;padding:4px 12px;font-size:.875rem}.d3tabs{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-start}.d3tabs>button{min-height:32px;padding:4px 10px;font-size:.8125rem;border-radius:999px}.d3tabs>.d3c{order:9;flex-basis:100%;display:flex;flex-direction:column;gap:8px;padding-top:6px}.ptile{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}.ptile button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:78px;padding:8px 4px;font-size:.78rem;line-height:1.15;border-radius:12px;text-align:center;overflow-wrap:anywhere}.ptile i{font-style:normal;font-size:1.6rem;line-height:1}input[type=range]{accent-color:var(--acc)}
 .row{display:flex;flex-wrap:wrap;gap:8px}.col{flex-direction:column}
 .lad{display:flex;gap:4px;align-items:center;height:8px}.lad i{flex:1;height:5px;border-radius:3px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo button{text-align:center;padding:18px 8px;min-height:112px;border-radius:14px}.duo button::before{content:attr(data-e);display:block;font-size:2rem;line-height:1.3}
@@ -2172,17 +2172,22 @@ PFC={der:"#8A6440",shtak:"#B88A5A",prof:"#6E7F8A",set:"#4A4F55",bars:"#2B2B2B",k
 const POPP={s:"n",n:"s",e:"w",w:"e"},PV={s:[0,1],n:[0,-1],e:[1,0],w:[-1,0]};
 function pSideNm(d,k,short){const f=d.front;if(!f)return PDR[k];const fv=PV[f],L=Object.keys(PV).find(q=>PV[q][0]===-fv[1]&&PV[q][1]===fv[0]);
 const nm=k===f?"Фасад":k===POPP[f]?"Задняя":k===L?"Левая":"Правая";return short?nm:nm+" "+PDR[k].split(" ")[0]}
-function pD3Panel(o){const K=pK(o),d=o.d3||{},ch=(k,v,t,on)=>`<button class="${on?"t":"n"}" data-d3="${k}" data-v="${v}" aria-pressed="${!!on}">${t}</button>`,
+/* паспорт объекта вкладками (09.12): Размер и место · Вид · Дела; скрытые вкладки остаются в DOM — обработчики те же */
+function pOTabs(o,secs){const ok=secs.filter(x=>x[2]),cur=ok.some(x=>x[0]===PS.ot)?PS.ot:ok[0][0];
+return`<div class="ptabs" role="tablist">${ok.map(([k,t])=>`<button class="${k===cur?"t":"n"}" role="tab" aria-selected="${k===cur}" data-ot="${k}">${t}</button>`).join("")}</div>`+ok.map(([k,,b])=>`<div class="otab" data-otb="${k}"${k===cur?"":" hidden"}>${b}</div>`).join("")}
+function pOTBind(pn){pn.querySelectorAll("[data-ot]").forEach(b=>b.onclick=()=>{PS.ot=b.dataset.ot;pn.querySelectorAll("[data-ot]").forEach(x=>{const on=x===b;x.className=on?"t":"n";x.setAttribute("aria-selected",on)});pn.querySelectorAll("[data-otb]").forEach(x=>x.hidden=x.dataset.otb!==PS.ot)})}
+const pLook=o=>{PS.d3tab=1;try{return pD3Panel(o)}finally{PS.d3tab=0}};
+function pD3Panel(o){const D3=PS.d3||PS.d3tab,K=pK(o),d=o.d3||{},ch=(k,v,t,on)=>`<button class="${on?"t":"n"}" data-d3="${k}" data-v="${v}" aria-pressed="${!!on}">${t}</button>`,
 sw=(k,c,cur)=>`<button data-d3="${k}" data-v="${c}" aria-label="Цвет ${c}" style="width:30px;height:30px;border-radius:50%;background:${c};border:${(cur??d[k])===c?"3px solid var(--acc)":"1px solid #0003"};padding:0"></button>`,
 VAR={oven:{rustic:"Деревенская",dome:"Купольная",complex:"Комплекс с навесом"},greenhouse:{house:"Домиком",arch:"Арочная"},well:{house:"С домиком",open:"Открытый"}}[o.k],
-CAT=(id,t,b)=>{const on=(PS.d3c===undefined?"sh":PS.d3c)===id;return`<button class="n" data-d3c="${id}" aria-expanded="${on}" style="display:flex;justify-content:space-between;width:100%;font-weight:500">${t}<span>${on?"▴":"▾"}</span></button>${on?`<div style="display:flex;flex-direction:column;gap:8px;padding:2px 0 6px 10px;border-left:2px solid var(--acc)">${b}</div>`:""}`},
-tg=(id,t)=>`<button class="n" id="d3t" aria-expanded="${!!PS.d3}" style="align-self:flex-start">${t} ${PS.d3?"▴":"▾"}</button>`,sides=(k,cur,none)=>(none?ch(k,"",none,!cur):"")+["s","n","w","e"].map(q=>ch(k,q,pSideNm(d,q),cur===q)).join("");
+CAT=(id,t,b)=>{const on=(PS.d3c||"sh")===id;return`<button class="${on?"t":"n"}" data-d3c="${id}" role="tab" aria-selected="${on}">${t}</button>${on?`<div class="d3c">${b}</div>`:""}`},
+tg=(id,t)=>PS.d3tab?"":`<button class="n" id="d3t" aria-expanded="${!!PS.d3}" style="align-self:flex-start">${t} ${PS.d3?"▴":"▾"}</button>`,sides=(k,cur,none)=>(none?ch(k,"",none,!cur):"")+["s","n","w","e"].map(q=>ch(k,q,pSideNm(d,q),cur===q)).join("");
 if(VAR)return`<div class="zone">Вид</div><div class="row">${Object.entries(VAR).map(([k,t])=>ch("var",k,t,(d.var||Object.keys(VAR)[0])===k)).join("")}</div>`;
-if(["pond","flowers","rock","lawn","gravel","tiles","garden"].includes(K[8]))return tg("d3t","📐 Форма")+(PS.d3?`<div class="row">${ch("fp","rect",K[2]==="c"?"Овал":"Прямоугольник",!d.fp)}${ch("fp",K[2]==="c"?"circle":"poly","Своя форма",!!d.fp)}</div>
+if(["pond","flowers","rock","lawn","gravel","tiles","garden"].includes(K[8]))return tg("d3t","📐 Форма")+(D3?`<div class="row">${ch("fp","rect",K[2]==="c"?"Овал":"Прямоугольник",!d.fp)}${ch("fp",K[2]==="c"?"circle":"poly","Своя форма",!!d.fp)}</div>
 ${d.fp&&!o.lk?`<button class="n" id="d3fp" style="align-self:flex-start">✏️ Форма на карте — углы и дуги</button><p class="note" style="margin:0">Тяни углы, добавляй новые и выгибай стороны дугой: пруд, клумба или газон — любой формы. В 3D форма та же.</p>`:""}`:"");
 if(o.k==="fence")return`<div class="zone">Забор</div><div class="row">${Object.entries(PFN).filter(([k])=>k!=="no").map(([k,t])=>ch("ft",k,t,(d.ft||"der")===k)).join("")}</div><div class="zone">Цвет</div><div class="row">${PFCL.map(c=>sw("fc",c,d.fc||PFC[d.ft||"der"])).join("")}</div>`;
 if(o.k==="wall")return`<div class="zone">Стена</div><div class="row">${Object.entries(PWM).map(([k,t])=>ch("mat",k,t,(d.mat||"blok")===k)).join("")}</div><div class="zone">Цвет</div><div class="row">${PWC.map(c=>sw("wc",c)).join("")}</div>`;
-if(K[8]==="house"||K[8]==="roof")return tg("d3t","🎨 3D")+(PS.d3?`
+if(K[8]==="house"||K[8]==="roof")return tg("d3t","🎨 3D")+(D3?`<div class="d3tabs" role="tablist">
 ${CAT("sh","📐 Форма и этажи",`<div class="zone">Форма в плане</div><div class="row">${Object.entries(PFPS).map(([k,t])=>ch("fp",k,t,(d.fp?(d.fpk||"poly"):"rect")===k)).join("")}</div>
 ${d.fp?`${o.lk?"":`<button class="n" id="d3fp" style="align-self:flex-start">✏️ Форма на карте — углы и дуги</button>`}<p class="note" style="margin:0">Крыша над фигурной формой: плоская, купол или шатёр (остальные виды строятся шатром). Окон и дверей нет.</p>`:""}
 <div class="zone">Фасад — какая сторона главная</div><div class="row">${["s","n","w","e"].map(q=>ch("front",q,PDR[q],d.front===q)).join("")}</div>
@@ -2207,10 +2212,10 @@ ${pDoors(o).length?`<div class="zone">У главного входа</div>${pPor
 ${(+d.fl||1)>1?`<div class="zone">Балкон на 2 этаже</div><div class="row">${sides("balc",d.balc,"Нет")}</div>`:""}
 <div class="zone">Окна по сторонам; пусто = авто</div>${d.wins?`<p class="note" style="margin:0">Окна расставлены вручную — двигай их на карте кнопкой 🚪🪟 выше.</p>`:""}
 <div style="display:grid;grid-template-columns:auto repeat(4,1fr);gap:6px;align-items:center">${["","s","n","w","e"].map(k=>`<span class="note" style="text-align:center;font-size:11px;line-height:1.15">${k?(d.front?pSideNm(d,k,1)+"<br>":"")+PDR[k].split(" ")[0]:""}</span>`).join("")}
-${pFloors(d).filter(f=>!d.wins).map(f=>`<span class="note">${f[1]}</span>`+["s","n","w","e"].map(k=>f[0]==="g"&&!pGEnd(o,k)?`<span class="note" style="text-align:center">—</span>`:`<input data-wg="${f[0]}.${k}" inputmode="numeric" maxlength="2" aria-label="${f[1]}, ${pSideNm(d,k)}" value="${((d.wg||{})[f[0]]||{})[k]??""}" placeholder="${pAutoWin(o,f[0],k)}" style="min-width:0;text-align:center;padding-left:4px;padding-right:4px">`).join("")).join("")}</div>`):""}`:"");
-if(K[8]==="tree"||K[8]==="bush")return tg("d3t","🎨 3D · порода")+(PS.d3?`
+${pFloors(d).filter(f=>!d.wins).map(f=>`<span class="note">${f[1]}</span>`+["s","n","w","e"].map(k=>f[0]==="g"&&!pGEnd(o,k)?`<span class="note" style="text-align:center">—</span>`:`<input data-wg="${f[0]}.${k}" inputmode="numeric" maxlength="2" aria-label="${f[1]}, ${pSideNm(d,k)}" value="${((d.wg||{})[f[0]]||{})[k]??""}" placeholder="${pAutoWin(o,f[0],k)}" style="min-width:0;text-align:center;padding-left:4px;padding-right:4px">`).join("")).join("")}</div>`):""}</div>`:"");
+if(K[8]==="tree"||K[8]==="bush")return tg("d3t","🎨 3D · порода")+(D3?`
 <div class="row">${Object.entries(PSP).map(([k,v])=>ch("sp",k,v[0],d.sp===k)).join("")}</div><p class="note" style="margin:0">Листва в 3D меняется по сезону: весной плодовые цветут, осенью желтеют, зимой голые ветки.</p>`:"");
-if(o.side)return tg("d3t","🎨 3D")+(PS.d3?`
+if(o.side)return tg("d3t","🎨 3D")+(D3?`
 <div class="zone">Полотно</div><div class="row">${Object.entries(PGT).map(([k,t])=>ch("gt",k,t,(d.gt||"solid")===k)).join("")}</div>
 <div class="zone">Цвет</div><div class="row">${PGC.map(c=>sw("gc",c,d.gc||(o.k==="gate"?"#6E3B2A":"#4A4F55"))).join("")}</div>
 <div class="row">${[1.2,1.5,1.8,2].map(h=>ch("gh",h,h+" м",(+d.gh||1.6)===h)).join("")}</div>`:"");
@@ -2226,7 +2231,7 @@ box.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,m
 b.closest(".row,.prow").after(box);const set=e=>{pHist();if(e)o.em=e;else delete o.em;PS.emo=false;pSave();pDraw();pPanel()};
 box.querySelectorAll("[data-em]").forEach(x=>x.onclick=()=>set(x.dataset.em));$("emo-ok").onclick=()=>{const v=$("emo-own").value.trim();if(v)set([...v].slice(0,4).join(""))};if($("emo-def"))$("emo-def").onclick=()=>set("")}
 function pD3Bind(pn,o){if($("d3t"))$("d3t").onclick=()=>{PS.d3=!PS.d3;pPanel()};
-pn.querySelectorAll("[data-d3c]").forEach(b=>b.onclick=()=>{const c=PS.d3c===undefined?"sh":PS.d3c;PS.d3c=c===b.dataset.d3c?null:b.dataset.d3c;pPanel()});
+pn.querySelectorAll("[data-d3c]").forEach(b=>b.onclick=()=>{PS.d3c=b.dataset.d3c;pPanel()});
 if($("d3dr"))$("d3dr").onclick=()=>{PS.doorO=o.id;PS.doorI=PS.winI=PS.postI=PS.chI=null;$("sh").classList.add("min");pDraw();pPanel()};
 pn.querySelectorAll("[data-d3]").forEach(b=>b.onclick=()=>{pHist();const d=o.d3=o.d3||{},k=b.dataset.d3,v=b.dataset.v;
 if(k==="door"){const D=pDoorsW(o);if(v==="none")D.length=0;else if(D.length)Object.assign(D[0],{k:v,t:0});else D.push({k:v,t:0});pSave();pDraw();pPanel();return}
@@ -2433,13 +2438,13 @@ $("sall").onclick=()=>{pHist();for(let j=1;j<=pN();j++){const x=plot.sides[j]=pl
 const o=PS.sel&&pO(PS.sel);
 if(o&&o.side){const K=pK(o),here=seeds.filter(x=>x.loc&&x.loc.o===o.id).length,num=(id,lab,v)=>`<div class="pf"><label class="zone" for="${id}">${lab}</label><input id="${id}" inputmode="decimal" maxlength="7" value="${pm1(v)}"><span class="err" data-e="${id}"></span></div>`;
 h=`<div class="prow"><button class="n pi" id="oem" aria-label="Сменить эмодзи" aria-expanded="${!!PS.emo}" style="font-size:1.5rem">${pEm(o)}</button><input id="onm" maxlength="40" value="${esc(o.n)}" aria-label="Название"><button class="n pi" id="olk" aria-pressed="${!!o.lk}" aria-label="${o.lk?"Открепить":"Закрепить"}">${o.lk?"🔒":"🔓"}</button><button class="n pi" id="ox" aria-label="Закрыть">✕</button></div>${o.lk?`<p class="note" style="margin:0">🔒 Закреплено: место, размер и поворот не меняются — ни на карте, ни здесь. Коснись замка, чтобы открепить.</p>`:""}
-<div class="zone">Сторона участка</div><div class="row">${[...Array(pN())].map((_,i)=>chip("es-"+(i+1),i+1,!o.on&&o.side===i+1)).join("")}</div>
+${pOTabs(o,[["size","📍 Место",`<div class="zone">Сторона участка</div><div class="row">${[...Array(pN())].map((_,i)=>chip("es-"+(i+1),i+1,!o.on&&o.side===i+1)).join("")}</div>
 ${pFences().length?`<div class="zone">…или забор внутри участка</div><div class="row">${pFences().map(f=>chip("ef-"+f.id,"🧱 "+esc(f.n),o.on===f.id)).join("")}</div>`:""}
 <div class="pgrid">${num("oat",o.on?"От начала пролёта, м":"От угла "+o.side+", м",o.at)}${num("ow","Ширина, м",o.w)}</div>
-<p class="note" style="margin:0">${o.lk?"🔒 Закреплено — место не меняется.":"Тяни по карте — встанет на ближайшую сторону участка или забор."}</p>
-<div class="row"><button class="n" id="odup">Копия</button><button class="n" id="odel">Удалить</button></div>
-<button class="main-btn" id="osd">🌱 Посадить намерение: ${esc(o.n)}</button>${pD3Panel(o)}${here?`<p class="note" style="margin:0">Здесь уже ${here} ${pl(here,["семя","семени","семян"])}.</p>`:""}`;
-pn.innerHTML=h;pLockUI(o);if($("olk"))$("olk").onclick=()=>pLock(o);$("ox").onclick=()=>{PS.sel=null;pDraw();pPanel()};pEmBind(pn,o);
+<p class="note" style="margin:0">${o.lk?"🔒 Закреплено — место не меняется.":"Тяни по карте — встанет на ближайшую сторону участка или забор."}</p>`],
+["look","🎨 Вид",pLook(o)],["do","🌱 Дела",`<button class="main-btn" id="osd">🌱 Посадить намерение: ${esc(o.n)}</button>${here?`<p class="note" style="margin:0">Здесь уже ${here} ${pl(here,["семя","семени","семян"])}.</p>`:""}`]])}
+<div class="row ofoot"><button class="n" id="odup">Копия</button><button class="n" id="odel">Удалить</button></div>`;
+pn.innerHTML=h;pOTBind(pn);pLockUI(o);if($("olk"))$("olk").onclick=()=>pLock(o);$("ox").onclick=()=>{PS.sel=null;pDraw();pPanel()};pEmBind(pn,o);
 $("onm").onchange=()=>{const v=$("onm").value.trim();if(!v)return;pHist();o.n=v.slice(0,40);pSave();pDraw()};
 [...Array(pN())].map((_,i)=>i+1).forEach(s=>$("es-"+s).onclick=()=>{pHist();o.side=s;delete o.on;delete o.seg;o.at=psnap(Math.min(o.at,Math.max(0,pEdgeLen(s)-o.w)));pSave();pDraw();pPanel()});
 pFences().forEach(f=>$("ef-"+f.id).onclick=()=>{pHist();o.side=-1;o.on=f.id;o.seg=0;o.at=0;o.at=psnap(Math.max(0,(pGL(o).L-o.w)/2));pSave();pDraw();pPanel()});
@@ -2451,13 +2456,14 @@ seeds.forEach(x=>{if(x.loc&&x.loc.o===o.id){const p=pSeedPos(x);x.loc={x:p[0],y:
 $("osd").onclick=()=>{const[a,b]=pEdgeSeg(o);pPlantAt([(a[0]+b[0])/2,(a[1]+b[1])/2],o)};pD3Bind(pn,o);return}
 if(o){const K=pK(o),c=K[2]==="c",here=seeds.filter(x=>x.loc&&x.loc.o===o.id).length,fld=(id,lab,v,ph)=>`<div class="pf"><label class="zone" for="${id}">${lab}</label><input id="${id}" inputmode="decimal" maxlength="7" value="${v==null?"":pm1(v)}" placeholder="${ph||""}"><span class="err" data-e="${id}"></span></div>`;
 h=`<div class="row" style="align-items:center;flex-wrap:nowrap"><button class="n pi" id="oem" aria-label="Сменить эмодзи" aria-expanded="${!!PS.emo}" style="font-size:1.5rem">${pEm(o)}</button><input id="onm" maxlength="40" value="${esc(o.n)}" aria-label="Название"><button class="n pi" id="olk" aria-pressed="${!!o.lk}" aria-label="${o.lk?"Открепить":"Закрепить"}">${o.lk?"🔒":"🔓"}</button><button class="n" id="ox" aria-label="Закрыть">✕</button></div>${o.lk?`<p class="note" style="margin:0">🔒 Закреплено: место, размер и поворот не меняются — ни на карте, ни здесь. Коснись замка, чтобы открепить.</p>`:""}
-<div class="pgrid">${o.pts?`<div class="pf"><span class="zone">Длина</span><b style="font-weight:500">${pm1(pLen(pLP(o)))} м</b></div>${o.k==="path"||o.k==="stream"?fld("olw","Ширина, м",o.lw):""}`:
+${pOTabs(o,[["size","📐 Размер и место",`<div class="pgrid">${o.pts?`<div class="pf"><span class="zone">Длина</span><b style="font-weight:500">${pm1(pLen(pLP(o)))} м</b></div>${o.k==="path"||o.k==="stream"?fld("olw","Ширина, м",o.lw):""}`:
 (c?fld("ow","Диаметр, м",o.w):fld("ow","Длина, м",o.w)+fld("oh","Ширина, м",o.h))+[1,2].map(j=>{const si=j===1?o.s1||1:o.s2||pN();return`<div class="pf"><label class="zone" for="os${j}">Отступ ${j} от стороны</label><select id="os${j}">${[...Array(pN())].map((_,i)=>`<option${i+1===si?" selected":""}>${i+1}</option>`).join("")}</select></div>`+fld("oo"+j,"Отступ "+j+", м",pOffs(o,si))}).join("")+(c?"":fld("orr","Поворот, °",pNorm((o.rot||0)-pSideAng(o.s1||1)),"0 — вдоль стороны отступа 1"))}${o.pts&&!["fence","wall","posts"].includes(o.k)?"":fld("ohh","Высота, м",o.hh,"для тени")}</div>
 <div class="row">${chip("ohv","✅ Есть",!o.plan)}${chip("opl","💭 Задумка",o.plan)}</div>
 <div class="row"><span class="note" style="align-self:center">${o.lk?"🔒 Закреплено":"Тяни, чтобы переставить"}</span>
-${o.pts?(o.lk?"":`<button class="n" id="oshp">✏️ Точки и изгибы</button>`):`<button class="n" id="orot">↻ 90°</button>`}<button class="n" id="odup">Копия</button><button class="n" id="odel">Удалить</button></div>
-<button class="main-btn" id="osd">🌱 Посадить намерение ${o.pts?"здесь":"у: "+esc(o.n)}</button>${commFor(o.id).length?pCommUI(o,true):""}${pD3Panel(o)}${here?`<p class="note" style="margin:0">Здесь уже ${here} ${pl(here,["семя","семени","семян"])}.</p>`:""}`;
-pn.innerHTML=h;pLockUI(o);pCommBind(pn,()=>pPanel());
+${o.pts?(o.lk?"":`<button class="n" id="oshp">✏️ Точки и изгибы</button>`):`<button class="n" id="orot">↻ 90°</button>`}</div>`],
+["look","🎨 Вид",pLook(o)],["do","🌱 Дела"+(commFor(o.id).length?" · 💬 "+commFor(o.id).length:""),`<button class="main-btn" id="osd">🌱 Посадить намерение ${o.pts?"здесь":"у: "+esc(o.n)}</button>${commFor(o.id).length?pCommUI(o,true):""}${here?`<p class="note" style="margin:0">Здесь уже ${here} ${pl(here,["семя","семени","семян"])}.</p>`:""}`]])}
+<div class="row ofoot"><button class="n" id="odup">Копия</button><button class="n" id="odel">Удалить</button></div>`;
+pn.innerHTML=h;pOTBind(pn);pLockUI(o);pCommBind(pn,()=>pPanel());
 if($("olk"))$("olk").onclick=()=>pLock(o);$("ox").onclick=()=>{PS.sel=null;pDraw();pPanel()};pEmBind(pn,o);
 $("onm").onchange=()=>{const v=$("onm").value.trim();if(!v)return;pHist();o.n=v.slice(0,40);pBack(o);pSave();pDraw()};
 [["ow","w"],["oh","h"],["ohh","hh"],["olw","lw"]].forEach(([id,k])=>{const e=$(id);if(!e)return;e.onchange=()=>{const v=pnum(e.value),er=pn.querySelector(`[data-e="${id}"]`);
