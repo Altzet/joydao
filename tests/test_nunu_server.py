@@ -530,3 +530,20 @@ def test_invite_net_in_fog(tmp_path, monkeypatch):
     assert sorted(f[2]["net"]) == [0, 1] and f[6]["net"] == []
     assert w["fog"] == 1  # 3, 4, 5 — в сети у 2, в общем тумане только 7
     assert "И3" not in str(w) and "И5" not in str(w)
+
+
+def test_story_pic(tmp_path, monkeypatch):
+    """Картинка итога для сторис: только 1080×1920 и только с входом; отдаётся по ссылке."""
+    import io
+    from PIL import Image
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    c = TestClient(pause.app)
+    b = io.BytesIO()
+    Image.new("RGB", (1080, 1920), "#17120E").save(b, "JPEG")
+    assert c.post("/nunu/api/story", content=b.getvalue()).status_code == 401
+    assert c.post("/nunu/api/story", content=b"x", headers=init_data(1, "Антон")).status_code == 415
+    r = c.post("/nunu/api/story", content=b.getvalue(), headers=init_data(1, "Антон"))
+    assert r.status_code == 200
+    g = c.get("/nunu/api/story/" + r.json()["url"].rsplit("/", 1)[1])
+    assert g.status_code == 200 and g.headers["content-type"] == "image/jpeg"
+    assert c.get("/nunu/api/story/..%2Fx.jpg").status_code == 404

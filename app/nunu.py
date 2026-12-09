@@ -26,7 +26,7 @@ from contextlib import closing
 from pathlib import Path
 from types import SimpleNamespace
 
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
@@ -1169,6 +1169,48 @@ def seedpic_del(pid: str, x_init_data: str | None = Header(default=None)):
     if f:
         f.unlink()
     return {"ok": True}
+
+
+STORY_ID = re.compile(r"[0-9a-f]{16}")
+
+
+def _story_dir() -> Path:
+    return Path(DB).parent / "media" / "story"
+
+
+@router.post("/story")
+async def story_put(req: Request, x_init_data: str | None = Header(default=None)):
+    """Картинка итога для сторис (09.12): рисует игра, сюда — только чтобы дать Telegram ссылку (shareToStory берёт URL).
+    Пересохраняем сами в JPEG 1080×1920 — в папку попадает только картинка. Живёт сутки."""
+    from PIL import Image
+    import io
+    _user(x_init_data)
+    raw = await req.body()
+    if not raw or len(raw) > 6_000_000:
+        raise HTTPException(413, "Картинка слишком большая")
+    try:
+        im = Image.open(io.BytesIO(raw))
+        if im.size != (1080, 1920):
+            raise ValueError
+        im = im.convert("RGB")
+    except Exception:
+        raise HTTPException(415, "Это не картинка итога")
+    d, old = _story_dir(), time.time() - 86400
+    d.mkdir(parents=True, exist_ok=True)
+    for f in d.glob("*.jpg"):  # ponytail: уборка при каждой записи — файлов за сутки немного
+        if f.stat().st_mtime < old:
+            f.unlink(missing_ok=True)
+    sid = secrets.token_hex(8)
+    im.save(d / f"{sid}.jpg", "JPEG", quality=88, optimize=True)
+    return {"url": f"{config.WEBAPP_URL or 'https://joydao.org'}/nunu/api/story/{sid}.jpg"}
+
+
+@router.get("/story/{sid}.jpg")
+def story_get(sid: str):
+    f = _story_dir() / f"{sid}.jpg"
+    if not STORY_ID.fullmatch(sid) or not f.is_file():
+        raise HTTPException(404)
+    return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"})
 
 
 def pic_gc(days: int = 30) -> int:

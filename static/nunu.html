@@ -1103,7 +1103,7 @@ const f=st.friend,fn=esc(f.name),L=MKf(f.gn),Lm=MKf(prefs.gn);
 const v=[...Array(GN())].map((_,k)=>hit(sit(k),f.s[k],st.g[k])+hit(sit(k),st.s[k],f.g[k]));
 /* взаимопонимание: «понял» = точное попадание (в разминке — любое), как метка на карточке */
 const N=GN(),cnt=w=>[...Array(N)].filter((_,k)=>lb(sit(k),w(k))===2).length,mine=cnt(k=>hit(sit(k),f.s[k],st.g[k])),their=cnt(k=>hit(sit(k),st.s[k],f.g[k]));
-let h=`<h1>${esc(st.name)} и ${fn}</h1><div class="card"><p style="margin:0">${gMe("Ты понял","Ты поняла","Ты понимаешь")} <b>${fn}</b>: ${mine} из ${N}. <b>${fn}</b> ${gF(f.gn,"понял","поняла","понимает")} тебя: ${their} из ${N}.</p>${N&&mine===N&&their===N?`<h2 style="margin:0">У вас взаимопонимание 🤝</h2>`:""}</div>${bridgeCard(v,4,f.name,"Ваш мост")}${storyBlock()}<div class="card"><h2>По ситуациям</h2>`;
+let h=`<h1>${esc(st.name)} и ${fn}</h1><div class="card"><p style="margin:0">${gMe("Ты понял","Ты поняла","Ты понимаешь")} <b>${fn}</b>: ${mine} из ${N}. <b>${fn}</b> ${gF(f.gn,"понял","поняла","понимает")} тебя: ${their} из ${N}.</p>${N&&mine===N&&their===N?`<h2 style="margin:0">У вас взаимопонимание 🤝</h2>`:""}${N?`<button class="n" id="sto" style="align-self:flex-start">📸 Картинка для сторис</button>`:""}</div>${bridgeCard(v,4,f.name,"Ваш мост")}${storyBlock()}<div class="card"><h2>По ситуациям</h2>`;
 for(let k=0;k<GN();k++){const s=sit(k),a=hit(s,st.s[k],f.g[k]),b=hit(s,f.s[k],st.g[k]);
 h+=`<div class="res"><div class="s">${k+1}. ${s.q}</div>
 <div>Ты: ${esc(opt(s,st.s[k]))} <span class="tag ${a?"open":"fog"}">${fn}: ${L[lb(s,a)]}</span></div>
@@ -1118,7 +1118,57 @@ h+=`<div class="card"><h2>${title}</h2>${island(own,gs,null,pz)}
 if(!isl)h+=`<div class="card"><h2>Острова</h2><p class="note" style="margin:0">Острова растут из ситуаций, а в этой партии их не было. Ситуации откроются, когда мост окрепнет: тогда каждый ответ станет растением.</p></div>`;
 const J=API&&st.join;
 h+=`${J?`<p class="note">${fn} увидит ваш мост у себя: бот уже прислал сообщение.</p>`:""}<p class="note">Туман — не ошибка, а повод спросить: «Почему ты так подумал?»</p><div class="row">${J?"":`<button class="main-btn" id="bk">Кто ещё ответил</button>`}<button class="n" id="nw">Сыграть с кем-то ещё</button></div>`;
-app.innerHTML=h;bridgeBtns(f.name);wireMark();if(!J)$("bk").onclick=()=>{st.friend=null;save();go()};$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()}}
+app.innerHTML=h;bridgeBtns(f.name);wireMark();if(N)$("sto").onclick=()=>{const t=bridges[bkey(f.name)]||0,i=STG.reduce((a,g,k)=>t>=g[0]?k:a,0),ln=(n,m)=>`${n}: ${m} из ${N}`;
+storyPick({me:st.name,fr:f.name,pct:Math.round((mine+their)/(2*N)*100),sum:mine+their,all:2*N,stage:STG[i][1],lines:[ln(st.name,mine),ln(f.name,their)]})};if(!J)$("bk").onclick=()=>{st.friend=null;save();go()};$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()}}
+/* ===== Картинка итога для сторис (09.12): два вида на выбор — «Картина» (живопись на весь экран) и «Ночь» (картина в янтарном круге).
+Рисуем на холсте 1080×1920 сами; в сторис Telegram — через сервер (shareToStory берёт ссылку), иначе «Поделиться»/скачать. */
+const STW=1080,STH=1920,sT=t=>window.I18N&&I18N.lang!=="ru"?I18N.t(t):t,sImg=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+function sFit(x,t,max,px,w,fam){let s=px;do{x.font=`${w} ${s}px ${fam}`;s-=2}while(x.measureText(t).width>max&&s>20);return t}
+function sLogo(x,z,cx,y,center,dao){x.font=`500 44px Unbounded`;const tw=x.measureText("JoyDAO").width,w=84+18+tw,l=center?cx-w/2:cx;
+x.drawImage(z,l,y,84,84);x.textAlign="left";x.textBaseline="middle";x.fillStyle="#FBF3E6";x.fillText("Joy",l+102,y+44);x.fillStyle=dao;x.fillText("DAO",l+102+x.measureText("Joy").width,y+44);x.textBaseline="alphabetic"}
+function sRound(x,l,t,w,h,r){x.beginPath();x.roundRect?x.roundRect(l,t,w,h,r):x.rect(l,t,w,h)}
+function sQR(x,q,l,t,s,ring){if(ring){x.strokeStyle="#E8A33D";x.lineWidth=4;sRound(x,l,t,s,s,24);x.stroke()}x.fillStyle="#FBF3E6";sRound(x,l+(ring?10:0),t+(ring?10:0),s-(ring?20:0),s-(ring?20:0),ring?16:24);x.fill();const p=ring?28:18;x.drawImage(q,l+p,t+p,s-2*p,s-2*p)}
+async function storyDraw(kind,d){const c=document.createElement("canvas");c.width=STW;c.height=STH;const x=c.getContext("2d");
+await Promise.all(["500 40px Unbounded","400 40px 'Golos Text'","500 40px 'Golos Text'"].map(f=>document.fonts.load(f).catch(()=>0)));
+const [pic,z,q]=await Promise.all([sImg(kind==="A"?"/img/storis-most.webp":"/img/storis-krug.webp"),sImg("/img/znak.svg"),sImg("/img/qr-storis.svg")]);
+const U="Unbounded,system-ui,sans-serif",G="'Golos Text',system-ui,sans-serif",names=sT(`${d.me} и ${d.fr}`),stage=sT(`${sT(d.stage)} мост`);
+if(kind==="A"){x.drawImage(pic,0,0,STW,STW*pic.height/pic.width);
+const g=x.createLinearGradient(0,0,0,STH);[[0,"rgba(23,18,14,.55)"],[.22,"rgba(23,18,14,0)"],[.42,"rgba(23,18,14,0)"],[.66,"rgba(23,18,14,.88)"],[1,"#17120E"]].forEach(([o,k])=>g.addColorStop(o,k));x.fillStyle=g;x.fillRect(0,0,STW,STH);
+sLogo(x,z,80,80,false,"#A9D872");x.textAlign="left";x.fillStyle="#FBF3E6";sFit(x,names,920,54,500,U);x.fillText(names,80,1090);
+x.fillStyle="#E8A33D";x.font=`500 230px ${U}`;x.fillText(d.pct+"%",72,1330);
+x.fillStyle="#FBF3E6";x.font=`500 46px ${G}`;x.fillText(sT("взаимопонимания"),80,1405);
+x.font=`400 36px ${G}`;x.globalAlpha=.9;d.lines.forEach((t,k)=>{t=sT(t);sFit(x,t,560,36,400,G);x.fillText(t,80,1480+k*50)});x.globalAlpha=1;
+x.font=`500 34px ${G}`;const cw=x.measureText(stage).width+60;x.fillStyle="#E8A33D";sRound(x,STW-80-cw,1442,cw,64,32);x.fill();x.fillStyle="#17120E";x.textAlign="center";x.fillText(stage,STW-80-cw/2,1486);
+sQR(x,q,80,1610,200);x.textAlign="left";x.fillStyle="#FBF3E6";x.font=`400 36px ${G}`;x.fillText(sT("Построим мост?"),316,1665);
+x.fillStyle="#E8A33D";x.font=`500 44px ${U}`;x.fillText("joydao.org",316,1725);x.fillStyle="rgba(251,243,230,.75)";x.font=`400 36px ${G}`;x.fillText(sT("Мосты взаимопонимания"),316,1780)}
+else{const g=x.createRadialGradient(540,576,0,540,576,1300);g.addColorStop(0,"#3a2a1c");g.addColorStop(.65,"#17120E");g.addColorStop(1,"#17120E");x.fillStyle=g;x.fillRect(0,0,STW,STH);
+sLogo(x,z,540,80,true,"#A9D872");x.textAlign="center";x.fillStyle="rgba(251,243,230,.75)";x.font=`400 34px ${G}`;try{x.letterSpacing="4px"}catch(e){}x.fillText(sT("Мосты взаимопонимания").toUpperCase(),540,250);try{x.letterSpacing="0px"}catch(e){}
+x.save();x.shadowColor="rgba(232,163,61,.45)";x.shadowBlur=90;x.beginPath();x.arc(540,680,376,0,7);x.fillStyle="#E8A33D";x.fill();x.restore();
+x.beginPath();x.arc(540,680,368,0,7);x.fillStyle="#17120E";x.fill();x.save();x.beginPath();x.arc(540,680,350,0,7);x.clip();const s=700/pic.width;x.drawImage(pic,190,680-350-pic.height*s*.2,700,pic.height*s);x.restore();
+[[d.me,"#1F7A5C",240],[d.fr,"#E2533F",840]].forEach(([n,col,cx])=>{x.beginPath();x.arc(cx,1010,58,0,7);x.fillStyle=col;x.fill();x.lineWidth=6;x.strokeStyle="#FBF3E6";x.stroke();
+x.fillStyle="#FBF3E6";x.font=`500 50px ${U}`;x.textBaseline="middle";x.fillText(([...n.trim()][0]||"?").toUpperCase(),cx,1012);x.textBaseline="alphabetic"});
+x.fillStyle="#FBF3E6";sFit(x,names,920,60,500,U);x.fillText(names,540,1180);x.font=`400 44px ${G}`;x.fillText(sT("поняли друг друга"),540,1260);
+x.fillStyle="#E8A33D";const sm=sT(`${d.sum} из ${d.all}`);sFit(x,sm,940,150,500,U);x.fillText(sm,540,1420);
+x.fillStyle="rgba(251,243,230,.85)";x.font=`400 40px ${G}`;x.fillText(`${sT(pl(d.all,["ответ","ответа","ответов"]))} · ${stage}`,540,1490);
+x.font=`500 48px ${U}`;const tw=Math.max(x.measureText("joydao.org").width,(x.font=`400 38px ${G}`,x.measureText(sT("Пойми меня — построим мост")).width)),l=540-(200+36+tw)/2;
+sQR(x,q,l,1620,200,true);x.textAlign="left";x.fillStyle="#FBF3E6";x.fillText(sT("Пойми меня — построим мост"),l+236,1700);x.fillStyle="#E8A33D";x.font=`500 48px ${U}`;x.fillText("joydao.org",l+236,1765)}
+return c}
+async function storyPick(d){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(23,18,14,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px";
+ov.innerHTML=`<div style="color:#FBF3E6;font:500 1.125rem var(--disp)">Картинка для сторис</div><div id="stv" style="display:flex;gap:12px;max-width:520px;width:100%"></div><div id="stb" class="row" style="justify-content:center"></div><p id="stn" class="note" style="color:#FBF3E6;margin:0;text-align:center"></p>`;document.body.appendChild(ov);
+const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close()};let sel="A",url=null;const cs={};
+for(const [k,l] of [["A","Картина"],["C","Ночь"]]){const b=document.createElement("button");b.className="n";b.style.cssText="flex:1;padding:6px;display:flex;flex-direction:column;gap:6px;align-items:center;border-radius:14px;border:3px solid "+(k===sel?"#E8A33D":"transparent");
+b.innerHTML=`<span style="aspect-ratio:9/16;width:100%;background:#17120E;border-radius:8px;display:block"></span>${l}`;b.onclick=()=>{sel=k;url=null;[...$("stv").children].forEach(e=>e.style.borderColor="transparent");b.style.borderColor="#E8A33D"};$("stv").appendChild(b);
+storyDraw(k,d).then(c=>{cs[k]=c;c.style.cssText="width:100%;border-radius:8px;display:block";b.firstChild.replaceWith(c)},()=>{$("stn").textContent="Картинка не нарисовалась, попробуй ещё раз"})}
+const blob=()=>new Promise(ok=>cs[sel].toBlob(ok,"image/jpeg",.9)),file="joydao-most.jpg",note=t=>$("stn").textContent=t;
+const up=async()=>url||(url=(await fetch("/nunu/api/story",{method:"POST",headers:{"X-Init-Data":AUTH},body:await blob()}).then(r=>r.ok?r.json():Promise.reject(r.status))).url);
+const story=TG&&TG.shareToStory&&TG.isVersionAtLeast&&TG.isVersionAtLeast("7.8");
+$("stb").innerHTML=`${story?`<button class="main-btn" id="sts">В сторис Telegram</button>`:""}<button class="${story?"n":"main-btn"}" id="std">${story?"Сохранить картинку":"Поделиться картинкой"}</button><button class="n" id="stx">Закрыть</button>`;
+$("stx").onclick=close;
+if(story)$("sts").onclick=async()=>{if(!cs[sel])return;note("Готовлю картинку…");try{TG.shareToStory(await up(),{text:sT("Построим мост?")+" joydao.org"});note("")}catch(e){note("Сейчас отправить не получилось, попробуй ещё раз")}};
+$("std").onclick=async()=>{if(!cs[sel])return;const b=await blob(),f=new File([b],file,{type:"image/jpeg"});
+try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:sT("Построим мост?")+" joydao.org"});return}}catch(e){if(e&&e.name==="AbortError")return}
+if(TG&&AUTH){note("Готовлю картинку…");try{const u=await up();if(TG.downloadFile&&TG.isVersionAtLeast("8.0"))TG.downloadFile({url:u,file_name:file});else TG.openLink(u);note("")}catch(e){note("Сейчас сохранить не получилось, попробуй ещё раз")}return}
+const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=file;document.body.appendChild(a);a.click();a.remove()}}
 /* внутри Telegram ссылки на t.me открываем средствами Telegram */
 document.addEventListener("click",e=>{const a=e.target.closest("a[href^='https://t.me/']");if(a&&TG){e.preventDefault();TG.openTelegramLink(a.href)}});
 /* ===== Карта мира (этап 2): море — нейтральное пространство, острова — личности.
