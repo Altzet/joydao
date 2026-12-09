@@ -1507,6 +1507,9 @@ if(PS.doorO===o.id)g+=pDwHit(o,"d",qi,dr,t,Math.max(dw,.9))});
 if(PS.doorO===o.id)pWins(o).forEach((q,qi)=>{if(q.f!==(PS.wf||"1"))return;const dr=q.k,t=q.t||0,ww=+q.w||1,ns=dr==="s"||dr==="n",ins=.12,sc=PS.winI===qi?"var(--acc)":"#3B8BD4";
 g+=ns?`<line x1="${cx+t-ww/2}" y1="${dr==="s"?y+h-ins:y+ins}" x2="${cx+t+ww/2}" y2="${dr==="s"?y+h-ins:y+ins}" stroke="${sc}" stroke-width="4"${ve}/>`:`<line x1="${dr==="e"?x+w-ins:x+ins}" y1="${cy+t-ww/2}" x2="${dr==="e"?x+w-ins:x+ins}" y2="${cy+t+ww/2}" stroke="${sc}" stroke-width="4"${ve}/>`;
 g+=pDwHit(o,"w",qi,dr,t,Math.max(ww,.9))});
+if(K[8]==="house"||K[8]==="roof")pBalcs(o).forEach((q,qi)=>{const dr=q.k,t=+q.t||0,bw=+q.w||3,ns=dr==="s"||dr==="n",dp=q.in?1.2:1.2,u=q.in?-dp:0,ed=PS.doorO===o.id,X0=ns?cx+t-bw/2:dr==="e"?x+w+u:x-dp-u,Y0=ns?(dr==="s"?y+h+u:y-dp-u):cy+t-bw/2;
+g+=`<rect x="${X0}" y="${Y0}" width="${ns?bw:dp}" height="${ns?dp:bw}" fill="${q.in?"#B9C8D4":"#DDEBF2"}" fill-opacity="${ed&&q.f!==(PS.wf||"1")?.25:.75}" stroke="${ed&&PS.balI===qi?"var(--acc)":"#5E7A8F"}" stroke-width="${ed&&PS.balI===qi?2.5:1.2}"${ve} stroke-dasharray="${q.in?"2 2":"5 3"}"/>`;
+if(ed)g+=pDwHit(o,"b",qi,dr,t,bw)});  /* балкон: выносной — снаружи стены, встроенный (лоджия) — внутри */
 if(PS.doorO===o.id&&!pAllFull(o))pPosts(o).forEach((q,qi)=>{const dr=q.k,t=+q.t||0,ns=dr==="s"||dr==="n",X=ns?cx+t:dr==="e"?x+w:x,Y=ns?(dr==="s"?y+h:y):cy+t,sc=PS.postI===qi?"var(--acc)":"#7A5530";
 g+=`<rect x="${X-.18}" y="${Y-.18}" width=".36" height=".36" fill="${sc}" stroke="#fff" stroke-width="1"${ve}/>`+pDwHit(o,"p",qi,dr,t,.9)})
 if((K[8]==="house"||K[8]==="roof")&&!(o.d3||{}).fp)pChims(o).forEach((q,qi)=>{const X=cx+(+q.x||0),Y=cy+(+q.y||0),ed=PS.doorO===o.id;
@@ -1563,7 +1566,7 @@ function pArt(){return`<svg id="pm" preserveAspectRatio="xMidYMid meet" role="im
 function pFlBadge(){const w=$("mapw");if(!w)return;let b=$("pfl");const o=PS.doorO&&pO(PS.doorO);if(!o){if(b)b.remove();return}
 if(!b){b=document.createElement("div");b.id="pfl";b.setAttribute("aria-live","polite");b.style.cssText="position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:6;padding:6px 14px;border-radius:999px;background:#3B8BD4;color:#fff;font-weight:500;font-size:.9375rem;box-shadow:0 2px 10px rgba(0,0,0,.2);pointer-events:none;white-space:nowrap";w.appendChild(b)}
 const T=PS.dwT||"d",F=(pFloors(o.d3||{}).find(f=>f[0]===(PS.wf||"1"))||[0,"1 этаж"])[1];
-b.textContent=T==="w"?"🪟 Окна · "+F:T==="c"?"🧱 Крыша · трубы":T==="p"?"🪵 Столбы":"🚪 Входы · "+F}
+b.textContent=T==="w"?"🪟 Окна · "+F:T==="c"?"🧱 Крыша · трубы":T==="p"?"🪵 Столбы":T==="b"?"🌤 Балконы · "+F:"🚪 Входы · "+F}
 let pRaf=0;const pDraw=()=>{const s=$("pin");if(s)s.innerHTML=pInner();pLbl();pFlBadge()},pDrawSoon=()=>{if(!pRaf)pRaf=requestAnimationFrame(()=>{pRaf=0;pDraw()})};
 /* подписи держат экранный размер; мелкое прячет имя, совсем мелкое — и значок; сетка 1 м — когда метр крупнее 12 px */
 function pLbl(){const s=$("pm");if(!s||!pv)return;const k=Math.min(s.clientWidth/pv.w,s.clientHeight/pv.h);s.style.setProperty("--s",1/k);
@@ -1682,7 +1685,7 @@ if(G.mode==="pan"){const a=toSvg(prev.x,prev.y);set({...pv,x:pv.x-(pt[0]-a[0]),y
 else if(G.mode==="obj"){const dx=pt[0]-G.pt0[0],dy=pt[1]-G.pt0[1],o=G.o;if(o.side){const r=pNearSide(pt,o.w);o.side=r[0];o.at=r[1];if(r[2]){o.on=r[2];o.seg=r[3]}else{delete o.on;delete o.seg}}else if(o.pts)o.pts=G.pts.map(p=>[psnap(p[0]+dx),psnap(p[1]+dy)]);
 else{let x=psnap(G.ox+dx),y=psnap(G.oy+dy);[[0,"x",0],[W-o.w,"x",1],[0,"y",0],[H-o.h,"y",1]].forEach(([v,k])=>{if(Math.abs((k==="x"?x:y)-v)<.25)k==="x"?x=v:y=v});o.x=x;o.y=y}pDrawSoon()}
 else if(G.mode==="h"){const o=G.o;if(pK(o)[2]==="c"){const d=Math.max(.2,psnap(Math.max(pt[0]-o.x,pt[1]-o.y)));o.w=o.h=d}else{o.w=Math.max(.2,psnap(pt[0]-o.x));o.h=Math.max(.2,psnap(pt[1]-o.y))}pDrawSoon()}
-else if(G.mode==="dw"){const o=pO(PS.doorO),[a,i]=G.dw.split(":"),A=G.arr||(G.arr=a==="d"?pDoorsW(o):a==="p"?pPostsW(o):a==="c"?pChimsW(o):pWinsW(o)),q=A[+i],L=pLocal(o,pt);if(q&&a==="c"){q.x=Math.max(-o.w/2+.3,Math.min(o.w/2-.3,psnap(L.lx)));q.y=Math.max(-o.h/2+.3,Math.min(o.h/2-.3,psnap(L.ly)));pDrawSoon()}else if(q&&L.dist<3){const t2=q.f?pRoofT(o,q.f,L.k,L.t):a==="p"&&pSideT(o,L.k)==="full"?null:L.t;if(t2!=null){q.k=L.k;q.t=t2;pDrawSoon()}}}  /* вход/окно едет по стене, можно на соседнюю */
+else if(G.mode==="dw"){const o=pO(PS.doorO),[a,i]=G.dw.split(":"),A=G.arr||(G.arr=a==="d"?pDoorsW(o):a==="p"?pPostsW(o):a==="c"?pChimsW(o):a==="b"?pBalcsW(o):pWinsW(o)),q=A[+i],L=pLocal(o,pt);if(q&&a==="c"){q.x=Math.max(-o.w/2+.3,Math.min(o.w/2-.3,psnap(L.lx)));q.y=Math.max(-o.h/2+.3,Math.min(o.h/2-.3,psnap(L.ly)));pDrawSoon()}else if(q&&L.dist<3){const t2=a==="b"?(q.f==="m"&&!pGabK(o).includes(L.k)?null:L.t):q.f?pRoofT(o,q.f,L.k,L.t):a==="p"&&pSideT(o,L.k)==="full"?null:L.t;if(t2!=null){q.k=L.k;q.t=t2;pDrawSoon()}}}  /* вход/окно едет по стене, можно на соседнюю */
 else if(G.mode==="rot"){const o=G.o,a=Math.atan2(pt[1]-(o.y+o.h/2),pt[0]-(o.x+o.w/2))*180/Math.PI-90,st=e.shiftKey?1:5;o.rot=((Math.round(a/st)*st)%360+540)%360-180;if(!o.rot)delete o.rot;pDrawSoon()}
 else if(G.mode==="shp"){pShMove(pt,G);pDrawSoon()}
 else if(G.mode==="corner"){const P=(PS.Ptmp||pDim().P).map(p=>[...p]);P[G.k-1]=G.k===2?[Math.max(.5,psnap(pt[0])),0]:pt.map(psnap);PS.Ptmp=P;pDrawSoon()}
@@ -1722,9 +1725,10 @@ const[a,i0]=hit.dataset.sh.split(":"),i=+i0;if(a==="v"){PS.shv=PS.shv===i?null:i
 pHist();const A=pShA(o),P=A.V[i],Q=A.V[(i+1)%A.V.length],c=Math.hypot(Q[0]-P[0],Q[1]-P[1])||1,sg=(+A.B[i]||0)*c,
 m=[(P[0]+Q[0])/2-(Q[1]-P[1])/c*sg,(P[1]+Q[1])/2+(Q[0]-P[0])/c*sg].map(v=>Math.round(v*100)/100),hb=Math.round((+A.B[i]||0)/2*1000)/1000;
 A.V.splice(i+1,0,m);A.B.splice(i,1,hb,hb);if(A.put)A.put(A.V);PS.shv=i+1;if(pFP(o))pFPNorm(o);pSave();pDraw();pPanel()}
-function pDwTap(pt,t){PS.dwMsg=null;const o=pO(PS.doorO),hit=t&&t.closest&&t.closest("[data-dw]");if(hit){const[a,i]=hit.dataset.dw.split(":");PS.doorI=a==="d"?+i:null;PS.winI=a==="w"?+i:null;PS.postI=a==="p"?+i:null;PS.chI=a==="c"?+i:null;pDraw();return pPanel()}
-const L=pLocal(o,pt);if(PS.dwT==="c"){if(Math.abs(L.lx)>o.w/2||Math.abs(L.ly)>o.h/2){PS.doorI=PS.winI=PS.postI=PS.chI=null;pDraw();return pPanel()}pHist();const W=pChimsW(o);W.push({x:Math.max(-o.w/2+.3,Math.min(o.w/2-.3,psnap(L.lx))),y:Math.max(-o.h/2+.3,Math.min(o.h/2-.3,psnap(L.ly)))});PS.chI=W.length-1;PS.doorI=PS.winI=PS.postI=null;pSave();pDraw();return pPanel()}
-if(L.dist>1.5){PS.doorI=PS.winI=PS.postI=PS.chI=null;pDraw();return pPanel()}pHist();
+function pDwTap(pt,t){PS.dwMsg=null;const o=pO(PS.doorO),hit=t&&t.closest&&t.closest("[data-dw]");if(hit){const[a,i]=hit.dataset.dw.split(":");PS.doorI=a==="d"?+i:null;PS.winI=a==="w"?+i:null;PS.postI=a==="p"?+i:null;PS.chI=a==="c"?+i:null;PS.balI=a==="b"?+i:null;pDraw();return pPanel()}
+const L=pLocal(o,pt);if(PS.dwT==="c"){if(Math.abs(L.lx)>o.w/2||Math.abs(L.ly)>o.h/2){PS.doorI=PS.winI=PS.postI=PS.chI=PS.balI=null;pDraw();return pPanel()}pHist();const W=pChimsW(o);W.push({x:Math.max(-o.w/2+.3,Math.min(o.w/2-.3,psnap(L.lx))),y:Math.max(-o.h/2+.3,Math.min(o.h/2-.3,psnap(L.ly)))});PS.chI=W.length-1;PS.doorI=PS.winI=PS.postI=null;pSave();pDraw();return pPanel()}
+if(L.dist>1.5){PS.doorI=PS.winI=PS.postI=PS.chI=PS.balI=null;pDraw();return pPanel()}pHist();
+if(PS.dwT==="b"){const f=PS.wf||"2";if(f==="m"&&!pGabK(o).includes(L.k)){PS.dwMsg="Балкон мансарды — на торце под фронтоном";pDraw();return pPanel()}const len=(L.k==="s"||L.k==="n")?o.w:o.h,bw=Math.min(3,len-.4),W=pBalcsW(o);W.push({k:L.k,t:Math.max(-(len-bw)/2,Math.min((len-bw)/2,psnap(L.t))),f,w:bw});PS.balI=W.length-1;PS.doorI=PS.winI=PS.postI=PS.chI=null;pSave();pDraw();return pPanel()}
 if(PS.dwT==="p"){if(pSideT(o,L.k)==="full"){PS.dwMsg="На сплошной стене столбы не нужны";pDraw();return pPanel()}const W=pPostsW(o);W.push({k:L.k,t:L.t});PS.postI=W.length-1;PS.doorI=PS.winI=null}
 else if((PS.dwT||"d")==="d"){const W=pDoorsW(o),fb=PS.wf==="b",j=W.findIndex(q=>q.k===L.k&&(q.f==="b")===fb&&Math.abs((q.t||0)-L.t)<1.2);  /* рядом уже есть вход — выбираем его, а не ставим второй поверх (09.12) */
 if(j>=0){PS.doorI=j;PS.winI=PS.postI=null;pDraw();return pPanel()}W.push(fb?{k:L.k,t:L.t,f:"b"}:{k:L.k,t:L.t});PS.doorI=W.length-1;PS.winI=PS.postI=null}else{const f=PS.wf||"1",t2=pRoofT(o,f,L.k,L.t);if(t2==null){PS.dwMsg="Сюда окно этого этажа не встанет";pDraw();return pPanel()}const W=pWinsW(o);W.push({k:L.k,t:t2,f});PS.winI=W.length-1;PS.doorI=null}
@@ -2073,7 +2077,15 @@ else if(d.gut){const gm2=M(0x8A8F94);[1,-1].forEach(sg=>g.add(mesh(RL?new T.BoxG
 const wt=pM().objs.filter(q=>pK(q)[8]==="water"&&!q.pts).sort((p1,p2)=>Math.hypot(p1.x-o.x,p1.y-o.y)-Math.hypot(p2.x-o.x,p2.y-o.y))[0],ra=-(o.rot||0)*Math.PI/180;
 let sx=1,sz=1;if(wt){const vx=wt.x+wt.w/2-cx,vz=wt.y+wt.h/2-cz,lx=vx*Math.cos(ra)-vz*Math.sin(ra),lz=vx*Math.sin(ra)+vz*Math.cos(ra);sx=Math.sign(lx)||1;sz=Math.sign(lz)||1}
 const px=sx*(o.w/2+.25),pz=sz*(o.h/2+.25),ph=wh+bh;g.add(mesh(new T.CylinderGeometry(.05,.05,ph,8),gm2,px,wh-ph/2,pz,0))}
-if(d.balc&&!FR&&(+d.fl||1)>1){const S2=sideAt(d.balc),wd=Math.min(3.2,S2.len*.5);slab(d.balc,1.2,wd,2.7,.15,M(0xB9B5AC));slab(d.balc,1.2,wd,3.25,.9,M(0xDDEBF2,{transparent:true,opacity:.35,depthWrite:false}))}
+for(const q of FR?[]:pBalcs(o)){const S2=sideAt(q.k),M2=q.f==="m",y0=M2?wh:(+q.f-1)*2.7,bw=Math.min(+q.w||3,S2.len),ga=M2?.23:0,Lv=[-S2.fz,S2.fx],tt=Math.max(-(S2.len-bw)/2,Math.min((S2.len-bw)/2,+q.t||0)),sg=S2.fx?S2.fz||1:1,
+P=(dp,wd,hh,u,y,m,sh=1)=>{const off=S2.off+ga+u;g.add(mesh(S2.fx?new T.BoxGeometry(dp,hh,wd):new T.BoxGeometry(wd,hh,dp),m,S2.fx?S2.fx*off:tt,y,S2.fz?S2.fz*off:tt,sh))},
+glass=M(0xDDEBF2,{transparent:true,opacity:.35,depthWrite:false}),dw2=Math.min(.9,bw-.4),dh2=M2?1.9:2.1;
+if(q.in){P(.04,bw,2.45,.02,y0+1.25,M(0x3E3833),0);P(.1,bw,.12,.06,y0+.06,M(0xB9B5AC));P(.06,bw,.9,.04,y0+.57,glass,0);P(.06,bw,.06,.05,y0+1.03,M(0xF4F1EA),0)}  /* лоджия: тёмная ниша в стене, порог и стекло ограждения в плоскости стены */
+else{const D2=1.2+ga;P(D2,bw,.18,D2/2-ga,y0,M(0xB9B5AC));P(.08,bw,.9,D2-ga-.04,y0+.55,glass,0);P(.06,bw,.06,D2-ga-.03,y0+1.03,M(0xF4F1EA),0);
+const N3=new T.Vector3(S2.fx,0,S2.fz),A3=new T.Vector3(Lv[0],0,Lv[1]),W0=new T.Vector3(S2.fx?S2.fx*S2.off:tt,0,S2.fz?S2.fz*S2.off:tt);
+for(const sa of[-1,1]){const a2=sa*(bw/2-.25),p0=W0.clone().addScaledVector(A3,a2).setY(y0-.9),p1=W0.clone().addScaledVector(A3,a2).addScaledVector(N3,D2-.15).setY(y0-.09),dv=p1.clone().sub(p0),k=mesh(new T.BoxGeometry(.12,.12,dv.length()),M(0x8C8A84),0,0,0);
+k.position.copy(p0.clone().add(p1).multiplyScalar(.5));k.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),dv.normalize());g.add(k)}}  /* выносной: плита 1,2 м на двух консолях к стене, стеклянное ограждение */
+P(.05,dw2,dh2,q.in?.045:.04,y0+dh2/2+.05,M(0x5A3A22),0);P(.06,dw2-.2,dh2*.55,q.in?.05:.045,y0+dh2*.62,gm,0)}  /* дверь на балкон */
 for(const q of DRS)if(q.porch==="canopy"&&q.f!=="b"){const S2=sideAt(q.k),y=Math.min(2.05,wh*.85)+.35;g.add(mesh(S2.fx?new T.BoxGeometry(1.1,.1,1.8):new T.BoxGeometry(1.8,.1,1.1),rc,S2.fx?S2.fx*(S2.off+.55):q.t||0,y,S2.fz?S2.fz*(S2.off+.55):q.t||0))}
 for(const q of DRS)if(q.porch==="veranda"&&q.f!=="b"){const vd=q.k,S2=sideAt(vd),wd=Math.min(S2.len,+q.vw||4.5),dp=+q.vd||2.6,vh=Math.min(2.6,wh),N=[S2.fx,S2.fz],Lv=[-S2.fz,S2.fx],
 A0=Math.max(-(S2.len-wd)/2,Math.min((S2.len-wd)/2,q.t||0))*(S2.fx?Lv[1]:Lv[0]),  /* веранда по центру своего входа, но в пределах стены */
@@ -2225,7 +2237,7 @@ ${!d.fp&&["s","n","w","e"].some(k=>pSideT(o,k)==="full")?CAT("dw","🚪 Вход
 <button class="n" id="d3dr" style="align-self:flex-start">🚪🪟 Входы и окна на карте (${pDoors(o).length} / ${pWins(o).length})</button>
 <div class="zone">Гаражные ворота</div><div class="row">${sides("gd",d.gd,"Нет")}</div>
 ${pDoors(o).length?`<div class="zone">У главного входа</div>${pPorchUI(o,0)}`:""}
-${(+d.fl||1)>1?`<div class="zone">Балкон на 2 этаже</div><div class="row">${sides("balc",d.balc,"Нет")}</div>`:""}
+
 <div class="zone">Окна по сторонам; пусто = авто</div>${d.wins?`<p class="note" style="margin:0">Окна расставлены вручную — двигай их на карте кнопкой 🚪🪟 выше.</p>`:""}
 <div style="display:grid;grid-template-columns:auto repeat(4,1fr);gap:6px;align-items:center">${["","s","n","w","e"].map(k=>`<span class="note" style="text-align:center;font-size:11px;line-height:1.15">${k?(d.front?pSideNm(d,k,1)+"<br>":"")+PDR[k].split(" ")[0]:""}</span>`).join("")}
 ${pFloors(d).filter(f=>!d.wins).map(f=>`<span class="note">${f[1]}</span>`+["s","n","w","e"].map(k=>f[0]==="g"&&!pGEnd(o,k)?`<span class="note" style="text-align:center">—</span>`:`<input data-wg="${f[0]}.${k}" inputmode="numeric" maxlength="2" aria-label="${f[1]}, ${pSideNm(d,k)}" value="${((d.wg||{})[f[0]]||{})[k]??""}" placeholder="${pAutoWin(o,f[0],k)}" style="min-width:0;text-align:center;padding-left:4px;padding-right:4px">`).join("")).join("")}</div>`):""}</div>`:"");
@@ -2248,13 +2260,13 @@ b.closest(".row,.prow").after(box);const set=e=>{pHist();if(e)o.em=e;else delete
 box.querySelectorAll("[data-em]").forEach(x=>x.onclick=()=>set(x.dataset.em));$("emo-ok").onclick=()=>{const v=$("emo-own").value.trim();if(v)set([...v].slice(0,4).join(""))};if($("emo-def"))$("emo-def").onclick=()=>set("")}
 function pD3Bind(pn,o){if($("d3t"))$("d3t").onclick=()=>{PS.d3=!PS.d3;pPanel()};
 pn.querySelectorAll("[data-d3c]").forEach(b=>b.onclick=()=>{PS.d3c=b.dataset.d3c;pPanel()});
-if($("d3dr"))$("d3dr").onclick=()=>{PS.doorO=o.id;PS.doorI=PS.winI=PS.postI=PS.chI=null;$("sh").classList.add("min");pDraw();pPanel()};
+if($("d3dr"))$("d3dr").onclick=()=>{PS.doorO=o.id;PS.doorI=PS.winI=PS.postI=PS.chI=PS.balI=null;$("sh").classList.add("min");pDraw();pPanel()};
 pn.querySelectorAll("[data-d3]").forEach(b=>b.onclick=()=>{pHist();const d=o.d3=o.d3||{},k=b.dataset.d3,v=b.dataset.v;
 if(k==="door"){const D=pDoorsW(o);if(v==="none")D.length=0;else if(D.length)Object.assign(D[0],{k:v,t:0});else D.push({k:v,t:0});pSave();pDraw();pPanel();return}
 if(k==="fp"){pFPSet(o,v);if(v==="rect")delete d.fpk;else d.fpk=v;pSave();pDraw();pPanel();return}if(k==="walls"){delete d.ws;delete d.posts}if(v==="")delete d[k];else d[k]=k==="fl"||k==="gh"||k==="pitch"||k==="ovh"?+v:v;pSave();pDraw();pPanel()});
 if($("d3fp"))$("d3fp").onclick=()=>{PS.shp=o.id;PS.shv=null;$("sh").classList.add("min");pDraw();pPanel()};
-if($("d3ch"))$("d3ch").onclick=()=>{PS.doorO=o.id;PS.doorI=PS.winI=PS.postI=PS.chI=null;PS.dwT="c";$("sh").classList.add("min");pDraw();pPanel()};
-if($("d3po"))$("d3po").onclick=()=>{PS.doorO=o.id;PS.doorI=PS.winI=PS.postI=PS.chI=null;PS.dwT="p";$("sh").classList.add("min");pDraw();pPanel()};
+if($("d3ch"))$("d3ch").onclick=()=>{PS.doorO=o.id;PS.doorI=PS.winI=PS.postI=PS.chI=PS.balI=null;PS.dwT="c";$("sh").classList.add("min");pDraw();pPanel()};
+if($("d3po"))$("d3po").onclick=()=>{PS.doorO=o.id;PS.doorI=PS.winI=PS.postI=PS.chI=PS.balI=null;PS.dwT="p";$("sh").classList.add("min");pDraw();pPanel()};
 pn.querySelectorAll("[data-ws]").forEach(x=>x.onchange=()=>{pHist();const d=o.d3=o.d3||{},w=d.ws=d.ws||{};["s","n","w","e"].forEach(k=>w[k]=w[k]||pWalls(o));w[x.dataset.ws]=x.value;pSave();pDraw();pPanel()});
 if(pn.querySelector("[data-pp]"))pPorchBind(pn,o,0);
 pn.querySelectorAll("[data-wg]").forEach(x=>x.onchange=()=>{const[f,k]=x.dataset.wg.split("."),v=x.value.trim(),n=parseInt(v);pHist();const d=o.d3=o.d3||{},g=d.wg=d.wg||{},r=g[f]=g[f]||{};
@@ -2303,6 +2315,9 @@ const tot=segs.reduce((q,[u,v])=>q+v-u,0);for(let i=0;i<n&&tot>0;i++){let x=(i+.
 const pRoofF=q=>q.f==="m"||q.f==="g",pWins=o=>{const d=o.d3||{};return d.fp?[]:!d.wins?pWinAuto(o):d.wr?d.wins:d.wins.concat(pWinAuto(o).filter(pRoofF))},
 pWinsW=o=>{const d=o.d3=o.d3||{};if(!d.wins||!d.wr){d.wins=pWins(o).map(q=>({...q}));d.wr=1}return d.wins};
 /* точка карты → оси постройки: ближайшая стена, место вдоль неё, расстояние до неё */
+function pBalcs(o){const d=o.d3||{};if(d.balcs)return d.balcs;if(!d.balc||(+d.fl||1)<2)return[];const len=(d.balc==="s"||d.balc==="n")?o.w:o.h;return[{k:d.balc,t:0,f:"2",w:Math.min(3.2,len*.5)}]}  /* балконы: {k сторона, t место, f этаж, w ширина, in 1 = встроенный (лоджия)} */
+function pBalcsW(o){const d=o.d3=o.d3||{};d.balcs=pBalcs(o).map(q=>({...q}));delete d.balc;return d.balcs}
+function pGabK(o){const d=o.d3||{},L=o.w>=o.h,RL=d.ridge==="short"?!L:L;return["gable","mansard"].includes(d.roof||"gable")?(RL?["e","w"]:["s","n"]):[]}  /* торцы под фронтоном: туда можно балкон мансарды */
 function pChims(o){const d=o.d3||{};if(d.chims)return d.chims;if(!d.chim)return[];const L=o.w>=o.h,RL=d.ridge==="short"?!L:L,RA=RL?o.w:o.h;return[{x:RL?RA*.22:0,y:RL?0:RA*.22}]}
 function pChimsW(o){const d=o.d3=o.d3||{};d.chims=pChims(o).map(q=>({...q}));delete d.chim;return d.chims}
 function pLocal(o,pt){const r=(o.rot||0)*Math.PI/180,dx=pt[0]-(o.x+o.w/2),dy=pt[1]-(o.y+o.h/2),lx=dx*Math.cos(r)+dy*Math.sin(r),ly=-dx*Math.sin(r)+dy*Math.cos(r),
@@ -2338,9 +2353,9 @@ ${vi!=null?`<div class="row"><span class="note" style="align-self:center">Точ
 <p class="note" style="margin:0">Тяни белые точки — это углы. Тяни пунктирный кружок на середине стороны — выгнешь её дугой. Нажми на него — появится новая точка.${A.cl?" Окон и дверей у фигурной постройки нет.":""}</p>`;
 $("sh").scrollTop=0;const ed=f=>{pHist();f();if(pFP(o))pFPNorm(o);pSave();pDraw();pPanel()};$("shx").onclick=()=>{PS.shp=PS.shv=null;pDraw();pPanel()};
 $("shst").onclick=()=>ed(()=>A.B.fill(0));if($("shdel"))$("shdel").onclick=()=>ed(()=>{if(A.V.length<=mn)return;A.V.splice(vi,1);A.B.splice(Math.min(vi,A.B.length-1),1);if(!A.cl&&vi===0)A.B.length=A.V.length-1;if(A.put)A.put(A.V);PS.shv=null});return}
-if(PS.doorO){const o=pO(PS.doorO);if(!o){PS.doorO=null;return pPanel()}const D=pDoors(o),WN=pWins(o),di=PS.doorI!=null&&D[PS.doorI]?PS.doorI:null,wi=PS.winI!=null&&WN[PS.winI]?PS.winI:null,PO=pPosts(o),poi=PS.postI!=null&&PO[PS.postI]?PS.postI:null,CH=pChims(o),chi=PS.chI!=null&&CH[PS.chI]?PS.chI:null,
+if(PS.doorO){const o=pO(PS.doorO);if(!o){PS.doorO=null;return pPanel()}const D=pDoors(o),WN=pWins(o),di=PS.doorI!=null&&D[PS.doorI]?PS.doorI:null,wi=PS.winI!=null&&WN[PS.winI]?PS.winI:null,PO=pPosts(o),poi=PS.postI!=null&&PO[PS.postI]?PS.postI:null,CH=pChims(o),chi=PS.chI!=null&&CH[PS.chI]?PS.chI:null,BA=pBalcs(o),bai=PS.balI!=null&&BA[PS.balI]?PS.balI:null,
 FL=pFloors(o.d3||{}),c=(id,t,on)=>chip(id,t,on);if(!FL.some(f=>f[0]===PS.wf))PS.wf="1";const wf=PS.wf,
-TL={d:wf==="b"||wf==="1",w:1,p:wf==="1"&&!pAllFull(o),c:wf===FL[FL.length-1][0]};if(!TL[PS.dwT||"d"])PS.dwT=TL.d?"d":"w";pFlBadge();  /* сначала этаж, потом что на нём ставить (09.12) */
+TL={d:wf==="b"||wf==="1",w:1,p:wf==="1"&&!pAllFull(o),c:wf===FL[FL.length-1][0],b:!pAllFull(o)?0:+wf>=2||wf==="m"&&pGabK(o).length>0};if(!TL[PS.dwT||"d"])PS.dwT=TL.d?"d":"w";pFlBadge();  /* сначала этаж, потом что на нём ставить (09.12) */
 if(di!=null)pn.innerHTML=`<div class="prow"><span style="flex:1">🚪 Вход ${di+1}${D[di].f==="b"?" · полуподвал":di===0?" · главный":""} · ${esc(pSideNm(o.d3||{},D[di].k))}</span><button class="n" id="ddel">Убрать</button><button class="n pi" id="dox" aria-label="Готово">✓</button></div>
 ${D[di].f==="b"?`<div class="zone">Лестница вниз ко входу</div><div class="row">${[["l","← слева"],["f","↓ спереди"],["r","→ справа"],["0","Без лестницы"]].map(([k,t])=>c("bst-"+k,t,(D[di].bst||"f")===k)).join("")}</div>`:`<div class="zone">У входа</div>${pPorchUI(o,di)}`}${di&&D[di].f!=="b"?`<button class="n" id="dmain" style="align-self:flex-start">Сделать главным</button>`:""}<p class="note" style="margin:0">Тяни вход по стене — он переедет.</p>`;
 else if(wi!=null){const q=WN[wi];pn.innerHTML=`<div class="prow"><span style="flex:1">🪟 Окно · ${esc(pSideNm(o.d3||{},q.k))}</span><button class="n" id="wdel">Убрать</button><button class="n pi" id="dox" aria-label="Готово">✓</button></div>
@@ -2348,23 +2363,29 @@ else if(wi!=null){const q=WN[wi];pn.innerHTML=`<div class="prow"><span style="fl
 <div class="zone">Ширина</div><div class="row">${[.6,.9,1.2,1.5,2].map(v=>c("ww-"+String(v).replace(".","_"),pm1(v)+" м",(+q.w||1)===v||(!q.w&&v===.9&&false))).join("")}</div>
 <div class="zone">Высота</div><div class="row">${[[.6,"0,6 м"],[1.2,"1,2 м"],[1.5,"1,5 м"],[2.1,"2,1 м — в пол"]].map(([v,t])=>c("wh-"+String(v).replace(".","_"),t,(+q.h||1.2)===v)).join("")}</div>
 <p class="note" style="margin:0">Тяни окно по стене — оно переедет, можно и на соседнюю стену.</p>`}
+else if(bai!=null){const q=BA[bai],len=(q.k==="s"||q.k==="n")?o.w:o.h;pn.innerHTML=`<div class="prow"><span style="flex:1">🌤 Балкон · ${esc((FL.find(f=>f[0]===q.f)||[0,""])[1])} · ${esc(pSideNm(o.d3||{},q.k))}</span><button class="n" id="bdel">Убрать</button><button class="n pi" id="dox" aria-label="Готово">✓</button></div>
+<div class="zone">Какой</div><div class="row">${c("bin-0","Выносной",!q.in)}${c("bin-1","Встроенный (лоджия)",!!q.in)}</div>
+<div class="zone">Ширина</div><div class="row">${[1.5,2,3,4,6].filter(v=>v<=len).map(v=>c("bw-"+String(v).replace(".","_"),pm1(v)+" м",(+q.w||3)===v)).join("")}</div>
+<p class="note" style="margin:0">Тяни балкон по стене — он переедет.</p>`}
 else if(chi!=null)pn.innerHTML=`<div class="prow"><span style="flex:1">🧱 Труба ${chi+1}</span><button class="n" id="chdel">Убрать</button><button class="n pi" id="dox" aria-label="Готово">✓</button></div><p class="note" style="margin:0">Тяни трубу по крыше — она переедет. В 3D выходит из ската на своей высоте.</p>`;
 else if(poi!=null)pn.innerHTML=`<div class="prow"><span style="flex:1">🪵 Столб · ${esc(pSideNm(o.d3||{},PO[poi].k))}</span><button class="n" id="podel">Убрать</button><button class="n pi" id="dox" aria-label="Готово">✓</button></div><p class="note" style="margin:0">Тяни столб вдоль стороны — он переедет. Угловые стоят всегда.</p>`;
-else pn.innerHTML=`<div class="prow"><span style="flex:1">${PS.dwT==="c"?"🧱 Нажми на крышу — труба":PS.dwT==="p"?"🪵 Нажми на сторону — столб":(PS.dwT||"d")==="d"?"🚪 Нажми на стену — вход":"🪟 Нажми на стену — окно"}</span><button class="n pi" id="dox" aria-label="Готово">✓</button></div>
+else pn.innerHTML=`<div class="prow"><span style="flex:1">${PS.dwT==="c"?"🧱 Нажми на крышу — труба":PS.dwT==="b"?"🌤 Нажми на стену — балкон":PS.dwT==="p"?"🪵 Нажми на сторону — столб":(PS.dwT||"d")==="d"?"🚪 Нажми на стену — вход":"🪟 Нажми на стену — окно"}</span><button class="n pi" id="dox" aria-label="Готово">✓</button></div>
 <div class="zone">1. Этаж</div><div class="row">${FL.map(f=>c("wf-"+f[0],f[1],wf===f[0])).join("")}</div>
-<div class="zone">2. Что ставим</div><div class="row">${TL.d?c("dwt-d","🚪 Вход",(PS.dwT||"d")==="d"):""}${c("dwt-w","🪟 Окно",PS.dwT==="w")}${TL.p?c("dwt-p","🪵 Столб",PS.dwT==="p"):""}${TL.c?c("dwt-c","🧱 Труба",PS.dwT==="c"):""}</div>
+<div class="zone">2. Что ставим</div><div class="row">${TL.d?c("dwt-d","🚪 Вход",(PS.dwT||"d")==="d"):""}${c("dwt-w","🪟 Окно",PS.dwT==="w")}${TL.p?c("dwt-p","🪵 Столб",PS.dwT==="p"):""}${TL.b?c("dwt-b","🌤 Балкон",PS.dwT==="b"):""}${TL.c?c("dwt-c","🧱 Труба",PS.dwT==="c"):""}</div>
 <p class="note" style="margin:0">«${esc(o.n)}»: входов ${D.length}, окон ${WN.length}. Нажми на вход или окно — его настройки; тяни — двигается по стене.${PS.dwMsg?` <b>${PS.dwMsg}.</b>`:""}${(o.d3||{}).wins?` Окна расставлены вручную.`:""}</p>
 ${(o.d3||{}).wins?`<button class="n" id="wauto" style="align-self:flex-start">Вернуть авто-окна</button>`:""}${(o.d3||{}).posts?`<button class="n" id="poauto" style="align-self:flex-start">Вернуть авто-столбы</button>`:""}`;
-$("sh").scrollTop=0;$("dox").onclick=()=>{if(di!=null||wi!=null||poi!=null||chi!=null){PS.doorI=PS.winI=PS.postI=PS.chI=null;pDraw();return pPanel()}PS.doorO=null;pDraw();pPanel()};
+$("sh").scrollTop=0;$("dox").onclick=()=>{if(di!=null||wi!=null||poi!=null||chi!=null||bai!=null){PS.doorI=PS.winI=PS.postI=PS.chI=PS.balI=null;pDraw();return pPanel()}PS.doorO=null;pDraw();pPanel()};
 const ed=f=>{pHist();f();pSave();pDraw();pPanel()};
 if(di!=null){pPorchBind(pn,o,di);["l","f","r","0"].forEach(k=>{const b=$("bst-"+k);if(b)b.onclick=()=>ed(()=>{const q=pDoorsW(o)[di];if(k==="f")delete q.bst;else q.bst=k})});$("ddel").onclick=()=>ed(()=>{pDoorsW(o).splice(di,1);PS.doorI=null});
 if($("dmain"))$("dmain").onclick=()=>ed(()=>{const W=pDoorsW(o);W.unshift(W.splice(di,1)[0]);PS.doorI=0})}
+else if(bai!=null){const B=()=>pBalcsW(o)[bai];$("bdel").onclick=()=>ed(()=>{pBalcsW(o).splice(bai,1);PS.balI=null});$("bin-0").onclick=()=>ed(()=>{delete B().in});$("bin-1").onclick=()=>ed(()=>{B().in=1});
+[1.5,2,3,4,6].forEach(v=>{const b=$("bw-"+String(v).replace(".","_"));if(b)b.onclick=()=>ed(()=>{const q=B(),len=(q.k==="s"||q.k==="n")?o.w:o.h;q.w=v;q.t=Math.max(-(len-v)/2,Math.min((len-v)/2,+q.t||0))})})}
 else if(chi!=null)$("chdel").onclick=()=>ed(()=>{pChimsW(o).splice(chi,1);PS.chI=null});
 else if(poi!=null)$("podel").onclick=()=>ed(()=>{pPostsW(o).splice(poi,1);PS.postI=null});
 else if(wi!=null){const W=()=>pWinsW(o)[wi];$("wdel").onclick=()=>ed(()=>{pWinsW(o).splice(wi,1);PS.winI=null});
 FL.forEach(f=>$("wfl-"+f[0]).onclick=()=>{const t2=pRoofT(o,f[0],W().k,W().t||0);if(t2==null){PS.dwMsg="На этой стене окна этого этажа нет";return pPanel()}ed(()=>{W().f=f[0];W().t=t2;PS.wf=f[0]})});[.6,.9,1.2,1.5,2].forEach(v=>$("ww-"+String(v).replace(".","_")).onclick=()=>ed(()=>W().w=v));
 [.6,1.2,1.5,2.1].forEach(v=>$("wh-"+String(v).replace(".","_")).onclick=()=>ed(()=>W().h=v))}
-else{if($("dwt-d"))$("dwt-d").onclick=()=>{PS.dwT="d";pDraw();pPanel()};if($("dwt-p"))$("dwt-p").onclick=()=>{PS.dwT="p";pDraw();pPanel()};if($("dwt-c"))$("dwt-c").onclick=()=>{PS.dwT="c";pDraw();pPanel()};if($("poauto"))$("poauto").onclick=()=>ed(()=>{delete o.d3.posts});$("dwt-w").onclick=()=>{PS.dwT="w";pDraw();pPanel()};FL.forEach(f=>{const b=$("wf-"+f[0]);if(b)b.onclick=()=>{PS.wf=f[0];pDraw();pPanel()}});
+else{if($("dwt-d"))$("dwt-d").onclick=()=>{PS.dwT="d";pDraw();pPanel()};if($("dwt-p"))$("dwt-p").onclick=()=>{PS.dwT="p";pDraw();pPanel()};if($("dwt-c"))$("dwt-c").onclick=()=>{PS.dwT="c";pDraw();pPanel()};if($("dwt-b"))$("dwt-b").onclick=()=>{PS.dwT="b";pDraw();pPanel()};if($("poauto"))$("poauto").onclick=()=>ed(()=>{delete o.d3.posts});$("dwt-w").onclick=()=>{PS.dwT="w";pDraw();pPanel()};FL.forEach(f=>{const b=$("wf-"+f[0]);if(b)b.onclick=()=>{PS.wf=f[0];pDraw();pPanel()}});
 if($("wauto"))$("wauto").onclick=()=>ed(()=>{delete o.d3.wins;delete o.d3.wr})}return}
 if(PS.place!=null){const x=PS.place==="new"?null:seeds[PS.place];h=`<div class="prow"><span style="flex:1">🌱 ${x?"Нажми, куда пересадить":"Нажми на место — посадишь там"}</span><button class="n" id="pcx">Отмена</button></div>${x?`<p class="note" style="margin:0">«${esc(x.r.slice(0,80))}»</p>`:""}<p class="note" style="margin:0">Можно прямо на грядку, печь или дерево.</p>`;
 pn.innerHTML=h;$("pcx").onclick=()=>{PS.place=null;pPanel()};return}
