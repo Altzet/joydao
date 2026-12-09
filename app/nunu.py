@@ -1057,7 +1057,8 @@ async def sat_src():
         def mk():
             req = urllib.request.Request("https://tile.googleapis.com/v1/createSession?key=" + urllib.parse.quote(key),
                                          data=json.dumps({"mapType": "satellite", "language": "ru-RU", "region": "UA"}).encode(),
-                                         headers={"Content-Type": "application/json"})
+                                         headers={"Content-Type": "application/json",  # ключ ограничен по сайту — называем свой сайт
+                                                  "Referer": os.environ.get("WEBAPP_URL", "https://joydao.org").rstrip("/") + "/"})
             with urllib.request.urlopen(req, timeout=10) as r:
                 return json.loads(r.read())
         try:
