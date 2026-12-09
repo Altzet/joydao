@@ -3712,5 +3712,21 @@
 "ответа": "answers",
 "ответов": "answers",
 "поняли друг друга": "understood each other",
-"📸 Картинка для сторис": "📸 Picture for stories"
+"📸 Картинка для сторис": "📸 Picture for stories",
+"Без света {}": "No power for {}",
+"Без света {} вместо {}": "No power for {} instead of {}",
+"{} ч {} мин": "{} h {} min",
+"{} ч": "{} h",
+"{} мин": "{} min",
+"Сейчас света нет по графику. Включат в {} — через {}": "No power right now per the schedule. It comes back at {}, in {}",
+"Сейчас свет есть ✅ Выключат в {} — через {}": "Power is on right now ✅ It goes off at {}, in {}",
+"Сейчас свет есть ✅": "Power is on right now ✅",
+"Было: {}": "Before: {}",
+"свет весь день": "power all day",
+"Свет вернётся через {}": "Power comes back in {}",
+"Сохрани работу, заряди телефон и павербанк 🔋": "Save your work, charge your phone and power bank 🔋",
+"Завтра: пришлю график, как только его опубликуют": "Tomorrow: I'll send the schedule as soon as it's published",
+"Проверено в {}": "Checked at {}",
+"Аварийные отключения бывают и вне графика — держи павербанк заряженным 🔋": "Emergency outages happen outside the schedule too, so keep your power bank charged 🔋",
+"Официальный график": "Official schedule"
 }
