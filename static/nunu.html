@@ -1718,7 +1718,8 @@ function pDwTap(pt,t){PS.dwMsg=null;const o=pO(PS.doorO),hit=t&&t.closest&&t.clo
 const L=pLocal(o,pt);if(PS.dwT==="c"){if(Math.abs(L.lx)>o.w/2||Math.abs(L.ly)>o.h/2){PS.doorI=PS.winI=PS.postI=PS.chI=null;pDraw();return pPanel()}pHist();const W=pChimsW(o);W.push({x:Math.max(-o.w/2+.3,Math.min(o.w/2-.3,psnap(L.lx))),y:Math.max(-o.h/2+.3,Math.min(o.h/2-.3,psnap(L.ly)))});PS.chI=W.length-1;PS.doorI=PS.winI=PS.postI=null;pSave();pDraw();return pPanel()}
 if(L.dist>1.5){PS.doorI=PS.winI=PS.postI=PS.chI=null;pDraw();return pPanel()}pHist();
 if(PS.dwT==="p"){if(pSideT(o,L.k)==="full"){PS.dwMsg="На сплошной стене столбы не нужны";pDraw();return pPanel()}const W=pPostsW(o);W.push({k:L.k,t:L.t});PS.postI=W.length-1;PS.doorI=PS.winI=null}
-else if((PS.dwT||"d")==="d"){const W=pDoorsW(o);W.push({k:L.k,t:L.t});PS.doorI=W.length-1;PS.winI=PS.postI=null}else{const f=PS.wf||"1",t2=pRoofT(o,f,L.k,L.t);if(t2==null){PS.dwMsg="Сюда окно этого этажа не встанет";pDraw();return pPanel()}const W=pWinsW(o);W.push({k:L.k,t:t2,f});PS.winI=W.length-1;PS.doorI=null}
+else if((PS.dwT||"d")==="d"){const W=pDoorsW(o),j=W.findIndex(q=>q.k===L.k&&Math.abs((q.t||0)-L.t)<1.2);  /* рядом уже есть вход — выбираем его, а не ставим второй поверх (09.12) */
+if(j>=0){PS.doorI=j;PS.winI=PS.postI=null;pDraw();return pPanel()}W.push({k:L.k,t:L.t});PS.doorI=W.length-1;PS.winI=PS.postI=null}else{const f=PS.wf||"1",t2=pRoofT(o,f,L.k,L.t);if(t2==null){PS.dwMsg="Сюда окно этого этажа не встанет";pDraw();return pPanel()}const W=pWinsW(o);W.push({k:L.k,t:t2,f});PS.winI=W.length-1;PS.doorI=null}
 pSave();pDraw();pPanel()}
 function pTap(pt,t){if(PS.shp)return pShTap(pt,t);if(PS.doorO)return pDwTap(pt,t);if(PS.guest){const oe=t.closest&&t.closest("[data-o]");PS.sel=oe?oe.dataset.o:null;pDraw();pPanel();if(PS.sel)$("sh").classList.remove("min");return}const sp=pt.map(psnap),sd=t.closest&&t.closest("[data-sd]"),oe=t.closest&&t.closest("[data-o]");
 if(PS.place!=null){const o=oe&&pO(oe.dataset.o);if(PS.place==="new"){PS.place=null;return pPlantAt(pt,o)}const x=seeds[PS.place];x.loc=pLoc(pt,o);x.place=o?o.n:"Участок";saveSeeds();PS.seed=PS.place;PS.place=null;pDraw();pPanel();return}
@@ -2023,7 +2024,7 @@ const ES=RL?{1:"e",[-1]:"w"}:{1:"s",[-1]:"n"};[1,-1].forEach(sg=>{if(ST(ES[sg])!
 /* окна по сторонам и этажам (таблица в паспорте, иначе авто); на стороне с дверью окна первого этажа обходят середину */
 const DRS=pDoors(o).filter(q=>ST(q.k)==="full"),dr=DRS.length?DRS[0].k:"none",dt0=DRS.length?DRS[0].t||0:0,fm=M(0xF4F1EA),gm=M(0x35556E),FACE={s:[0,1],n:[0,-1],e:[1,0],w:[-1,0]};
 const win=(k,t,y,ww,wh2)=>{const[fx,fz]=FACE[k],x=fx?fx*(o.w/2+.02):t,z=fz?fz*(o.h/2+.02):t,sd=!!fx;g.add(mesh(new T.BoxGeometry(sd?.04:ww+.15,wh2+.15,sd?ww+.15:.04),fm,x,y,z,0),mesh(new T.BoxGeometry(sd?.05:ww,wh2,sd?ww:.05),gm,x,y,z,0))};
-for(const q of pWins(o).filter(q=>ST(q.k)==="full")){const k=q.k,t=q.t||0;if(q.f==="b"){if(bh>.5)hg.add(mesh(new T.BoxGeometry((k==="e"||k==="w")?.05:.8,.4,(k==="e"||k==="w")?.8:.05),gm,FACE[k][0]?FACE[k][0]*(o.w/2+.06):t,-bh*.45,FACE[k][1]?FACE[k][1]*(o.h/2+.06):t,0))}
+for(const q of pWins(o).filter(q=>ST(q.k)==="full")){const k=q.k,t=q.t||0;if(pRoofF(q))continue;if(q.f==="b"){if(bh>.5)hg.add(mesh(new T.BoxGeometry((k==="e"||k==="w")?.05:.8,.4,(k==="e"||k==="w")?.8:.05),gm,FACE[k][0]?FACE[k][0]*(o.w/2+.06):t,-bh*.45,FACE[k][1]?FACE[k][1]*(o.h/2+.06):t,0))}
 else{const wh2=+q.h||1.2;win(k,t,(+q.f-1)*2.7+(wh2>1.8?wh2/2+.1:Math.min(1.45,wh*.55)),+q.w||1,wh2)}}  /* окна по списку: авто или вручную */
 const dz=dr==="s"?o.h/2+.04:dr==="n"?-o.h/2-.04:0,dx=dr==="e"?o.w/2+.04:dr==="w"?-o.w/2-.04:0,dh=Math.min(2.05,wh*.85);
 for(const q of DRS){const[fx,fz]=FACE[q.k];g.add(mesh(fx?new T.BoxGeometry(.06,dh,.95):new T.BoxGeometry(.95,dh,.06),M(0x5A3A22),fx?fx*(o.w/2+.04):q.t||0,dh/2,fz?fz*(o.h/2+.04):q.t||0,0))}
@@ -2032,7 +2033,7 @@ if(d.gd&&ST(d.gd)==="full"){const[fx,fz]=FACE[d.gd],len=fx?o.h:o.w,gw=Math.min(2
 if(bh>.15)DRS.forEach(q=>{if(q.porch==="veranda")return;const ns=Math.ceil(bh/.18),[fx,fz]=FACE[q.k],t0=q.t||0;for(let i=0;i<ns;i++){const dep=.3*(ns-i),sy=(i+.5)*bh/ns-bh;
 g.add(mesh(fx?new T.BoxGeometry(dep,bh/ns,1.3):new T.BoxGeometry(1.3,bh/ns,dep),M(0x9A968E),fx?fx*(o.w/2+dep/2):t0,sy,fz?fz*(o.h/2+dep/2):t0))}});  /* крыльцо у каждого входа: ступени по 18 см */
 /* мансарда: окна в торцах (вертикальные) и на скатах (наклонённые по крыше); считаем в осях крыши: конёк вдоль Z, при L повёрнуто как крыша */
-if(d.mans&&!["flat","shed","arch","dome"].includes(rt)){const rg2=new T.Group();if(RL)rg2.rotation.y=Math.PI/2;g.add(rg2);const hb=RB/2+.25,yy=Math.min(1.3,rh*.4),
+if(d.mans&&!["flat","shed","arch","dome"].includes(rt)){const rg2=new T.Group();if(RL)rg2.rotation.y=Math.PI/2;g.add(rg2);const hb=RB/2+OV,yy=Math.min(1.3,rh*.4),
 X=y=>rt==="mansard"?(y<=rh*.68?hb-.9*y/(rh*.68):(hb-.9)*(1-(y-rh*.68)/(rh*.32))):hb*(1-y/rh),phi=rt==="mansard"?Math.atan2(rh*.68,.9):Math.atan2(rh,hb),
 RK=RL?{s:["x",-1],n:["x",1],e:["z",1],w:["z",-1]}:{e:["x",1],w:["x",-1],s:["z",1],n:["z",-1]};
 for(const q of pWins(o).filter(q=>ST(q.k)==="full")){if(q.f!=="m")continue;const k=q.k,[ax,sg]=RK[k],t0=q.t||0;  /* место из списка окон: вдоль ската z=t, в торце x=±t */
@@ -2040,7 +2041,7 @@ for(const q of pWins(o).filter(q=>ST(q.k)==="full")){if(q.f!=="m")continue;const
 [w1,w2].forEach(m=>{m.rotation.z=sg*(Math.PI/2-phi);rg2.add(m)})}
 else{if(rt==="hip")continue;const span=Math.max(.8,2*X(yy+.6)-.6),t=Math.max(-span/2,Math.min(span/2,RL?-t0:t0)),z=sg*((RA+.4)/2+.03);rg2.add(mesh(new T.BoxGeometry(.95,1.15,.04),fm,t,wh+yy,z,0),mesh(new T.BoxGeometry(.8,1,.05),gm,t,wh+yy,z,0))}}}}
 /* окна во фронтоне (без мансарды): в треугольнике под крышей, на торцах */
-if(!d.mans&&(rt==="gable"||rt==="mansard")){const rg3=new T.Group();if(RL)rg3.rotation.y=Math.PI/2;g.add(rg3);const RK=RL?{e:1,w:-1}:{s:1,n:-1},hb=RB/2+.25,y0=Math.min(1,rh*.33);
+if(!d.mans&&(rt==="gable"||rt==="mansard")){const rg3=new T.Group();if(RL)rg3.rotation.y=Math.PI/2;g.add(rg3);const RK=RL?{e:1,w:-1}:{s:1,n:-1},hb=RB/2+OV,y0=Math.min(1,rh*.33);
 for(const q of pWins(o).filter(q=>ST(q.k)==="full")){if(q.f!=="g"||!RK[q.k])continue;const k=q.k,span=Math.max(.6,2*hb*(1-(y0+.5)/rh)-.4),ww=Math.min(.8,span-.2),z=RK[k]*((RA+.4)/2+.03);
 {const t=Math.max(-span/2+ww/2,Math.min(span/2-ww/2,RL?-(q.t||0):q.t||0));rg3.add(mesh(new T.BoxGeometry(ww+.12,.95,.04),fm,t,wh+y0,z,0),mesh(new T.BoxGeometry(ww,.8,.05),gm,t,wh+y0,z,0))}}}
 /* труба, водостоки, балкон, козырёк или веранда */
