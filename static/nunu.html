@@ -1556,7 +1556,12 @@ const o2=pSideV(i===1?D.n:i-1).out,c=[out[0]+o2[0],out[1]+o2[1]],k=Math.hypot(..
 g+=`<g class="fix" style="transform:translate(${f2(a[0])}px,${f2(a[1])}px) scale(var(--s))" pointer-events="none"><circle r="${i===1?5:4}" fill="${i===1?"#B5482A":"#6B4A2B"}" stroke="#fff" stroke-width="2"/><text class="lb sd" x="${f1(c[0]/k*13)}" y="${f1(c[1]/k*13+4)}">${i}</text></g>`}
 return g}
 function pArt(){return`<svg id="pm" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Карта участка. Двигай пальцем, щипок — масштаб, долгое нажатие — меню" style="width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none"><g id="psat" pointer-events="none">${pBg()}</g><g id="pin">${pInner()}</g></svg>`}
-let pRaf=0;const pDraw=()=>{const s=$("pin");if(s)s.innerHTML=pInner();pLbl()},pDrawSoon=()=>{if(!pRaf)pRaf=requestAnimationFrame(()=>{pRaf=0;pDraw()})};
+/* метка на карте (09.12): с каким этажом сейчас работаем, пока ставим окна/входы/трубы */
+function pFlBadge(){const w=$("mapw");if(!w)return;let b=$("pfl");const o=PS.doorO&&pO(PS.doorO);if(!o){if(b)b.remove();return}
+if(!b){b=document.createElement("div");b.id="pfl";b.setAttribute("aria-live","polite");b.style.cssText="position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:6;padding:6px 14px;border-radius:999px;background:#3B8BD4;color:#fff;font-weight:500;font-size:.9375rem;box-shadow:0 2px 10px rgba(0,0,0,.2);pointer-events:none;white-space:nowrap";w.appendChild(b)}
+const T=PS.dwT||"d",F=(pFloors(o.d3||{}).find(f=>f[0]===(PS.wf||"1"))||[0,"1 этаж"])[1];
+b.textContent=T==="w"?"🪟 Окна · "+F:T==="c"?"🧱 Крыша · трубы":T==="p"?"🪵 Столбы":"🚪 Входы · 1 этаж"}
+let pRaf=0;const pDraw=()=>{const s=$("pin");if(s)s.innerHTML=pInner();pLbl();pFlBadge()},pDrawSoon=()=>{if(!pRaf)pRaf=requestAnimationFrame(()=>{pRaf=0;pDraw()})};
 /* подписи держат экранный размер; мелкое прячет имя, совсем мелкое — и значок; сетка 1 м — когда метр крупнее 12 px */
 function pLbl(){const s=$("pm");if(!s||!pv)return;const k=Math.min(s.clientWidth/pv.w,s.clientHeight/pv.h);s.style.setProperty("--s",1/k);
 s.querySelectorAll("[data-lw]").forEach(e=>{const w=+e.dataset.lw*k;e.classList.toggle("t1",w<58);e.classList.toggle("t0",w<15)});
