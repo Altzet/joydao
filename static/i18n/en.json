@@ -3644,5 +3644,13 @@
 "🌤 Балконы ·": "🌤 Balconies ·",
 "🌤 Нажми на стену — балкон": "🌤 Tap a wall to add a balcony",
 "🌤 Балконы на карте ({})": "🌤 Balconies on the map ({})",
-"🌤 Балконы на карте (": "🌤 Balconies on the map ("
+"🌤 Балконы на карте (": "🌤 Balconies on the map (",
+"В избранное": "Add to favorites",
+"Ещё инструменты": "More tools",
+"Избранные инструменты": "Favorite tools",
+"Плавная линия": "Smooth line",
+"Плавная фигура": "Smooth shape",
+"Углы участка": "Plot corners",
+"Фигура по точкам": "Shape by points",
+"☆ — в избранное: такие кнопки встанут отдельной панелью рядом": "☆ adds to favorites: they get their own toolbar next to this one"
 }
