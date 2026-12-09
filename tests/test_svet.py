@@ -380,3 +380,50 @@ def test_renamed_street(monkeypatch):
     svet.OLD.clear()  # набор по буквам на сайте (full=False) — в OSM не ходим
     assert svet.web_addr("zakarpattia", "street", "Кароя Тарці", cid="7", city="Мукачево", get=get, full=False) == {"list": []}
     assert len(qs) == 1
+
+
+def test_more_places_and_up(tmp_path, monkeypatch):
+    """Несколько адресов (дом, родители…) и «через 10 мин включат свет» по желанию."""
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    svet.save(1, "kyiv", "1.1", "", "ru")
+    n = svet.save_more(1, "👵 Родители", "kyiv", "2.1", "")
+    sch = lambda reg: svet.from_yasno(YASNO)
+    y3 = {**YASNO, "2.1": {**YASNO["1.1"]}}
+    sch3 = lambda reg: svet.from_yasno(y3)
+    out = [t for _, t, _ in svet.due(T(7, 5, 30), sch3) if t.startswith("⚡")]
+    assert len(out) == 2 and not out[0].endswith("Родители") and out[1].endswith("\n👵 Родители")  # дом и родители
+    assert [t for _, t, _ in svet.due(T(7, 10, 50), sch3)] == []  # «включат» выключено
+    with svet.closing(svet._db()) as c, c:
+        c.execute("UPDATE svet SET up=1 WHERE tg_id=1")
+    assert [t for _, t, _ in svet.due(T(7, 10, 50), sch3)] == ["💡 Через 10 мин включат свет, очередь 1.1\nСледующее отключение в 21:00",
+                                                               "💡 Через 10 мин включат свет, очередь 2.1\nСледующее отключение в 21:00\n👵 Родители"]
+    assert svet.due(T(7, 10, 52), sch3) == []  # один раз
+    svet.drop_more(1, n)
+    with svet.closing(svet._db()) as c:
+        assert [p["n"] for p in svet.places(c, svet.sub_of(1))] == [0]
+    g, _ = svet.from_yasno(YASNO)
+    assert svet.short_now(g["1.1"], T(7, 8), True) == "света нет до 11:00"
+    assert svet.short_now(g["1.1"], T(7, 12), True) == "свет есть, выключат в 21:00"
+    for lang in ("en", "uk"):
+        for t in ("💡 Через 10 мин включат свет, очередь 1.1\nСледующее отключение завтра в 06:00", "Другие адреса:",
+                  "👵 Родители — 2.1 · света нет до 11:00", "👵 Родители — 2.1 · свет есть, выключат в 21:00", "✖ 👵 Родители",
+                  "💡 Сообщать о включении ✓", "➕ Добавить адрес", "Чей это адрес?", "👵 Родители: где это?", "✅ Готово: очередь 2.1 · 💼 Работа"):
+            assert not i18n.CYR.search(i18n.tr(t, "en")) if lang == "en" else i18n.tr(t, lang) != t, (lang, t, i18n.tr(t, lang))
+
+
+def test_queue_pages(monkeypatch):
+    """Страница области и очереди на сайте: /svet/kyiv, /svet/kyiv/1.1."""
+    from fastapi.testclient import TestClient
+    from app import pause
+    now = datetime.now(K)
+    iv = [(now.replace(hour=6, minute=0, second=0, microsecond=0), now.replace(hour=11, minute=30, second=0, microsecond=0))]
+    monkeypatch.setattr(svet, "schedule", lambda reg: ({"1.1": iv, "2.1": []}, {"1.1": {now.date()}, "2.1": {now.date()}}))
+    c = TestClient(pause.app)
+    r = c.get("/svet/kyiv/1.1").text
+    assert "очередь 1.1, Киев" in r and r.count('class="o"') == 5 and 'class="p"' in r and "start=svet-kyiv-1_1" in r
+    assert "Без света 5 ч 30 мин" in r and 'href="/svet/kyiv/2.1"' in r
+    r = c.get("/svet/kyiv").text
+    assert "06:00–11:30" in r and "свет весь день" in r
+    assert c.get("/svet/marс").status_code == 404 and c.get("/svet/kyiv/9.9").status_code == 404
+    assert c.get("/svet/karta").status_code == 200 and "/svet/zakarpattia" in c.get("/sitemap.xml").text
+    assert 'href="/svet/kyiv"' in c.get("/svet").text

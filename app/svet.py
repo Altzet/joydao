@@ -64,6 +64,9 @@ NEAR = (("kyiv", 50.45, 30.52, 17), ("dnipro", 48.46, 35.04, 25), ("odesa", 46.4
         ("zakarpattia", 48.45, 23.2, 120), ("volyn", 51.2, 25.0, 110), ("lviv", 49.7, 24.0, 110), ("mykolaiv", 47.2, 31.9, 130), ("cherkasy", 49.2, 31.6, 120), ("zaporizhzhia", 47.6, 35.6, 130), ("chernivtsi", 48.3, 25.9, 70), ("kyiv-region", 50.3, 30.6, 140), ("dnipro", 48.4, 35.1, 160), ("odesa", 46.7, 30.2, 220))
 LEADS = ("30,10", "60,15", "15", "5")
 TTL = 300  # график из источника — не чаще раза в 5 минут на место
+NAMES = ("🏠 Дом", "👵 Родители", "💼 Работа", "🏡 Дача", "📍 Ещё адрес")  # 0 — главный адрес, остальные — дополнительные
+MAX_MORE = 4
+ADDING: dict[int, int] = {}  # кто сейчас добавляет ещё адрес: номер имени из NAMES
 PEND: dict[int, dict] = {}  # кто сейчас вводит улицу/дом (в памяти: после перезапуска просто начать заново)
 CACHE: dict[str, tuple[float, dict]] = {}
 router = Router()
@@ -588,6 +591,17 @@ def now_text(iv: list, now: datetime) -> str:
     return "Сейчас свет есть ✅"
 
 
+def short_now(iv: list, now: datetime, known: bool) -> str:
+    """Одна строка про дополнительный адрес."""
+    if not known:
+        return "график готовится"
+    cur = next(((a, b) for a, b in iv if a <= now < b), None)
+    if cur:
+        return f"света нет до {cur[1].strftime('%H:%M')}"
+    nxt = next((a for a, _ in iv if a > now), None)
+    return f"свет есть, выключат в {nxt.strftime('%H:%M')}" if nxt and nxt - now < timedelta(hours=24) else "свет есть"
+
+
 def sig_min(sig: str) -> int:
     """Минуты без света по подписи дня «06:00–11:00, 21:00–24:00» (так хранится прошлый график)."""
     t = lambda x: int(x[:2]) * 60 + int(x[3:5])
@@ -623,7 +637,35 @@ def _db():
     c = nunu._db()
     c.execute("CREATE TABLE IF NOT EXISTS svet (tg_id INTEGER PRIMARY KEY, reg TEXT NOT NULL, grp TEXT NOT NULL, "
               "leads TEXT NOT NULL DEFAULT '30,10', addr TEXT NOT NULL DEFAULT '', lang TEXT NOT NULL DEFAULT 'ru')")
+    c.execute("CREATE TABLE IF NOT EXISTS svet_more (tg_id INTEGER NOT NULL, n INTEGER NOT NULL, name TEXT NOT NULL, "
+              "reg TEXT NOT NULL, grp TEXT NOT NULL, addr TEXT NOT NULL DEFAULT '', PRIMARY KEY(tg_id, n))")
+    if "up" not in {r[1] for r in c.execute("PRAGMA table_info(svet)")}:  # 09.12: «через 10 мин включат свет», по желанию
+        c.execute("ALTER TABLE svet ADD COLUMN up INTEGER NOT NULL DEFAULT 0")
     return c
+
+
+def places(c, s: dict) -> list[dict]:
+    """Главный адрес (n=0) и дополнительные: родители, работа…"""
+    return [{**s, "n": 0, "name": NAMES[0]}] + [dict(r) for r in c.execute(
+        "SELECT * FROM svet_more WHERE tg_id=? ORDER BY n", (s["tg_id"],))]
+
+
+def sfx(n: int) -> str:
+    """Хвост отметок в reminders для дополнительного адреса."""
+    return f":{n}" if n else ""
+
+
+def save_more(uid: int, name: str, reg: str, grp: str, addr: str) -> int:
+    with closing(_db()) as c, c:
+        n = c.execute("SELECT COALESCE(MAX(n), 0) + 1 FROM svet_more WHERE tg_id=?", (uid,)).fetchone()[0]
+        c.execute("INSERT INTO svet_more VALUES(?,?,?,?,?,?)", (uid, n, name, reg, grp, addr))
+    return n
+
+
+def drop_more(uid: int, n: int) -> None:
+    with closing(_db()) as c, c:
+        c.execute("DELETE FROM svet_more WHERE tg_id=? AND n=?", (uid, n))
+        c.execute("DELETE FROM reminders WHERE tg_id=? AND kind LIKE 'sv%' AND kind LIKE ?", (uid, f"%:{n}"))
 
 
 def sub_of(uid: int):
@@ -636,7 +678,7 @@ def save(uid: int, reg: str, grp: str, addr: str, lang: str) -> None:
     with closing(_db()) as c, c:
         c.execute("INSERT INTO svet(tg_id, reg, grp, addr, lang) VALUES(?,?,?,?,?) ON CONFLICT(tg_id) DO UPDATE SET "
                   "reg=excluded.reg, grp=excluded.grp, addr=excluded.addr, lang=excluded.lang", (uid, reg, grp, addr, lang))
-        c.execute("DELETE FROM reminders WHERE tg_id=? AND kind LIKE 'sv%'", (uid,))
+        c.execute("DELETE FROM reminders WHERE tg_id=? AND (kind IN ('svw', 'svu') OR kind GLOB 'svd:????-??-??')", (uid,))
 
 
 def mark(c, uid: int, kind: str, val: str) -> None:
@@ -648,39 +690,55 @@ def seen(c, uid: int, kind: str):
     return r["at"] if r else None
 
 
+def up_text(mins: int, grp: str, iv: list, b: datetime) -> str:
+    nxt = next((x for x, _ in iv if x >= b), None)
+    t = f"💡 Через {mins} мин включат свет, очередь {grp}"
+    if nxt and nxt - b < timedelta(hours=24):
+        t += f"\nСледующее отключение {'завтра ' if nxt.date() != b.date() else ''}в {nxt.strftime('%H:%M')}"
+    return t
+
+
 def due(now: datetime, sched=schedule) -> list[tuple[int, str, str]]:
     """Что разослать сейчас: (tg_id, текст, язык). Предупреждение — когда до отключения меньше выбранных минут
-    (один раз на отключение и порог); график на завтра — когда появился; на сегодня/завтра — когда изменился."""
+    (один раз на отключение и порог); «через 10 мин включат» — по желанию; график на завтра — когда появился;
+    на сегодня/завтра — когда изменился. Всё — для каждого адреса человека."""
     out = []
     with closing(_db()) as c, c:
         subs = [dict(r) for r in c.execute("SELECT * FROM svet")]
         for s in subs:
-            uid, grp = s["tg_id"], s["grp"]
-            sch, dd = sched(s["reg"])
-            if grp not in sch:
-                continue
-            iv, days = sch[grp], dd.get(grp, set())
-            nxt = next(((a, b) for a, b in iv if a > now), None)
-            if nxt:
-                mins = (nxt[0] - now).total_seconds() / 60
-                lead = min((int(x) for x in s["leads"].split(",") if mins <= int(x) + 0.5), default=None)
-                last = (seen(c, uid, "svw") or "|").split("|")
-                if lead is not None and (last[0] != nxt[0].isoformat() or int(last[1] or 999) > lead):
-                    mark(c, uid, "svw", f"{nxt[0].isoformat()}|{lead}")
-                    out.append((uid, warn_text(max(1, round(mins)), grp, *nxt), s["lang"]))
-            today, tomorrow = now.date(), now.date() + timedelta(days=1)
-            for day, word in ((today, "Сегодня"), (tomorrow, "Завтра")):
-                if day not in days:
+            uid = s["tg_id"]
+            for p in places(c, s):
+                grp, x = p["grp"], sfx(p["n"])
+                tail = f"\n{p['name']}" if p["n"] else ""
+                sch, dd = sched(p["reg"])
+                if grp not in sch:
                     continue
-                sig, kind = spans(iv, day) or "-", f"svd:{day.isoformat()}"
-                prev = seen(c, uid, kind)
-                if prev == sig:
-                    continue
-                mark(c, uid, kind, sig)
-                if prev is None and day == today:
-                    continue  # про сегодня рассказали при подписке или вчера вечером
-                out.append((uid, changed_text(grp, iv, day, word, prev) if prev is not None
-                            else f"🗓 График на завтра, очередь {grp}\n{day_block(iv, day, word, True)}", s["lang"]))
+                iv, days = sch[grp], dd.get(grp, set())
+                nxt = next(((a, b) for a, b in iv if a > now), None)
+                if nxt:
+                    mins = (nxt[0] - now).total_seconds() / 60
+                    lead = min((int(v) for v in s["leads"].split(",") if mins <= int(v) + 0.5), default=None)
+                    last = (seen(c, uid, "svw" + x) or "|").split("|")
+                    if lead is not None and (last[0] != nxt[0].isoformat() or int(last[1] or 999) > lead):
+                        mark(c, uid, "svw" + x, f"{nxt[0].isoformat()}|{lead}")
+                        out.append((uid, warn_text(max(1, round(mins)), grp, *nxt) + tail, s["lang"]))
+                cur = next(((a, b) for a, b in iv if a <= now < b), None)
+                if s.get("up") and cur and (cur[1] - now).total_seconds() <= 630 and seen(c, uid, "svu" + x) != cur[1].isoformat():
+                    mark(c, uid, "svu" + x, cur[1].isoformat())
+                    out.append((uid, up_text(max(1, round((cur[1] - now).total_seconds() / 60)), grp, iv, cur[1]) + tail, s["lang"]))
+                today, tomorrow = now.date(), now.date() + timedelta(days=1)
+                for day, word in ((today, "Сегодня"), (tomorrow, "Завтра")):
+                    if day not in days:
+                        continue
+                    sig, kind = spans(iv, day) or "-", f"svd:{day.isoformat()}{x}"
+                    prev = seen(c, uid, kind)
+                    if prev == sig:
+                        continue
+                    mark(c, uid, kind, sig)
+                    if prev is None and day == today:
+                        continue  # про сегодня рассказали при подписке или вчера вечером
+                    out.append((uid, (changed_text(grp, iv, day, word, prev) if prev is not None
+                                      else f"🗓 График на завтра, очередь {grp}\n{day_block(iv, day, word, True)}") + tail, s["lang"]))
             c.execute("DELETE FROM reminders WHERE tg_id=? AND kind LIKE 'svd:%' AND kind<?", (uid, f"svd:{today.isoformat()}"))
     return out
 
@@ -754,7 +812,8 @@ async def ask_place(m: Message, uid: int, lang: str) -> None:
     rows = [[(REG[k][0], f"sv:r:{k}")] for k in REG] + [[("📍 По геолокации", "sv:geo")]]
     if plot_ll(uid):
         rows.append([("🏡 По месту моего участка", "sv:plot")])
-    await _say(m, f"{INTRO}\n\n{ABOUT_REG}", lang, rows)
+    i = ADDING.get(uid)
+    await _say(m, f"{NAMES[i]}: где это?\n\n{ABOUT_REG}" if i else f"{INTRO}\n\n{ABOUT_REG}", lang, rows)
 
 
 async def status(m: Message, uid: int, lang: str) -> None:
@@ -772,8 +831,19 @@ async def status(m: Message, uid: int, lang: str) -> None:
          + day_block(iv, now.date(), "Сегодня", now.date() in days) + "\n\n"
          + (day_block(iv, tm, "Завтра", True) if tm in days else "Завтра: пришлю график, как только его опубликуют")
          + f"\n\nПроверено в {datetime.fromtimestamp(got, KYIV).strftime('%H:%M')}\n{ASIDE}")
-    await _say(m, t, lang, [[("📍 Сменить адрес", "sv:chg"), ("⏱ За сколько минут", "sv:lm")],
-                            [("🌐 Официальный график", REG[s["reg"]][3])], [("Выключить предупреждения", "sv:off")]])
+    with closing(_db()) as c:
+        more = places(c, s)[1:]
+    if more:
+        t += "\n\nДругие адреса:"
+    for p in more:
+        sch2, dd2 = await asyncio.to_thread(schedule, p["reg"])
+        t += f"\n{p['name']} — {p['grp']} · {short_now(sch2.get(p['grp'], []), now, now.date() in dd2.get(p['grp'], set()))}"
+    rows = [[("📍 Сменить адрес", "sv:chg"), ("⏱ За сколько минут", "sv:lm")],
+            [("💡 Сообщать о включении" + (" ✓" if s.get("up") else ""), "sv:up")]]
+    rows += [[(f"✖ {p['name']}", f"sv:del:{p['n']}")] for p in more]
+    if len(more) < MAX_MORE:
+        rows.append([("➕ Добавить адрес", "sv:add")])
+    await _say(m, t, lang, rows + [[("🌐 Официальный график", REG[s["reg"]][3])], [("Выключить предупреждения", "sv:off")]])
 
 
 async def region_chosen(m: Message, uid: int, lang: str, reg: str) -> None:
@@ -801,21 +871,31 @@ async def queues(m: Message, uid: int, lang: str, reg: str) -> None:
 
 async def subscribed(m: Message, uid: int, lang: str, reg: str, grp: str, addr: str = "") -> None:
     PEND.pop(uid, None)
-    await asyncio.to_thread(save, uid, reg, grp, addr, lang)
+    i = ADDING.pop(uid, None)
+    if i and sub_of(uid):
+        n = await asyncio.to_thread(save_more, uid, NAMES[i], reg, grp, addr)
+    else:
+        n = 0
+        await asyncio.to_thread(save, uid, reg, grp, addr, lang)
     now = datetime.now(KYIV)
     sch, dd = await asyncio.to_thread(schedule, reg)
     days = dd.get(grp, set())
     with closing(_db()) as c, c:  # то, что покажем сейчас, второй раз не присылать
         for d in (now.date(), now.date() + timedelta(days=1)):
             if d in days:
-                mark(c, uid, f"svd:{d.isoformat()}", spans(sch.get(grp, []), d) or "-")
-    await _say(m, f"✅ Готово: очередь {grp}", lang)
+                mark(c, uid, f"svd:{d.isoformat()}{sfx(n)}", spans(sch.get(grp, []), d) or "-")
+    await _say(m, f"✅ Готово: очередь {grp}" + (f" · {NAMES[i]}" if n else ""), lang)
     await status(m, uid, lang)
 
 
 @router.message(F.chat.type == "private", F.text.regexp(r"^/(svet|start svet)\b"))
 async def cmd(msg: Message):
-    await status(msg, msg.from_user.id, _lang(msg.from_user.id, msg.from_user.language_code))
+    uid, lang = msg.from_user.id, _lang(msg.from_user.id, msg.from_user.language_code)
+    # со страницы очереди на сайте: /start svet-<место>-<очередь с _ вместо точки> — сразу подписка, если её ещё нет
+    q = re.match(r"^/start svet-([a-z-]+)-(\d{1,2}_\d)$", msg.text or "")
+    if q and q[1] in REG and not sub_of(uid):
+        return await subscribed(msg, uid, lang, q[1], q[2].replace("_", "."))
+    await status(msg, uid, lang)
 
 
 @router.message(F.chat.type == "private", F.location)
@@ -896,7 +976,20 @@ async def button(cb: CallbackQuery):
     if a[1] in ("start", "menu"):
         await status(m, uid, lang)
     elif a[1] == "chg":
+        ADDING.pop(uid, None)
         await ask_place(m, uid, lang)
+    elif a[1] == "add":
+        await _say(m, "Чей это адрес?", lang, [[(NAMES[i], f"sv:an:{i}")] for i in range(1, len(NAMES))])
+    elif a[1] == "an" and a[2].isdigit() and 0 < int(a[2]) < len(NAMES):
+        ADDING[uid] = int(a[2])
+        await ask_place(m, uid, lang)
+    elif a[1] == "del" and a[2].isdigit():
+        await asyncio.to_thread(drop_more, uid, int(a[2]))
+        await status(m, uid, lang)
+    elif a[1] == "up":
+        with closing(_db()) as c, c:
+            c.execute("UPDATE svet SET up=1-up WHERE tg_id=?", (uid,))
+        await status(m, uid, lang)
     elif a[1] == "geo":
         kb = ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text=i18n_web.tr("📍 Отправить геолокацию", lang), request_location=True)]],
                                  resize_keyboard=True, one_time_keyboard=True)
@@ -930,4 +1023,5 @@ async def button(cb: CallbackQuery):
     elif a[1] == "off":
         with closing(_db()) as c, c:
             c.execute("DELETE FROM svet WHERE tg_id=?", (uid,))
+            c.execute("DELETE FROM svet_more WHERE tg_id=?", (uid,))
         await _say(m, "Предупреждения выключены. Включить снова — /svet", lang)

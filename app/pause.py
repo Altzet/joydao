@@ -394,6 +394,13 @@ async def svet_addr(reg: str = "", step: str = "", q: str = "", cid: str = "", s
         return {"err": 1}
 
 
+@app.get("/svet/{reg}")
+@app.get("/svet/{reg}/{grp}")
+async def svet_queue(reg: str, grp: str = ""):
+    """Страница области и очереди (после /svet/api, /svet/addr, /svet/karta, /svet/lines)."""
+    return await asyncio.to_thread(pages.svet_page, reg, grp)
+
+
 app.post("/nunu/api/svet")(svet.api)  # кнопка внутри Telegram: бот присылает настройку в чат
 
 
@@ -414,7 +421,8 @@ async def page_manifest():
 
 @app.get("/sitemap.xml")
 async def sitemap():
-    u = "".join(f"<url><loc>{landing.SITE}{i18n_web.url(l, p)}</loc><priority>{w}</priority></url>" for l in i18n_web.OG for p, w in (("/", "1.0"), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/svet", "0.9"), ("/pro-tech", "0.6"), ("/manifest", "0.6"), ("/ugadai", "0.8"), ("/sad", "0.8"), ("/blizhe", "0.8"), ("/rules", "0.5"), ("/ot-avtora", "0.5"))) + f"<url><loc>{landing.SITE}/poselenie</loc><priority>0.8</priority></url>"  # макет пока только на русском
+    u = "".join(f"<url><loc>{landing.SITE}{i18n_web.url(l, p)}</loc><priority>{w}</priority></url>" for l in i18n_web.OG for p, w in (("/", "1.0"), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/svet", "0.9"), ("/pro-tech", "0.6"), ("/manifest", "0.6"), ("/ugadai", "0.8"), ("/sad", "0.8"), ("/blizhe", "0.8"), ("/rules", "0.5"), ("/ot-avtora", "0.5"))) + f"<url><loc>{landing.SITE}/poselenie</loc><priority>0.8</priority></url>" \
+        + "".join(f"<url><loc>{landing.SITE}/svet/{k}</loc><priority>0.7</priority></url>" for k in svet.REG)  # очереди — ссылками со страниц областей  # макет пока только на русском
     return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                     + u + "</urlset>", media_type="application/xml")
 
