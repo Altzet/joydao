@@ -234,7 +234,7 @@ app.include_router(nunu_reports.router)  # жалобы участников
 app.include_router(nunu_reports.admin)
 app.include_router(nunu_mood.admin)  # опыт «Как ты сейчас?»
 app.include_router(rules.admin)  # рассылка о правилах
-app.include_router(obmen.router)  # обмен изобилием /obmen
+app.include_router(obmen.router)  # обмен /obmen
 app.include_router(admin_more.admin)  # админка: обмен, люди, рассылка, напоминания, страницы, копия базы
 CHAT_URL = config.COMMUNITY_CHAT_URL
 # Страница Mini App: светлая карточка в стиле промо, не зависит от темы Telegram.
@@ -432,10 +432,10 @@ async def page(path: str = ""):
 log = logging.getLogger("joydao")
 # Профиль бота. Картинки (аватарка, обложка описания) API не ставит — только @BotFather.
 NAME = "JoyDAO"
-ABOUT = "Делимся изобилием без денег и играем с друзьями 🌱 Пусть ваш сад цветёт."
+ABOUT = "Делимся достатком без денег и играем с друзьями 🌱 Пусть ваш сад цветёт."
 DESCRIPTION = (
     "🌱 JoyDAO — пусть ваш сад цветёт.\n\n"
-    "• Делимся изобилием без денег: урожай, вещи, умения — дарю, меняю или часами\n"
+    "• Делимся достатком без денег: урожай, вещи, умения — дарю, меняю или часами\n"
     "• Мосты: отвечайте на вопросы друг друга — чем лучше понимаете, тем крепче мост\n"
     "• Сад добрых дел: дело с планом «если помешает — то сделаю», бот напомнит\n"
     "• Большая цель: маленькие шаги растят её дерево\n"
@@ -452,9 +452,9 @@ PROFILE = {
            "• Велика мета: маленькі кроки ростять її дерево\n"
            "• Моя ділянка: намалюй її і пройдися в 3D\n\n"
            "Зроблено автором для себе — тепер і для тебе. Тисни «Відкрити» 👇"),
-    "en": ("JoyDAO", "Share your abundance without money and play with friends 🌱 Let your garden bloom.",
+    "en": ("JoyDAO", "Share what you have without money and play with friends 🌱 Let your garden bloom.",
            "🌱 JoyDAO — let your garden bloom.\n\n"
-           "• Sharing abundance without money: harvest, things, skills — give, swap or trade in hours\n"
+           "• Sharing what we have without money: harvest, things, skills — give, swap or trade in hours\n"
            "• Bridges: answer each other's questions — the better you understand each other, the stronger the bridge\n"
            "• Garden of good deeds: a deed with an “if something gets in the way — then I'll do this” plan, the bot will remind you\n"
            "• Big goal: small steps grow its tree\n"
