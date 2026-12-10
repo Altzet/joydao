@@ -18,7 +18,10 @@ button,a.b{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 
 #top>*{pointer-events:auto}#top .t{font:500 15px Unbounded,sans-serif;background:var(--card);padding:9px 14px;border-radius:14px;box-shadow:0 6px 20px -10px rgba(43,30,18,.5)}
 #top .sp{flex:1}#top .b{white-space:nowrap}
 #vid{display:flex;background:var(--card);border-radius:14px;padding:3px;box-shadow:0 6px 20px -10px rgba(43,30,18,.5)}#vid a{padding:7px 11px;border-radius:11px;color:var(--ink);text-decoration:none;font-size:15px;white-space:nowrap}#vid a.on{background:var(--acc);color:#fff}
-body.walk #hint{display:none}body.walk #walkHint{display:block}#walkHint{display:none}
+body.walk #hint{display:none}.h3{position:fixed;z-index:2;bottom:28px;font-size:13px;line-height:1.25;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);pointer-events:none;transition:opacity .6s;display:none;flex-direction:column;align-items:center;gap:6px}body.walk .h3{display:flex}.h3.gone{opacity:0}
+.r3{width:76px;height:76px;border-radius:50%;border:2px dashed rgba(255,255,255,.85);background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:26px}.r3 i{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.85);animation:st3 2.2s ease-in-out infinite}.r3.sw{border-style:solid;animation:sw3 2.2s ease-in-out infinite}
+@keyframes st3{0%,100%{transform:translateY(0)}40%{transform:translateY(-18px)}70%{transform:translate(12px,-6px)}}@keyframes sw3{0%,100%{transform:translateX(0)}50%{transform:translateX(-14px)}}@media (prefers-reduced-motion:reduce){.r3 i,.r3.sw{animation:none}}
+#stk{position:fixed;z-index:2;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.18);pointer-events:none}#stk i{position:absolute;left:32px;top:32px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9)}
 .lb{position:fixed;left:0;top:0;z-index:2;transform:translate(-50%,-100%);background:rgba(255,250,241,.9);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px -6px rgba(43,30,18,.55);transition:opacity .2s}
 .lb:hover,.lb.on{background:var(--acc);color:#fff}.lb.pl{background:rgba(43,30,18,.78);color:#FBF3E6;font-size:12px;font-weight:400}.lb.pl.free{background:#E8A33D;color:#2B1E12;font-weight:600}
 #card{position:fixed;z-index:4;left:16px;bottom:16px;width:min(420px,calc(100% - 32px));background:var(--card);border-radius:22px;padding:20px 22px 18px;box-shadow:0 24px 48px -20px rgba(43,30,18,.6);backdrop-filter:blur(8px);display:none}
@@ -44,7 +47,7 @@ body.walk #hint{display:none}body.walk #walkHint{display:block}#walkHint{display
 <div id="labels"></div>
 <div id="card"><button class="x" aria-label="Закрыть">✕</button><div class="ic"></div><div class="roe"></div><h2></h2><div class="tx"></div><div class="acts"></div><div class="nav"><button class="b2" id="prev">←</button><span class="n"></span><button class="b1" id="next">Дальше →</button></div></div>
 <div id="hint">Тяни — двигаться · колесо или два пальца — ближе · правая кнопка или два пальца — повернуть · нажми на место — узнать о нём</div>
-<div id="walkHint" style="position:fixed;right:12px;bottom:16px;z-index:2;background:var(--card);border-radius:14px;padding:9px 13px;font-size:13px;color:var(--muted);max-width:270px">Тяни — смотреть вокруг · нажми на землю — идти туда · стрелки или WASD — шагать</div>
+<div class="h3" id="hm" style="left:18px"><span class="r3"><i></i></span>Тяни здесь —<br>идти</div><div class="h3" id="hl" style="right:18px;text-align:right"><span class="r3 sw">👆</span>Веди здесь —<br>смотреть</div><div id="stk" hidden><i></i></div>
 <div id="tablo"><button class="x" aria-label="Закрыть">✕</button><div class="body"></div></div>
 <div id="intro"><div class="w"><h1>Поселение JoyDAO</h1>
 <p>Макет поселения на 300 человек и 30 га, где живут по правилам ресурсо-ориентированной экономики (РОЭ). Вид поселения зависит от местности: равнина, холмы или долина реки.</p>
@@ -480,23 +483,39 @@ function fly(p, v, ms = 1800) {
 
 // ---------- прогулка на уровне глаз ----------
 // тянешь — смотришь вокруг, нажал на землю — идёшь туда; на компьютере ещё стрелки и WASD
-let walk = null; const KEY = {}, EYE = 1.7, wb = document.getElementById("walkBtn");
+// управление как в 3D-участке: левая часть экрана — джойстик (шаг), правая — взгляд; короткое нажатие — открыть место;
+// на компьютере WASD и ↑↓ — шагать, ←→ — поворот, Shift — быстрее
+let walk = null; const KEY = {}, EYE = 1.7, wb = document.getElementById("walkBtn"), stk = document.getElementById("stk"), HM = document.getElementById("hm"), HL = document.getElementById("hl");
 function walkOn() {
   const t = ctl.target, d = new T.Vector3().subVectors(t, C.position), [ox, oz] = L.core, nearCore = Math.hypot(t.x - ox, t.z - oz) < 60;
-  walk = {yaw:nearCore ? 0 : Math.atan2(-d.x, -d.z), pitch:0, x:nearCore ? ox : t.x, z:nearCore ? oz + 62 : t.z, to:null, back:[C.position.clone(), t.clone()]}; // у ядра — встаём на площадь лицом к общему дому
+  walk = {yaw:nearCore ? 0 : Math.atan2(-d.x, -d.z), pitch:0, x:nearCore ? ox : t.x, z:nearCore ? oz + 62 : t.z, mv:[0, 0], back:[C.position.clone(), t.clone()]}; // у ядра — встаём на площадь лицом к общему дому
   ctl.enabled = false; fl = null; C.clearViewOffset(); wb.innerHTML = "🦅<span> Сверху</span>"; document.body.classList.add("walk");
 }
 function walkOff(fly = true) {
-  if (!walk) return; const b = walk.back; walk = null; ctl.enabled = true; wb.innerHTML = "🚶<span> Пройтись</span>"; document.body.classList.remove("walk");
+  if (!walk) return; const b = walk.back; walk = null; ctl.enabled = true; stk.hidden = true; wb.innerHTML = "🚶<span> Пройтись</span>"; document.body.classList.remove("walk");
   if (fly) { ctl.target.copy(b[1]); fl = {t0:b[1].clone(), c0:C.position.clone(), t1:b[1], c1:b[0], s:performance.now(), ms:1400}; }
 }
 wb.onclick = () => { document.getElementById("intro")?.remove(); walk ? walkOff() : walkOn(); };
-addEventListener("keydown", e => KEY[e.key.toLowerCase()] = 1); addEventListener("keyup", e => KEY[e.key.toLowerCase()] = 0);
+// клавиши по коду — раскладка не важна
+const KC = {KeyW:"w", KeyA:"a", KeyS:"s", KeyD:"d", ArrowUp:"up", ArrowDown:"down", ArrowLeft:"left", ArrowRight:"right", ShiftLeft:"sh", ShiftRight:"sh"};
+addEventListener("keydown", e => { const k = KC[e.code]; if (!k || !walk || e.target.closest?.("input,select,textarea")) return; e.preventDefault(); KEY[k] = 1; });
+addEventListener("keyup", e => { const k = KC[e.code]; if (k) KEY[k] = 0; });
+addEventListener("blur", () => { for (const k in KEY) KEY[k] = 0; });
+let walked = 0, looked = 0, BOX = null;
+// стены: коробки зданий собираем один раз (деревья, дороги, живые изгороди и прозрачные метки — проходимы)
+function boxes() { BOX = []; const b = new T.Box3();
+  S.traverse(o => { if (!o.isMesh || o.isInstancedMesh || o === L.ground || o.material.transparent) return; b.setFromObject(o);
+    const w = b.max.x - b.min.x, d = b.max.z - b.min.z, cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2;
+    if (b.max.y - H(cx, cz) > 1.2 && Math.max(w, d) < 80 && Math.min(w, d) > .3) BOX.push([b.min.x - .4, b.min.z - .4, b.max.x + .4, b.max.z + .4]); }); }
+const inBox = (x, z) => BOX.some(q => x > q[0] && x < q[2] && z > q[1] && z < q[3]);
+const free = (x, z, ox, oz) => !inBox(x, z) || inBox(ox, oz); // изнутри выйти можно всегда
 function walkStep(dt) {
-  const w = walk, sp = 9 * dt, f = (KEY.w || KEY.arrowup || KEY["ц"]) - (KEY.s || KEY.arrowdown || KEY["ы"]), sd = (KEY.d || KEY.arrowright || KEY["в"]) - (KEY.a || KEY.arrowleft || KEY["ф"]);
-  if (f || sd) { w.to = null; w.x += (-Math.sin(w.yaw) * f + Math.cos(w.yaw) * sd) * sp; w.z += (-Math.cos(w.yaw) * f - Math.sin(w.yaw) * sd) * sp; }
-  if (w.to) { const dx = w.to[0] - w.x, dz = w.to[1] - w.z, d = Math.hypot(dx, dz);
-    if (d < .6) w.to = null; else { const k = Math.min(1, sp * 1.6 / d); w.x += dx * k; w.z += dz * k; w.yaw += (((Math.atan2(-dx, -dz) - w.yaw) % TAU + TAU * 1.5) % TAU - Math.PI) * Math.min(1, dt * 3); } }
+  const w = walk, f = -w.mv[1] + (KEY.w || KEY.up ? 1 : 0) - (KEY.s || KEY.down ? 1 : 0), sd = w.mv[0] + (KEY.d ? 1 : 0) - (KEY.a ? 1 : 0), sp = (KEY.sh ? 20 : 7) * dt;
+  if (KEY.left) w.yaw += 1.8 * dt; if (KEY.right) w.yaw -= 1.8 * dt;
+  const sy = Math.sin(w.yaw), cy = Math.cos(w.yaw), dx = (-sy * f + cy * sd) * sp, dz = (-cy * f - sy * sd) * sp;
+  if (!BOX) boxes(); const nx = Math.max(-480, Math.min(480, w.x + dx)), nz = Math.max(-480, Math.min(480, w.z + dz));
+  if (free(nx, w.z, w.x, w.z)) w.x = nx; if (free(w.x, nz, w.x, w.z)) w.z = nz; // скользим вдоль стены
+  if ((walked += Math.hypot(dx, dz)) > 3) HM.classList.add("gone");
   C.position.set(w.x, H(w.x, w.z) + EYE, w.z); C.rotation.set(w.pitch, w.yaw, 0, "YXZ");
 }
 
@@ -533,22 +552,28 @@ addEventListener("keydown", e => { if (!card.classList.contains("on") || !tour) 
 
 // нажатие на место; в прогулке — тянуть = смотреть, нажать на землю = идти
 const rc = new T.Raycaster(), mp = new T.Vector2(); let down = null;
-cv.addEventListener("pointerdown", e => down = [e.clientX, e.clientY, e.clientX, e.clientY]);
+cv.addEventListener("pointerdown", e => { const J = walk && e.clientX < innerWidth * .45; down = [e.clientX, e.clientY, e.clientX, e.clientY, J, performance.now()];
+  if (walk) try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  if (J) { stk.hidden = false; stk.style.left = e.clientX + "px"; stk.style.top = e.clientY + "px"; stk.firstChild.style.transform = ""; } });
 cv.addEventListener("pointermove", e => { if (!walk || !down) return;
-  walk.yaw += (e.clientX - down[2]) * .005; walk.pitch = Math.max(-1.2, Math.min(1.2, walk.pitch + (e.clientY - down[3]) * .004)); down[2] = e.clientX; down[3] = e.clientY; });
-cv.addEventListener("pointerup", e => {
-  const d = down; down = null;
-  if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 6) return;
+  if (down[4]) { const dx = e.clientX - down[0], dy = e.clientY - down[1], d = Math.hypot(dx, dy), k = Math.min(1, 48 / Math.max(1, d)), m = Math.min(1, d / 48),
+      c = m < .15 ? 0 : (m - .15) / .85 * (m > .95 ? 2.2 : 1) / Math.max(m, .01); // дальше края — бегом
+    walk.mv = [dx / 48 * c, dy / 48 * c]; stk.firstChild.style.transform = `translate(${dx * k}px,${dy * k}px)`; return; }
+  const k = Math.PI / innerWidth; walk.yaw -= (e.clientX - down[2]) * k; walk.pitch = Math.max(-1.3, Math.min(1.3, walk.pitch - (e.clientY - down[3]) * k));
+  if ((looked += Math.abs(e.clientX - down[2]) * k) > .5) HL.classList.add("gone"); down[2] = e.clientX; down[3] = e.clientY; });
+const up = e => {
+  const d = down; down = null; if (walk && d && d[4]) { walk.mv = [0, 0]; stk.hidden = true; }
+  if (!d || Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 6 || (walk && performance.now() - d[5] > 350)) return;
   mp.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); rc.setFromCamera(mp, C);
   const h = rc.intersectObjects(HIT)[0];
-  if (walk) { const g = rc.intersectObject(L.ground)[0]; if (!h || (g && g.distance < h.distance - 20)) { if (g) walk.to = [g.point.x, g.point.z]; return; } }
   if (!h) return;
   if (PD && h.object.userData.n) return plotCard(h.object.userData.n);
   if (PD && h.object.userData.id === "dom") return tabloOpen();
   const i = POI.findIndex(p => p.id === h.object.userData.id); tour = false;
   if (h.object.userData.id === "usadba" || h.object.userData.id === "bus") { const o = h.object.position; POI[i].p = [o.x, o.y - 1, o.z]; }
   open(i);
-});
+};
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", e => { if (down && down[4] && walk) { walk.mv = [0, 0]; stk.hidden = true; } down = null; });
 ctl.addEventListener("start", () => fl = null);
 
 // ---------- цикл ----------
