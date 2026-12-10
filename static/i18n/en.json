@@ -3832,5 +3832,6 @@
 "{} · {} из {} дел · с {} людьми": "{} · {} of {} deeds done · with {} people",
 "{} · {} из {} дела · с {} людьми": "{} · {} of {} deeds done · with {} people",
 "{} · {} из {} дел · с {} человеком": "{} · {} of {} deeds done · with {} person",
-"{} · {} из {} дела · с {} человеком": "{} · {} of {} deed done · with {} person"
+"{} · {} из {} дела · с {} человеком": "{} · {} of {} deed done · with {} person",
+"Сделано": "Done"
 }
