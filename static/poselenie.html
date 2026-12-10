@@ -66,7 +66,7 @@ const POI = [
   tx:["Здесь живут вещи, нужные время от времени: инструменты, палатки, велосипеды, детские вещи.","Берёшь, пользуешься, возвращаешь. Одной дрели хватает на всю улицу, а у людей остаётся больше места и времени."],
   u:[["/obmen","Обмен уже работает"]]},
  {id:"usadba",ic:"🏡",t:"Поместье",roe:"Своя земля у каждой семьи",p:[0,3,-150],v:[45,40,-55],
-  tx:["Поместье — гектар земли для рода из 7–12 человек: два-три родственных дома, сад, огород, свой уголок для отдыха. В поселении 24 поместья.","Земля кормит семью, а избыток урожая уходит соседям через обмен. Дома греются солнцем и теплом земли.","Своё поместье можно нарисовать уже сейчас — в планировщике JoyDAO есть готовый план «Семейное поместье 1 га»."],
+  tx:["Поместье — гектар земли для 7–12 человек, родных или друзей — выбор хозяина: два-три дома, сад, огород, свой уголок для отдыха. В поселении 24 поместья.","Земля кормит семью, а избыток урожая уходит соседям через обмен. Дома греются солнцем и теплом земли.","Своё поместье можно нарисовать уже сейчас — в планировщике JoyDAO есть готовый план «Семейное поместье 1 га»."],
   u:[["/nunu?startapp=plot","Нарисовать своё поместье"]]},
  {id:"bus",ic:"🚐",t:"Транспорт по вызову",roe:"Общее удобнее личного",p:[70,1.5,0],v:[30,22,45],
   tx:["Маленькие электромобили ездят по кольцу и приходят по вызову.","Личная машина стоит 23 часа в сутки, поэтому общий транспорт выгоднее для всех: одна машина заменяет десяток личных, а земля под гаражами уходит под сады."]},
@@ -340,7 +340,7 @@ for (const p of L.plots) {
   const bx = p.x - p.hx, bz = p.z - p.hz, bl = Math.hypot(bx, bz), ux = bx / bl, uz = bz / bl; // от дома вглубь участка
   garden(p.hx + ux * 18, p.hz + uz * 18, Math.atan2(uz, ux) + Math.PI / 2, 12, 8);
   const P = (t, w) => [p.hx + ux * t - uz * w, p.hz + uz * t + ux * w];
-  for (const w of [-15, 15]) if (Math.random() < .8) { const [x, z] = P(4, w); house(x, z, p.ry, .72, pick(ROOFS)); } // дома родных: род 7–12 человек
+  for (const w of [-15, 15]) if (Math.random() < .8) { const [x, z] = P(4, w); house(x, z, p.ry, .72, pick(ROOFS)); } // ещё дома: 7–12 человек, родные или друзья
   { const [x, z] = P(30, 14); garden(x, z, Math.atan2(uz, ux) + Math.PI / 2, 14, 10); }
   for (let t = 44; t < p.s * 2; t += 11) for (let w = -p.s * .75; w <= p.s * .75; w += 11) { const [x, z] = P(t + rnd(-2, 2), w + rnd(-2, 2)); tree(x, z, rnd(.6, 1), Math.random() < .75 ? "f" : "d"); } // сад
   p.hit = hit("usadba", p.hx, H(p.hx, p.hz) + 4, p.hz, 9, {n:p.n});
@@ -564,14 +564,14 @@ function plotCard(n) {
   walkOff(false); tour = false; const p = L.plots[n - 1], d = PL[n], me = PD.mine, mineHere = me && me.posel === PD.id && me.n === n;
   const inv = QS.get("k") && +QS.get("n") === n && !me;
   let tx = [], acts = "";
-  if (!d) { tx = ["Гектар земли для рода из 7–12 человек: дом хозяина, дома родных, сад, огород.", "Займи его — и позови своих."];
+  if (!d) { tx = ["Гектар земли для 7–12 человек: дом хозяина, ещё два дома, сад, огород.", "Займи его и позови своих: родных, друзей — кого выберешь."];
     acts = !PD.login ? `<button class="b b1" data-a="login">Войти через Telegram, чтобы занять</button>`
       : me ? "" : `<button class="b b1" data-a="take">Занять поместье №${n}</button>`;
     if (me && !mineHere) tx.push("Ты уже живёшь в поместье. Чтобы переехать, сначала выйди из своего."); }
   else { tx = [d.names.length ? "Здесь живут: " + d.names.map(esc).join(", ") + "." : `Здесь живёт ${d.people} ${d.people === 1 ? "человек" : "человека"}.`];
     if (mineHere) { tx.push(`Это твоё поместье. Позови родных и друзей: в одном поместье живут до ${PD.rod} человек.`);
-      acts = (me.k ? `<button class="b b1" data-a="invite">Позвать в род</button>` : "") + `<a class="b b2" href="/nunu?startapp=plot">Обустроить поместье</a><button class="b b2" data-a="leave">Выйти</button>`; }
-    else if (inv) { tx.push("Тебя зовут жить в это поместье."); acts = PD.login ? `<button class="b b1" data-a="take">Войти в род</button>` : `<button class="b b1" data-a="login">Войти через Telegram</button>`; }
+      acts = (me.k ? `<button class="b b1" data-a="invite">Позвать в поместье</button>` : "") + `<a class="b b2" href="/nunu?startapp=plot">Обустроить поместье</a><button class="b b2" data-a="leave">Выйти</button>`; }
+    else if (inv) { tx.push("Тебя зовут жить в это поместье."); acts = PD.login ? `<button class="b b1" data-a="take">Поселиться здесь</button>` : `<button class="b b1" data-a="login">Войти через Telegram</button>`; }
     else tx.push("Войти в это поместье можно по приглашению хозяина."); }
   fill({ic:"🏡", roe:PD.name, t:`Поместье №${n}` + (d && d.owner ? " · " + d.owner : d ? "" : " · свободно"), tx});
   q(".acts").innerHTML = acts + `<p class="m" id="perr" style="color:#B5523B;width:100%;margin:6px 0 0"></p>`;
@@ -593,7 +593,7 @@ if (PD) {
   const free = PD.total - PD.plots.length, w = document.querySelector("#intro .w");
   w.querySelector("h1").textContent = PD.name;
   w.querySelectorAll("p")[0].textContent = `Поселение JoyDAO, местность: ${VIDY[VID].t.toLowerCase()}. Занято ${PD.plots.length} из ${PD.total} поместий, свободно ${free}.`;
-  w.querySelectorAll("p")[1].textContent = "Свободные поместья светятся — нажми, чтобы занять для своего рода. Между соседями видны их мосты взаимопонимания.";
+  w.querySelectorAll("p")[1].textContent = "Свободные поместья светятся — нажми, чтобы занять для себя и своих. Между соседями видны их мосты взаимопонимания.";
   if (+QS.get("n")) { document.getElementById("intro").remove(); plotCard(+QS.get("n")); }
 }
 if (QS.has("idti")) { document.getElementById("intro")?.remove(); walkOn(); }
