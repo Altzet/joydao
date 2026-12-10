@@ -14,7 +14,7 @@
 button,a.b{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 16px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;line-height:1.2}
 .b1{background:var(--acc);color:#fff}.b2{background:rgba(255,250,241,.92);color:var(--ink);box-shadow:inset 0 0 0 1px #E3D3BB}
 .b1:hover{background:#18664C}.b2:hover{background:#fff}
-#top{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;pointer-events:none;z-index:3}
+#top{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;pointer-events:none;z-index:6}
 #top>*{pointer-events:auto}#top .t{font:500 15px Unbounded,sans-serif;background:var(--card);padding:9px 14px;border-radius:14px;box-shadow:0 6px 20px -10px rgba(43,30,18,.5)}
 #top .sp{flex:1}#top .b{white-space:nowrap}
 #vid{display:flex;background:var(--card);border-radius:14px;padding:3px;box-shadow:0 6px 20px -10px rgba(43,30,18,.5)}#vid a{padding:7px 11px;border-radius:11px;color:var(--ink);text-decoration:none;font-size:15px;white-space:nowrap}#vid a.on{background:var(--acc);color:#fff}
@@ -37,7 +37,7 @@ body.walk #hint{display:none}body.walk #walkHint{display:block}#walkHint{display
 .nd{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;box-shadow:inset 0 0 0 1px #EADFCB;font-size:14px}.nd .w{color:var(--muted);font-size:12px;margin-top:2px}.nd .a{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.nd .a button{padding:7px 11px;font-size:13px;border-radius:11px}
 #tablo form{display:grid;gap:6px;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:inset 0 0 0 1px #EADFCB;font-size:14px}#tablo input,#tablo select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid #E3D3BB;background:#fff;width:100%}#tablo .row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .lb .nb{background:#E2533F;color:#fff;border-radius:9px;padding:0 6px;margin-left:5px;font-size:11px}
-@media(max-width:700px){#tablo{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:78vh}#vid span,#top button span{display:none}#vid a{padding:7px 9px}#walkBtn{padding:9px 10px}#tourBtn{padding:9px 11px}#card{left:8px;right:8px;bottom:8px;width:auto;padding:16px 18px 14px;max-height:58vh;overflow:auto}#card h2{font-size:18px}#card p{font-size:15px}#hint{display:none}#top .t{display:none}.lb{font-size:12px;padding:3px 8px}}
+@media(max-width:700px){#tablo{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:78vh}#vid span,#top button span,#home span{display:none}#vid a{padding:7px 9px}#walkBtn{padding:9px 10px}#tourBtn{padding:9px 11px}#card{left:8px;right:8px;bottom:8px;width:auto;padding:16px 18px 14px;max-height:58vh;overflow:auto}#card h2{font-size:18px}#card p{font-size:15px}#hint{display:none}#top .t{display:none}.lb{font-size:12px;padding:3px 8px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="top"><a class="b b2" href="/mir" id="home">← Мир<span> JoyDAO</span></a><span class="t">Поселение JoyDAO</span><div id="vid"></div><span class="sp"></span><button class="b b2" id="tabloBtn" hidden>📊<span> Табло</span></button><button class="b b2" id="walkBtn">🚶<span> Пройтись</span></button><button class="b1" id="tourBtn">▶<span> Экскурсия</span></button></div>
