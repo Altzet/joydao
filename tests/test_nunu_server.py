@@ -64,7 +64,7 @@ def test_world_map(tmp_path, monkeypatch):
                                        "to": 2}, headers=anton).json()
     assert quiet.sent[0] == 2  # Евгену сразу сообщение
     w = c.get("/nunu/api/world", headers=evgen).json()
-    assert w["friends"][0] | {} == {"id": 1, "name": "Антон", "boards": 0, "turn": "me", "gid": g["id"],
+    assert {k: v for k, v in w["friends"][0].items() if k != "trust"} == {"id": 1, "name": "Антон", "boards": 0, "turn": "me", "gid": g["id"],
                                     "last": None, "mark": None, "island": [0, 0, 0], "bloom": [0, 0, 0], "gn": "", "net": []}
     c.post(f"/nunu/api/game/{g['id']}/play", json={"name": "Евген", "s": [2] * 10, "g": [0] * 10}, headers=evgen)
     assert c.post(f"/nunu/api/game/{g['id']}/boards", json={"friend": 1, "n": 5.5}, headers=evgen).json()["total"] == 5.5

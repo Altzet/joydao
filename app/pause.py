@@ -19,7 +19,7 @@ from aiogram.types import (BotCommand, CallbackQuery, InlineKeyboardButton, Inli
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
-from . import admin_more, config, db, i18n_web, landing, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, pages, rules, svet, svet_karta
+from . import admin_more, config, db, doverie, i18n_web, landing, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, pages, rules, svet, svet_karta
 from .nunu import remind_loop  # имя nunu ниже занято маршрутом /nunu
 
 TEXT = (
@@ -170,6 +170,25 @@ async def deed_button(cb: CallbackQuery):
         await game._notify(note[0], note[1], game.link("garden"), pic="joint")
 
 
+@router.callback_query(F.data.startswith("tr:"))
+async def trust_button(cb: CallbackQuery):
+    """Исход общего дела для доверия: «Получилось» / «Сорвалось» → причина; «Так и было» / «Было иначе»."""
+    from . import nunu as game
+    await cb.answer()
+    text, more, notes = await asyncio.to_thread(doverie.bot_button, cb.data, cb.from_user.id)
+    if cb.message:
+        try:
+            await cb.message.edit_reply_markup(reply_markup=None)
+        except Exception:
+            pass
+        if text:
+            kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=_ut(cb)(t), callback_data=d)]
+                                                       for t, d in more]) if more else None
+            await cb.message.answer(_ut(cb)(text), reply_markup=kb)
+    for to, t, btns in notes:
+        await game._notify(to, t, game.link("garden"), pic="joint", btns=btns or None)
+
+
 @router.callback_query(F.data.startswith("mt:"))
 async def meet_button(cb: CallbackQuery):
     """Приглашение познакомиться: «🤝 Принять знакомство» / «Позже». Кнопки ответа убираем, «Открыть» оставляем."""
@@ -235,6 +254,7 @@ app.include_router(nunu_reports.admin)
 app.include_router(nunu_mood.admin)  # опыт «Как ты сейчас?»
 app.include_router(rules.admin)  # рассылка о правилах
 app.include_router(obmen.router)  # обмен /obmen
+app.include_router(doverie.router)  # уровень доверия
 app.include_router(admin_more.admin)  # админка: обмен, люди, рассылка, напоминания, страницы, копия базы
 CHAT_URL = config.COMMUNITY_CHAT_URL
 # Страница Mini App: светлая карточка в стиле промо, не зависит от темы Telegram.

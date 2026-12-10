@@ -114,6 +114,8 @@ def _db() -> sqlite3.Connection:
                 WHERE ia != ib""")
     except sqlite3.OperationalError:
         pass  # таблица уже есть
+    from . import doverie
+    doverie.schema(c)  # исходы дел для уровня доверия
     return c
 
 
@@ -570,10 +572,14 @@ def _related(c: sqlite3.Connection, a: int, b: int) -> bool:
 
 
 @router.post("/friend/{fid}/deed")
-def deed(fid: int, body: DeedIn | None = None, x_init_data: str | None = Header(default=None)):
+async def deed(fid: int, body: DeedIn | None = None, x_init_data: str | None = Header(default=None)):
     """Сделали дело вместе в жизни: +3 доски общему мосту (одно дело — один раз, даже если отметили оба)."""
     u = _user(x_init_data)
     a, b = sorted((u.id, fid))
+    if body and body.pid:  # исход для доверия: «Получилось»; второму — «А у тебя как?»
+        from . import doverie
+        for to, t, btns in doverie.mark(u.id, fid, body.pid[:16], "ok")[1]:
+            _bg(_notify(to, t, link("garden"), pic="joint", btns=btns))
     with closing(_db()) as c, c:
         if body and body.pid:
             try:
@@ -609,7 +615,8 @@ async def plan_deed(fid: int, body: PlanIn, x_init_data: str | None = Header(def
         _seen(c, u)
         gf = _gn(c, fid)
     at = f" — на твоём участке у «{here.get('n', '')}»" if here else ""
-    _bg(_notify(fid, f"{u.first_name} зовёт тебя на общее дело 🤝{at}\n\n{text}\n\nОно уже в твоём саду. "
+    from . import doverie
+    _bg(_notify(fid, f"{u.first_name} зовёт тебя на общее дело 🤝{at}\nДоверие: {doverie.of(u.id)}\n\n{text}\n\nОно уже в твоём саду. "
                      f"Когда сделаете, отметьте «{gw(gf, 'Так и сделал', 'Так и сделала', 'Получилось')}» — ваш мост получит +3 доски", link("plot" if here else "garden"), pic="joint",
                      btns=[("🤝 Принимаю", f"jd:y:{seed['pid']}"), ("Не сейчас", f"jd:n:{seed['pid']}")]))
     return {"ok": True}
@@ -1102,6 +1109,8 @@ def world(x_init_data: str | None = Header(default=None)):
             other = r["b"] if r["a"] == u.id else r["a"]
             fr.setdefault(other, {"id": other, "boards": 0.0, "turn": None, "gid": None, "last": None, "mark": None,
                                   "t": ""})
+        from . import doverie
+        tk = doverie.cfg()
         for f in fr.values():
             a, b = sorted((u.id, f["id"]))
             d = c.execute("SELECT n FROM deeds WHERE a=? AND b=?", (a, b)).fetchone()
@@ -1109,6 +1118,7 @@ def world(x_init_data: str | None = Header(default=None)):
             n = c.execute("SELECT name FROM users WHERE tg_id=?", (f["id"],)).fetchone()
             f["name"] = n["name"] if n else "Друг"
             f |= _island(c, f["id"])
+            f["trust"] = doverie.trust(c, f["id"], tk)
             del f["t"]
         # сеть приглашений в тумане: кого позвал друг и кого позвали они — только числа, без имён и id.
         # net = [у первого позванного своих позванных, у второго, …]; знакомые мне острова не повторяем
@@ -1124,7 +1134,7 @@ def world(x_init_data: str | None = Header(default=None)):
         links = [[r["a"], r["b"]] for r in c.execute(
             """SELECT DISTINCT m.a, m.b FROM meets m JOIN friends f ON f.a = m.a AND f.b = m.b WHERE m.by = ?""", (u.id,))
             if r["a"] in fr and r["b"] in fr]
-        return {"me": {"id": u.id, "name": u.first_name, **_island(c, u.id)},
+        return {"me": {"id": u.id, "name": u.first_name, **_island(c, u.id), "trust": doverie.trust(c, u.id, tk)},
                 "friends": sorted(fr.values(), key=lambda f: -f["boards"]), "fog": max(0, fog), "links": links}
 
 

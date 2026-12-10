@@ -79,11 +79,11 @@ W.DEEP.forEach(i=>{if(!L.DEEP.includes(i))r.push(["S",i,"стала личной
 if(J([W.SW,W.SO,W.SP])!==J([L.SW,L.SO,L.SP]))r.push(["SW",0,"дела недели"]);if(J(clean(W.T))!==J(clean(L.T||{})))r.push(["T",0,"названия"]);if(W.LP&&J(W.LP)!==J(L.LP))r.push(["LP",0,"лендинг"]);return r}
 const clean=T=>Object.fromEntries(Object.entries(T||{}).filter(([k,v])=>v&&v!==TEXTS[k]).sort());
 /* ---------- каркас ---------- */
-const SECS=[["home","Обзор"],["FUN","Путь игрока"],["PPL","Люди"],["OBM","Обмен"],["S","Ситуации"],["C0","Разминка"],["C1","Кто я, по-твоему?"],["C3","Личное"],["SW","Дела недели"],["T","Названия"],["LP","Лендинг"],["SUB","Ситуации участников"],["REP","Жалобы"],["MX","Опыт: Как ты сейчас?"],["RUL","Правила"],["BC","Рассылка"],["REM","Напоминания"],["GRD","Сад: порядок"],["PG","Страницы сайта"],["SYS","Копия базы"],["pub","Публикация"]];
+const SECS=[["home","Обзор"],["FUN","Путь игрока"],["PPL","Люди"],["OBM","Обмен"],["S","Ситуации"],["C0","Разминка"],["C1","Кто я, по-твоему?"],["C3","Личное"],["SW","Дела недели"],["T","Названия"],["LP","Лендинг"],["SUB","Ситуации участников"],["REP","Жалобы"],["MX","Опыт: Как ты сейчас?"],["RUL","Правила"],["BC","Рассылка"],["REM","Напоминания"],["GRD","Сад: порядок"],["TRU","Доверие"],["PG","Страницы сайта"],["SYS","Копия базы"],["pub","Публикация"]];
 function render(){const sy=scrollY;app.innerHTML=`<div class="top"><b>JoyDAO · админка</b><span id="st" class="st"></span><button class="s" id="lo">Выйти</button></div>
 <div class="wrap"><nav>${SECS.map(([k,t])=>`<button id="nb-${k}" data-s="${k}"${sec===k?' aria-current="page"':""}>${t}<span class="n">${KINDS[k]?W[k].length:""}</span></button>`).join("")}</nav><main id="m"></main></div>`;
 app.querySelector("nav").onclick=e=>{const b=e.target.closest("[data-s]");if(b){sec=b.dataset.s;msg="";render();scrollTo(0,0)}};$("#lo").onclick=()=>logout();
-const F={home,SW:deeds,T:texts,LP:lpSec,SUB:subSec,REP:repSec,MX:mxSec,RUL:rulSec,FUN:funSec,PPL:pplSec,OBM:obmSec,BC:bcSec,REM:remSec,GRD:grdSec,PG:pgSec,SYS:sysSec,pub};F[sec]?F[sec]():kind(sec);stBar();scrollTo(0,sy)}
+const F={home,SW:deeds,T:texts,LP:lpSec,SUB:subSec,REP:repSec,MX:mxSec,RUL:rulSec,FUN:funSec,PPL:pplSec,OBM:obmSec,BC:bcSec,REM:remSec,GRD:grdSec,TRU:truSec,PG:pgSec,SYS:sysSec,pub};F[sec]?F[sec]():kind(sec);stBar();scrollTo(0,sy)}
 /* ---------- обзор ---------- */
 async function home(){const m=$("#m");m.innerHTML=`<h1>Обзор</h1><p class="sub">Как живёт приложение. Колода — набор карточек для новых партий: сейчас №${Math.max(1,...Object.keys(DECKS).map(Number))}.</p><div id="sts" class="empty">Загружаю…</div>`;
 try{stats=await api("stats")}catch(e){$("#sts").textContent=e.message;return}const s=stats;if(sec!=="home"||!$("#sts"))return;
@@ -308,6 +308,14 @@ $("#rb2").outerHTML=`<div class="box"><label class="chk"><input type="checkbox" 
 <div class="g3"><div><label>Утренние — в час по Киеву</label><input id="rh" type="number" min="3" max="23" value="${d.hour}"></div><div><label>Про сад — не чаще раза в, дней</label><input id="rg" type="number" min="1" max="60" value="${d.garden_every}"></div></div>
 <div class="bar"><button class="p" id="rsv2">Сохранить</button></div></div>`;
 $("#rsv2").onclick=async()=>{try{await api(X("remind"),{method:"PUT",body:J({on:$("#ron").checked,hour:+$("#rh").value,garden_every:+$("#rg").value})});remSec()}catch(e){alert(e.message)}}}
+async function truSec(){const m=$("#m");m.innerHTML=`<h1>Уровень доверия</h1><p class="sub">Ступень у имени каждого: 🌱 Новый → 👣 Тропинка → 🪵 Мостик → 🌉 Мост → 🏗 Крепкий мост → ⛰ Опора. Растёт от подтверждённых общих дел (обмен — тоже общее дело) с разными людьми, падает от срывов. Сохраняется сразу.</p><div id="trb" class="empty">Загружаю…</div>`;
+const d=await xload("trb","trust","TRU");if(!d)return;const f=(id,l,v,st)=>`<div><label>${l}</label><input id="${id}" type="number" step="${st||1}" value="${v}"></div>`;
+$("#trb").outerHTML=`<div class="box"><label>Баллы для ступеней 1–5 (через запятую)</label><input id="tst" value="${d.steps.join(", ")}">
+<div class="g3">${f("tnw","Дело с новым человеком, +",d.new,.05)}${f("tag","Повтор с тем же человеком, +",d.again,.05)}${f("tam","Повторов в счёт с одним человеком",d.again_max)}</div>
+<div class="g3">${f("tme","«Сорвалось из-за меня», −",d.me,.5)}${f("tyo","Срыв по вине (подтвердил или молчит), −",d.you,.5)}${f("two","Молчание = «получилось» через, дней",d.wait_ok)}</div>
+<div class="g3">${f("twb","Молчание на «из-за тебя» = согласие через, дней",d.wait_blame)}</div>
+<div class="bar"><button class="p" id="tsv">Сохранить</button></div></div>`;
+$("#tsv").onclick=async()=>{try{await api(X("trust"),{method:"PUT",body:J({steps:$("#tst").value.split(/[,; ]+/).filter(Boolean).map(Number),new:+$("#tnw").value,again:+$("#tag").value,again_max:+$("#tam").value,me:+$("#tme").value,you:+$("#tyo").value,wait_ok:+$("#two").value,wait_blame:+$("#twb").value})});truSec()}catch(e){alert(e.message)}}}
 const GRDN={stats:"Статистика: Взошло · Проросло иначе · Ждут в земле, график по неделям",ins:"Что показал твой остров",goals:"Большие цели",how:"Как это работает",list:"Намерения: фильтры и карточки",scene:"Картина сада"};
 async function grdSec(){const m=$("#m");m.innerHTML=`<h1>Сад: порядок разделов</h1><p class="sub">Порядок блоков на экране «Сад добрых дел» сверху вниз. Стрелками меняй местами и жми «Сохранить» — у игроков сразу, перезапуск не нужен (открытое приложение обновится при следующем запуске).</p><div id="grb" class="empty">Загружаю…</div>`;
 const d=await xload("grb","garden","GRD");if(!d)return;let o=d.order.slice();
