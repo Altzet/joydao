@@ -366,6 +366,8 @@ async def page_img(name: str):
 @app.get("/pro-{k}")
 async def page_intro(k: str):
     """Страничка двери «что это и зачем» (app/pages.py INTRO)."""
+    if k == "poselenie":  # старый адрес шестого моста
+        return RedirectResponse("/pro-mir", 301)
     return pages.intro(k)
 
 

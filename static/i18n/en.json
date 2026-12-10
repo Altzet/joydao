@@ -3865,5 +3865,13 @@
 "своде правил": "code of rules",
 "Как выглядит": "What it looks like",
 "Общее дело или обмен засчитываются, когда оба отметили «Получилось». Первое дело с человеком — +1, каждое следующее с ним же — +0,25 (в счёт до 4 повторов). Отметил один, а второй принимал дело и молчит 14 дней — тоже «Получилось».": "A shared deed or exchange counts when both marked «It worked out». The first deed with a person is +1, each next one with the same person +0.25 (up to 4 repeats count). If one marked it and the other accepted the deed and stays silent for 14 days, it also counts as «It worked out».",
-"У имени — значок-мостик ступени. В карточке человека — полоса досок: целая доска — дело сделано, заштрихованная — сорвалось. На карте — фонарики на берегу острова, по одному на ступень.": "Next to the name — a little bridge icon for the step. On a person's card — a row of planks: a whole plank is a deed done, a striped one fell through. On the map — lanterns on the island's shore, one per step."
+"У имени — значок-мостик ступени. В карточке человека — полоса досок: целая доска — дело сделано, заштрихованная — сорвалось. На карте — фонарики на берегу острова, по одному на ступень.": "Next to the name — a little bridge icon for the step. On a person's card — a row of planks: a whole plank is a deed done, a striped one fell through. On the map — lanterns on the island's shore, one per step.",
+"Мир JoyDAO": "JoyDAO world",
+"Карта поселений, где живут по правилам ресурсо-ориентированной экономики. Внутри — 3D-поселение JoyDAO с экскурсией; основай своё или поселись в поместье.": "A map of settlements living by the rules of a resource-based economy. Inside is the 3D JoyDAO settlement with a guided tour; found your own or settle in an estate.",
+"Открыть карту мира": "Open the world map",
+"Экскурсия по поселению JoyDAO": "Tour of the JoyDAO settlement",
+"Рисованная карта мира с поселениями, где живут по правилам ресурсо-ориентированной экономики (РОЭ). Внутри — 3D-поселение JoyDAO на 300 человек и 30 га: гуляй сам или пройди экскурсию из 14 остановок.": "A hand-drawn world map of settlements living by the rules of a resource-based economy (RBE). Inside is the 3D JoyDAO settlement for 300 people on 30 ha: walk around on your own or take a 14-stop tour.",
+"Основай поселение на своей земле: вид плана подбирается по местности — равнина, холмы или долина реки.": "Found a settlement on your land: the layout follows the terrain — plain, hills or river valley.",
+"Займи поместье в 1 га и позови родных или друзей; между соседями растут мосты.": "Take a 1-ha estate and invite family or friends; bridges grow between neighbours.",
+"Табло ресурсов видно каждому: нужды поселения, отклик «Возьмусь» и общие дела.": "Everyone sees the resource board: the settlement's needs, the “I'll do it” response and shared deeds."
 }

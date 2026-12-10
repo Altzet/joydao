@@ -23,10 +23,10 @@ button,a.b{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 
 .vids button b{font-size:15px}.vids button span{color:var(--muted);font-size:12px}.vids button.on{box-shadow:inset 0 0 0 2px var(--acc);background:#EEF6F1}
 .bar{height:8px;background:#EADFCB;border-radius:9px;overflow:hidden;margin:6px 0 10px}.bar i{display:block;height:100%;background:var(--acc)}
 #hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));z-index:3;background:var(--ink);color:#FBF3E6;border-radius:14px;padding:10px 16px;font-size:15px;display:none}body.pick #hint{display:block}
-@media(max-width:700px){.sheet{left:8px;right:8px;bottom:8px;width:auto;padding:16px 18px 14px;max-height:70vh;overflow:auto}#top .t{display:none}.vids{grid-template-columns:1fr}}
+@media(max-width:700px){#demoBtn span,#newBtn span{display:none}#top a,#top button{white-space:nowrap}.sheet{left:8px;right:8px;bottom:8px;width:auto;padding:16px 18px 14px;max-height:70vh;overflow:auto}#top .t{display:none}.vids{grid-template-columns:1fr}}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="top"><a class="b b2" href="/" id="home">← JoyDAO</a><span class="t">Мир JoyDAO</span><span class="sp"></span><button class="b1" id="newBtn">＋ Основать поселение</button></div>
+<div id="top"><a class="b b2" href="/" id="home">← JoyDAO</a><span class="t">Мир JoyDAO</span><span class="sp"></span><button class="b b2" id="demoBtn">🏡<span> Поселение JoyDAO</span></button><button class="b1" id="newBtn">＋ Основать<span> поселение</span></button></div>
 <div id="hint">Нажми на карту, где будет поселение</div>
 <div class="sheet" id="info"><button class="x" aria-label="Закрыть">✕</button><div class="body"></div></div>
 <div class="sheet" id="found"><button class="x" aria-label="Закрыть">✕</button>
@@ -59,6 +59,8 @@ const P = (lon, lat) => [W / 2 + (lon - V.lon) * V.k, H / 2 - (lat - V.lat) * V.
 const G = (px, py) => [V.lon + (px - W / 2) / V.k, V.lat - (py - H / 2) / V.k];
 const path = new Path2D(); for (const r of LAND) { for (let i = 0; i < r.length; i += 2) path[i ? "lineTo" : "moveTo"](r[i] / 2, -r[i + 1] / 2); path.closePath(); }
 const CL = Array.from({length:26}, (_, i) => ({lon:-180 + i * 14 + Math.random() * 10, lat:-50 + Math.random() * 120, r:2 + Math.random() * 4, s:.3 + Math.random() * .5}));
+// Поселение JoyDAO — модель с экскурсией, всегда на карте (Карпаты)
+const DEMO = {id:0, demo:1, name:"Поселение JoyDAO", lon:24, lat:48.6, bright:1, taken:10, vid:"ravnina"};
 let SET = [], sel = null, pickAt = null, t0 = performance.now();
 function draw() {
   const t = (performance.now() - t0) / 1000;
@@ -78,14 +80,14 @@ function draw() {
     if (px < -r * 3 || px > W + r * 3 || py < -r * 2 || py > H + r * 2) continue;
     x.fillStyle = "rgba(255,252,245,.55)"; for (const [dx, dy, s] of [[0, 0, 1], [r * .8, r * .15, .75], [-r * .8, r * .2, .7]]) { x.beginPath(); x.ellipse(px + dx, py + dy, r * s, r * s * .45, 0, 0, 6.3); x.fill(); } }
   // поселения: маленький парящий остров с домиком; заявка — бледная
-  for (const s of SET) { const [px, py] = P(s.lon, s.lat), on = s.bright, r = 11 + Math.min(10, s.taken), a = on ? 1 : .55, f = Math.sin(t * 1.4 + s.id) * 2;
+  for (const s of [DEMO, ...SET]) { const [px, py] = P(s.lon, s.lat), on = s.bright, r = 11 + Math.min(10, s.taken), a = on ? 1 : .55, f = Math.sin(t * 1.4 + s.id) * 2;
     x.globalAlpha = a; const y = py + f;
     if (on) { const gl = x.createRadialGradient(px, y, 2, px, y, r * 2.6); gl.addColorStop(0, "rgba(255,214,140,.7)"); gl.addColorStop(1, "rgba(255,214,140,0)"); x.fillStyle = gl; x.beginPath(); x.arc(px, y, r * 2.6, 0, 6.3); x.fill(); }
     x.fillStyle = "#7A5634"; x.beginPath(); x.moveTo(px - r, y); x.lineTo(px, y + r * 1.3); x.lineTo(px + r, y); x.fill();
     x.fillStyle = on ? "#6FAE52" : "#A9C98E"; x.beginPath(); x.ellipse(px, y, r, r * .45, 0, 0, 6.3); x.fill();
     x.fillStyle = "#F4E6CF"; x.fillRect(px - 4, y - 8, 8, 6); x.fillStyle = "#B5523B"; x.beginPath(); x.moveTo(px - 5.5, y - 8); x.lineTo(px, y - 12.5); x.lineTo(px + 5.5, y - 8); x.fill();
     if (!on) { x.setLineDash([3, 3]); x.strokeStyle = "#2B1E12"; x.lineWidth = 1; x.beginPath(); x.ellipse(px, y, r + 4, r * .45 + 4, 0, 0, 6.3); x.stroke(); x.setLineDash([]); }
-    if (V.k > 3 || s === sel) { x.font = "600 13px Golos Text, sans-serif"; const tw = x.measureText(s.name).width; x.fillStyle = s === sel ? "#1F7A5C" : "rgba(255,250,241,.92)";
+    if (V.k > 3 || s === sel || s.demo) { x.font = "600 13px Golos Text, sans-serif"; const tw = x.measureText(s.name).width; x.fillStyle = s === sel ? "#1F7A5C" : "rgba(255,250,241,.92)";
       x.beginPath(); x.roundRect(px - tw / 2 - 8, y - 38, tw + 16, 22, 11); x.fill(); x.fillStyle = s === sel ? "#fff" : "#2B1E12"; x.textAlign = "center"; x.fillText(s.name, px, y - 22.5); }
     x.globalAlpha = 1; }
   if (pickAt) { const [px, py] = P(...pickAt); x.fillStyle = "#E8A33D"; x.strokeStyle = "#fff"; x.lineWidth = 3; x.beginPath(); x.arc(px, py, 9, 0, 6.3); x.fill(); x.stroke(); }
@@ -108,12 +110,18 @@ addEventListener("resize", size);
 // ---------- нажатие: поселение или точка для нового ----------
 function tap(px, py) {
   if (document.body.classList.contains("pick")) { pickAt = G(px, py); document.body.classList.remove("pick"); found(); return; }
-  const s = SET.map(s => [s, Math.hypot(P(s.lon, s.lat)[0] - px, P(s.lon, s.lat)[1] - py)]).filter(a => a[1] < 26).sort((a, b) => a[1] - b[1])[0];
+  const s = [DEMO, ...SET].map(s => [s, Math.hypot(P(s.lon, s.lat)[0] - px, P(s.lon, s.lat)[1] - py)]).filter(a => a[1] < 26).sort((a, b) => a[1] - b[1])[0];
   s ? show(s[0]) : close();
 }
 function close() { sel = null; document.querySelectorAll(".sheet").forEach(s => s.classList.remove("on")); }
 function show(s) {
   close(); sel = s; const [ic, vt] = VID[s.vid], b = $("info").querySelector(".body");
+  if (s.demo) { b.innerHTML = `<h2>🏡 Поселение JoyDAO</h2><p>Модель поселения на 300 человек и 30 га, где живут по правилам ресурсо-ориентированной экономики. Пройди экскурсию из 14 остановок или погуляй сам.</p>
+    <div class="acts"><a class="b b1" href="/poselenie?tur">▶ Экскурсия</a><a class="b b2" href="/poselenie">Гулять самому</a></div>
+    <p class="m" style="margin-top:12px">Три вида по местности:</p>
+    <div class="acts"><a class="b b2" href="/poselenie?vid=ravnina">🌾 Равнина</a><a class="b b2" href="/poselenie?vid=holmy">⛰ Холмы</a><a class="b b2" href="/poselenie?vid=reka">🏞 Река</a></div>
+    <p class="m" style="margin-top:12px">${SET.length ? "Настоящие поселения — на карте. Нажми на любое, чтобы войти." : "Основай первое настоящее поселение: «＋ Основать»."}</p>`;
+    $("info").classList.add("on"); return; }
   b.innerHTML = `<h2>${esc(s.name)}</h2><p class="m">${ic} ${vt} · ${s.bright ? "живое поселение" : "заявка: станет ярким, когда займут 3 поместья"}</p>
     <div class="bar"><i style="width:${Math.round(s.taken / s.plots * 100)}%"></i></div>
     <p>Занято ${s.taken} из ${s.plots} поместий, жителей ${s.people}.</p>
@@ -121,6 +129,7 @@ function show(s) {
   $("info").classList.add("on");
 }
 $("info").querySelector(".x").onclick = close;
+$("demoBtn").onclick = () => { flyTo(DEMO.lon, DEMO.lat, Math.max(V.k, 12)); show(DEMO); };
 
 // ---------- основать поселение ----------
 let fv = "";
@@ -138,10 +147,8 @@ $("fgo").onclick = () => { $("fgo").disabled = true; $("ferr").textContent = "";
 // ---------- загрузка ----------
 API("/list").then(L => { SET = L; const q = new URLSearchParams(location.search), s = SET.find(s => s.id == q.get("p"));
   if (s) { flyTo(s.lon, s.lat, 40); show(s); }
-  else if (!SET.length) { $("info").querySelector(".body").innerHTML = `<h2>Мир только начинается</h2>
-    <p>Основай первое поселение: выбери место на карте и местность. Или посмотри, как выглядят три вида поселений.</p>
-    <div class="acts"><a class="b b2" href="/poselenie?vid=ravnina">🌾 Равнина</a><a class="b b2" href="/poselenie?vid=holmy">⛰ Холмы</a><a class="b b2" href="/poselenie?vid=reka">🏞 Река</a></div>`; $("info").classList.add("on"); }
-}).catch(() => {});
+  else show(DEMO);
+}).catch(() => show(DEMO));
 size(); (function anim() { draw(); requestAnimationFrame(anim); })();
 </script>
 </body></html>
