@@ -20,7 +20,7 @@ button,a.b{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 
 #vid{display:flex;background:var(--card);border-radius:14px;padding:3px;box-shadow:0 6px 20px -10px rgba(43,30,18,.5)}#vid a{padding:7px 11px;border-radius:11px;color:var(--ink);text-decoration:none;font-size:15px;white-space:nowrap}#vid a.on{background:var(--acc);color:#fff}
 body.walk #hint{display:none}body.walk #walkHint{display:block}#walkHint{display:none}
 .lb{position:fixed;left:0;top:0;z-index:2;transform:translate(-50%,-100%);background:rgba(255,250,241,.9);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px -6px rgba(43,30,18,.55);transition:opacity .2s}
-.lb:hover,.lb.on{background:var(--acc);color:#fff}
+.lb:hover,.lb.on{background:var(--acc);color:#fff}.lb.pl{background:rgba(43,30,18,.78);color:#FBF3E6;font-size:12px;font-weight:400}.lb.pl.free{background:#E8A33D;color:#2B1E12;font-weight:600}
 #card{position:fixed;z-index:4;left:16px;bottom:16px;width:min(420px,calc(100% - 32px));background:var(--card);border-radius:22px;padding:20px 22px 18px;box-shadow:0 24px 48px -20px rgba(43,30,18,.6);backdrop-filter:blur(8px);display:none}
 #card.on{display:block}#card h2{font:500 20px/1.25 Unbounded,sans-serif;margin:0 30px 8px 0}#card .ic{font-size:26px;margin-bottom:4px}
 #card p{margin:0 0 10px;font-size:16px}#card .roe{color:var(--acc);font-weight:600;font-size:14px;margin-bottom:6px}
@@ -43,7 +43,7 @@ body.walk #hint{display:none}body.walk #walkHint{display:block}#walkHint{display
 <p>Макет поселения на 300 человек и 30 га, где живут по правилам ресурсо-ориентированной экономики (РОЭ). Вид поселения зависит от местности: равнина, холмы или долина реки.</p>
 <p id="vidtx"></p>
 <p>Энергию, воду и еду здесь считают, изобилием делятся, а решения принимают по данным и проверяют опытом. Погуляй сам или пройди экскурсию — 14 остановок, пять минут.</p>
-<div class="acts"><button class="b b1" id="go1">▶ Начать экскурсию</button><button class="b b2" id="go2">Гулять самому</button></div></div></div>
+<div class="acts"><button class="b b1" id="go1">▶ Начать экскурсию</button><button class="b b2" id="go2">Гулять самому</button><a class="b b2" href="/mir">🗺 Карта поселений</a></div></div></div>
 <div id="load">Строим поселение…</div>
 <script>setTimeout(function(){var l=document.getElementById("load");if(l)l.innerHTML='3D загружается дольше обычного.<br><br><button class="b b1" onclick="location.reload()">Обновить страницу</button>'},20000)</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -102,7 +102,19 @@ const VIDY = {
  reka:{ic:"🏞",t:"Река",plan:"Линейно-ландшафтный",
   tx:["Для долины реки и склонов. Поместья террасами вдоль воды, по обе стороны реки.","Каскад прудов держит воду, мост взаимопонимания соединяет берега, ветряки стоят на высотах."]},
 };
-const QS = new URLSearchParams(location.search), VID = VIDY[QS.get("vid")] ? QS.get("vid") : "ravnina";
+// ---------- настоящее поселение с карты мира (?p=id): поместья, жители, мосты ----------
+const BOT = "%BOT%", QS = new URLSearchParams(location.search), esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const AUTH = () => { const W = window.Telegram && Telegram.WebApp; if (W && W.initData) return W.initData;
+  try { const v = localStorage.getItem("obmen-login"), u = v && JSON.parse(decodeURIComponent(v)); return u && Date.now() / 1e3 - u.auth_date < 30 * 86400 ? "tglogin:" + v : ""; } catch (e) { return ""; } };
+function login(then) { const go = () => Telegram.Login.auth({bot_id:BOT, request_access:"write"}, v => { if (!v) return;
+    try { localStorage.setItem("obmen-login", encodeURIComponent(JSON.stringify(v))); } catch (e) {} then(); });
+  if (window.Telegram && Telegram.Login) return go(); const s = document.createElement("script"); s.src = "https://telegram.org/js/telegram-widget.js?22"; s.onload = go; document.head.append(s); }
+const API = (p, m = "GET", d) => fetch("/mir/api" + p, {method:m, headers:{"X-Init-Data":AUTH(), "Content-Type":"application/json"}, body:d && JSON.stringify(d)})
+  .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.detail || "Не получилось, попробуй ещё раз"); return j; });
+const inTG = /tgWebAppData/.test(location.hash) || /tgWebAppData/.test(sessionStorage.getItem("__telegram__initParams") || "");
+if (QS.get("p") && inTG) await new Promise(r => { let i = 0; (function w() { if ((window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) || i++ > 30) return r(); setTimeout(w, 100); })(); }); // telegram-web-app.js грузится чуть позже
+const PD = QS.get("p") ? await API("/p/" + (+QS.get("p") || 0)).catch(() => null) : null;
+const VID = PD ? PD.vid : VIDY[QS.get("vid")] ? QS.get("vid") : "ravnina";
 
 const cv = document.getElementById("c"), big = innerWidth >= 900;
 const R = new T.WebGLRenderer({canvas:cv, antialias:true});
@@ -408,6 +420,23 @@ for (const o of IN) { if (!o.L.length) continue; const im = new T.InstancedMesh(
   o.L.forEach(([x, y, z, sx, sy, sz, ry, rx, c], i) => { dm.position.set(x, y, z); dm.rotation.set(rx, ry, 0); dm.scale.set(sx, sy, sz); dm.updateMatrix(); im.setMatrixAt(i, dm.matrix); if (c) im.setColorAt(i, c); });
   S.add(im); }
 
+// жители и мосты: свободные поместья светятся, у занятых — имя хозяина, между соседями — мосты
+const PL = {}, PLB = [];
+if (PD) {
+  for (const d of PD.plots) PL[d.n] = d;
+  const glow = new T.MeshBasicMaterial({color:0xFFD27A, transparent:true, opacity:.35, depthWrite:false, side:T.DoubleSide});
+  for (const p of L.plots) { const y = H(p.hx, p.hz);
+    if (!PL[p.n]) { const o = mesh(new T.CylinderGeometry(7, 7, 60, 24, 1, true), glow, p.hx, y + 30, p.hz, false); S.add(o); p.beam = o; }
+    const d = document.createElement("div"); d.className = "lb pl" + (PL[p.n] ? "" : " free");
+    d.textContent = PL[p.n] ? (PL[p.n].owner || "Поместье " + p.n) + (PL[p.n].people > 1 ? " · " + PL[p.n].people : "") : "＋ " + p.n; d.title = PL[p.n] ? "" : "Свободное поместье №" + p.n;
+    d.onclick = () => plotCard(p.n); document.getElementById("labels").append(d); PLB.push([d, p]); }
+  const BM = mat(0xE8A33D, {roughness:.6});
+  for (const m of PD.mosty) { const a = L.plots[m.a - 1], b = L.plots[m.b - 1]; if (!a || !b) continue;
+    const A = new T.Vector3(a.hx, H(a.hx, a.hz) + 6, a.hz), B = new T.Vector3(b.hx, H(b.hx, b.hz) + 6, b.hz), Mi = A.clone().add(B).multiplyScalar(.5);
+    Mi.y += 14 + A.distanceTo(B) * .12;
+    S.add(mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(A, Mi, B), 40, .5 + .12 * Math.min(m.n, 12), 6), BM, 0, 0, 0, false)); }
+}
+
 // места экскурсии — по плану этого вида
 for (const p of POI) { const a = L.at[p.id]; if (a) p.p = [a[0], H(a[0], a[1]) + (p.p?.[1] ?? 3), a[1]]; }
 { const u = L.plots[0]; POI.find(p => p.id === "usadba").p = [u.hx, H(u.hx, u.hz) + 3, u.hz]; }
@@ -416,11 +445,15 @@ C.position.set(...L.cam); ctl.target.set(L.core[0], 0, L.core[1] + 40);
 
 // ---------- подписи мест ----------
 const lbs = document.getElementById("labels"), PV = new T.Vector3();
-for (const p of POI) { if (p.id === "plan") { p.lb = document.createElement("div"); continue; }
+for (const p of POI) { if (p.id === "plan" || (PD && p.id === "usadba")) { p.lb = document.createElement("div"); continue; }
   const d = document.createElement("div"); d.className = "lb"; d.textContent = p.ic + " " + p.t; d.onclick = () => open(POI.indexOf(p)); lbs.append(d); LB.push(d); p.lb = d; }
 function labels() {
   const W = innerWidth, Hh = innerHeight;
-  POI.forEach(p => { if (p.id === "plan") return; PV.set(p.p[0], p.p[1] + (p.id === "veter" ? 30 : 9), p.p[2]); const dist = PV.distanceTo(C.position); PV.project(C);
+  for (const [d, p] of PLB) { PV.set(p.hx, H(p.hx, p.hz) + 14, p.hz); const dist = PV.distanceTo(C.position); PV.project(C);
+    const on = PV.z < 1 && Math.abs(PV.x) < 1.1 && Math.abs(PV.y) < 1.1 && dist < (walk ? 400 : 900);
+    d.style.opacity = on ? 1 : 0; d.style.pointerEvents = on ? "auto" : "none";
+    if (on) d.style.transform = `translate(${(PV.x * .5 + .5) * W}px,${(-PV.y * .5 + .5) * Hh}px) translate(-50%,-100%)`; }
+  POI.forEach(p => { if (p.id === "plan" || (PD && p.id === "usadba")) return; PV.set(p.p[0], p.p[1] + (p.id === "veter" ? 30 : 9), p.p[2]); const dist = PV.distanceTo(C.position); PV.project(C);
     const on = PV.z < 1 && Math.abs(PV.x) < 1.1 && Math.abs(PV.y) < 1.1 && dist < (walk ? 700 : 2000);
     p.lb.style.opacity = on ? (dist > 1000 ? .75 : 1) : 0; p.lb.style.pointerEvents = on ? "auto" : "none";
     if (on) p.lb.style.transform = `translate(${(PV.x * .5 + .5) * W}px,${(-PV.y * .5 + .5) * Hh}px) translate(-50%,-100%)`; });
@@ -503,6 +536,7 @@ cv.addEventListener("pointerup", e => {
   const h = rc.intersectObjects(HIT)[0];
   if (walk) { const g = rc.intersectObject(L.ground)[0]; if (!h || (g && g.distance < h.distance - 20)) { if (g) walk.to = [g.point.x, g.point.z]; return; } }
   if (!h) return;
+  if (PD && h.object.userData.n) return plotCard(h.object.userData.n);
   const i = POI.findIndex(p => p.id === h.object.userData.id); tour = false;
   if (h.object.userData.id === "usadba" || h.object.userData.id === "bus") { const o = h.object.position; POI[i].p = [o.x, o.y - 1, o.z]; }
   open(i);
@@ -524,6 +558,44 @@ function loop() {
 }
 document.getElementById("load").remove(); loop();
 if (QS.has("tur")) start();
+
+// ---------- карточка поместья: занять, позвать род, обустроить ----------
+function plotCard(n) {
+  walkOff(false); tour = false; const p = L.plots[n - 1], d = PL[n], me = PD.mine, mineHere = me && me.posel === PD.id && me.n === n;
+  const inv = QS.get("k") && +QS.get("n") === n && !me;
+  let tx = [], acts = "";
+  if (!d) { tx = ["Гектар земли для рода из 7–12 человек: дом хозяина, дома родных, сад, огород.", "Займи его — и позови своих."];
+    acts = !PD.login ? `<button class="b b1" data-a="login">Войти через Telegram, чтобы занять</button>`
+      : me ? "" : `<button class="b b1" data-a="take">Занять поместье №${n}</button>`;
+    if (me && !mineHere) tx.push("Ты уже живёшь в поместье. Чтобы переехать, сначала выйди из своего."); }
+  else { tx = [d.names.length ? "Здесь живут: " + d.names.map(esc).join(", ") + "." : `Здесь живёт ${d.people} ${d.people === 1 ? "человек" : "человека"}.`];
+    if (mineHere) { tx.push(`Это твоё поместье. Позови родных и друзей: в одном поместье живут до ${PD.rod} человек.`);
+      acts = (me.k ? `<button class="b b1" data-a="invite">Позвать в род</button>` : "") + `<a class="b b2" href="/nunu?startapp=plot">Обустроить поместье</a><button class="b b2" data-a="leave">Выйти</button>`; }
+    else if (inv) { tx.push("Тебя зовут жить в это поместье."); acts = PD.login ? `<button class="b b1" data-a="take">Войти в род</button>` : `<button class="b b1" data-a="login">Войти через Telegram</button>`; }
+    else tx.push("Войти в это поместье можно по приглашению хозяина."); }
+  fill({ic:"🏡", roe:PD.name, t:`Поместье №${n}` + (d && d.owner ? " · " + d.owner : d ? "" : " · свободно"), tx});
+  q(".acts").innerHTML = acts + `<p class="m" id="perr" style="color:#B5523B;width:100%;margin:6px 0 0"></p>`;
+  q(".nav").style.display = "none"; card.classList.add("on"); shift(); fly([p.hx, H(p.hx, p.hz) + 3, p.hz], [70, 95, 125], 1400);
+  const err = e => q("#perr").textContent = e.message;
+  q(".acts").onclick = e => { const a = e.target.dataset.a; if (!a) return;
+    if (a === "login") login(() => location.reload());
+    if (a === "take") API(`/p/${PD.id}/take`, "POST", {n, k:inv ? QS.get("k") : ""}).then(() => location.replace(`?p=${PD.id}&n=${n}`)).catch(err);
+    if (a === "leave") API("/leave", "POST").then(() => location.replace(`?p=${PD.id}`)).catch(err);
+    if (a === "invite") { const u = `${location.origin}/poselenie?p=${PD.id}&n=${n}&k=${me.k}`, t = `Зову тебя жить в моё поместье в поселении «${PD.name}» — JoyDAO`;
+      const W = window.Telegram && Telegram.WebApp;
+      if (W && W.initData) W.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(u)}&text=${encodeURIComponent(t)}`);
+      else if (navigator.share) navigator.share({title:t, url:u}).catch(() => {});
+      else navigator.clipboard.writeText(u).then(() => e.target.textContent = "✓ Ссылка скопирована"); } };
+}
+if (PD) {
+  document.querySelector("#top .t").textContent = PD.name; document.getElementById("vid").innerHTML = `<a href="/mir?p=${PD.id}">🗺<span> Карта мира</span></a>`;
+  document.getElementById("vidtx")?.remove();
+  const free = PD.total - PD.plots.length, w = document.querySelector("#intro .w");
+  w.querySelector("h1").textContent = PD.name;
+  w.querySelectorAll("p")[0].textContent = `Поселение JoyDAO, местность: ${VIDY[VID].t.toLowerCase()}. Занято ${PD.plots.length} из ${PD.total} поместий, свободно ${free}.`;
+  w.querySelectorAll("p")[1].textContent = "Свободные поместья светятся — нажми, чтобы занять для своего рода. Между соседями видны их мосты взаимопонимания.";
+  if (+QS.get("n")) { document.getElementById("intro").remove(); plotCard(+QS.get("n")); }
+}
 if (QS.has("idti")) { document.getElementById("intro")?.remove(); walkOn(); }
 </script>
 </body></html>

@@ -19,7 +19,7 @@ from aiogram.types import (BotCommand, CallbackQuery, InlineKeyboardButton, Inli
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
-from . import admin_more, config, db, doverie, i18n_web, landing, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, pages, rules, svet, svet_karta
+from . import admin_more, config, db, doverie, i18n_web, landing, mir, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, pages, rules, svet, svet_karta
 from .nunu import remind_loop  # имя nunu ниже занято маршрутом /nunu
 
 TEXT = (
@@ -255,6 +255,7 @@ app.include_router(nunu_mood.admin)  # опыт «Как ты сейчас?»
 app.include_router(rules.admin)  # рассылка о правилах
 app.include_router(obmen.router)  # обмен /obmen
 app.include_router(doverie.router)  # уровень доверия
+app.include_router(mir.router)  # мир поселений /mir
 app.include_router(admin_more.admin)  # админка: обмен, люди, рассылка, напоминания, страницы, копия базы
 CHAT_URL = config.COMMUNITY_CHAT_URL
 # Страница Mini App: светлая карточка в стиле промо, не зависит от темы Telegram.
@@ -377,7 +378,14 @@ async def page_uchastok():
 async def page_poselenie():
     """3D-макет поселения JoyDAO с экскурсией (static/poselenie.html, three.js)."""
     f = Path(__file__).resolve().parent.parent / "static" / "poselenie.html"
-    return HTMLResponse(f.read_text(encoding="utf-8").replace("</body>", landing.tg_js() + "</body>"))
+    return HTMLResponse(f.read_text(encoding="utf-8").replace("%BOT%", config.BOT_TOKEN.split(":")[0]).replace("</body>", landing.tg_js() + "</body>"))
+
+
+@app.get("/mir")
+async def page_mir():
+    """Карта мира с поселениями JoyDAO (static/mir.html, app/mir.py)."""
+    f = Path(__file__).resolve().parent.parent / "static" / "mir.html"
+    return HTMLResponse(f.read_text(encoding="utf-8").replace("%BOT%", config.BOT_TOKEN.split(":")[0]).replace("</body>", landing.tg_js() + "</body>"))
 
 
 @app.get("/esli-to")
@@ -441,7 +449,7 @@ async def page_manifest():
 
 @app.get("/sitemap.xml")
 async def sitemap():
-    u = "".join(f"<url><loc>{landing.SITE}{i18n_web.url(l, p)}</loc><priority>{w}</priority></url>" for l in i18n_web.OG for p, w in (("/", "1.0"), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/svet", "0.9"), ("/pro-tech", "0.6"), ("/manifest", "0.6"), ("/ugadai", "0.8"), ("/sad", "0.8"), ("/blizhe", "0.8"), ("/rules", "0.5"), ("/ot-avtora", "0.5"))) + f"<url><loc>{landing.SITE}/poselenie</loc><priority>0.8</priority></url>" \
+    u = "".join(f"<url><loc>{landing.SITE}{i18n_web.url(l, p)}</loc><priority>{w}</priority></url>" for l in i18n_web.OG for p, w in (("/", "1.0"), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/svet", "0.9"), ("/pro-tech", "0.6"), ("/manifest", "0.6"), ("/ugadai", "0.8"), ("/sad", "0.8"), ("/blizhe", "0.8"), ("/rules", "0.5"), ("/ot-avtora", "0.5"))) + f"<url><loc>{landing.SITE}/poselenie</loc><priority>0.8</priority></url><url><loc>{landing.SITE}/mir</loc><priority>0.7</priority></url>" \
         + "".join(f"<url><loc>{landing.SITE}/svet/{k}</loc><priority>0.7</priority></url>" for k in svet.REG)  # очереди — ссылками со страниц областей  # макет пока только на русском
     return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                     + u + "</urlset>", media_type="application/xml")
