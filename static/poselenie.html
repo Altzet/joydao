@@ -31,14 +31,21 @@ body.walk #hint{display:none}body.walk #walkHint{display:block}#walkHint{display
 #intro h1{font:500 26px/1.2 Unbounded,sans-serif;margin:0 0 12px}#intro p{margin:0 0 14px;font-size:17px;color:var(--muted)}#intro .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 #hint{position:fixed;right:12px;bottom:16px;z-index:2;background:var(--card);border-radius:14px;padding:9px 13px;font-size:13px;color:var(--muted);max-width:270px}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:6;background:#F8D2A2;font:500 16px Unbounded,sans-serif;color:var(--muted)}
-@media(max-width:700px){#vid span,#top button span{display:none}#vid a{padding:7px 9px}#walkBtn{padding:9px 10px}#tourBtn{padding:9px 11px}#card{left:8px;right:8px;bottom:8px;width:auto;padding:16px 18px 14px;max-height:58vh;overflow:auto}#card h2{font-size:18px}#card p{font-size:15px}#hint{display:none}#top .t{display:none}.lb{font-size:12px;padding:3px 8px}}
+#tablo{position:fixed;z-index:5;right:16px;top:calc(70px + env(safe-area-inset-top));bottom:16px;width:min(430px,calc(100% - 32px));background:var(--card);border-radius:22px;padding:18px 20px;box-shadow:0 24px 48px -20px rgba(43,30,18,.6);overflow:auto;display:none}
+#tablo.on{display:block}#tablo h2{font:500 19px/1.25 Unbounded,sans-serif;margin:0 30px 6px 0}#tablo .m{color:var(--muted);font-size:14px;margin:0 0 10px}#tablo .x{position:absolute;right:12px;top:12px;background:none;padding:6px 9px;font-size:18px;color:var(--muted)}
+#tablo h3{font-size:15px;margin:16px 0 6px}.br{margin:8px 0}.br .l{display:flex;justify-content:space-between;font-size:14px;gap:8px}.br .l b{font-weight:600}.br .t{height:9px;background:#EADFCB;border-radius:9px;overflow:hidden;margin-top:4px}.br .t i{display:block;height:100%;border-radius:9px}
+.nd{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;box-shadow:inset 0 0 0 1px #EADFCB;font-size:14px}.nd .w{color:var(--muted);font-size:12px;margin-top:2px}.nd .a{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.nd .a button{padding:7px 11px;font-size:13px;border-radius:11px}
+#tablo form{display:grid;gap:6px;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:inset 0 0 0 1px #EADFCB;font-size:14px}#tablo input,#tablo select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid #E3D3BB;background:#fff;width:100%}#tablo .row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lb .nb{background:#E2533F;color:#fff;border-radius:9px;padding:0 6px;margin-left:5px;font-size:11px}
+@media(max-width:700px){#tablo{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:78vh}#vid span,#top button span{display:none}#vid a{padding:7px 9px}#walkBtn{padding:9px 10px}#tourBtn{padding:9px 11px}#card{left:8px;right:8px;bottom:8px;width:auto;padding:16px 18px 14px;max-height:58vh;overflow:auto}#card h2{font-size:18px}#card p{font-size:15px}#hint{display:none}#top .t{display:none}.lb{font-size:12px;padding:3px 8px}}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="top"><a class="b b2" href="/" id="home">← JoyDAO</a><span class="t">Поселение JoyDAO</span><div id="vid"></div><span class="sp"></span><button class="b b2" id="walkBtn">🚶<span> Пройтись</span></button><button class="b1" id="tourBtn">▶<span> Экскурсия</span></button></div>
+<div id="top"><a class="b b2" href="/" id="home">← JoyDAO</a><span class="t">Поселение JoyDAO</span><div id="vid"></div><span class="sp"></span><button class="b b2" id="tabloBtn" hidden>📊<span> Табло</span></button><button class="b b2" id="walkBtn">🚶<span> Пройтись</span></button><button class="b1" id="tourBtn">▶<span> Экскурсия</span></button></div>
 <div id="labels"></div>
 <div id="card"><button class="x" aria-label="Закрыть">✕</button><div class="ic"></div><div class="roe"></div><h2></h2><div class="tx"></div><div class="acts"></div><div class="nav"><button class="b2" id="prev">←</button><span class="n"></span><button class="b1" id="next">Дальше →</button></div></div>
 <div id="hint">Тяни — двигаться · колесо или два пальца — ближе · правая кнопка или два пальца — повернуть · нажми на место — узнать о нём</div>
 <div id="walkHint" style="position:fixed;right:12px;bottom:16px;z-index:2;background:var(--card);border-radius:14px;padding:9px 13px;font-size:13px;color:var(--muted);max-width:270px">Тяни — смотреть вокруг · нажми на землю — идти туда · стрелки или WASD — шагать</div>
+<div id="tablo"><button class="x" aria-label="Закрыть">✕</button><div class="body"></div></div>
 <div id="intro"><div class="w"><h1>Поселение JoyDAO</h1>
 <p>Макет поселения на 300 человек и 30 га, где живут по правилам ресурсо-ориентированной экономики (РОЭ). Вид поселения зависит от местности: равнина, холмы или долина реки.</p>
 <p id="vidtx"></p>
@@ -537,6 +544,7 @@ cv.addEventListener("pointerup", e => {
   if (walk) { const g = rc.intersectObject(L.ground)[0]; if (!h || (g && g.distance < h.distance - 20)) { if (g) walk.to = [g.point.x, g.point.z]; return; } }
   if (!h) return;
   if (PD && h.object.userData.n) return plotCard(h.object.userData.n);
+  if (PD && h.object.userData.id === "dom") return tabloOpen();
   const i = POI.findIndex(p => p.id === h.object.userData.id); tour = false;
   if (h.object.userData.id === "usadba" || h.object.userData.id === "bus") { const o = h.object.position; POI[i].p = [o.x, o.y - 1, o.z]; }
   open(i);
@@ -587,7 +595,51 @@ function plotCard(n) {
       else if (navigator.share) navigator.share({title:t, url:u}).catch(() => {});
       else navigator.clipboard.writeText(u).then(() => e.target.textContent = "✓ Ссылка скопирована"); } };
 }
+// ---------- табло РОЭ и нужды поселения ----------
+const RESPOI = {energy:"solnce", water:"prud", food:"teplica", sklad:"sklad", ruki:"dom", umeniya:"shkola"}, TB = document.getElementById("tablo");
+let TD = null;
+const num = v => (+v).toLocaleString("ru-RU", {maximumFractionDigits:1});
+function tabloLoad() { return API(`/p/${PD.id}/tablo`).then(t => { TD = t;
+  for (const p of POI) { const b = t.bars.find(b => RESPOI[b.res] === p.id); if (!p.lb.textContent) continue;
+    p.lb.innerHTML = esc(p.ic + " " + p.t) + (b && b.open ? `<span class="nb">${b.open}</span>` : ""); }
+  if (TB.classList.contains("on")) tabloDraw(); }).catch(() => {}); }
+function tabloOpen() { card.classList.remove("on"); shift(); TB.classList.add("on"); tabloDraw(); tabloLoad(); }
+function tabloDraw() {
+  const t = TD, b = TB.querySelector(".body"); if (!t) { b.innerHTML = "<p class='m'>Загружаю табло…</p>"; return; }
+  const RN = Object.fromEntries(t.bars.map(x => [x.res, x]));
+  b.innerHTML = `<h2>📊 Табло РОЭ</h2><p class="m">${esc(PD.name)} · жителей ${t.people}. Энергия и вода — расчёт по плану поселения, остальное отмечают жители.</p>`
+    + t.bars.map(x => { const k = x.need ? Math.min(1, x.have / x.need) : 1, ok = x.have >= x.need;
+      return `<div class="br"><div class="l"><b>${x.ic} ${x.t}</b><span>${num(x.have)} / ${num(x.need)} ${x.unit}${x.open ? ` · нужд ${x.open}` : ""}</span></div>
+        <div class="t"><i style="width:${Math.max(4, k * 100)}%;background:${ok ? "#1F7A5C" : k > .6 ? "#E8A33D" : "#E2533F"}"></i></div></div>`; }).join("")
+    + (t.skills ? `<p class="m" style="margin-top:8px">Умения жителей: ${esc(t.skills)}</p>` : "")
+    + `<h3>Нужды поселения</h3>` + (t.needs.length ? t.needs.map(n => `<div class="nd"><div>${RN[n.res].ic} ${esc(n.text)}${n.qty ? ` · ${num(n.qty)}` : ""}</div>
+        <div class="w">${n.by ? esc(n.by) + " · " : ""}${n.until ? "к " + esc(n.until.split("-").reverse().slice(0, 2).join(".")) + " · " : ""}откликов ${n.otk}</div>
+        <div class="a">${n.mine ? `<button class="b2" data-c="${n.id}">Закрыть: сделано</button>`
+          : n.me ? `<span class="m">✓ Есть отклик: дело в твоём саду</span>`
+          : `<button class="b1" data-o="${n.id}" data-k="do">Возьмусь</button><button class="b2" data-o="${n.id}" data-k="give">Могу дать</button>`}</div></div>`).join("")
+      : `<p class="m">Открытых нужд сейчас нет.</p>`)
+    + (!t.login ? `<p class="m">Войди, чтобы откликнуться или поставить нужду.</p><button class="b b1" data-l="1">Войти через Telegram</button>`
+      : t.resident ? `<h3>＋ Поставить нужду</h3><form data-f="need"><select name="res">${t.bars.map(x => `<option value="${x.res}">${x.ic} ${x.t}</option>`).join("")}</select>
+          <input name="text" maxlength="200" placeholder="Например: 3 человека на полив теплиц в субботу" required>
+          <div class="row"><input name="qty" type="number" min="0" step="any" placeholder="Сколько"><input name="until" type="date"></div><button class="b b1">Поставить</button></form>
+        <h3>Отметить на табло</h3><form data-f="mark"><div class="row"><input name="food" type="number" min="0" step="any" placeholder="Еды собрали, кг"><input name="ruki" type="number" min="0" step="any" placeholder="Могу часов"></div>
+          <input name="umeniya" maxlength="120" placeholder="Что умею: столярка, полив, учу детей"><button class="b b2">Отметить</button></form>`
+      : `<p class="m">Нужды ставят жители. Откликнуться может любой.</p>`)
+    + `<p class="m" id="terr" style="color:#B5523B"></p>`;
+}
+TB.querySelector(".x").onclick = () => TB.classList.remove("on");
+TB.addEventListener("click", e => { const d = e.target.dataset, err = x => TB.querySelector("#terr").textContent = x.message;
+  if (d.l) login(() => location.reload());
+  if (d.o) API(`/need/${d.o}/otklik`, "POST", {kind:d.k}).then(tabloLoad).catch(err);
+  if (d.c) API(`/need/${d.c}/close`, "POST").then(tabloLoad).catch(err); });
+TB.addEventListener("submit", e => { e.preventDefault(); const f = new FormData(e.target), err = x => TB.querySelector("#terr").textContent = x.message;
+  if (e.target.dataset.f === "need") return API(`/p/${PD.id}/need`, "POST", {res:f.get("res"), text:f.get("text"), qty:+f.get("qty") || 0, until:f.get("until") || ""}).then(tabloLoad).catch(err);
+  const jobs = [["food", +f.get("food"), ""], ["ruki", +f.get("ruki"), ""], ["umeniya", 0, f.get("umeniya").trim()]].filter(([r, v, n]) => v || n);
+  Promise.all(jobs.map(([res, val, note]) => API(`/p/${PD.id}/mark`, "POST", {res, val, note}))).then(tabloLoad).catch(err); });
+
 if (PD) {
+  const tb = document.getElementById("tabloBtn"); tb.hidden = false; tb.onclick = () => { document.getElementById("intro")?.remove(); TB.classList.contains("on") ? TB.classList.remove("on") : tabloOpen(); };
+  tabloLoad();
   document.querySelector("#top .t").textContent = PD.name; document.getElementById("vid").innerHTML = `<a href="/mir?p=${PD.id}">🗺<span> Карта мира</span></a>`;
   document.getElementById("vidtx")?.remove();
   const free = PD.total - PD.plots.length, w = document.querySelector("#intro .w");
@@ -595,6 +647,7 @@ if (PD) {
   w.querySelectorAll("p")[0].textContent = `Поселение JoyDAO, местность: ${VIDY[VID].t.toLowerCase()}. Занято ${PD.plots.length} из ${PD.total} поместий, свободно ${free}.`;
   w.querySelectorAll("p")[1].textContent = "Свободные поместья светятся — нажми, чтобы занять для себя и своих. Между соседями видны их мосты взаимопонимания.";
   if (+QS.get("n")) { document.getElementById("intro").remove(); plotCard(+QS.get("n")); }
+  else if (QS.has("tablo")) { document.getElementById("intro").remove(); tabloOpen(); }
 }
 if (QS.has("idti")) { document.getElementById("intro")?.remove(); walkOn(); }
 </script>

@@ -44,3 +44,40 @@ def test_mir_flow(tmp_path, monkeypatch):
     assert p["mine"]["owner"] == 1 and p["mine"]["k"] != k
     assert cl.get("/mir").status_code == 200 and cl.get(f"/poselenie?p={pid}").status_code == 200
     assert mir.PLOTS == {"ravnina": 24, "holmy": 25, "reka": 24}
+
+
+def test_tablo_needs(tmp_path, monkeypatch):
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    sent = []
+
+    async def quiet(*a, **kw):
+        sent.append(a)
+    monkeypatch.setattr(nunu, "_notify", quiet)
+    cl = TestClient(pause.app)
+    A, B, G = (init_data(i, n) for i, n in [(1, "Аня"), (2, "Олег"), (9, "Гость")])
+    pid = cl.post("/mir/api/new", json={"name": "Долина", "vid": "holmy", "lon": 1, "lat": 1}, headers=A).json()["id"]
+    cl.post(f"/mir/api/p/{pid}/take", json={"n": 2}, headers=B)
+
+    t = cl.get(f"/mir/api/p/{pid}/tablo").json()
+    bar = {b["res"]: b for b in t["bars"]}
+    assert t["people"] == 2 and bar["energy"]["need"] == 8 and bar["energy"]["model"] and bar["food"]["need"] == 20
+    assert cl.post(f"/mir/api/p/{pid}/need", json={"res": "ruki", "text": "Полив теплиц", "qty": 6}, headers=G).status_code == 403
+    nid = cl.post(f"/mir/api/p/{pid}/need", json={"res": "ruki", "text": "  Полив   теплиц ", "qty": 6}, headers=A).json()["id"]
+    assert cl.post(f"/mir/api/p/{pid}/mark", json={"res": "ruki", "val": 4}, headers=B).json()["ok"]
+    assert cl.post(f"/mir/api/p/{pid}/mark", json={"res": "umeniya", "note": "столярка"}, headers=B).json()["ok"]
+    t = cl.get(f"/mir/api/p/{pid}/tablo", headers=G).json()
+    bar = {b["res"]: b for b in t["bars"]}
+    assert bar["ruki"]["have"] == 4 and bar["ruki"]["need"] == 6 and bar["umeniya"]["have"] == 1 and t["skills"] == "столярка"
+    assert t["needs"][0]["text"] == "Полив теплиц" and t["needs"][0]["by"] == "Аня" and not t["resident"]
+
+    assert cl.post(f"/mir/api/need/{nid}/otklik", json={"kind": "do"}, headers=A).status_code == 404  # своя нужда
+    assert cl.post(f"/mir/api/need/{nid}/otklik", json={"kind": "do"}, headers=G).json()["ok"]  # гость тоже может
+    assert cl.post(f"/mir/api/need/{nid}/otklik", json={"kind": "do"}, headers=G).json()["again"]
+    with closing(nunu._db()) as c:  # отклик — общее дело: в саду гостя и приглашение автору
+        assert c.execute("SELECT to_id FROM deed_calls").fetchone()[0] == 1
+        assert c.execute("SELECT tg_id FROM inbox").fetchone()[0] == 9
+    assert sent and sent[0][0] == 1
+    assert cl.get(f"/mir/api/p/{pid}/tablo", headers=G).json()["needs"][0]["me"] == "do"
+    assert cl.post(f"/mir/api/need/{nid}/close", headers=B).status_code == 404
+    assert cl.post(f"/mir/api/need/{nid}/close", headers=A).json()["ok"]
+    assert cl.get(f"/mir/api/p/{pid}/tablo").json()["needs"] == []
