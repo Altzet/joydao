@@ -35,6 +35,8 @@ DEFAULTS = {
     "remind": {"hour": 8, "garden_every": 7, "on": True},  # hour — по Киеву
     "pages": {},  # slug → {title, desc, h1, body}; пусто — текст из кода
     "me": {"uid": 0},  # куда слать пробную рассылку
+    "trust": {"steps": [1, 3, 7, 15, 30], "new": 1.0, "again": 0.25, "again_max": 4, "me": 1.0, "you": 3.0,
+              "wait_ok": 14, "wait_blame": 7},  # уровень доверия (app/doverie.py)
     "garden": {"order": ["stats", "ins", "goals", "how", "list", "scene"]},  # порядок разделов экрана «Сад добрых дел»
 }
 
@@ -323,6 +325,28 @@ async def garden_put(req: Request, x_admin_key: str | None = Header(default=None
     known = DEFAULTS["garden"]["order"]
     o = [k for k in (await req.json()).get("order", []) if k in known]
     return _put("garden", {"order": list(dict.fromkeys(o + known))})
+
+# ---------- 5в. Уровень доверия ----------
+@admin.get("/trust")
+def trust_get(req: Request, x_admin_key: str | None = Header(default=None)):
+    _a(req, x_admin_key)
+    return get("trust")
+
+
+@admin.put("/trust")
+async def trust_put(req: Request, x_admin_key: str | None = Header(default=None)):
+    _a(req, x_admin_key)
+    b, d = await req.json(), DEFAULTS["trust"]
+    try:
+        steps = sorted(max(0.25, min(1000.0, float(x))) for x in b.get("steps", d["steps"]))[:5]
+        num = lambda k, lo, hi: max(lo, min(hi, float(b.get(k, d[k]))))  # noqa: E731
+        v = {"steps": steps if len(steps) == 5 else d["steps"], "new": num("new", 0.1, 10), "again": num("again", 0, 10),
+             "again_max": int(num("again_max", 0, 50)), "me": num("me", 0, 50), "you": num("you", 0, 50),
+             "wait_ok": int(num("wait_ok", 1, 90)), "wait_blame": int(num("wait_blame", 1, 90))}
+    except (TypeError, ValueError):
+        raise HTTPException(422, "Числа, пожалуйста")
+    return _put("trust", v)
+
 
 # ---------- 6. Страницы сайта ----------
 def _page_over(slug: str, b: dict) -> dict:

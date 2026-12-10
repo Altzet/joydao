@@ -23,7 +23,7 @@ from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
 
-from . import admin_more, config, landing, nunu
+from . import admin_more, config, doverie, landing, nunu
 
 router = APIRouter()
 PAGE = Path(__file__).resolve().parent.parent / "static" / "obmen.html"
@@ -176,16 +176,18 @@ def offers(x_init_data: str | None = Header(default=None),
             FROM offers o LEFT JOIN users n ON n.tg_id = o.owner
             WHERE o.closed = 0 AND o.owner NOT IN (SELECT uid FROM sanctions WHERE level >= 3)
             ORDER BY o.id DESC LIMIT 500""", (u.id,)).fetchall()
-        out = []
+        out, tk, tr = [], doverie.cfg(), {}
         for o in rows:
             rel = _rel(o["owner"], u.id, fr, fof)
             if _visible(o, rel):
+                if o["owner"] not in tr:
+                    tr[o["owner"]] = doverie.trust(c, o["owner"], tk)
                 out.append({k: o[k] for k in ("id", "kind", "type", "cat", "title", "text", "place", "how", "how_note",
                                               "circle", "username", "name", "created_at")}
                            | {"share": _share(o, rel)}
                            | {"photos": [p for p in o["photos"].split(",") if p]}
                            | {"rel": rel, "replied": bool(o["replied"]),
-                              "replies": o["replies"] if rel == "me" else None})
+                              "replies": o["replies"] if rel == "me" else None, "trust": tr[o["owner"]]})
         st = c.execute("SELECT data FROM state WHERE tg_id=?", (u.id,)).fetchone()
         prefs = (json.loads(st["data"]) if st else {}).get("nunu-prefs") or {}  # тема из настроек игры, с любого устройства
         return {"me": {"id": u.id, "name": u.first_name, "bridges": len(fr)}, "offers": out,
@@ -386,7 +388,8 @@ async def reply(oid: int, body: ReplyIn, x_init_data: str | None = Header(defaul
                        json.dumps(nunu.deed_seed(deed, pid, u.id, u.id, u.first_name), ensure_ascii=False)))
     who = f'<a href="tg://user?id={u.id}">{html.escape(u.first_name)}</a>' + (f" (@{u.username})" if u.username else "")
     note = f"\n«{html.escape(body.text.strip())}»" if body.text.strip() else ""
-    nunu._bg(nunu._notify(o["owner"], f"🌱 {who} откликается на твоё «{html.escape(o['title'])}»{note}\n\n"
+    nunu._bg(nunu._notify(o["owner"], f"🌱 {who} откликается на твоё «{html.escape(o['title'])}»{note}\n"
+                                      f"Доверие: {html.escape(doverie.of(u.id))}\n\n"
                                       "Это общее дело 🤝 Примешь — оно появится в саду, когда сделаете, отметьте — "
                                       "ваш мост получит +3 доски. Договоритесь напрямую: напиши в ответ.",
                           nunu.link("obmen"), html=True, pic="exchange",
