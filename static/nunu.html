@@ -328,9 +328,9 @@ dark=prefs.theme==="dark"||prefs.theme==="auto"&&(TG&&TG.colorScheme?TG.colorSch
 r.dataset.theme=dark?"dark":"light";r.style.setProperty("--acc",dark?a[3]:a[1]);r.style.setProperty("--acc-fg",dark?a[4]:a[2]);r.style.setProperty("--fs",prefs.fs);
 try{TG&&TG.setHeaderColor&&TG.setHeaderColor(getComputedStyle(r).getPropertyValue("--bg").trim());TG&&TG.setBackgroundColor&&TG.setBackgroundColor(getComputedStyle(r).getPropertyValue("--bg").trim())}catch(e){}}
 applyPrefs();try{TG&&TG.onEvent("themeChanged",applyPrefs)}catch(e){}
-const trustCard=t=>t.hold?`<h2>Моё доверие</h2><p style="margin:0">На проверке: по жалобам участников. Когда проверка закончится, ступень вернётся.</p>`:`<h2>Моё доверие</h2><p style="margin:0;font-size:1.25rem">${esc(t.name)}${t.lv?" · ступень "+t.lv:""}</p>
+const trustCard=t=>t.hold?`<h2>Моё доверие</h2><p style="margin:0">На проверке: по жалобам участников. Когда проверка закончится, ступень вернётся.</p>`:`<h2>Моё доверие</h2><p style="margin:0;font-size:1.25rem">${trustIco(t).replace('width="28" height="18"','width="56" height="36"')} ${esc(tName(t))}${t.lv?" · ступень "+t.lv:""}</p>
 ${t.next?`<div style="height:8px;border-radius:9px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${Math.max(4,Math.min(100,Math.round(100*Math.max(0,t.pts)/t.next)))}%;background:var(--acc)"></i></div><p class="note" style="margin:0">До следующей ступени — ещё ${Math.max(1,Math.ceil(t.next-t.pts))} ${pl(Math.max(1,Math.ceil(t.next-t.pts)),["дело","дела","дел"])} с новыми людьми</p>`:""}
-<p style="margin:0">Сделано вместе: <b>${t.done} из ${t.total}</b> · разных людей: <b>${t.people}</b></p>
+<p style="margin:0">Сделано вместе: <b>${t.done} из ${t.total}</b> · разных людей: <b>${t.people}</b></p>${trustBoards(t)}
 <p class="note" style="margin:0">Доверие растёт от общих дел и обменов, которые вы отметили оба: «Получилось». Больше всего — дела с новыми людьми. «Сорвалось» по своей причине снижает доверие, обстоятельства его сохраняют. Эту ступень видят все, с кем ты делаешь дела.</p>`;
 function settings(){setNav("settings");if(API)API("/trust/0").then(t=>{const e=$("trc");if(e){e.innerHTML=trustCard(t);e.style.display=""}}).catch(()=>{});const b=(id,txt,on)=>`<button class="${on?"t":"n"}" id="${id}" aria-pressed="${on}">${txt}</button>`,i=FS.indexOf(prefs.fs);
 app.innerHTML=`<h1>Настройки</h1>
@@ -584,7 +584,17 @@ noteIn=id=>`<div class="row" style="flex-wrap:nowrap;gap:6px"><input id="${id}" 
 /* 10.12: уровень доверия — общее дело «Сорвалось» спрашивает причину (app/doverie.py) */
 const WHYT={life:"сорвалось: обстоятельства",me:"сорвалось из-за меня",you:"сорвалось из-за партнёра"};
 function askWhy(b,x,go){if(!(x&&x.pid&&x.fid))return go("");const r=b.parentElement;r.innerHTML=`<span class="note" style="width:100%">Что помешало?</span><button class="n" data-w="life">Обстоятельства</button><button class="n" data-w="me">Из-за меня</button><button class="n" data-w="you">Из-за ${esc(x.with||"партнёра")}</button>`;r.querySelectorAll("[data-w]").forEach(w=>w.onclick=()=>go(w.dataset.w))}
-const trustH=t=>!t?"":t.hold?`<p class="note" style="margin:0">Доверие на проверке</p>`:`<p class="note" style="margin:0"><b style="font-weight:500">Доверие: ${esc(t.name)}</b>${t.total?` · сделано ${t.done} из ${t.total} ${pl(t.total,["дела","дел","дел"])} · с ${t.people} ${t.people===1?"человеком":"людьми"}`:""}</p>`;
+/* 10.12: визуализация доверия — значок-мостик ступени (trustIco), полоса досок «12 из 13» (trustBoards) */
+const TICO=['<circle cx="14" cy="11" r="3" fill="#8FBF6A"/><path d="M14 8v-3" stroke="#5E9A4A" stroke-width="1.6"/>',
+'<path d="M2 14q12-5 24 0" stroke="#B98544" stroke-width="2" fill="none" stroke-dasharray="2 2.5"/>',
+'<path d="M2 12h24" stroke="#B98544" stroke-width="3.2" stroke-dasharray="3 1.3"/><path d="M2 14.5h24" stroke="#8B6B3E" stroke-width="1"/>',
+'<path d="M2 13q12-11 24 0" stroke="#8B6B3E" stroke-width="1.4" fill="none"/><path d="M2 13h24" stroke="#C9904A" stroke-width="3.2" stroke-dasharray="3 1.3"/>',
+'<path d="M2 14q12-12 24 0" stroke="#6F6B62" stroke-width="1.6" fill="none"/><path d="M8 14V8M14 14V5.5M20 14V8" stroke="#6F6B62" stroke-width="1.3"/><path d="M2 14h24" stroke="#B4B0A6" stroke-width="3.6"/>',
+'<path d="M3 16L9 7l4 4 3-6 4 5 5 6z" fill="#9C978C"/><path d="M16 5l2 3" stroke="#fff" stroke-width="1.2"/><circle cx="22" cy="4" r="2.2" fill="#E8A33D"/>'],
+tName=t=>String(t.name||"").replace(/^\S+\s/,""),trustIco=t=>t&&!t.hold?`<svg viewBox="0 0 28 18" width="28" height="18" style="vertical-align:-4px;margin-right:4px" aria-hidden="true">${TICO[t.lv]||TICO[0]}</svg>`:"",
+trustBoards=t=>{if(!t||t.hold||!t.total)return"";const n=Math.min(t.total,20),ok=Math.round(n*t.done/t.total);let h="";for(let i=0;i<n;i++)h+=i<ok?`<i style="flex:1;max-width:14px;height:22px;border-radius:3px;background:#C9904A;box-shadow:inset 0 -3px #8B6B3E"></i>`:`<i style="flex:1;max-width:14px;height:22px;border-radius:3px;background:repeating-linear-gradient(135deg,#D9A9A0 0 4px,#C97B6E 4px 6px);opacity:.8"></i>`;
+return`<div style="display:flex;gap:3px;align-items:flex-end" role="img" aria-label="Сделано ${t.done} из ${t.total}">${h}</div>`};
+const trustH=t=>!t?"":t.hold?`<p class="note" style="margin:0">Доверие на проверке</p>`:`<p class="note" style="margin:0">${trustIco(t)}<b style="font-weight:500">Доверие: ${esc(tName(t))}</b>${t.total?` · сделано ${t.done} из ${t.total} ${pl(t.total,["дела","дел","дел"])} · с ${t.people} ${t.people===1?"человеком":"людьми"}`:""}</p>${trustBoards(t)}`;
 function markSeed(k,same,note,why){const x=seeds[k];addNote(k,note);x.life={same,note:!same&&why?WHYT[why]:"",d:new Date().toISOString().slice(0,10)};
 if(!same&&why&&x.fid&&x.pid&&API)API("/friend/"+x.fid+"/outcome","POST",{pid:x.pid,res:"fail",why}).catch(()=>{});
 if(x.with&&same&&!x.bridged){const b=x.fid?"id:"+x.fid:x.with;bridges[b]=(bridges[b]||0)+3;if(x.fid&&API)API("/friend/"+x.fid+"/deed","POST",{pid:x.pid||null}).catch(()=>{});x.bridged=1;ls.set("nunu-bridges",bridges)}saveSeeds()}
@@ -1271,6 +1281,10 @@ F.forEach((f,i)=>g+=artBridge(me,pos[i],f.boards));
 (w.links||[]).forEach(([a,b])=>{const i=F.findIndex(f=>f.id===a),j=F.findIndex(f=>f.id===b);if(i>=0&&j>=0)g+=artBridge(pos[i],pos[j],0)});  /* мосты пар, которых я познакомил */
 g+=`<g data-i="0" style="cursor:pointer">${artIsland(me[0],me[1],me[2],w.me.id,w.me.island,"ты",null,sel===0,w.me.bloom,1)}</g>`;
 F.forEach((f,i)=>g+=`<g data-i="${i+1}" style="cursor:pointer">${artIsland(pos[i][0],pos[i][1],pos[i][2],f.id,f.island,f.name,f.turn,sel===i+1,f.bloom)}</g>`);
+/* 10.12: фонарики доверия на дальнем берегу — сколько ступень (1–5); свечение вокруг острова занято аурой */
+[me,...pos].forEach((p,i)=>{const t=(i?F[i-1]:w.me).trust,lv=t&&!t.hold?t.lv:0;if(!lv)return;let h="";for(let k=0;k<lv;k++){const a=-Math.PI/2+(k-(lv-1)/2)*.42,x=p[0]+p[2]*.92*Math.cos(a),y=p[1]+p[2]*.62*Math.sin(a)-2;
+h+=`<circle cx="${f1(x)}" cy="${f1(y-7)}" r="6" fill="#FFD27A" opacity=".45"/><line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x)}" y2="${f1(y-6)}" stroke="#5B4225" stroke-width="1.3"/><circle cx="${f1(x)}" cy="${f1(y-7)}" r="2.3" fill="#FFE9A8" stroke="#C9904A" stroke-width=".6"/>`}
+g+=`<g pointer-events="none" class="lamps"><title>Доверие: ${esc(t.name)}</title>${h}</g>`});
 g+=`<g data-i="bottle" style="cursor:pointer"><g class="bob">${artBottle(bot[0],bot[1])}</g><rect x="${f1(bot[0]-36)}" y="${f1(bot[1]+28)}" width="72" height="20" rx="10" fill="#FFF8E7" stroke="${sel==="bottle"?"#1D7A5C":"#D9C9A3"}" stroke-width="${sel==="bottle"?2:1}"/><text x="${f1(bot[0])}" y="${f1(bot[1]+42)}" text-anchor="middle" font-size="12" fill="#3B2F1A" font-family="Golos Text,system-ui">бутылка</text></g>
 <g data-i="inv" style="cursor:pointer"><circle cx="${f1(inv[0])}" cy="${f1(inv[1])}" r="22" fill="#A9D7E3" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><text x="${f1(inv[0])}" y="${f1(inv[1]+8)}" text-anchor="middle" font-size="24" fill="#fff" font-family="Golos Text,system-ui">+</text>
 <rect x="${f1(inv[0]-34)}" y="${f1(inv[1]+28)}" width="68" height="20" rx="10" fill="#FFF8E7" stroke="#D9C9A3"/><text x="${f1(inv[0])}" y="${f1(inv[1]+42)}" text-anchor="middle" font-size="12" fill="#3B2F1A" font-family="Golos Text,system-ui">позвать</text></g>`;

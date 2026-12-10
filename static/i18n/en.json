@@ -3833,6 +3833,8 @@
 "{} · {} из {} дела · с {} людьми": "{} · {} of {} deeds done · with {} people",
 "{} · {} из {} дел · с {} человеком": "{} · {} of {} deeds done · with {} person",
 "{} · {} из {} дела · с {} человеком": "{} · {} of {} deed done · with {} person",
+"Сделано": "Done",
+"Сделано {} из {}": "Done {} of {}",
 "«Сорвалось»": "«Fell through»",
 "Бот пишет автору, кто откликнулся, со ссылкой на Telegram и уровнем доверия. Дальше договариваетесь сами.": "The bot tells the author who responded, with a Telegram link and their trust level. Then you agree directly.",
 "Держи слово.": "Keep your word.",
