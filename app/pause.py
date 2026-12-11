@@ -245,6 +245,23 @@ async def site_langs(request: Request, call_next):
     return HTMLResponse(i18n_web.page(body, lang, base), headers={k: v for k, v in r.headers.items() if k != "content-length"})
 
 
+GA = ('<script async src="https://www.googletagmanager.com/gtag/js?id=G-W0DL15RH86"></script>'
+      '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}'
+      'gtag("js",new Date());gtag("config","G-W0DL15RH86");</script>')
+
+
+@app.middleware("http")
+async def analytics(request: Request, call_next):
+    """Google Analytics (уникальные посетители) — в каждую HTML-страницу сайта и игры, кроме админки."""
+    r = await call_next(request)
+    if r.status_code != 200 or "/admin" in request.url.path or not r.headers.get("content-type", "").startswith("text/html"):
+        return r
+    body = b"".join([c async for c in r.body_iterator]).decode()
+    if "</head>" in body and "G-W0DL15RH86" not in body:
+        body = body.replace("</head>", GA + "</head>", 1)
+    return HTMLResponse(body, headers={k: v for k, v in r.headers.items() if k not in ("content-length", "etag", "last-modified")})
+
+
 app.add_middleware(HeadAsGet)  # снаружи site_langs: тот видит HEAD как GET
 app.include_router(nunu.router)  # до catch-all внизу
 app.include_router(nunu_admin.router)  # комната администратора /nunu/admin
