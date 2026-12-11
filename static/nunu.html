@@ -436,11 +436,27 @@ const ES=[["🐮","🥂","😳","🥗","🎤","👉"],["👋","🎶","😌","�
 ["👍","🖼️","🤐","✉️","🗑️","📸"],["🔥","🍢","🌱","📅","🏡","🌅"],["😊","🤔","🤐","🙅","☝️","🎙️"],["🦷","➗","🤔","🙈","🔍","🤝"],["🧳","📞","⏸️","🚪","🌱","🗺️"],
 ["📖","😂","🪟","🚪","📚","🏠"],["🍴","🥧","🥟","🛵","👨‍🍳","🫖"],["🙏","🎓","🤷","🏃","😊","🙅"]];
 const E3=[["😴","🌀","🧹","⏰"],["😞","🚧","🔊","🛡️"]];
+/* 11.12 «Глазами друга»: человеку интереснее, как его видят другие (метавосприятие, Carlson и др. 2011).
+Только сильные стороны: друзья точнее видят оценочные черты (Vazire 2010), а нравимся мы им больше, чем думаем (Boothby и др. 2018).
+За себя — каким я вижу друга; за друга — что он выберет про меня. В вопросе «я» — тот, кто отвечает, «ты» — его друг */
+const EYE=[["Твоё главное качество для меня —",["Забота","Юмор","Честность","Смелые идеи"],["🤝","😄","💎","💡"]],
+["Кто ты в нашей компании?",["Душа компании","Надёжное плечо","Генератор идей","Спокойный центр"],["🎉","🛡️","💡","🌿"]],
+["Когда мне трудно, ты для меня —",["Слушатель","Спасатель","Навигатор","Весельчак"],["👂","🚗","🧭","😄"]],
+["Твоя суперсила, по-моему, —",["Доброта","Упорство","Смекалка","Обаяние"],["💛","🏔️","🧠","✨"]],
+["Рядом с тобой я чувствую…",["Покой","Радость","Смелость","Тепло"],["🌿","🎈","🦁","🏠"]],
+["Что я перенимаю у тебя?",["Смелость","Спокойствие","Упорство","Щедрость"],["🦁","🧘","✅","💛"]],
+["Ты в трудную минуту — это…",["Скала","Тёплый плед","Компас","Солнце"],["🪨","🧣","🧭","☀️"]],
+["В общем деле ты —",["Организатор","Мастер на все руки","Изобретатель","Душа команды"],["📋","🔨","💡","🎶"]],
+["Твоя стихия, по-моему, —",["Огонь","Вода","Земля","Воздух"],["🔥","💧","🌍","🌬️"]],
+["В споре ты —",["Внимательный слушатель","Честный голос","Миротворец","Весельчак"],["👂","🎯","🤝","😄"]],
+["Твоё будущее, каким я его вижу, —",["Своё дело","Путешествия","Большая семья","Мастерство"],["🏡","🌍","👨‍👩‍👧","🏆"]],
+["Что в тебе меня вдохновляет?",["Забота","Смелость","Верность слову","Радость жизни"],["💛","🚀","🤞","🌼"]]],
+eyeCard=k=>({c:"Глазами друга",q:EYE[k][0],o:EYE[k][1],e:EYE[k][2],lv:1,eye:1,id:"e"+k});
 const picked={},eOf=(id,o)=>{const e=id[0]==="a"?E1[+id.slice(1)]:id[0]==="c"?E3[+id.slice(1)]:id[0]==="s"?ES[+id.slice(1)]:null;return e&&e.length===o.length?e:undefined};
 const AU=CFG.AU||{},scene=(k,lv)=>{const o=[...S[k][2],...S[k][3],...S[k][4]];return{c:S[k][0]+(AU[k]?" · от "+AU[k]:""),q:S[k][1],o,e:eOf("s"+k,o),z:1,lv,id:"s"+k}};
 /* в «Кто я, по-твоему?» можно два образа: человек бывает и тем, и другим; в сценах — один поступок */
 const crd=(a,lv,b,id)=>({c:lv===1?TX.lv1||"Кто я, по-твоему?":a[0],q:b&&a[4]?a[4]:a[1],o:a[2],e:eOf(id,a[2]),gift:!!a[3],lv,multi:lv===1,id});
-function pick(seed,lv,n){const key=lv==null?seed:seed+":"+lv+":"+n;if(picked[key])return picked[key];let a=seed>>>0||1;const r=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function pick(seed,lv,n,ey){const key=lv==null?seed:seed+":"+lv+":"+n+(ey?":e":"");if(picked[key])return picked[key];let a=seed>>>0||1;const r=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const sh=n=>{const ix=[...Array(n).keys()];for(let k=n-1;k>0;k--){const j=Math.floor(r()*(k+1));[ix[k],ix[j]]=[ix[j],ix[k]]}return ix};
 /* ponytail: A/B формулировок (образ или прямо) по чётности номера; замер ждёт этапа 2 с сервером */
 const ab=seed%2,D=seed<V0?DECK1:DECKS[Math.floor(seed/V0)]||DECK1,p3=k=>k[0]==="c"?crd(C3[+k.slice(1)],3,0,k):scene(+k.slice(1),3),P2=D.P2;
@@ -448,13 +464,13 @@ const ab=seed%2,D=seed<V0?DECK1:DECKS[Math.floor(seed/V0)]||DECK1,p3=k=>k[0]==="
 if(lv!=null){const W0=k=>sh(D.C0.length).slice(0,k).map(j=>warm(C0[D.C0[j]],D.C0[j])),A=()=>{const j=sh(D.C1.length)[0];return crd(C1[D.C1[j]],1,ab,"a"+D.C1[j])},
 Sc=()=>scene(P2[sh(P2.length)[0]],2),Pp=()=>p3(D.P3[sh(D.P3.length)[0]]);
 /* 11.12: партия из 7 — разминки меньше, больше «Кто я» и ситуаций; лесенка та же. Партии из 3 собираются по-старому (у друга те же карточки) */
-if(n>3&&lv!==9){const[w,a,s,p]=lv>=3?[0,2,2,3]:lv===2?[0,2,3,2]:lv===1?[1,2,3,1]:[2,2,3,0];
-return picked[key]=[...W0(w),...sh(D.C1.length).slice(0,a).map(j=>crd(C1[D.C1[j]],1,ab,"a"+D.C1[j])),...sh(P2.length).slice(0,s).map(j=>scene(P2[j],2)),...sh(D.P3.length).slice(0,p).map(j=>p3(D.P3[j]))].slice(0,n)}
+if(n>3&&lv!==9){const[w,a,s,p,e]=ey?(lv>=3?[0,1,1,3,2]:lv===2?[0,1,2,2,2]:lv===1?[0,2,2,1,2]:[1,2,2,0,2]):lv>=3?[0,2,2,3,0]:lv===2?[0,2,3,2,0]:lv===1?[1,2,3,1,0]:[2,2,3,0,0];
+return picked[key]=[...W0(w),...sh(D.C1.length).slice(0,a).map(j=>crd(C1[D.C1[j]],1,ab,"a"+D.C1[j])),...sh(P2.length).slice(0,s).map(j=>scene(P2[j],2)),...sh(D.P3.length).slice(0,p).map(j=>p3(D.P3[j])),...sh(EYE.length).slice(0,e).map(eyeCard)].slice(0,n)}
 return picked[key]=(lv===9?W0(n):lv>=3?[A(),Sc(),Pp()]:lv===2?[...W0(1),A(),Sc()]:lv===1?[...W0(2),A()]:W0(3)).slice(0,n)}
 if(seed<V0)return picked[key]=[...sh(D.C1.length).slice(0,3).map(k=>crd(C1[D.C1[k]],1,ab,"a"+D.C1[k])),...sh(P2.length).slice(0,4).map(k=>scene(P2[k],2)),...sh(D.P3.length).slice(0,3).map(k=>p3(D.P3[k]))];
 const o1=sh(D.C1.length),a1=o1.find(k=>!C1[D.C1[k]][3]);
 return picked[key]=[...sh(D.C0.length).slice(0,3).map(k=>warm(C0[D.C0[k]],D.C0[k])),...[a1,o1.find(k=>k!==a1)].map(k=>crd(C1[D.C1[k]],1,ab,"a"+D.C1[k])),...sh(P2.length).slice(0,3).map(k=>scene(P2[k],2)),...sh(D.P3.length).slice(0,2).map(k=>p3(D.P3[k]))]}
-const sit=k=>pick(st.seed,st.lv,st.n)[k],GN=()=>st.n||N,newSeed=(lv,n)=>{const S0=new Set(seen);let best=0,bw=1e9;for(let t=0;t<300;t++){const sd=DLAST*V0+Math.floor(Math.random()*V0),
+const sit=k=>pick(st.seed,st.lv,st.n,st.mode==="duo"&&!st.only&&!st.bottle)[k],GN=()=>st.n||N,newSeed=(lv,n)=>{const S0=new Set(seen);let best=0,bw=1e9;for(let t=0;t<300;t++){const sd=DLAST*V0+Math.floor(Math.random()*V0),
 w=pick(sd,lv,n).reduce((a,c)=>a+(S0.has(c.id)?(c.id[0]==="s"?3:1):0),0);delete picked[lv==null?sd:sd+":"+lv+":"+n];if(w<bw){bw=w;best=sd}if(!w)break}return best};  /* номер партии в диапазоне последней колоды */
 const save=()=>ls.set("nunu2",st);
 function card(h){app.innerHTML=`<div class="card">${h}</div>`}
@@ -976,6 +992,8 @@ window.onTgAuth=u=>{try{localStorage.setItem("obmen-login",encodeURIComponent(JS
 /* кто сейчас отвечает: я — тёплый песок, друг — бирюза; разные цвет, буква и слова, чтобы не перепутать шаги */
 const ask=(me,name,warm,gn)=>me?`<div class="ask me"><span class="av">Я</span><div><b>Отвечаю за себя</b><small>${warm?"Мой выбор на данный момент":gMe("Как поступлю я сам на данный момент?","Как поступлю я сама на данный момент?","Как поступлю я на данный момент?")}</small></div></div>`
 :`<div class="ask fr"><span class="av">${name?esc(name[0].toUpperCase()):"?"}</span><div><b>${name?"Теперь за друга: "+esc(name):"Теперь за друга"}</b><small>${gF(gn,"Как ответил бы","Как ответила бы","Как ответит")} ${name?esc(name):"твой друг"}? В вопросе «я» и «ты» — это ${name?esc(name):gF(gn,"он","она","друг")}.</small></div></div>`;
+const eyeAsk=(me,name,gn)=>{const n=name?esc(name):"друг";return me?`<div class="ask me"><span class="av">Я</span><div><b>Глазами друга: каким ты видишь ${name?n:"друга"}</b><small>«Ты» в вопросе — это ${n}.</small></div></div>`
+:`<div class="ask fr"><span class="av">${name?esc(name[0].toUpperCase()):"?"}</span><div><b>А теперь: как ${n} видит тебя?</b><small>Что ответит ${n} про тебя? «Я» в вопросе — это ${n}, «ты» — это ты.</small></div></div>`};
 const LV=["#9FD8E6","#5DB8CF","#2E8FA8","#17607A"];
 const scenePool=()=>{const D=DECKS[DLAST];return[...D.P2.map(k=>"s"+k),...D.P3.filter(k=>k[0]==="s")]},allSeen=()=>scenePool().every(k=>seen.includes(k));
 function play(i){
@@ -985,7 +1003,7 @@ if(i===0&&!st.s.length&&!st.g.length&&(st.mode||"")!=="guess"&&!st.friend&&!st.r
 <p class="note" style="margin:0">«Сыграть всё равно» — карточки уже знакомые.</p>`);$("sbn").onclick=()=>subForm(()=>play(0));$("sbr").onclick=()=>{st.rep=1;save();play(0)};return}
 st.started=1;const M=st.mode||(st.solo?"solo":"duo"),one=M!=="duo",s=sit(i),self=draft===null;
 card(`<div class="lad" role="img" aria-label="Карточка ${i+1} из ${GN()}">${[...Array(GN())].map((_,k)=>`<i style="background:${LV[sit(k).lv]}${k<i?"":k===i?";height:8px":";opacity:.3"}"></i>`).join("")}</div><div class="meta"><span>${i+1} из ${GN()} · ${s.c}${s.id&&s.id[0]==="s"&&AU[s.id.slice(1)]?" "+repBtn("sub",s.id.slice(1)):""}</span><span>${one?"":self?"шаг 1 из 2":"шаг 2 из 2"}</span></div>
-${M==="guess"?ask(0,st.friend.name,0,st.friend.gn):self?ask(1,0,s.lv===0):ask(0,st.friend&&st.friend.name||st.toName,0,st.friend?st.friend.gn:gnOf(st.to))}<div class="q">${s.q}</div><div id="o"></div>`);
+${s.eye&&M==="duo"?eyeAsk(self,st.friend&&st.friend.name||st.toName,st.friend?st.friend.gn:gnOf(st.to)):M==="guess"?ask(0,st.friend.name,0,st.friend.gn):self?ask(1,0,s.lv===0):ask(0,st.friend&&st.friend.name||st.toName,0,st.friend?st.friend.gn:gnOf(st.to))}<div class="q">${s.q}</div><div id="o"></div>`);
 const idx=s.o.map((_,k)=>k);for(let k=idx.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[idx[k],idx[j]]=[idx[j],idx[k]]}
 const r=document.createElement("div");r.className=s.e?"duo":"row col";  /* ответы картинками (25.11) */
 const ans=x=>{markSeen(s.id);if(one){st.s[i]=st.g[i]=x;save();return go()}if(self){draft=x;return play(i)}st.s[i]=draft;st.g[i]=x;draft=null;save();go()};
@@ -1127,18 +1145,19 @@ const v=[...Array(GN())].map((_,k)=>hit(sit(k),f.s[k],st.g[k])+hit(sit(k),st.s[k
 /* взаимопонимание: «понял» = точное попадание (в разминке — любое), как метка на карточке */
 const N=GN(),cnt=w=>[...Array(N)].filter((_,k)=>lb(sit(k),w(k))===2).length,mine=cnt(k=>hit(sit(k),f.s[k],st.g[k])),their=cnt(k=>hit(sit(k),st.s[k],f.g[k]));
 /* 11.12: выводы партии — где понимаете друг друга лучше всего, что нового узнали, о чём поговорить. Открытие — ответ, понятый по-своему */
-const CAT=["привычках","вопросах «Кто я»","поступках","личном"],cs=CAT.map(()=>[0,0]),news=[];let talk=null,opens=0;
-for(let k=0;k<N;k++){const s=sit(k),c=cs[Math.min(3,s.lv)];[[f.s[k],st.g[k],1],[st.s[k],f.g[k],0]].forEach(([own,g,me])=>{if(own===PASS||g===PASS)return;c[1]++;
-if(lb(s,hit(s,own,g))===2)return c[0]++;opens++;if(me)news.push([s,own,g]);if(!talk||s.lv>talk[0].lv)talk=[s,own,g,me]})}
+const CAT=["привычках","вопросах «Кто я»","поступках","личном","том, как видите друг друга"],cs=CAT.map(()=>[0,0]),news=[];let talk=null,opens=0;
+for(let k=0;k<N;k++){const s=sit(k),c=cs[s.eye?4:Math.min(3,s.lv)];[[f.s[k],st.g[k],1],[st.s[k],f.g[k],0]].forEach(([own,g,me])=>{if(own===PASS||g===PASS)return;c[1]++;
+if(lb(s,hit(s,own,g))===2)return c[0]++;opens++;if(me&&!s.eye)news.push([s,own,g]);if(!talk||s.lv>talk[0].lv)talk=[s,own,g,me]})}
 const best=cs.map((c,i)=>[c[0]/(c[1]||1),i]).filter(x=>cs[x[1]][0]).sort((a,b)=>b[0]-a[0])[0],more=cs.map((c,i)=>[c[1]-c[0],i]).sort((a,b)=>b[0]-a[0])[0];
-const insight=`<div class="card"><h2>Что вы узнали друг о друге</h2><p style="margin:0"><span>${opens?`Открытий друг о друге за партию: ${opens}.`:"Вы поняли друг друга во всём."}</span>${best?` <span>Лучше всего вы понимаете друг друга в ${CAT[best[1]]}.</span>`:""}${opens&&more[0]?` <span>Больше всего открытий — в ${CAT[more[1]]}.</span>`:""}</p>
+const eyes=[...Array(N)].map((_,k)=>k).filter(k=>sit(k).eye&&f.s[k]!==PASS);
+const insight=`<div class="card"><h2>Что вы узнали друг о друге</h2>${eyes.length?`<div class="zone">Глазами друга: ${fn} о тебе</div>${eyes.map(k=>{const s=sit(k);return`<div class="res"><div class="s">${s.q}</div><div><b>${fn}:</b> ${esc(opt(s,f.s[k]))}</div><div class="note">${lb(s,hit(s,f.s[k],st.g[k]))===2?gMe("Ты так и думал","Ты так и думала","Совпало с твоим вариантом")+" 🤝":"Твой вариант: "+esc(opt(s,st.g[k]))}</div></div>`}).join("")}`:""}<p style="margin:0"><span>${opens?`Открытий друг о друге за партию: ${opens}.`:"Вы поняли друг друга во всём."}</span>${best?` <span>Лучше всего вы понимаете друг друга в ${CAT[best[1]]}.</span>`:""}${opens&&more[0]?` <span>Больше всего открытий — в ${CAT[more[1]]}.</span>`:""}</p>
 ${news.length?`<div class="zone">Новое для тебя</div>${news.slice(0,4).map(([s,own,g])=>`<div class="res"><div class="s">${s.q}</div><div><b>${fn}:</b> ${esc(opt(s,own))}</div><div class="note">Твой вариант: ${esc(opt(s,g))}</div></div>`).join("")}`:""}
 <div class="zone">Вопрос для разговора</div>${talk?`<div class="res"><div class="s">${talk[0].q}</div><div><b>${talk[3]?fn:"Ты"}:</b> ${esc(opt(talk[0],talk[1]))}</div><div class="note">${talk[3]?"Твой вариант":"Вариант друга"}: ${esc(opt(talk[0],talk[2]))}</div></div><p style="margin:0">Спросите друг друга: почему так? Пара минут разговора — и мост крепче.</p>`:`<p style="margin:0">Спроси друга, какой ответ дался труднее всего и почему.</p>`}</div>`;
 let h=`<h1>${esc(st.name)} и ${fn}</h1><div class="card"><p style="margin:0">${gMe("Ты понял","Ты поняла","Ты понимаешь")} <b>${fn}</b>: ${mine} из ${N}. <b>${fn}</b> ${gF(f.gn,"понял","поняла","понимает")} тебя: ${their} из ${N}.</p>${N&&mine===N&&their===N?`<h2 style="margin:0">У вас взаимопонимание 🤝</h2>`:""}${N?`<button class="n" id="sto" style="align-self:flex-start">📸 Картинка для сторис</button>`:""}</div>${insight}${bridgeCard(v,4,f.name,"Ваш мост")}${storyBlock()}<div class="card"><h2>По ситуациям</h2>`;
 for(let k=0;k<GN();k++){const s=sit(k),a=hit(s,st.s[k],f.g[k]),b=hit(s,f.s[k],st.g[k]);
 h+=`<div class="res"><div class="s">${k+1}. ${s.q}</div>
-<div>Ты: ${esc(opt(s,st.s[k]))} <span class="tag ${a?"open":"fog"}">${fn}: ${L[lb(s,a)]}</span></div>
-<div>${fn}: ${esc(opt(s,f.s[k]))} <span class="tag ${b?"open":"fog"}">ты: ${Lm[lb(s,b)]}</span></div>${s.gift&&f.g[k]!==PASS?`<div class="tag p" style="align-self:flex-start">${fn} дарит тебе: ${esc(opt(s,f.g[k]))}</div>`:""}</div>`}
+<div>${s.eye?"Ты про друга":"Ты"}: ${esc(opt(s,st.s[k]))} <span class="tag ${a?"open":"fog"}">${fn}: ${L[lb(s,a)]}</span></div>
+<div>${fn}${s.eye?" про тебя":""}: ${esc(opt(s,f.s[k]))} <span class="tag ${b?"open":"fog"}">ты: ${Lm[lb(s,b)]}</span></div>${s.gift&&f.g[k]!==PASS?`<div class="tag p" style="align-self:flex-start">${fn} дарит тебе: ${esc(opt(s,f.g[k]))}</div>`:""}</div>`}
 h+=`</div>`;
 /* острова растут только из ситуаций. Твой копится за все партии (стихии из сада), остров друга — по этой партии; пустой не рисуем */
 const cur=[0,0,0],past=[];st.s.forEach((x,k)=>{const z=Z(sit(k),x);if(z>=0)cur[z]++});seeds.forEach(x=>{if(x.z>=0&&x.z<3){if(cur[x.z])cur[x.z]--;else past.push(x.z)}});
@@ -1150,7 +1169,7 @@ if(!isl)h+=`<div class="card"><h2>Острова</h2><p class="note" style="marg
 const J=API&&st.join;
 h+=`${J?`<p class="note">${fn} увидит ваш мост у себя: бот уже прислал сообщение.</p>`:""}<p class="note">Туман — не ошибка, а повод спросить: «Почему ты так подумал?»</p><div class="row">${J?"":`<button class="main-btn" id="bk">Кто ещё ответил</button>`}<button class="n" id="nw">Сыграть с кем-то ещё</button></div>`;
 app.innerHTML=h;bridgeBtns(f.name);wireMark();if(N)$("sto").onclick=()=>{const t=bridges[bkey(f.name)]||0,i=STG.reduce((a,g,k)=>t>=g[0]?k:a,0),ln=(n,m)=>`${n}: ${m} из ${N}`;
-storyPick({me:st.name,fr:f.name,pct:Math.round((mine+their)/(2*N)*100),sum:mine+their,all:2*N,opens,stage:STG[i][1],lines:[ln(st.name,mine),ln(f.name,their)]})};if(!J)$("bk").onclick=()=>{st.friend=null;save();go()};$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()}}
+storyPick({me:st.name,fr:f.name,pct:Math.round((mine+their)/(2*N)*100),sum:mine+their,all:2*N,opens,eye:[...Array(N)].map((_,k)=>sit(k).eye&&f.s[k]!==PASS?opt(sit(k),f.s[k]):"").filter(Boolean),stage:STG[i][1],lines:[ln(st.name,mine),ln(f.name,their)]})};if(!J)$("bk").onclick=()=>{st.friend=null;save();go()};$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()}}
 /* ===== Картинка итога для сторис (09.12): два вида на выбор — «Картина» (живопись на весь экран) и «Ночь» (картина в янтарном круге).
 Рисуем на холсте 1080×1920 сами; в сторис Telegram — через сервер (shareToStory берёт ссылку), иначе «Поделиться»/скачать. */
 const STW=1080,STH=1920,sT=t=>window.I18N&&I18N.lang!=="ru"?I18N.t(t):t,sImg=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
@@ -1163,14 +1182,14 @@ async function storyDraw(kind,d){const c=document.createElement("canvas");c.widt
 await Promise.all(["500 40px Unbounded","400 40px 'Golos Text'","500 40px 'Golos Text'"].map(f=>document.fonts.load(f).catch(()=>0)));
 const [pic,z,q]=await Promise.all([sImg(kind==="A"?"/img/storis-most.webp":"/img/storis-krug.webp"),sImg("/img/znak.svg"),sImg("/img/qr-storis.svg")]);
 /* 11.12: ноль на картинке отталкивает — при счёте ниже половины крупно «открытия друг о друге», процент — от 50% */
-const low=d.opens>0&&d.pct<50,OPN=["открытие","открытия","открытий"];
+const low=d.opens>0&&d.pct<50,ew=(d.eye||[]).map(sT).join(" · "),OPN=["открытие","открытия","открытий"];
 const U="Unbounded,system-ui,sans-serif",G="'Golos Text',system-ui,sans-serif",names=sT(`${d.me} и ${d.fr}`),stage=sT(`${sT(d.stage)} мост`);
 if(kind==="A"){x.drawImage(pic,0,0,STW,STW*pic.height/pic.width);
 const g=x.createLinearGradient(0,0,0,STH);[[0,"rgba(23,18,14,.55)"],[.22,"rgba(23,18,14,0)"],[.42,"rgba(23,18,14,0)"],[.66,"rgba(23,18,14,.88)"],[1,"#17120E"]].forEach(([o,k])=>g.addColorStop(o,k));x.fillStyle=g;x.fillRect(0,0,STW,STH);
 sLogo(x,z,80,80,false,"#A9D872");x.textAlign="left";x.fillStyle="#FBF3E6";sFit(x,names,920,54,500,U);x.fillText(names,80,1090);
 x.fillStyle="#E8A33D";x.font=`500 230px ${U}`;x.fillText(low?d.opens:d.pct+"%",72,1330);
 x.fillStyle="#FBF3E6";x.font=`500 46px ${G}`;x.fillText(low?sT(pl(d.opens,OPN)+" друг о друге"):sT("взаимопонимания"),80,1405);
-x.font=`400 36px ${G}`;x.globalAlpha=.9;(low?["Каждое открытие — повод поговорить"]:d.lines).forEach((t,k)=>{t=sT(t);sFit(x,t,560,36,400,G);x.fillText(t,80,1480+k*50)});x.globalAlpha=1;
+x.font=`400 36px ${G}`;x.globalAlpha=.9;(ew?[`${d.fr} обо мне:`,ew]:low?["Каждое открытие — повод поговорить"]:d.lines).forEach((t,k)=>{t=sT(t);sFit(x,t,560,36,400,G);x.fillText(t,80,1480+k*50)});x.globalAlpha=1;
 x.font=`500 34px ${G}`;const cw=x.measureText(stage).width+60;x.fillStyle="#E8A33D";sRound(x,STW-80-cw,1442,cw,64,32);x.fill();x.fillStyle="#17120E";x.textAlign="center";x.fillText(stage,STW-80-cw/2,1486);
 sQR(x,q,80,1610,200);x.textAlign="left";x.fillStyle="#FBF3E6";x.font=`400 36px ${G}`;x.fillText(sT("Построим мост?"),316,1665);
 x.fillStyle="#E8A33D";x.font=`500 44px ${U}`;x.fillText("joydao.org",316,1725);x.fillStyle="rgba(251,243,230,.75)";x.font=`400 36px ${G}`;x.fillText(sT("Мосты взаимопонимания"),316,1780)}
@@ -1183,8 +1202,10 @@ x.fillStyle="#FBF3E6";x.font=`500 50px ${U}`;x.textBaseline="middle";x.fillText(
 x.fillStyle="#FBF3E6";sFit(x,names,920,60,500,U);x.fillText(names,540,1180);x.font=`400 44px ${G}`;x.fillText(sT(low?"узнали друг о друге":"поняли друг друга"),540,1260);
 x.fillStyle="#E8A33D";const sm=low?`${d.opens} ${sT(pl(d.opens,OPN))}`:sT(`${d.sum} из ${d.all}`);sFit(x,sm,940,150,500,U);x.fillText(sm,540,1420);
 x.fillStyle="rgba(251,243,230,.85)";x.font=`400 40px ${G}`;x.fillText(low?stage:`${sT(pl(d.all,["ответ","ответа","ответов"]))} · ${stage}`,540,1490);
+if(ew){x.font=`400 36px ${G}`;x.fillStyle="rgba(251,243,230,.85)";const a=sT(`${d.fr} обо мне:`);sFit(x,a,940,36,400,G);x.fillText(a,540,1560);x.fillStyle="#FBF3E6";sFit(x,ew,940,44,500,G);x.fillText(ew,540,1612)}
+const qy=ew?1680:1620;
 x.font=`500 48px ${U}`;const tw=Math.max(x.measureText("joydao.org").width,(x.font=`400 38px ${G}`,x.measureText(sT("Пойми меня — построим мост")).width)),l=540-(200+36+tw)/2;
-sQR(x,q,l,1620,200,true);x.textAlign="left";x.fillStyle="#FBF3E6";x.fillText(sT("Пойми меня — построим мост"),l+236,1700);x.fillStyle="#E8A33D";x.font=`500 48px ${U}`;x.fillText("joydao.org",l+236,1765)}
+sQR(x,q,l,qy,200,true);x.textAlign="left";x.fillStyle="#FBF3E6";x.fillText(sT("Пойми меня — построим мост"),l+236,qy+80);x.fillStyle="#E8A33D";x.font=`500 48px ${U}`;x.fillText("joydao.org",l+236,qy+145)}
 return c}
 async function storyPick(d){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(23,18,14,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px";
 ov.innerHTML=`<div style="color:#FBF3E6;font:500 1.125rem var(--disp)">Картинка для сторис</div><div id="stv" style="display:flex;gap:12px;max-width:520px;width:100%"></div><div id="stb" class="row" style="justify-content:center"></div><p id="stn" class="note" style="color:#FBF3E6;margin:0;text-align:center"></p>`;document.body.appendChild(ov);
