@@ -447,6 +447,9 @@ const ab=seed%2,D=seed<V0?DECK1:DECKS[Math.floor(seed/V0)]||DECK1,p3=k=>k[0]==="
 /* 25.11: короткие партии. lv — ступень лесенки по мосту (Aron и др. 1997: близость растёт постепенно), 9 — бутылка: только разминка, n — сколько вопросов */
 if(lv!=null){const W0=k=>sh(D.C0.length).slice(0,k).map(j=>warm(C0[D.C0[j]],D.C0[j])),A=()=>{const j=sh(D.C1.length)[0];return crd(C1[D.C1[j]],1,ab,"a"+D.C1[j])},
 Sc=()=>scene(P2[sh(P2.length)[0]],2),Pp=()=>p3(D.P3[sh(D.P3.length)[0]]);
+/* 11.12: партия из 7 — разминки меньше, больше «Кто я» и ситуаций; лесенка та же. Партии из 3 собираются по-старому (у друга те же карточки) */
+if(n>3&&lv!==9){const[w,a,s,p]=lv>=3?[0,2,2,3]:lv===2?[0,2,3,2]:lv===1?[1,2,3,1]:[2,2,3,0];
+return picked[key]=[...W0(w),...sh(D.C1.length).slice(0,a).map(j=>crd(C1[D.C1[j]],1,ab,"a"+D.C1[j])),...sh(P2.length).slice(0,s).map(j=>scene(P2[j],2)),...sh(D.P3.length).slice(0,p).map(j=>p3(D.P3[j]))].slice(0,n)}
 return picked[key]=(lv===9?W0(n):lv>=3?[A(),Sc(),Pp()]:lv===2?[...W0(1),A(),Sc()]:lv===1?[...W0(2),A()]:W0(3)).slice(0,n)}
 if(seed<V0)return picked[key]=[...sh(D.C1.length).slice(0,3).map(k=>crd(C1[D.C1[k]],1,ab,"a"+D.C1[k])),...sh(P2.length).slice(0,4).map(k=>scene(P2[k],2)),...sh(D.P3.length).slice(0,3).map(k=>p3(D.P3[k]))];
 const o1=sh(D.C1.length),a1=o1.find(k=>!C1[D.C1[k]][3]);
@@ -963,7 +966,7 @@ const dr=doorNow();if(dr==="ugadai")return fresh("solo");if(dr==="blizhe")return
 if(/^\/(?:en\/|uk\/)?sad/.test(location.pathname))return seeds.some(inGarden)?garden():stepWeek("");  /* дверь «Сад намерений»: гость сразу сажает первое семя */
 if(st.started&&st.seed>=0&&st.g.length<GN())return go();  /* гость перезагрузил страницу посреди партии — продолжаем */
 app.innerHTML=`<h1>Взаимопонимание</h1><div class="card"><p style="margin:0">Игра о том, знаешь ли ты друга. И знает ли он тебя.</p>
-<p style="margin:0">Начни с себя: три ситуации, ответ в один тап. Прямо здесь, без анкет и паролей.</p>
+<p style="margin:0">Начни с себя: семь карточек, ответ в один тап. Прямо здесь, без анкет и паролей.</p>
 <button class="main-btn" id="try">Попробовать сразу</button></div>
 <div class="card"><p style="margin:0">Уже с нами? Войди через Telegram — здесь будут твой остров, мосты к друзьям и сад.</p>
 <div id="tgw"></div><p class="note" style="margin:0">Или <a href="https://t.me/JOYDAO_bot/mosty">открой JoyDAO в Telegram</a>.</p></div>
@@ -1123,7 +1126,15 @@ const f=st.friend,fn=esc(f.name),L=MKf(f.gn),Lm=MKf(prefs.gn);
 const v=[...Array(GN())].map((_,k)=>hit(sit(k),f.s[k],st.g[k])+hit(sit(k),st.s[k],f.g[k]));
 /* взаимопонимание: «понял» = точное попадание (в разминке — любое), как метка на карточке */
 const N=GN(),cnt=w=>[...Array(N)].filter((_,k)=>lb(sit(k),w(k))===2).length,mine=cnt(k=>hit(sit(k),f.s[k],st.g[k])),their=cnt(k=>hit(sit(k),st.s[k],f.g[k]));
-let h=`<h1>${esc(st.name)} и ${fn}</h1><div class="card"><p style="margin:0">${gMe("Ты понял","Ты поняла","Ты понимаешь")} <b>${fn}</b>: ${mine} из ${N}. <b>${fn}</b> ${gF(f.gn,"понял","поняла","понимает")} тебя: ${their} из ${N}.</p>${N&&mine===N&&their===N?`<h2 style="margin:0">У вас взаимопонимание 🤝</h2>`:""}${N?`<button class="n" id="sto" style="align-self:flex-start">📸 Картинка для сторис</button>`:""}</div>${bridgeCard(v,4,f.name,"Ваш мост")}${storyBlock()}<div class="card"><h2>По ситуациям</h2>`;
+/* 11.12: выводы партии — где понимаете друг друга лучше всего, что нового узнали, о чём поговорить. Открытие — ответ, понятый по-своему */
+const CAT=["привычках","вопросах «Кто я»","поступках","личном"],cs=CAT.map(()=>[0,0]),news=[];let talk=null,opens=0;
+for(let k=0;k<N;k++){const s=sit(k),c=cs[Math.min(3,s.lv)];[[f.s[k],st.g[k],1],[st.s[k],f.g[k],0]].forEach(([own,g,me])=>{if(own===PASS||g===PASS)return;c[1]++;
+if(lb(s,hit(s,own,g))===2)return c[0]++;opens++;if(me)news.push([s,own,g]);if(!talk||s.lv>talk[0].lv)talk=[s,own,g,me]})}
+const best=cs.map((c,i)=>[c[0]/(c[1]||1),i]).filter(x=>cs[x[1]][0]).sort((a,b)=>b[0]-a[0])[0],more=cs.map((c,i)=>[c[1]-c[0],i]).sort((a,b)=>b[0]-a[0])[0];
+const insight=`<div class="card"><h2>Что вы узнали друг о друге</h2><p style="margin:0"><span>${opens?`Открытий друг о друге за партию: ${opens}.`:"Вы поняли друг друга во всём."}</span>${best?` <span>Лучше всего вы понимаете друг друга в ${CAT[best[1]]}.</span>`:""}${opens&&more[0]?` <span>Больше всего открытий — в ${CAT[more[1]]}.</span>`:""}</p>
+${news.length?`<div class="zone">Новое для тебя</div>${news.slice(0,4).map(([s,own,g])=>`<div class="res"><div class="s">${s.q}</div><div><b>${fn}:</b> ${esc(opt(s,own))}</div><div class="note">Твой вариант: ${esc(opt(s,g))}</div></div>`).join("")}`:""}
+<div class="zone">Вопрос для разговора</div>${talk?`<div class="res"><div class="s">${talk[0].q}</div><div><b>${talk[3]?fn:"Ты"}:</b> ${esc(opt(talk[0],talk[1]))}</div><div class="note">${talk[3]?"Твой вариант":"Вариант друга"}: ${esc(opt(talk[0],talk[2]))}</div></div><p style="margin:0">Спросите друг друга: почему так? Пара минут разговора — и мост крепче.</p>`:`<p style="margin:0">Спроси друга, какой ответ дался труднее всего и почему.</p>`}</div>`;
+let h=`<h1>${esc(st.name)} и ${fn}</h1><div class="card"><p style="margin:0">${gMe("Ты понял","Ты поняла","Ты понимаешь")} <b>${fn}</b>: ${mine} из ${N}. <b>${fn}</b> ${gF(f.gn,"понял","поняла","понимает")} тебя: ${their} из ${N}.</p>${N&&mine===N&&their===N?`<h2 style="margin:0">У вас взаимопонимание 🤝</h2>`:""}${N?`<button class="n" id="sto" style="align-self:flex-start">📸 Картинка для сторис</button>`:""}</div>${insight}${bridgeCard(v,4,f.name,"Ваш мост")}${storyBlock()}<div class="card"><h2>По ситуациям</h2>`;
 for(let k=0;k<GN();k++){const s=sit(k),a=hit(s,st.s[k],f.g[k]),b=hit(s,f.s[k],st.g[k]);
 h+=`<div class="res"><div class="s">${k+1}. ${s.q}</div>
 <div>Ты: ${esc(opt(s,st.s[k]))} <span class="tag ${a?"open":"fog"}">${fn}: ${L[lb(s,a)]}</span></div>
@@ -1139,7 +1150,7 @@ if(!isl)h+=`<div class="card"><h2>Острова</h2><p class="note" style="marg
 const J=API&&st.join;
 h+=`${J?`<p class="note">${fn} увидит ваш мост у себя: бот уже прислал сообщение.</p>`:""}<p class="note">Туман — не ошибка, а повод спросить: «Почему ты так подумал?»</p><div class="row">${J?"":`<button class="main-btn" id="bk">Кто ещё ответил</button>`}<button class="n" id="nw">Сыграть с кем-то ещё</button></div>`;
 app.innerHTML=h;bridgeBtns(f.name);wireMark();if(N)$("sto").onclick=()=>{const t=bridges[bkey(f.name)]||0,i=STG.reduce((a,g,k)=>t>=g[0]?k:a,0),ln=(n,m)=>`${n}: ${m} из ${N}`;
-storyPick({me:st.name,fr:f.name,pct:Math.round((mine+their)/(2*N)*100),sum:mine+their,all:2*N,stage:STG[i][1],lines:[ln(st.name,mine),ln(f.name,their)]})};if(!J)$("bk").onclick=()=>{st.friend=null;save();go()};$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()}}
+storyPick({me:st.name,fr:f.name,pct:Math.round((mine+their)/(2*N)*100),sum:mine+their,all:2*N,opens,stage:STG[i][1],lines:[ln(st.name,mine),ln(f.name,their)]})};if(!J)$("bk").onclick=()=>{st.friend=null;save();go()};$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()}}
 /* ===== Картинка итога для сторис (09.12): два вида на выбор — «Картина» (живопись на весь экран) и «Ночь» (картина в янтарном круге).
 Рисуем на холсте 1080×1920 сами; в сторис Telegram — через сервер (shareToStory берёт ссылку), иначе «Поделиться»/скачать. */
 const STW=1080,STH=1920,sT=t=>window.I18N&&I18N.lang!=="ru"?I18N.t(t):t,sImg=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
@@ -1151,13 +1162,15 @@ function sQR(x,q,l,t,s,ring){if(ring){x.strokeStyle="#E8A33D";x.lineWidth=4;sRou
 async function storyDraw(kind,d){const c=document.createElement("canvas");c.width=STW;c.height=STH;const x=c.getContext("2d");
 await Promise.all(["500 40px Unbounded","400 40px 'Golos Text'","500 40px 'Golos Text'"].map(f=>document.fonts.load(f).catch(()=>0)));
 const [pic,z,q]=await Promise.all([sImg(kind==="A"?"/img/storis-most.webp":"/img/storis-krug.webp"),sImg("/img/znak.svg"),sImg("/img/qr-storis.svg")]);
+/* 11.12: ноль на картинке отталкивает — при счёте ниже половины крупно «открытия друг о друге», процент — от 50% */
+const low=d.opens>0&&d.pct<50,OPN=["открытие","открытия","открытий"];
 const U="Unbounded,system-ui,sans-serif",G="'Golos Text',system-ui,sans-serif",names=sT(`${d.me} и ${d.fr}`),stage=sT(`${sT(d.stage)} мост`);
 if(kind==="A"){x.drawImage(pic,0,0,STW,STW*pic.height/pic.width);
 const g=x.createLinearGradient(0,0,0,STH);[[0,"rgba(23,18,14,.55)"],[.22,"rgba(23,18,14,0)"],[.42,"rgba(23,18,14,0)"],[.66,"rgba(23,18,14,.88)"],[1,"#17120E"]].forEach(([o,k])=>g.addColorStop(o,k));x.fillStyle=g;x.fillRect(0,0,STW,STH);
 sLogo(x,z,80,80,false,"#A9D872");x.textAlign="left";x.fillStyle="#FBF3E6";sFit(x,names,920,54,500,U);x.fillText(names,80,1090);
-x.fillStyle="#E8A33D";x.font=`500 230px ${U}`;x.fillText(d.pct+"%",72,1330);
-x.fillStyle="#FBF3E6";x.font=`500 46px ${G}`;x.fillText(sT("взаимопонимания"),80,1405);
-x.font=`400 36px ${G}`;x.globalAlpha=.9;d.lines.forEach((t,k)=>{t=sT(t);sFit(x,t,560,36,400,G);x.fillText(t,80,1480+k*50)});x.globalAlpha=1;
+x.fillStyle="#E8A33D";x.font=`500 230px ${U}`;x.fillText(low?d.opens:d.pct+"%",72,1330);
+x.fillStyle="#FBF3E6";x.font=`500 46px ${G}`;x.fillText(low?sT(pl(d.opens,OPN)+" друг о друге"):sT("взаимопонимания"),80,1405);
+x.font=`400 36px ${G}`;x.globalAlpha=.9;(low?["Каждое открытие — повод поговорить"]:d.lines).forEach((t,k)=>{t=sT(t);sFit(x,t,560,36,400,G);x.fillText(t,80,1480+k*50)});x.globalAlpha=1;
 x.font=`500 34px ${G}`;const cw=x.measureText(stage).width+60;x.fillStyle="#E8A33D";sRound(x,STW-80-cw,1442,cw,64,32);x.fill();x.fillStyle="#17120E";x.textAlign="center";x.fillText(stage,STW-80-cw/2,1486);
 sQR(x,q,80,1610,200);x.textAlign="left";x.fillStyle="#FBF3E6";x.font=`400 36px ${G}`;x.fillText(sT("Построим мост?"),316,1665);
 x.fillStyle="#E8A33D";x.font=`500 44px ${U}`;x.fillText("joydao.org",316,1725);x.fillStyle="rgba(251,243,230,.75)";x.font=`400 36px ${G}`;x.fillText(sT("Мосты взаимопонимания"),316,1780)}
@@ -1167,9 +1180,9 @@ x.save();x.shadowColor="rgba(232,163,61,.45)";x.shadowBlur=90;x.beginPath();x.ar
 x.beginPath();x.arc(540,680,368,0,7);x.fillStyle="#17120E";x.fill();x.save();x.beginPath();x.arc(540,680,350,0,7);x.clip();const s=700/pic.width;x.drawImage(pic,190,680-350-pic.height*s*.2,700,pic.height*s);x.restore();
 [[d.me,"#1F7A5C",240],[d.fr,"#E2533F",840]].forEach(([n,col,cx])=>{x.beginPath();x.arc(cx,1010,58,0,7);x.fillStyle=col;x.fill();x.lineWidth=6;x.strokeStyle="#FBF3E6";x.stroke();
 x.fillStyle="#FBF3E6";x.font=`500 50px ${U}`;x.textBaseline="middle";x.fillText(([...n.trim()][0]||"?").toUpperCase(),cx,1012);x.textBaseline="alphabetic"});
-x.fillStyle="#FBF3E6";sFit(x,names,920,60,500,U);x.fillText(names,540,1180);x.font=`400 44px ${G}`;x.fillText(sT("поняли друг друга"),540,1260);
-x.fillStyle="#E8A33D";const sm=sT(`${d.sum} из ${d.all}`);sFit(x,sm,940,150,500,U);x.fillText(sm,540,1420);
-x.fillStyle="rgba(251,243,230,.85)";x.font=`400 40px ${G}`;x.fillText(`${sT(pl(d.all,["ответ","ответа","ответов"]))} · ${stage}`,540,1490);
+x.fillStyle="#FBF3E6";sFit(x,names,920,60,500,U);x.fillText(names,540,1180);x.font=`400 44px ${G}`;x.fillText(sT(low?"узнали друг о друге":"поняли друг друга"),540,1260);
+x.fillStyle="#E8A33D";const sm=low?`${d.opens} ${sT(pl(d.opens,OPN))}`:sT(`${d.sum} из ${d.all}`);sFit(x,sm,940,150,500,U);x.fillText(sm,540,1420);
+x.fillStyle="rgba(251,243,230,.85)";x.font=`400 40px ${G}`;x.fillText(low?stage:`${sT(pl(d.all,["ответ","ответа","ответов"]))} · ${stage}`,540,1490);
 x.font=`500 48px ${U}`;const tw=Math.max(x.measureText("joydao.org").width,(x.font=`400 38px ${G}`,x.measureText(sT("Пойми меня — построим мост")).width)),l=540-(200+36+tw)/2;
 sQR(x,q,l,1620,200,true);x.textAlign="left";x.fillStyle="#FBF3E6";x.fillText(sT("Пойми меня — построим мост"),l+236,1700);x.fillStyle="#E8A33D";x.font=`500 48px ${U}`;x.fillText("joydao.org",l+236,1765)}
 return c}
@@ -2779,7 +2792,7 @@ card(`<span class="who">Приглашение</span><h2>Позови друга
 const P10=()=>Array(3).fill(PASS),onlyStory=(o={})=>fresh("hero",{only:1,s:P10(),g:P10(),...o});
 /* ступень лесенки: мост с этим другом < 3 досок — разминка; < 10 — +«Кто я»; < 20 — +сцена; дальше — «Кто я», сцена, «Личное» */
 const LADDER=b=>b<10?0:b<30?1:b<60?2:3,lvFor=(mode,o)=>o.bottle?9:o.to?LADDER(((W&&W.friends||[]).find(f=>f.id===o.to)||{}).boards||0):mode==="solo"?2:0;
-const fresh=(mode,o={})=>{const lv=o.lv!=null?o.lv:lvFor(mode,o),n=o.n||3;st={name:st.name||(W&&W.me.name)||tgName||"Я",seed:newSeed(lv,n),s:[],g:[],friend:null,started:1,mode,guessers:[],lv,n,...o};save();go()};
+const fresh=(mode,o={})=>{const lv=o.lv!=null?o.lv:lvFor(mode,o),n=o.n||(o.only?3:7);st={name:st.name||(W&&W.me.name)||tgName||"Я",seed:newSeed(lv,n),s:[],g:[],friend:null,started:1,mode,guessers:[],lv,n,...o};save();go()};
 const half=x=>String(Math.round(x*2)/2).replace(".",",");
 const stage=b=>{const i=STG.filter(s=>b>=s[0]).length-1,nx=STG[i+1];return`Мост ${STG[i][1]}: ${half(b)} ${pl(Math.floor(b),["доска","доски","досок"])}.`+(nx?` До ${nx[1].replace(/[ыо]й$/,"ого")} ещё ${half(nx[0]-b)}.`:"")};
 /* ===== карта как карта: тащить, щипок, колесо, двойной тап, кнопки; остров — подлететь и открыть карточку ===== */
