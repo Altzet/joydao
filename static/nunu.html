@@ -749,7 +749,7 @@ app.innerHTML=h;flushPics();app.querySelectorAll("img[data-sp]").forEach(im=>pic
 app.querySelectorAll("button[data-wx]").forEach(b=>b.onclick=()=>wxEdit(+b.dataset.wx));app.querySelectorAll("button[data-na]").forEach(b=>b.onclick=()=>{if(addNote(+b.dataset.na.slice(2),$(b.dataset.na).value))garden()});app.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,s=b.dataset.s==="1",cd=b.closest(".card"),go=w=>{markSeed(k,s,$("nt"+k).value,w);sprouted(cd,s)};s?go(""):askWhy(b,seeds[k],go)});
 app.querySelectorAll("[data-gg]").forEach(b=>b.onclick=()=>{gSel(b.dataset.gg);goalEdit(garden)});
 app.querySelectorAll("[data-v]").forEach(d=>d.onclick=d.onkeydown=e=>{if(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ")return;gview=gview===d.dataset.v?"wait":d.dataset.v;garden();const v=$("gv");v&&v.scrollIntoView&&v.scrollIntoView({block:"start",behavior:"smooth"})});
-$("gnw").onclick=()=>goalEdit(garden,false,true);$("gf").onclick=e=>{const b=e.target.closest("button[data-f]");if(b){gf=b.dataset.f;garden()}};
+$("gnw").onclick=()=>{curFid=null;stepWeek("")};$("gf").onclick=e=>{const b=e.target.closest("button[data-f]");if(b){gf=b.dataset.f;garden()}};
 if($("gsw"))$("gsw").onclick=()=>stepWeek("");$("bk").onclick=goBack}
 /* дело на неделю: план «если помеха — то действие» (Gollwitzer & Sheeran 2006) после мысли о помехе (Oettingen, MCII).
 Шаг выбирает сам игрок: план работает только для ценной ему цели. После «то» всегда действие, не «вспомню» */
