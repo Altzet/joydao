@@ -305,17 +305,18 @@ TEL_BR = ('<svg class="isl-c" viewBox="0 0 400 90" preserveAspectRatio="none" ar
           + "</svg>")
 
 
-def _islands(b: dict, play: str) -> str:
+def _islands(b: dict, play: str, eager: bool = False) -> str:
     from .pages import INTRO, INTRO_BY_URL  # страничка «что это и зачем» перед дверью
     items = b["items"][:8]
     n, isl = len(items), []
+    lazy = "" if eager else ' loading="lazy"'  # первый экран грузим сразу — его ждёт заставка
     w = min(19, 90 / n)  # ширина острова на ПК, % сцены
     pc = [(100 * (i + .5) / n, 9 if i % 2 == 0 else 22) for i in range(n)]
     for i, x in enumerate(items):
         px, py = pc[i]
         u, k = x.get("u") or play, INTRO_BY_URL.get(x.get("u", ""))
         src = x.get("img") or (INTRO[k]["img"] if k else "")  # без картинки в админке — картинка моста из кода
-        img = f'<img class="isl-p" {_src(src, "(max-width:1000px) 44vw, 240px")} alt="" loading="lazy" width="840" height="560">' if src else '<span class="isl-p"></span>'
+        img = f'<img class="isl-p" {_src(src, "(max-width:1000px) 44vw, 240px")} alt=""{lazy} width="840" height="560">' if src else '<span class="isl-p"></span>'
         if i:
             isl.append(TEL_BR.replace('class="isl-c"', 'class="isl-c m"') if i % 2 == 0 else TEL_BR)
         go = f'href="/pro-{k}" data-intro="{k}" data-go="{INTRO[k].get("to", INTRO[k]["u"])}"' if k else f'href="{E(u)}"'
@@ -330,6 +331,21 @@ def _islands(b: dict, play: str) -> str:
 SKIP_JS = """<script>(function(){var l=(location.pathname.match(/^\\/(en|uk)\\//)||[])[1];document.querySelectorAll("a[data-intro]").forEach(function(a){
 try{if(localStorage.getItem("jd-intro-"+a.dataset.intro)!=="1")return}catch(e){return}var g=a.dataset.go;a.href=l&&/^\\/[a-z-]+$/.test(g)?"/"+l+g:g})})()</script>"""
 
+
+# заставка первого экрана: острова по очереди всплывают и соединяются мостами, пока грузятся картинки;
+# первый экран показывается целиком, когда загружено всё (или через 4 с — медленная сеть не держит сайт)
+LOADER = ('<div class="ih-ld" aria-hidden="true"><svg viewBox="0 0 240 90" width="240" height="90">'
+          + "".join(f'<path d="M{a} {y1 + 2}Q{(a + b) / 2:.0f} {max(y1, y2) + 16} {b} {y2 + 2}" pathLength="1" class="ld-b" style="animation-delay:{d}s"/>'
+                    for a, y1, b, y2, d in ((60, 50, 98, 38, .45), (142, 38, 180, 50, .8)))
+          + "".join(f'<g transform="translate({x} {y})"><g class="ld-i" style="animation-delay:{d}s">'
+                    '<path d="M-26 0Q0 6 26 0L15 12L5 28L-4 16L-17 10Z" fill="#A0703F"/><ellipse rx="27" ry="6" fill="#6FAE62"/>'
+                    '<path d="M0 0V-13" stroke="#6B4A2E" stroke-width="2.4"/><circle cy="-18" r="8" fill="#1F7A5C"/></g></g>'
+                    for x, y, d in ((36, 48, 0), (120, 36, .2), (204, 48, .4)))
+          + '</svg></div>')
+LOADER_JS = """<script>(function(){var h=document.querySelector(".hero.ih.ld");if(!h)return;var ps=["/img/skala.webp","/img/oblaka.webp"].map(function(u){
+return new Promise(function(r){var i=new Image();i.onload=i.onerror=r;i.src=u})});[].forEach.call(h.querySelectorAll("img"),function(i){
+if(!i.complete)ps.push(new Promise(function(r){i.addEventListener("load",r);i.addEventListener("error",r)}))});
+function go(){h.classList.remove("ld")}Promise.all(ps).then(go);setTimeout(go,4000)})()</script>"""
 
 HERO_IMG = "/img/glavnaya.webp"  # сад на парящем острове (картинка пользователя); своя из админки — поверх
 
@@ -409,8 +425,14 @@ background:radial-gradient(40% 34% at 50% 34%,#FFF6DD 0,rgba(255,246,221,0) 70%)
 .hero.ih{position:relative;overflow:hidden;padding:56px 0 24px;background:radial-gradient(40% 30% at 50% 42%,#FFF6DD 0,rgba(255,246,221,0) 70%),linear-gradient(180deg,#F2BE86 0,#F7D7AC 30%,#FBE9CF 62%,#FBF3E6 100%)}
 .hero.ih:after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;background:url(/img/oblaka.webp) center bottom/cover;-webkit-mask:linear-gradient(transparent,#000 40%,#000 80%,transparent);mask:linear-gradient(transparent,#000 40%,#000 80%,transparent);opacity:.9}
 .hero.ih .w{display:block;position:relative;z-index:1}.ih-t{text-align:center}.ih h1{font-size:clamp(32px,4.6vw,56px)}.ih .lead{margin:18px auto 26px;max-width:640px}.ih .acts{justify-content:center}.ih h1+.acts{margin-top:28px}
+.js .ih .w,.js .hero.ih:after{transition:opacity .7s}.js .ih.ld .w,.js .hero.ih.ld:after{opacity:0}
+.ih-ld{display:none;position:absolute;left:0;right:0;top:0;height:min(100%,calc(100vh - 90px));align-items:center;justify-content:center;z-index:2;pointer-events:none}.js .ih.ld .ih-ld{display:flex}
+.ih-ld svg{max-width:70vw;height:auto;overflow:visible}.ld-i{opacity:0;transform-box:fill-box;transform-origin:50% 100%;animation:ldI 3s ease-out infinite}
+.ld-b{fill:none;stroke:#D29550;stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:ldB 3s ease-in-out infinite}
+@keyframes ldI{0%{opacity:0;transform:translateY(10px) scale(.7)}15%,82%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes ldB{0%,8%{stroke-dashoffset:1;opacity:1}35%,82%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
 .ih .arch{margin-top:12px}.ih .arch-sky{display:none}#doors{scroll-margin-top:70px}
-@media(prefers-reduced-motion:reduce){.isl-f{animation:none}.arch-br .fly{display:none}}
+@media(prefers-reduced-motion:reduce){.ld-i,.ld-b{animation:none;opacity:1;stroke-dashoffset:0}.isl-f{animation:none}.arch-br .fly{display:none}}
 @media(max-width:1000px){.hero.ih{padding:36px 0 8px}.arch{aspect-ratio:auto;display:flex;flex-direction:column;max-width:580px;margin:0 auto;padding:8px 0 28px}
 .arch-sky{border-radius:24px}.arch-br.pc{display:none}
 .isl{position:relative;left:auto;top:auto;width:auto;display:flex;align-items:center;gap:6px}.isl.r{flex-direction:row-reverse}
@@ -440,9 +462,9 @@ def render(lp: dict) -> str:
             kick = '<span class="kick">%s</span>' % E(b["kicker"]) if b.get("kicker") else ""
             lead = '<p class="lead">%s</p>' % _p(b["sub"]) if (b.get("sub") or "").strip() else ""  # пустое поле в админке — без абзаца
             two = '<a class="btn g" href="#how">%s</a>' % E(b["cta2"]) if b.get("cta2") and "how" not in off else ""
-            parts.append(f'<section class="hero ih"><div class="w"><div class="rv ih-t">{kick}<h1>{_p(b["title"])}</h1>'
+            parts.append(f'<section class="hero ih ld">{LOADER}<div class="w"><div class="rv ih-t">{kick}<h1>{_p(b["title"])}</h1>'
                          f'{lead}<div class="acts"><a class="btn" href="#doors">{E(b["cta"])} →</a>{two}</div></div>'
-                         f'<div id="doors">{_islands(lp["doors"], play)}</div></div></section>')
+                         f'<div id="doors">{_islands(lp["doors"], play, True)}</div></div></section>{LOADER_JS}')
         elif k == "doors" and "hero" not in off:
             continue  # острова уже на первом экране
         elif k == "hero":
