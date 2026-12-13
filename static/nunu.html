@@ -2747,7 +2747,7 @@ $("osd").onclick=()=>{const b=o.pts?o.pts[0]:[o.x+o.w/2,o.y+o.h/2];pPlantAt(b,o)
 /* дом карточки: зачем открывать — что пора, что взошло, и одна большая кнопка «посадить» */
 const{real}=pDim(),here=seeds.map((x,k)=>[x,k]).filter(([x])=>x.loc),wait=here.filter(([x])=>!x.life),bloom=here.filter(([x])=>x.life&&x.life.same).length,
 dueN=wait.filter(([x])=>pDue(x)),tray=seeds.map((x,k)=>[x,k]).filter(([x])=>!x.loc&&!x.loff&&!x.life&&inGarden(x)).sort((a,b)=>(b[0].step?1:0)-(a[0].step?1:0)).slice(0,6),sun=pSun(),th=pTheta();
-h=`<div class="row" style="justify-content:space-between;align-items:center"><button class="n" id="ppick" style="padding-left:10px;padding-right:10px"><b style="font-weight:600">${esc(plot.pname||"Мой участок")}</b> ▾</button><span class="note">🌱 ${wait.length} · 🌸 ${bloom}</span></div>
+h=`<div class="row" style="justify-content:space-between;align-items:center"><button class="n" id="ppick" style="padding-left:10px;padding-right:10px"><b style="font-weight:600">${esc(plot.pname||"Мой участок")}</b> ▾</button><span class="note">🌱 ${wait.length} · 🌸 ${bloom}</span>${API?`<button class="n" id="pinv">👋 В гости</button>`:""}</div>
 ${dueN.length?`<button class="n" id="pdue" style="text-align:left">💧 Пора: <b style="font-weight:500">${esc(dueN[0][0].r.slice(0,70))}</b>${dueN.length>1?` и ещё ${dueN.length-1}`:""}</button>`:""}
 ${real?"":plot.sides||pN()!==4?`<button class="n" id="psides" style="text-align:left">📐 ${esc(pShapeTxt())} Стороны и диагонали — в анкете.</button>`:`<div class="pgrid"><p class="note pf w" style="margin:0">Впиши стороны участка — карта станет в настоящем масштабе. Не прямоугольник — 📋 анкета, там любое число углов.</p><div class="pf"><label class="zone" for="sa">Сторона 1, м</label><input id="sa" inputmode="decimal" maxlength="7" placeholder="30"></div><div class="pf"><label class="zone" for="sb">Сторона 2, м</label><input id="sb" inputmode="decimal" maxlength="7" placeholder="20"></div></div>`}
 ${real&&(pDim().err||pDim().guess&&pN()>3)?`<button class="n" id="psides" style="text-align:left">📐 ${esc(pShapeTxt())}</button>`:""}
@@ -2771,7 +2771,7 @@ ${(()=>{const j=Object.entries(plot.meas||{}).sort((a,b)=>String(b[1].t).localeC
 <button class="n" id="pq" style="align-self:flex-start">📋 Анкета участка</button>`:""}`;
 pn.innerHTML=h;
 $("psd").onclick=()=>pMode("plant");$("pad").onclick=()=>pMode("add");$("pmo").onclick=()=>{PS.more=!PS.more;pPanel()};
-if($("ppick"))$("ppick").onclick=plotPick;if($("ptpl"))$("ptpl").onclick=()=>pTpl(PGA);if($("ptpl2"))$("ptpl2").onclick=()=>pTpl(PGF);if($("pdue"))$("pdue").onclick=()=>{PS.seed=dueN[0][1];pDraw();pPanel()};
+if($("ppick"))$("ppick").onclick=plotPick;if($("pinv"))$("pinv").onclick=pInvite;if($("ptpl"))$("ptpl").onclick=()=>pTpl(PGA);if($("ptpl2"))$("ptpl2").onclick=()=>pTpl(PGF);if($("pdue"))$("pdue").onclick=()=>{PS.seed=dueN[0][1];pDraw();pPanel()};
 pn.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{PS.place=+b.dataset.tr;$("sh").classList.add("min");pPanel()});
 if($("sa")){const sv=()=>{const a=pnum($("sa").value),b=pnum($("sb").value);if(a>0&&b>0&&a<2000&&b<2000){plot.site=plot.site||{};plot.site.n="4";plot.sides={1:{l:pm1(a)},2:{l:pm1(b)}};pSave();plotMap()}};$("sa").onchange=sv;$("sb").onchange=sv}
 if($("psides"))$("psides").onclick=()=>plotSec(0);
@@ -2893,6 +2893,10 @@ function wireWish(gid,after){app.querySelectorAll("button[data-w]").forEach(b=>b
 function wireReport(gid){const b=$("rp");if(!b)return;b.onclick=()=>{if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Точно пожаловаться?";return}
 API("/bottle/"+gid+"/report","POST").then(()=>card(`<h2>Спасибо</h2><p style="margin:0">Бутылка больше не ловится, мы её посмотрим.</p><button class="main-btn" id="mp">На карту</button>`)||($("mp").onclick=world),()=>oops(go))}}
 /* позвать: ссылка сразу в выбор чата Telegram, карточки — потом, когда друг на карте */
+/* 13.12 «Позвать в гости»: ссылка-приглашение с хвостом «p» — открывший получает мост и сразу видит этот участок */
+function pInvite(){if(prefs.visitClosed){delete prefs.visitClosed;ls.set("nunu-prefs",prefs)}busy("Готовлю приглашение…");API("/invite?plot=1","POST").then(r=>{const msg="Заходи в гости — посмотри мой участок 🏡";
+card(`<span class="who">Приглашение</span><h2>Позови в гости</h2>${linkBox("Друг откроет ссылку — между вашими островами появится мост, и он сразу окажется у тебя на участке: посмотрит план, 3D и оставит заметки. Ссылка подходит для многих.",r.link)}
+<button class="n" id="mp" style="align-self:flex-start">← К участку</button>`);wireLink(msg,r.link);$("mp").onclick=()=>plotMap()},()=>oops(pInvite))}
 function invite(){busy("Готовлю приглашение…");API("/invite","POST").then(r=>{const msg="Проверим, насколько хорошо мы знаем друг друга 😉";
 card(`<span class="who">Приглашение</span><h2>Позови друга</h2>${linkBox("Когда друг откроет ссылку, его остров появится рядом с твоим, а бот пришлёт тебе сообщение. Тогда и сыграете. Ссылка подходит для многих: можно кинуть в общий чат.",r.link)}
 <button class="n" id="mp" style="align-self:flex-start">На карту</button>`);wireLink(msg,r.link);$("mp").onclick=world},()=>oops(invite))}
@@ -3094,7 +3098,7 @@ if(sp&&sp[0]==="m")return meetGo(sp);
 /* знакомство без ссылки (открыли игру из меню) — спрашиваем при входе, пока не примет */
 if(!sp&&r.meets&&r.meets.length){const m=r.meets[0];card(`<h2>Тебя знакомят 🏝</h2><p style="margin:0">${esc(m.by)} зовёт вас друг к другу: ты и ${esc(m.other)}. Примете оба — между островами появится мост.</p>
 <button class="main-btn" id="ma">Принять</button><button class="n" id="ml">Позже</button>`);$("ma").onclick=()=>meetGo(m.id).catch(()=>oops(world));$("ml").onclick=world;return}
-if(sp&&sp[0]==="i"){const r=await API("/invite/"+sp+"/accept","POST");if(r.friend)focus=r.friend.id;return world()}
+if(sp&&sp[0]==="i"){const r=await API("/invite/"+sp+"/accept","POST");if(r.friend&&/p$/.test(sp))return guestGo(r.friend);if(r.friend)focus=r.friend.id;return world()}
 /* открыли по ссылке на партию — сразу в неё (даже если это текущая); иначе дом — карта,
 а недоигранная партия продолжается с того же места */
 /* 26.11: бот пишет хозяину ссылку «партия_игрок» — сразу открываем мост с тем, кто ответил (старые ссылки — с последним ответившим) */

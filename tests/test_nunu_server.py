@@ -104,6 +104,9 @@ def test_invite_first(tmp_path, monkeypatch):
     assert quiet.sent[0] == 1
     f = c.get("/nunu/api/world", headers=anton).json()["friends"]
     assert [(x["name"], x["boards"], x["last"]) for x in f] == [("Евген", 0, None)]
+    g = c.post("/nunu/api/invite?plot=1", headers=anton).json()["id"]  # «В гости»: хвост p — клиент открывает участок
+    assert g.endswith("p") and c.post(f"/nunu/api/invite/{g}/accept", headers=evgen).json()["friend"]["id"] == 1
+    assert c.get("/nunu/api/visit/1", headers=evgen).status_code == 200
 
 
 def test_own_story(tmp_path, monkeypatch):
