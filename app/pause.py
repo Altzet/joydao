@@ -375,6 +375,17 @@ async def favicon(request: Request):
                         headers={"Cache-Control": "public, max-age=604800"})
 
 
+@app.get("/m3d/{name}")
+async def model3d(name: str):
+    """3D-модели участка (static/models: *.glb из Poly Haven, CC0) и загрузчик GLTF для three.js.
+    Новую версию модели класть под новым именем: кэш браузера 30 дней."""
+    p = Path(__file__).resolve().parent.parent / "static" / "models" / name
+    if not re.fullmatch(r"[A-Za-z0-9_-]+\.(glb|js)", name) or not p.is_file():
+        return Response(status_code=404)
+    return FileResponse(p, media_type="model/gltf-binary" if name.endswith(".glb") else "text/javascript",
+                        headers={"Cache-Control": "public, max-age=2592000"})
+
+
 @app.get("/img/{name}")
 async def page_img(name: str):
     return pages.img(name)
