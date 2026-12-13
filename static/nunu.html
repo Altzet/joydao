@@ -1605,7 +1605,9 @@ const m=o.pts[Math.floor(o.pts.length/2)-(o.pts.length%2?0:1)]||o.pts[0],n=o.pts
 return`<g data-o="${o.id}"><polyline points="${pts}" fill="none" stroke="transparent" stroke-width="18"${ve} pointer-events="stroke"/>${g}
 <g class="fix" data-lw="3" style="transform:translate(${(m[0]+n[0])/2}px,${(m[1]+n[1])/2}px) scale(var(--s))"><text class="lb" y="-9">${esc(o.n)}</text></g>${PS.shp===o.id?pShH(o.pts,o.bz,0,0,0):""}</g>`}
 const {x,y,w,h}=o,cx=x+w/2,cy=y+h/2;let g="";
-if(K[2]==="c"&&!pFP(o)){const r=w/2;g=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${f}" fill-opacity="${K[8]==="tree"?.88:1}" stroke="${s}" stroke-width="1.5"${ve}${da}/>`;
+if(o.k==="greenhouse"&&(o.d3||{}).var==="geo"){const rx=w/2,ry=h/2,V=[0,1,2,3,4,5].map(i=>[cx+rx*.55*Math.cos(i*1.0472),cy+ry*.55*Math.sin(i*1.0472)]);  /* геокупол на карте — круг с треугольниками (13.12) */
+g=`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${s}" stroke-width="${o.fix?1.8:1.4}"${ve}${da}/><path d="${V.map((p,i)=>`M${cx} ${cy}L${p[0]} ${p[1]}L${V[(i+1)%6][0]} ${V[(i+1)%6][1]}`).join("")}" fill="none" stroke="${s}" stroke-opacity=".5" stroke-width="1"${ve}/>`}
+else if(K[2]==="c"&&!pFP(o)){const r=w/2;g=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${f}" fill-opacity="${K[8]==="tree"?.88:1}" stroke="${s}" stroke-width="1.5"${ve}${da}/>`;
 if(K[8]==="tree"||K[8]==="bush")g+=`<circle cx="${cx-r*.18}" cy="${cy-r*.18}" r="${r*.55}" fill="#fff" fill-opacity=".14"/><circle cx="${cx}" cy="${cy}" r="${Math.min(.18,r*.15)}" fill="#6B4A2B"/>`;
 if(K[8]==="water")g+=`<circle cx="${cx}" cy="${cy}" r="${r*.62}" fill="none" stroke="${s}" stroke-width="1"${ve}/>`;
 if(K[8]==="flowers")g+=[0,1,2,3,4].map(i=>`<circle cx="${cx+r*.5*Math.cos(i*1.26)}" cy="${cy+r*.5*Math.sin(i*1.26)}" r="${r*.16}" fill="#D4537E"/>`).join("")}
