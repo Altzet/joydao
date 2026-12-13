@@ -456,9 +456,9 @@ main.dv input{width:20px;height:20px;accent-color:var(--acc)}main.dv .slo{grid-c
 def intro(k: str) -> HTMLResponse:
     if k not in INTRO:
         raise HTTPException(404)
-    from .landing import ISL_STEP, _src
+    from .landing import _src
     p, E = INTRO[k], html.escape
-    url, step = f"{landing.SITE}/pro-{k}", ISL_STEP.get(INTRO[k]["u"], "")
+    url = f"{landing.SITE}/pro-{k}"
     n = list(INTRO).index(k) + 1
     more = f'<a class="more" href="{p["more"][0]}">{E(p["more"][1])} →</a>' if p.get("more") else ""
     desc = p["lead"]
@@ -469,7 +469,7 @@ def intro(k: str) -> HTMLResponse:
 {landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{INTRO_CSS}</style></head><body>
 {landing.header("/pro-" + k)}
 <main class="dv"><img {_src(p["img"], "(max-width:760px) 92vw, 460px")} alt="" width="840" height="560" fetchpriority="high">
-<div><span class="kick">Мост {n}{" · " + E(step) if step else ""}</span><h1>{E(p["t"])}</h1><p class="lead">{E(p["lead"])}</p>
+<div><span class="kick">Мост {n}</span><h1>{E(p["t"])}</h1><p class="lead">{E(p["lead"])}</p>
 <ul>{"".join(f"<li>{E(x)}</li>" for x in p["pts"])}</ul>
 <div class="acts"><a class="btn" href="{p.get("to", p["u"])}">{E(p["go"])} →</a><a class="btn g" href="/#doors">← Ко всем мостам</a></div>{more}
 <label><input type="checkbox" id="skip"> Сразу открывать этот мост</label></div>
