@@ -667,10 +667,11 @@ def _ru_date(iso: str) -> str:
 
 
 @router.post("/invite")
-def invite(x_init_data: str | None = Header(default=None)):
-    """Позвать друга: сначала он приходит на карту, потом вы вместе играете."""
+def invite(plot: int = 0, x_init_data: str | None = Header(default=None)):
+    """Позвать друга: сначала он приходит на карту, потом вы вместе играете.
+    plot=1 — «в гости»: хвост «p» в id, открывший сразу попадает на участок позвавшего."""
     u = _user(x_init_data)
-    iid = "i" + secrets.token_hex(4)
+    iid = "i" + secrets.token_hex(4) + ("p" if plot else "")
     with closing(_db()) as c, c:
         c.execute("INSERT INTO invites(id, owner) VALUES(?, ?)", (iid, u.id))
         _seen(c, u)
