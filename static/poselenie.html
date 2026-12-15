@@ -614,7 +614,7 @@ function plotCard(n) {
     if (a === "login") login(() => location.reload());
     if (a === "take") API(`/p/${PD.id}/take`, "POST", {n, k:inv ? QS.get("k") : ""}).then(() => location.replace(`?p=${PD.id}&n=${n}`)).catch(err);
     if (a === "leave") API("/leave", "POST").then(() => location.replace(`?p=${PD.id}`)).catch(err);
-    if (a === "invite") { const u = `${location.origin}/poselenie?p=${PD.id}&n=${n}&k=${me.k}`, t = `Зову тебя жить в моё поместье в поселении «${PD.name}» — JoyDAO`;
+    if (a === "invite") { const u = `https://t.me/JOYDAO_bot/mosty?startapp=pos-${PD.id}-${n}-${me.k}`  /* 15.12: ссылки — в Telegram, там человек уже вошёл (static/nunu.html, DL) */, t = `Зову тебя жить в моё поместье в поселении «${PD.name}» — JoyDAO`;
       const W = window.Telegram && Telegram.WebApp;
       if (W && W.initData) W.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(u)}&text=${encodeURIComponent(t)}`);
       else if (navigator.share) navigator.share({title:t, url:u}).catch(() => {});

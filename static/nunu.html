@@ -292,10 +292,18 @@ const N=10,$=id=>document.getElementById(id),app=$("app");
 const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;if(TG){TG.ready();TG.expand();try{if(TG.isVersionAtLeast("7.7"))TG.disableVerticalSwipes()}catch(e){}}
 /* метка источника (01.12): ?src=метка или startapp=src_метка. Первая метка живёт на устройстве и уходит на сервер при входе;
    открытие двери — счётчик по дням, без людей (app/nunu.py hit) */
+/* 15.12 все выкладываемые ссылки ведут в Telegram (в браузере человек не вошёл): t.me/JOYDAO_bot/mosty?startapp=d-<мост>-<метка>
+   открывает мост в приложении с аккаунтом; pos-<поселение>-<поместье>-<ключ> — приглашение в поместье */
+const DGO={ugadai:"/ugadai",blizhe:"/blizhe",sad:"/sad",obmen:"/obmen",plot:"/nunu?startapp=plot",map:"/nunu?to=map",week:"/nunu?to=week",mir:"/mir",poselenie:"/poselenie",manifest:"/manifest"};
+const DL=(()=>{const sp=(TG&&(TG.initDataUnsafe||{}).start_param)||"";let m=sp.match(/^pos-(\d+)-(\d+)-([0-9a-f]{12})$/);
+if(m)return{d:"nunu",s:"",u:`/poselenie?p=${m[1]}&n=${m[2]}&k=${m[3]}`};m=sp.toLowerCase().match(/^d-([a-z]+)(?:-([a-z0-9_-]{1,32}))?$/);
+return m&&DGO[m[1]]?{d:m[1],s:m[2]||"",u:DGO[m[1]]}:null})();
 const SRC=(door=>{let v="";try{const q=new URLSearchParams(location.search),sp=(TG&&(TG.initDataUnsafe||{}).start_param)||"",
-s=(q.get("src")||(sp.indexOf("src_")===0?sp.slice(4):"")).toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,32)||"direct";
+s=(q.get("src")||(sp.indexOf("src_")===0?sp.slice(4):"")||(DL?DL.s:"")).toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,32)||"direct";
 v=localStorage.getItem("jd-src")||"";if(!v){v=s+":"+door;localStorage.setItem("jd-src",v)}
-if(!sessionStorage.getItem("jd-hit-"+door)){sessionStorage.setItem("jd-hit-"+door,1);fetch("/nunu/api/hit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({src:s,door})}).catch(()=>{})}}catch(e){}return v})((location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe|sad)/)||[0,"nunu"])[1]);
+if(!sessionStorage.getItem("jd-hit-"+door)){sessionStorage.setItem("jd-hit-"+door,1);fetch("/nunu/api/hit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({src:s,door}),keepalive:true}).catch(()=>{})}}catch(e){}return v})(DL?DL.d:(location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe|sad)/)||[0,"nunu"])[1]);
+/* ссылка из Telegram на мост — один раз за окно уходим на его страницу (start_param живёт всё окно) */
+if(DL&&/^\/nunu\/?$/.test(location.pathname)&&!new URLSearchParams(location.search).has("to")&&!new URLSearchParams(location.search).has("startapp")){let f;try{f=sessionStorage.getItem("jd-dl");sessionStorage.setItem("jd-dl",1)}catch(e){}if(!f){location.replace(DL.u);throw 0}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}push()}};
 /* этап 2: в Telegram игрок узнаётся сам (initData), игра идёт по одной ссылке, сад и мосты живут на сервере.
@@ -1180,7 +1188,7 @@ function sRound(x,l,t,w,h,r){x.beginPath();x.roundRect?x.roundRect(l,t,w,h,r):x.
 function sQR(x,q,l,t,s,ring){if(ring){x.strokeStyle="#E8A33D";x.lineWidth=4;sRound(x,l,t,s,s,24);x.stroke()}x.fillStyle="#FBF3E6";sRound(x,l+(ring?10:0),t+(ring?10:0),s-(ring?20:0),s-(ring?20:0),ring?16:24);x.fill();const p=ring?28:18;x.drawImage(q,l+p,t+p,s-2*p,s-2*p)}
 async function storyDraw(kind,d){const c=document.createElement("canvas");c.width=STW;c.height=STH;const x=c.getContext("2d");
 await Promise.all(["500 40px Unbounded","400 40px 'Golos Text'","500 40px 'Golos Text'"].map(f=>document.fonts.load(f).catch(()=>0)));
-const [pic,z,q]=await Promise.all([sImg(kind==="A"?"/img/storis-most.webp":"/img/storis-krug.webp"),sImg("/img/znak.svg"),sImg("/img/qr-storis.svg")]);
+const [pic,z,q]=await Promise.all([sImg(kind==="A"?"/img/storis-most.webp":"/img/storis-krug.webp"),sImg("/img/znak.svg"),sImg("/img/qr-storis-tg.svg")]);
 /* 11.12: ноль на картинке отталкивает — при счёте ниже половины крупно «открытия друг о друге», процент — от 50% */
 const low=d.opens>0&&d.pct<50,ew=(d.eye||[]).map(sT).join(" · "),OPN=["открытие","открытия","открытий"];
 const U="Unbounded,system-ui,sans-serif",G="'Golos Text',system-ui,sans-serif",names=sT(`${d.me} и ${d.fr}`),stage=sT(`${sT(d.stage)} мост`);
@@ -1192,7 +1200,7 @@ x.fillStyle="#FBF3E6";x.font=`500 46px ${G}`;x.fillText(low?sT(pl(d.opens,OPN)+"
 x.font=`400 36px ${G}`;x.globalAlpha=.9;(ew?[`${d.fr} обо мне:`,ew]:low?["Каждое открытие — повод поговорить"]:d.lines).forEach((t,k)=>{t=sT(t);sFit(x,t,560,36,400,G);x.fillText(t,80,1480+k*50)});x.globalAlpha=1;
 x.font=`500 34px ${G}`;const cw=x.measureText(stage).width+60;x.fillStyle="#E8A33D";sRound(x,STW-80-cw,1442,cw,64,32);x.fill();x.fillStyle="#17120E";x.textAlign="center";x.fillText(stage,STW-80-cw/2,1486);
 sQR(x,q,80,1610,200);x.textAlign="left";x.fillStyle="#FBF3E6";x.font=`400 36px ${G}`;x.fillText(sT("Построим мост?"),316,1665);
-x.fillStyle="#E8A33D";x.font=`500 44px ${U}`;x.fillText("joydao.org",316,1725);x.fillStyle="rgba(251,243,230,.75)";x.font=`400 36px ${G}`;x.fillText(sT("Мосты взаимопонимания"),316,1780)}
+x.fillStyle="#E8A33D";x.font=`500 44px ${U}`;x.fillText("@JOYDAO_bot",316,1725);x.fillStyle="rgba(251,243,230,.75)";x.font=`400 36px ${G}`;x.fillText(sT("Мосты взаимопонимания"),316,1780)}
 else{const g=x.createRadialGradient(540,576,0,540,576,1300);g.addColorStop(0,"#3a2a1c");g.addColorStop(.65,"#17120E");g.addColorStop(1,"#17120E");x.fillStyle=g;x.fillRect(0,0,STW,STH);
 sLogo(x,z,540,80,true,"#A9D872");x.textAlign="center";x.fillStyle="rgba(251,243,230,.75)";x.font=`400 34px ${G}`;try{x.letterSpacing="4px"}catch(e){}x.fillText(sT("Мосты взаимопонимания").toUpperCase(),540,250);try{x.letterSpacing="0px"}catch(e){}
 x.save();x.shadowColor="rgba(232,163,61,.45)";x.shadowBlur=90;x.beginPath();x.arc(540,680,376,0,7);x.fillStyle="#E8A33D";x.fill();x.restore();
@@ -1204,8 +1212,8 @@ x.fillStyle="#E8A33D";const sm=low?`${d.opens} ${sT(pl(d.opens,OPN))}`:sT(`${d.s
 x.fillStyle="rgba(251,243,230,.85)";x.font=`400 40px ${G}`;x.fillText(low?stage:`${sT(pl(d.all,["ответ","ответа","ответов"]))} · ${stage}`,540,1490);
 if(ew){x.font=`400 36px ${G}`;x.fillStyle="rgba(251,243,230,.85)";const a=sT(`${d.fr} обо мне:`);sFit(x,a,940,36,400,G);x.fillText(a,540,1560);x.fillStyle="#FBF3E6";sFit(x,ew,940,44,500,G);x.fillText(ew,540,1612)}
 const qy=ew?1680:1620;
-x.font=`500 48px ${U}`;const tw=Math.max(x.measureText("joydao.org").width,(x.font=`400 38px ${G}`,x.measureText(sT("Пойми меня — построим мост")).width)),l=540-(200+36+tw)/2;
-sQR(x,q,l,qy,200,true);x.textAlign="left";x.fillStyle="#FBF3E6";x.fillText(sT("Пойми меня — построим мост"),l+236,qy+80);x.fillStyle="#E8A33D";x.font=`500 48px ${U}`;x.fillText("joydao.org",l+236,qy+145)}
+x.font=`500 48px ${U}`;const tw=Math.max(x.measureText("@JOYDAO_bot").width,(x.font=`400 38px ${G}`,x.measureText(sT("Пойми меня — построим мост")).width)),l=540-(200+36+tw)/2;
+sQR(x,q,l,qy,200,true);x.textAlign="left";x.fillStyle="#FBF3E6";x.fillText(sT("Пойми меня — построим мост"),l+236,qy+80);x.fillStyle="#E8A33D";x.font=`500 48px ${U}`;x.fillText("@JOYDAO_bot",l+236,qy+145)}
 return c}
 async function storyPick(d){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(23,18,14,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px";
 ov.innerHTML=`<div style="color:#FBF3E6;font:500 1.125rem var(--disp)">Картинка для сторис</div><div id="stv" style="display:flex;gap:12px;max-width:520px;width:100%"></div><div id="stb" class="row" style="justify-content:center"></div><p id="stn" class="note" style="color:#FBF3E6;margin:0;text-align:center"></p>`;document.body.appendChild(ov);
@@ -1221,9 +1229,9 @@ const desk=!story&&matchMedia("(hover:hover) and (pointer:fine)").matches,copy=d
 $("stb").innerHTML=`${story?`<button class="main-btn" id="sts">В сторис Telegram</button>`:""}<button class="${story?"n":"main-btn"}" id="std">${story?"Сохранить картинку":desk?"Скачать картинку":"Поделиться картинкой"}</button>${copy?`<button class="n" id="stc">Скопировать</button>`:""}<button class="n" id="stx">Закрыть</button>`;
 if(copy)$("stc").onclick=async()=>{if(!cs[sel])return;try{await navigator.clipboard.write([new ClipboardItem({"image/png":new Promise(ok=>cs[sel].toBlob(ok,"image/png"))})]);note("Картинка скопирована: вставь её в чат или пост (Ctrl+V)")}catch(e){note("Скопировать не получилось, нажми «Скачать картинку»")}};
 $("stx").onclick=close;
-if(story)$("sts").onclick=async()=>{if(!cs[sel])return;note("Готовлю картинку…");try{TG.shareToStory(await up(),{text:sT("Построим мост?")+" joydao.org"});note("")}catch(e){note("Сейчас отправить не получилось, попробуй ещё раз")}};
+if(story)$("sts").onclick=async()=>{if(!cs[sel])return;note("Готовлю картинку…");try{TG.shareToStory(await up(),{text:sT("Построим мост?")+" https://t.me/JOYDAO_bot/mosty?startapp=d-ugadai-storis"});note("")}catch(e){note("Сейчас отправить не получилось, попробуй ещё раз")}};
 $("std").onclick=async()=>{if(!cs[sel])return;const b=await blob(),f=new File([b],file,{type:"image/jpeg"});
-try{if(!desk&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:sT("Построим мост?")+" joydao.org"});return}}catch(e){if(e&&e.name==="AbortError")return}
+try{if(!desk&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:sT("Построим мост?")+" https://t.me/JOYDAO_bot/mosty?startapp=d-ugadai-storis"});return}}catch(e){if(e&&e.name==="AbortError")return}
 if(TG&&AUTH){note("Готовлю картинку…");try{const u=await up();if(TG.downloadFile&&TG.isVersionAtLeast("8.0"))TG.downloadFile({url:u,file_name:file});else TG.openLink(u);note("")}catch(e){note("Сейчас сохранить не получилось, попробуй ещё раз")}return}
 const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=file;document.body.appendChild(a);a.click();a.remove()}}
 /* внутри Telegram ссылки на t.me открываем средствами Telegram */
@@ -3085,7 +3093,7 @@ else if(window.I18N&&prefs.lang!==I18N.lang){prefs.lang=I18N.lang;ls.set("nunu-p
 if(dirty)flush();
 if(!rulesOk())await new Promise(res=>rulesGate(res));
 const sp0=TG?(TG.initDataUnsafe||{}).start_param:new URLSearchParams(location.search).get("startapp"),dp=(location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe|sad)/)||[])[1],
-  sp=dp?(dp==="sad"?"garden":null):(sp0&&sp0.indexOf("src_")!==0?sp0:null);  /* адрес двери главнее: start_param в Telegram живёт всё окно (открыли из напоминания — «garden») */
+  sp=dp?(dp==="sad"?"garden":null):(sp0&&sp0.indexOf("src_")!==0&&!DL?sp0:null);  /* адрес двери главнее: start_param в Telegram живёт всё окно (открыли из напоминания — «garden») */
 if(new URLSearchParams(location.search).get("to")==="week"){const pw=prePlan();try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}curFid=null;return stepWeek("",pw)}  /* «Составить свой план» на сайте (/esli-to) — в «Удиви себя» */
 if(new URLSearchParams(location.search).get("startapp")==="plot"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}return plotMap()}  /* «Нарисовать свой участок» с сайта: в Telegram start_param окна свой, а прошлый экран восстанавливался — всегда редактор участка */
 if(new URLSearchParams(location.search).get("to")==="map"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}return world()}  /* кнопка «Карта» / «На карту» на сайте — всегда на карту */

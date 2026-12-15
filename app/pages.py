@@ -13,7 +13,7 @@ from pathlib import Path
 from fastapi import HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
 
-from . import landing
+from . import config, landing
 
 IMG = Path(__file__).resolve().parent.parent / "static" / "img"
 CSS = """.gen{display:grid;gap:8px;max-width:640px;margin:8px 0 32px;padding:22px;border-radius:18px;background:rgba(255,250,241,.8);box-shadow:inset 0 0 0 1px var(--line)}.gen h2{margin:0 0 6px}.gen label{font-weight:600;font-size:15px;margin-top:6px}.gen summary{cursor:pointer;color:var(--acc);font-weight:600}.gen details[open]{display:grid;gap:8px}.gen input,.gen select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;width:100%}.gch{display:flex;flex-wrap:wrap;gap:6px}.gch button{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}.gout{margin-top:8px;padding:14px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.gout p{margin:.2em 0}.gen .acts{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0}.gen .btn.g{border:0;cursor:pointer;background:rgba(255,250,241,.75);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}main.r{max-width:1200px;margin:0 auto;padding:40px clamp(20px,4vw,64px) 80px}main.r h1{font-size:2.2rem;line-height:1.15;margin:.2em 0 .4em}
@@ -441,6 +441,15 @@ INTRO = {
                     "Займи поместье в 1 га и позови родных или друзей; между соседями растут мосты.",
                     "Табло ресурсов видно каждому: нужды поселения, отклик «Возьмусь» и общие дела."]},
 }
+# 15.12 решение пользователя: с сайта мосты открываются в Telegram (там человек уже вошёл), браузер — запасной ссылкой.
+# Метка «site» видна в админке «Откуда приходят». В самом Telegram кнопки ведут по data-web (landing.TG_JS).
+TG_DOOR = {"ugadai": "ugadai", "blizhe": "blizhe", "sad": "week", "obmen": "obmen", "uchastok": "plot", "mir": "mir"}
+
+
+def tg_link(k: str) -> str:
+    return f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}?startapp=d-{TG_DOOR[k]}-site" if k in TG_DOOR else ""
+
+
 INTRO_BY_URL = {v["u"]: k for k, v in INTRO.items()} | {"/uchastok": "uchastok", "/poselenie": "mir"}  # шестой мост «Поселение» стал «Миром» (10.12)  # в админке остров «Участок мечты» может вести на статью
 INTRO_CSS = """main.dv{max-width:980px;margin:0 auto;padding:32px clamp(20px,4vw,48px) 96px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
 main.dv img{width:100%;height:auto;border-radius:22px;box-shadow:0 24px 48px -24px rgba(43,30,18,.55)}main.dv h1{font-size:2.2rem;line-height:1.15;margin:.15em 0 .35em}
@@ -462,6 +471,9 @@ def intro(k: str) -> HTMLResponse:
     n = list(INTRO).index(k) + 1
     more = f'<a class="more" href="{p["more"][0]}">{E(p["more"][1])} →</a>' if p.get("more") else ""
     desc = p["lead"]
+    web, tg = p.get("to", p["u"]), tg_link(k)
+    go = f'href="{tg}" data-web="{web}"' if tg else f'href="{web}"'
+    web = f'<a class="more web" href="{web}">Нет Telegram? Открыть в браузере →</a><br>' if tg else ""
     return HTMLResponse(f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(p["t"])} — что это и зачем · JoyDAO</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:title" content="{E(p["t"])} · JoyDAO"><meta property="og:description" content="{E(desc)}">
@@ -471,7 +483,7 @@ def intro(k: str) -> HTMLResponse:
 <main class="dv"><img {_src(p["img"], "(max-width:760px) 92vw, 460px")} alt="" width="840" height="560" fetchpriority="high">
 <div><span class="kick">Мост {n}</span><h1>{E(p["t"])}</h1><p class="lead">{E(p["lead"])}</p>
 <ul>{"".join(f"<li>{E(x)}</li>" for x in p["pts"])}</ul>
-<div class="acts"><a class="btn" href="{p.get("to", p["u"])}">{E(p["go"])} →</a><a class="btn g" href="/#doors">← Ко всем мостам</a></div>{more}
+<div class="acts"><a class="btn" {go}>{E(p["go"])} →</a><a class="btn g" href="/#doors">← Ко всем мостам</a></div>{web}{more}
 <label><input type="checkbox" id="skip"> Сразу открывать этот мост</label></div>
 <p class="slo">JoyDAO — мосты взаимопонимания</p></main>
 <script>(function(){{var c=document.getElementById("skip"),K="jd-intro-{k}";try{{c.checked=localStorage.getItem(K)==="1"}}catch(e){{}}
