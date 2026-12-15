@@ -894,7 +894,7 @@ const bonus=()=>mateSel&&mateSel.id?`${mateSel.name} получит сообще
 :mate()?"Когда отметишь в саду «"+SAME()+"», ваш мост (ты и "+mate()+") получит +3 доски.":"Выбери друга, и дело укрепит ваш мост.";
 const chips=(a,id,cur)=>`<select id="${id}" style="width:100%">${a.map((x,k)=>`<option value="${k}"${k===cur?" selected":""}>${esc(x)}</option>`).join("")}</select>`;  /* выпадающий список: дела и помехи не растягивают форму */
 const fld=(id,lab,ph,v,max)=>`<div class="zone">${lab}</div><input id="${id}" maxlength="${max}" placeholder="${ph}" value="${esc(v)}">`;
-let picData="",kind=fr?"friend":loc?"plot":"own",toGoal=false,cur=null,focus=false;if(fr)tg=true;  /* focus: начал заполнять план */
+let picData="",kind=fr?"friend":loc?"plot":"own",toGoal=false,cur=null,ret=null,focus=false;if(fr)tg=true;  /* focus: начал заполнять план */
 /* 24.11: наверху — «Посади семена своих намерений» и виды дел; карточка цели и подсказка острова отсюда убраны, всё внимание — плану */
 const KINDS=[["goal","🎯 Большие цели"],["own","🌱 Маленькие цели"],["friend","🤝 С другом"],["plot","📍 На участке"]];
 /* пояснение — после того как человек сам выбрал вид (24.11) */
@@ -916,7 +916,8 @@ need=k=>k==="goal"&&!goalNow()?"Поставь цель или выбери др
 :k==="obs"?(o===SO.length&&!own.obs.trim()?"Напиши, что может помешать":ownAct()&&!own.act.trim()?"Напиши, что сделаешь, если помешает":""):"",
 ASK=k=>({goal:"К какой цели?",what:"Что сделаешь?",when:"Напомнить?",where:"Указать место?",obs:"Что может помешать?",friend:kind==="friend"?"С кем?":"Позвать друга?",plan:"Показать план"})[k],
 NO={when:"Без напоминаний",where:"Без места",friend:"Сделаю сам"},canNo=k=>NO[k]&&!(k==="friend"&&kind==="friend"),
-step=d=>{const K=keys(),i=Math.max(0,K.indexOf(cur));cur=K[Math.min(K.length-1,Math.max(0,i+d))];if(d>0)focus=true;draw();scrollTo(0,0)};
+step=d=>{const K=keys(),i=Math.max(0,K.indexOf(cur));cur=d>0&&ret?ret:K[Math.min(K.length-1,Math.max(0,i+d))];if(d>0)ret=null;  /* 15.12: правка прошлого шага — «Готово» сразу туда, откуда пришёл */
+if(d>0)focus=true;draw();scrollTo(0,0)};
 /* 25.11: картинка к напоминанию — своё фото из галереи или картинка по умолчанию */
 /* 01.12: фото к делу — на первом шаге; камера — только на телефоне (на ПК браузер всё равно откроет выбор файла) */
 const picUI=()=>`<div class="zone">Фото к делу (по желанию)</div>${picData?`<img src="${picData}" alt="Твоё фото к делу" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px">`:""}
@@ -937,15 +938,15 @@ const drawPick=()=>{nav.back=null;app.innerHTML=`<h1>Семена намерен
 <div class="kpick" role="group" aria-label="Вид дела">${KINDS.map(([k,l])=>`<button class="kp" data-kd="${k}"><span class="kseed"><i style="background-image:url(/img/${KIMG[k]}.webp)"></i></span><b>${l.replace(/^\S+ /,"")}</b><span>${KSUB[k]}</span></button>`).join("")}</div>
 <div class="row"><button class="n" id="pv">← Назад</button></div>`;$("pv").onclick=goBack;
 app.querySelectorAll("[data-kd]").forEach(b=>b.onclick=()=>{const k=b.dataset.kd;if(k==="plot"&&!loc){guestExit();plotMap();return}
-kind=k;picked=chosen=true;toGoal=k==="goal";tg=k==="friend"||(!!fr&&k!=="own");cur=k==="goal"?"goal":"what";draw();scrollTo(0,0)});hSync()};
-const draw=()=>{if(!chosen)return drawPick();const G=goalNow(),K=keys();if(!K.includes(cur))cur=K[0];const i=K.indexOf(cur);
+kind=k;picked=chosen=true;toGoal=k==="goal";tg=k==="friend"||(!!fr&&k!=="own");cur=k==="goal"?"goal":"what";ret=null;draw();scrollTo(0,0)});hSync()};
+const draw=()=>{if(!chosen)return drawPick();const G=goalNow(),K=keys();if(!K.includes(cur))cur=K[0];const i=K.indexOf(cur);if(K.indexOf(ret)<=i)ret=null;
 const fx=focus||i>0;app.innerHTML=`<h1${fx?' style="font-size:1.25rem"':""}>Семена намерений</h1>${fx?"":gnAsk()}
 ${canPick?`<span class="tag open" style="align-self:flex-start">${KINDS.find(x=>x[0]===kind)[1]}</span>`:""}${picked&&!fx?`<p class="note" style="margin:0" aria-live="polite">${KIND_WHY[kind]}</p>`:""}
 ${loc?`<span class="tag open" style="align-self:flex-start">📍 На участке${loc.name?": "+esc(loc.name):""}</span>`:""}
 <div class="card wz" id="wz"><div style="display:flex;gap:4px" aria-label="Шаг ${i+1} из ${K.length}">${K.map((k,j)=>`<i style="flex:1;height:4px;border-radius:2px;background:${j<=i?"var(--acc)":"var(--line)"}"></i>`).join("")}</div>
 ${K.slice(0,i).map(k=>`<button class="n" data-go="${k}" style="display:flex;gap:10px;align-items:center;text-align:left;width:100%;justify-content:flex-start"><span class="note" style="margin:0;flex:none;min-width:64px">${TIT[k]}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(SUM[k]())}</span><span aria-hidden="true" style="color:var(--muted)">✎</span></button>`).join("")}
 ${H[cur](G)}<div class="err" id="er"></div>
-<div class="row">${cur==="plan"?`<button class="main-btn" id="pt">Посадить в сад</button>`:`<button class="main-btn" id="nx">${ASK(K[i+1])}</button>`}${canNo(K[i+1])?`<button class="n" id="sk">${NO[K[i+1]]}</button>`:""}<button class="n" id="pv">← Назад</button></div></div>
+<div class="row">${cur==="plan"?`<button class="main-btn" id="pt">Посадить в сад</button>`:`<button class="main-btn" id="nx">${ret?(ret==="plan"?"Готово — к плану":"Готово — дальше"):ASK(K[i+1])}</button>`}${!ret&&canNo(K[i+1])?`<button class="n" id="sk">${NO[K[i+1]]}</button>`:""}<button class="n" id="pv">← Назад</button></div></div>
 ${cur==="plan"?`<p class="note">${own.sky?"Когда прогноз подойдёт, бот напишет накануне вечером. ":""}${own.due?(own.at?"В этот день в "+own.at+" бот напомнит о деле.":"В этот день утром бот напомнит о деле. Хочешь в своё время — поставь час."):own.at?"Бот напомнит в "+own.at+" — сегодня, а если время уже прошло, завтра.":"Через неделю загляни в сад и отметь: «"+lc(SAME())+"» или «"+lc(DIFF())+"»."} Не вышло — ничего страшного, семя подождёт.</p>`:""}`;
 const redraw=()=>stepWeek(fr,own.what,loc);app.querySelectorAll("[data-gs]").forEach(b=>b.onclick=()=>{gSel(b.dataset.gs);draw()});
 const back2=()=>{setNav("week");draw()};
@@ -954,7 +955,7 @@ c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d
 ["pgal"].forEach(id=>{if($(id))$(id).onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;shrink(f).then(d=>{picData=d;draw()},()=>{$("er").textContent="Не получилось открыть картинку"})}});
 if($("pdel"))$("pdel").onclick=()=>{picData="";draw()};if($("gadd"))$("gadd").onclick=()=>goalEdit(back2,false,true);
 if($("gnew"))$("gnew").onclick=()=>goalEdit(redraw);if($("ged"))$("ged").onclick=()=>goalEdit(back2);if($("gwx"))$("gwx").onclick=()=>goalEdit(redraw,true);
-app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{cur=b.dataset.go;draw()});
+app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{if(!ret)ret=cur;cur=b.dataset.go;draw()});
 if($("nx"))$("nx").onclick=()=>{const m=need(cur);if(m){$("er").textContent=m;return}step(1)};
 if($("sk"))$("sk").onclick=()=>{const m=need(cur);if(m){$("er").textContent=m;return}const k=keys()[i+1];  /* «Без напоминаний» и т. п.: следующий шаг пустой, идём через него */
 if(k==="when"){own.due="";own.at=""}if(k==="where"){own.where="";own.sky=false}if(k==="friend"){tg=false;mateSel=null}step(2)};
