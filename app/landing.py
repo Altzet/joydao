@@ -82,6 +82,7 @@ LOGO = ('<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rec
 # raw-строка: иначе \b в регулярке JS становится символом backspace (кнопка бота в Telegram молчала до 09.12)
 TG_JS = r"""<script>(function(){var d;try{d=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){}
 if(!d&&!/tgWebAppData/.test(location.hash))return;
+document.querySelectorAll("a[data-web]").forEach(function(a){a.href=a.dataset.web;a.removeAttribute("data-web")});document.querySelectorAll(".web").forEach(function(a){a.hidden=true});
 document.querySelectorAll('a[href^="https://t.me/%(bot)s/"],a[href="/nunu"],a[href="/nunu?to=map"]').forEach(function(a){var m=a.classList.contains("play")||a.classList.contains("sp")||a.classList.contains("tb-m");a.href=m?"/nunu?to=map":"/nunu";if(a.classList.contains("play"))a.textContent="← На карту"});
 function go(){if(!window.Telegram)return;var W=Telegram.WebApp;W.ready();if(document.body.dataset.back!=="own")try{W.BackButton.show();W.BackButton.onClick(function(){history.length>1?history.back():location.href="/nunu"})}catch(e){}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.origin===location.origin)return;e.preventDefault();
@@ -306,7 +307,7 @@ TEL_BR = ('<svg class="isl-c" viewBox="0 0 400 90" preserveAspectRatio="none" ar
 
 
 def _islands(b: dict, play: str, eager: bool = False) -> str:
-    from .pages import INTRO, INTRO_BY_URL  # страничка «что это и зачем» перед дверью
+    from .pages import INTRO, INTRO_BY_URL, tg_link  # страничка «что это и зачем» перед дверью
     items = b["items"][:8]
     n, isl = len(items), []
     lazy = "" if eager else ' loading="lazy"'  # первый экран грузим сразу — его ждёт заставка
@@ -319,7 +320,7 @@ def _islands(b: dict, play: str, eager: bool = False) -> str:
         img = f'<img class="isl-p" {_src(src, "(max-width:1000px) 44vw, 240px")} alt=""{lazy} width="840" height="560">' if src else '<span class="isl-p"></span>'
         if i:
             isl.append(TEL_BR.replace('class="isl-c"', 'class="isl-c m"') if i % 2 == 0 else TEL_BR)
-        go = f'href="/pro-{k}" data-intro="{k}" data-go="{INTRO[k].get("to", INTRO[k]["u"])}"' if k else f'href="{E(u)}"'
+        go = f'href="/pro-{k}" data-intro="{k}" data-go="{INTRO[k].get("to", INTRO[k]["u"])}" data-tg="{tg_link(k)}"' if k else f'href="{E(u)}"'
         isl.append(f'<a class="isl rv{" r" if i % 2 else ""}" {go} style="--x:{px};--y:{py};--d:-{i * 1.7:.1f}s">'
                    f'<span class="isl-f">{img}{ROCK}</span><span class="isl-t"><b>{E(x["t"])}</b><span>{_p(x["d"])}</span></span></a>')
     return (f'<div class="arch" style="--w:{w:.1f}"><div class="arch-sky"></div>'
@@ -329,7 +330,7 @@ def _islands(b: dict, play: str, eager: bool = False) -> str:
 
 # дверь с галочкой «Сразу открывать» — остров ведёт прямо в неё (на /en/, /uk/ — в переведённую)
 SKIP_JS = """<script>(function(){var l=(location.pathname.match(/^\\/(en|uk)\\//)||[])[1];document.querySelectorAll("a[data-intro]").forEach(function(a){
-try{if(localStorage.getItem("jd-intro-"+a.dataset.intro)!=="1")return}catch(e){return}var g=a.dataset.go;a.href=l&&/^\\/[a-z-]+$/.test(g)?"/"+l+g:g})})()</script>"""
+try{if(localStorage.getItem("jd-intro-"+a.dataset.intro)!=="1")return}catch(e){return}var g=a.dataset.go,t;try{t=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){}if(a.dataset.tg&&!t&&!/tgWebAppData/.test(location.hash)){a.href=a.dataset.tg;return}a.href=l&&/^\\/[a-z-]+$/.test(g)?"/"+l+g:g})})()</script>"""
 
 
 # заставка первого экрана: острова по очереди всплывают и соединяются мостами, пока грузятся картинки;
