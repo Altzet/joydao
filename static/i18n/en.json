@@ -4049,5 +4049,8 @@
 "Готово — дальше": "Done — next",
 "Картинка открылась в браузере: нажми на неё и сохрани": "The picture opened in the browser: tap it and save",
 "Сейчас поделиться не получилось, попробуй ещё раз": "Couldn't share right now, try again",
-"Отправлено 🤝": "Sent 🤝"
+"Отправлено 🤝": "Sent 🤝",
+"Окно отправки уже открыто": "The share window is already open",
+"Готово, нажми «Поделиться» ещё раз": "Ready, press \"Share\" again",
+"Готово, нажми ещё раз": "Ready, press again"
 }
