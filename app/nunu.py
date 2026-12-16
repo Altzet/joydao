@@ -1258,7 +1258,7 @@ async def share(body: ShareIn, x_init_data: str | None = Header(default=None)):
     открывает выбор чата — работает и на компьютере, где t.me/share/url из мини-приложения молчит (25.11).
     Ссылка — только на наш бот (t.me/<бот>/…), чтобы через нас нельзя было рассылать чужие ссылки."""
     u = _user(x_init_data)
-    if not body.url.startswith(f"https://t.me/{config.BOT_USERNAME}/") or len(body.url) > 300:
+    if not body.url.lower().startswith(f"https://t.me/{config.BOT_USERNAME}/".lower()) or len(body.url) > 300:  # имя бота в t.me без учёта регистра
         raise HTTPException(422, "Не та ссылка")
     from aiogram import Bot
     from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, InlineQueryResultPhoto
