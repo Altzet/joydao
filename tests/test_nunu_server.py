@@ -550,6 +550,10 @@ def test_story_pic(tmp_path, monkeypatch):
     g = c.get("/nunu/api/story/" + r.json()["url"].rsplit("/", 1)[1])
     assert g.status_code == 200 and g.headers["content-type"] == "image/jpeg"
     assert c.get("/nunu/api/story/..%2Fx.jpg").status_code == 404
+    sid0 = r.json()["url"].rsplit("/", 1)[1][:-4]
+    pg = c.get(f"/nunu/api/story/{sid0}.html?l=uk")  # страница для системного «Поделиться» (16.12)
+    assert pg.status_code == 200 and f'src="{sid0}.jpg"' in pg.text and "Поділитися" in pg.text
+    assert c.get("/nunu/api/story/0123456789abcdef.html").status_code == 404
     # «Поделиться» в Telegram (16.12): бот готовит сообщение с этой картинкой; чужой/старый номер — отказ
     from aiogram import Bot
 

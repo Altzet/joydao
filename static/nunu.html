@@ -1221,7 +1221,7 @@ ov.innerHTML=`<div style="color:#FBF3E6;font:500 1.125rem var(--disp)">Карт�
 const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close()};let sel="A";const cs={},ups={},uu={};
 for(const [k,l] of [["A","Картина"],["C","Ночь"]]){const b=document.createElement("button");b.className="n";b.style.cssText="flex:1;padding:6px;display:flex;flex-direction:column;gap:6px;align-items:center;border-radius:14px;border:3px solid "+(k===sel?"#E8A33D":"transparent");
 b.innerHTML=`<span style="aspect-ratio:9/16;width:100%;background:#17120E;border-radius:8px;display:block"></span>${l}`;b.onclick=()=>{sel=k;[...$("stv").children].forEach(e=>e.style.borderColor="transparent");b.style.borderColor="#E8A33D"};$("stv").appendChild(b);
-storyDraw(k,d).then(c=>{cs[k]=c;if(TG&&AUTH)(tgs?prep(k).then(id=>pid[k]=id):up(k)).catch(()=>0);c.style.cssText="width:100%;border-radius:8px;display:block";b.firstChild.replaceWith(c)},()=>{$("stn").textContent="Картинка не нарисовалась, попробуй ещё раз"})}
+storyDraw(k,d).then(c=>{cs[k]=c;if(TG&&AUTH)up(k).catch(()=>0);c.style.cssText="width:100%;border-radius:8px;display:block";b.firstChild.replaceWith(c)},()=>{$("stn").textContent="Картинка не нарисовалась, попробуй ещё раз"})}
 const blob=()=>new Promise(ok=>cs[sel].toBlob(ok,"image/jpeg",.9)),file="joydao-most.jpg",note=t=>$("stn").textContent=t;
 /* 16.12: картинку отправляем на сервер сразу, как нарисовалась, — по нажатию ссылка уже готова и Telegram не теряет нажатие. Ошибка — с причиной */
 const tmo=(p,s)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(s),20000))]);  /* 16.12: зависание (Android) — через 20 с ошибка с названием шага */
@@ -1230,22 +1230,18 @@ const up=k=>ups[k]||(ups[k]=tmo(new Promise(ok=>cs[k].toBlob(ok,"image/jpeg",.9)
 const story=TG&&TG.shareToStory&&TG.isVersionAtLeast&&TG.isVersionAtLeast("7.8");
 /* 11.12: на компьютере системное окно «Поделиться» неудобно — там «Скачать» и «Скопировать» (вставить Ctrl+V в чат или пост) */
 const desk=!story&&matchMedia("(hover:hover) and (pointer:fine)").matches,copy=desk&&navigator.clipboard&&window.ClipboardItem;
-/* 16.12: в Telegram — «Поделиться»: бот готовит сообщение с этой картинкой, Telegram сам открывает выбор чата (shareMessage) */
-const tgs=TG&&AUTH&&TG.shareMessage&&TG.isVersionAtLeast&&TG.isVersionAtLeast("8.0"),link="https://t.me/JOYDAO_bot/mosty?startapp=d-ugadai-storis";
-$("stb").innerHTML=`${tgs?`<button class="main-btn" id="stg">Поделиться</button>`:""}${story?`<button class="${tgs?"n":"main-btn"}" id="sts">В сторис Telegram</button>`:""}<button class="${tgs||story?"n":"main-btn"}" id="std">${tgs||story?"Сохранить картинку":desk?"Скачать картинку":"Поделиться картинкой"}</button>${copy?`<button class="n" id="stc">Скопировать</button>`:""}<button class="n" id="stx">Закрыть</button>`;
+/* 16.12: в Telegram — «Поделиться» открывает страницу картинки в обычном браузере, там системное окно «Поделиться» Android/iOS
+(shareMessage на Android молчал). Картинка уходит на сервер сразу, как нарисовалась, — по нажатию ссылка уже готова */
+const tgs=TG&&AUTH,link="https://t.me/JOYDAO_bot/mosty?startapp=d-ugadai-storis";
+$("stb").innerHTML=`${tgs?`<button class="main-btn" id="stg">Поделиться</button>`:""}${story?`<button class="${tgs?"n":"main-btn"}" id="sts">В сторис Telegram</button>`:""}${tgs?"":`<button class="${story?"n":"main-btn"}" id="std">${story?"Сохранить картинку":desk?"Скачать картинку":"Поделиться картинкой"}</button>`}${copy?`<button class="n" id="stc">Скопировать</button>`:""}<button class="n" id="stx">Закрыть</button>`;
 if(copy)$("stc").onclick=async()=>{if(!cs[sel])return;try{await navigator.clipboard.write([new ClipboardItem({"image/png":new Promise(ok=>cs[sel].toBlob(ok,"image/png"))})]);note("Картинка скопирована: вставь её в чат или пост (Ctrl+V)")}catch(e){note("Скопировать не получилось, нажми «Скачать картинку»")}};
 $("stx").onclick=close;
-/* 16.12: сообщение готовим заранее (картинка → сервер → бот), а по нажатию сразу зовём shareMessage — без ожиданий,
-иначе Telegram на Android молча не открывает выбор чата. Одно окно за раз (иначе Telegram: WebAppShareMessageOpened) */
-const pm={},prep=k=>pm[k]||(pm[k]=up(k).then(u=>tmo(API("/share","POST",{text:sT("Построим мост?"),url:link,pic:u.split("/").pop().replace(".jpg","")}),"share")).then(r=>r.id).catch(e=>{delete pm[k];throw e}));
-let shb=0,sht=0,pid={};if(tgs)$("stg").onclick=()=>{if(!cs[sel]||shb)return;const go=id=>{shb=1;clearTimeout(sht);sht=setTimeout(()=>shb=0,15000);try{TG.shareMessage(id,ok=>{shb=0;clearTimeout(sht);note(ok?"Отправлено 🤝":"")});note("")}catch(e){shb=0;note(String(e).includes("ShareMessageOpened")?"Окно отправки уже открыто":"Сейчас поделиться не получилось, попробуй ещё раз"+why(e))}};
-if(pid[sel])return go(pid[sel]);note("Готовлю картинку…");prep(sel).then(id=>{pid[sel]=id;note("Готово, нажми «Поделиться» ещё раз")},e=>note("Сейчас поделиться не получилось, попробуй ещё раз"+why(e)))};
+if(tgs)$("stg").onclick=()=>{if(!cs[sel])return;const L=window.I18N&&I18N.lang||"ru";
+if(uu[sel]){note("");try{TG.openLink(uu[sel].replace(/\.jpg$/,".html")+"?l="+L)}catch(e){note("Сейчас поделиться не получилось, попробуй ещё раз"+why(e))}return}
+note("Готовлю картинку…");up(sel).then(()=>note("Готово, нажми «Поделиться» ещё раз"),e=>note("Сейчас поделиться не получилось, попробуй ещё раз"+why(e)))};
 if(story)$("sts").onclick=async()=>{if(!cs[sel])return;const sh=u=>TG.shareToStory(u,{text:sT("Построим мост?")+" https://t.me/JOYDAO_bot/mosty?startapp=d-ugadai-storis"});try{if(uu[sel])return sh(uu[sel]);note("Готовлю картинку…");await up(sel);note("Готово, нажми ещё раз")}catch(e){note("Сейчас отправить не получилось, попробуй ещё раз"+why(e))}};
-$("std").onclick=async()=>{if(!cs[sel])return;const b=await blob(),f=new File([b],file,{type:"image/jpeg"});
+if(!tgs)$("std").onclick=async()=>{if(!cs[sel])return;const b=await blob(),f=new File([b],file,{type:"image/jpeg"});
 try{if(!desk&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:sT("Построим мост?")+" https://t.me/JOYDAO_bot/mosty?startapp=d-ugadai-storis"});return}}catch(e){if(e&&e.name==="AbortError")return}
-if(TG&&AUTH){note("Готовлю картинку…");let u;try{u=await up(sel)}catch(e){note("Сейчас сохранить не получилось, попробуй ещё раз"+why(e));return}
-try{if(TG.downloadFile&&TG.isVersionAtLeast("8.0")){TG.downloadFile({url:u,file_name:file});note("");return}}catch(e){}
-try{TG.openLink(u);note("Картинка открылась в браузере: нажми на неё и сохрани")}catch(e){note("Сейчас сохранить не получилось, попробуй ещё раз"+why(e))}return}
 const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=file;document.body.appendChild(a);a.click();a.remove()}}
 /* внутри Telegram ссылки на t.me открываем средствами Telegram */
 document.addEventListener("click",e=>{const a=e.target.closest("a[href^='https://t.me/']");if(a&&TG){e.preventDefault();TG.openTelegramLink(a.href)}});
