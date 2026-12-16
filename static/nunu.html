@@ -1216,33 +1216,45 @@ const qy=ew?1680:1620;
 x.font=`500 48px ${U}`;const tw=Math.max(x.measureText("@JOYDAO_bot").width,(x.font=`400 38px ${G}`,x.measureText(sT("Пойми меня — построим мост")).width)),l=540-(200+36+tw)/2;
 sQR(x,q,l,qy,200,true);x.textAlign="left";x.fillStyle="#FBF3E6";x.fillText(sT("Пойми меня — построим мост"),l+236,qy+80);x.fillStyle="#E8A33D";x.font=`500 48px ${U}`;x.fillText("@JOYDAO_bot",l+236,qy+145)}
 return c}
-async function storyPick(d){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(23,18,14,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px";
-ov.innerHTML=`<div style="color:#FBF3E6;font:500 1.125rem var(--disp)">Картинка для сторис</div><div id="stv" style="display:flex;gap:12px;max-width:520px;width:100%"></div><div id="stb" class="row" style="justify-content:center"></div><p id="stn" class="note" style="color:#FBF3E6;margin:0;text-align:center"></p>`;document.body.appendChild(ov);
-const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close()};let sel="A";const cs={},ups={},uu={};
-for(const [k,l] of [["A","Картина"],["C","Ночь"]]){const b=document.createElement("button");b.className="n";b.style.cssText="flex:1;padding:6px;display:flex;flex-direction:column;gap:6px;align-items:center;border-radius:14px;border:3px solid "+(k===sel?"#E8A33D":"transparent");
-b.innerHTML=`<span style="aspect-ratio:9/16;width:100%;background:#17120E;border-radius:8px;display:block"></span>${l}`;b.onclick=()=>{sel=k;[...$("stv").children].forEach(e=>e.style.borderColor="transparent");b.style.borderColor="#E8A33D"};$("stv").appendChild(b);
-storyDraw(k,d).then(c=>{cs[k]=c;if(TG&&AUTH)up(k).catch(()=>0);c.style.cssText="width:100%;border-radius:8px;display:block";b.firstChild.replaceWith(c)},()=>{$("stn").textContent="Картинка не нарисовалась, попробуй ещё раз"})}
-const blob=()=>new Promise(ok=>cs[sel].toBlob(ok,"image/jpeg",.9)),file="joydao-most.jpg",note=t=>$("stn").textContent=t;
-/* 16.12: картинку отправляем на сервер сразу, как нарисовалась, — по нажатию ссылка уже готова и Telegram не теряет нажатие. Ошибка — с причиной */
-const tmo=(p,s)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(s),20000))]);  /* 16.12: зависание (Android) — через 20 с ошибка с названием шага */
-const up=k=>ups[k]||(ups[k]=tmo(new Promise(ok=>cs[k].toBlob(ok,"image/jpeg",.9)),"toBlob").then(b=>b?tmo(fetch("/nunu/api/story",{method:"POST",headers:{"X-Init-Data":AUTH},body:b}),"upload"):Promise.reject("blob"))
-.then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>uu[k]=j.url)).catch(e=>{delete ups[k];throw e}),why=e=>` (${String(e&&e.message||e).slice(0,60)})`;
-const story=TG&&TG.shareToStory&&TG.isVersionAtLeast&&TG.isVersionAtLeast("7.8");
-/* 11.12: на компьютере системное окно «Поделиться» неудобно — там «Скачать» и «Скопировать» (вставить Ctrl+V в чат или пост) */
-const desk=!story&&matchMedia("(hover:hover) and (pointer:fine)").matches,copy=desk&&navigator.clipboard&&window.ClipboardItem;
-/* 16.12: в Telegram — «Поделиться» открывает страницу картинки в обычном браузере, там системное окно «Поделиться» Android/iOS
-(shareMessage на Android молчал). Картинка уходит на сервер сразу, как нарисовалась, — по нажатию ссылка уже готова */
-const tgs=TG&&AUTH,link="https://t.me/JOYDAO_bot/mosty?startapp=d-ugadai-storis";
-$("stb").innerHTML=`${tgs?`<button class="main-btn" id="stg">Поделиться</button>`:""}${story?`<button class="${tgs?"n":"main-btn"}" id="sts">В сторис Telegram</button>`:""}${tgs?"":`<button class="${story?"n":"main-btn"}" id="std">${story?"Сохранить картинку":desk?"Скачать картинку":"Поделиться картинкой"}</button>`}${copy?`<button class="n" id="stc">Скопировать</button>`:""}<button class="n" id="stx">Закрыть</button>`;
-if(copy)$("stc").onclick=async()=>{if(!cs[sel])return;try{await navigator.clipboard.write([new ClipboardItem({"image/png":new Promise(ok=>cs[sel].toBlob(ok,"image/png"))})]);note("Картинка скопирована: вставь её в чат или пост (Ctrl+V)")}catch(e){note("Скопировать не получилось, нажми «Скачать картинку»")}};
-$("stx").onclick=close;
-if(tgs)$("stg").onclick=()=>{if(!cs[sel])return;const L=window.I18N&&I18N.lang||"ru";
-if(uu[sel]){note("");try{TG.openLink(uu[sel].replace(/\.jpg$/,".html")+"?l="+L)}catch(e){note("Сейчас поделиться не получилось, попробуй ещё раз"+why(e))}return}
-note("Готовлю картинку…");up(sel).then(()=>note("Готово, нажми «Поделиться» ещё раз"),e=>note("Сейчас поделиться не получилось, попробуй ещё раз"+why(e)))};
-if(story)$("sts").onclick=async()=>{if(!cs[sel])return;const sh=u=>TG.shareToStory(u,{text:sT("Построим мост?")+" https://t.me/JOYDAO_bot/mosty?startapp=d-ugadai-storis"});try{if(uu[sel])return sh(uu[sel]);note("Готовлю картинку…");await up(sel);note("Готово, нажми ещё раз")}catch(e){note("Сейчас отправить не получилось, попробуй ещё раз"+why(e))}};
-if(!tgs)$("std").onclick=async()=>{if(!cs[sel])return;const b=await blob(),f=new File([b],file,{type:"image/jpeg"});
-try{if(!desk&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:sT("Построим мост?")+" https://t.me/JOYDAO_bot/mosty?startapp=d-ugadai-storis"});return}}catch(e){if(e&&e.name==="AbortError")return}
-const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=file;document.body.appendChild(a);a.click();a.remove()}}
+/* 16.12: «Поделиться итогом» как в Binance: одна картинка («Ночь») и ряд кнопок — каждая сразу делает своё.
+Картинка уходит на сервер, как только нарисовалась: по нажатию ссылки готовы, и Telegram получает вызов прямо в нажатии.
+Telegram-чат — t.me/share со страницей картинки (у неё og:image — в чате видна сама картинка), «Ещё» — та же страница в браузере, там системное окно «Поделиться». */
+async function storyPick(d){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(23,18,14,.9);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px";
+ov.innerHTML=`<button id="stx" aria-label="Закрыть" style="position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(251,243,230,.15);color:#FBF3E6;font-size:22px;line-height:1">✕</button>
+<div id="stv" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:56px 16px 0;width:100%"><span style="height:100%;max-height:100%;aspect-ratio:9/16;background:#17120E;border-radius:14px;display:block"></span></div>
+<div style="background:#FBF3E6;color:#17120E;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 12px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px">
+<div style="font:500 1.0625rem var(--disp);text-align:center">Поделиться итогом</div><div id="stb" style="display:flex;justify-content:space-around;gap:4px"></div><p id="stn" class="note" style="margin:0;text-align:center;min-height:1.2em"></p></div>`;document.body.appendChild(ov);
+const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close()};$("stx").onclick=close;
+let cv=null,uu=null,upp=null;const note=t=>$("stn").textContent=t,why=e=>` (${String(e&&e.message||e).slice(0,60)})`,file="joydao-most.jpg",L=window.I18N&&I18N.lang||"ru",
+link="https://t.me/JOYDAO_bot/mosty?startapp=d-ugadai-storis",txt=()=>sT("Построим мост?")+" "+link,blob=t=>new Promise(ok=>cv.toBlob(ok,t||"image/jpeg",.9)),
+tmo=(p,s)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(s),20000))]),
+up=()=>upp||(upp=tmo(blob(),"toBlob").then(b=>b?tmo(fetch("/nunu/api/story",{method:"POST",headers:{"X-Init-Data":AUTH},body:b}),"upload"):Promise.reject("blob"))
+.then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>uu=j.url)).catch(e=>{upp=null;throw e}),
+page=()=>uu.replace(/\.jpg$/,".html")+"?l="+L,
+/* нажатие: ссылка готова — сразу действие; нет — готовим и просим нажать ещё раз (Telegram выполняет вызов только прямо в нажатии) */
+need=f=>()=>{if(!cv)return;if(uu){note("");try{f()}catch(e){note("Сейчас не получилось, попробуй ещё раз"+why(e))}return}
+note("Готовлю картинку…");up().then(()=>note("Готово, нажми ещё раз"),e=>note("Сейчас не получилось, попробуй ещё раз"+why(e)))};
+const story=TG&&TG.shareToStory&&TG.isVersionAtLeast&&TG.isVersionAtLeast("7.8"),tg=TG&&AUTH,desk=!TG&&matchMedia("(hover:hover) and (pointer:fine)").matches,
+ic=(id,bg,svg,l)=>`<button id="${id}" style="flex:1;min-width:0;max-width:84px;background:none;border:0;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:6px;color:inherit;font:400 .8125rem var(--body,system-ui)"><span style="width:52px;height:52px;border-radius:50%;background:${bg};display:grid;place-items:center;color:#fff">${svg}</span>${l}</button>`,
+S=p=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${p}</svg>`,
+I={tg:S('<path d="M21.5 4.3 2.9 11.5c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.2-15c.3-1.3-.5-1.9-1.6-1.4ZM8.8 14.2l9.1-5.7c.4-.3.8-.1.5.2l-7.6 6.9-.3 3.3-1.7-4.7Z"/>'),
+st:S('<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 2.2"/><circle cx="12" cy="12" r="4.5"/>'),
+wa:S('<path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5Zm5.5 13.4c-.2.7-1.3 1.3-1.8 1.3-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3 0 .2 0 .8-.2 1.4Z"/>'),
+sv:S('<path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M4 16.5V20h16v-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'),
+cp:S('<rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 5.5V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="2"/>'),
+mo:S('<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>')},
+canFiles=!desk&&navigator.canShare&&navigator.canShare({files:[new File([""],file,{type:"image/jpeg"})]}),copy=desk&&navigator.clipboard&&window.ClipboardItem;
+$("stb").innerHTML=tg?ic("s1","#2AABEE",I.tg,"Telegram")+(story?ic("s2","linear-gradient(45deg,#F0A877,#E2533F,#8E44AD)",I.st,"Сторис"):"")+ic("s3","#25D366",I.wa,"WhatsApp")+ic("s4","#1F7A5C",I.sv,"Сохранить")+ic("s5","#6B5E52",I.mo,"Ещё")
+:(canFiles?ic("s5","#1F7A5C",I.mo,"Поделиться"):"")+ic("s4","#1F7A5C",I.sv,desk?"Скачать":"Сохранить")+(copy?ic("s6","#6B5E52",I.cp,"Скопировать"):"");
+if(tg){$("s1").onclick=need(()=>TG.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(page())+"&text="+encodeURIComponent(txt())));
+if(story)$("s2").onclick=need(()=>TG.shareToStory(uu,{text:txt()}));
+$("s3").onclick=need(()=>TG.openLink("https://wa.me/?text="+encodeURIComponent(txt()+"\n"+page())));
+$("s4").onclick=need(()=>{if(TG.downloadFile&&TG.isVersionAtLeast("8.0"))TG.downloadFile({url:uu,file_name:file});else TG.openLink(page())});
+$("s5").onclick=need(()=>TG.openLink(page()))}
+else{if(canFiles)$("s5").onclick=async()=>{if(!cv)return;try{await navigator.share({files:[new File([await blob()],file,{type:"image/jpeg"})],text:txt()})}catch(e){}};
+$("s4").onclick=async()=>{if(!cv)return;const a=document.createElement("a");a.href=URL.createObjectURL(await blob());a.download=file;document.body.appendChild(a);a.click();a.remove()};
+if(copy)$("s6").onclick=async()=>{if(!cv)return;try{await navigator.clipboard.write([new ClipboardItem({"image/png":blob("image/png")})]);note("Картинка скопирована: вставь её в чат или пост (Ctrl+V)")}catch(e){note("Скопировать не получилось, нажми «Скачать»")}}}
+storyDraw("C",d).then(c=>{cv=c;c.style.cssText="height:100%;max-height:100%;max-width:100%;border-radius:14px;display:block;box-shadow:0 10px 40px rgba(0,0,0,.5)";$("stv").firstChild.replaceWith(c);if(tg)up().catch(()=>0)},()=>note("Картинка не нарисовалась, попробуй ещё раз"))}
 /* внутри Telegram ссылки на t.me открываем средствами Telegram */
 document.addEventListener("click",e=>{const a=e.target.closest("a[href^='https://t.me/']");if(a&&TG){e.preventDefault();TG.openTelegramLink(a.href)}});
 /* ===== Карта мира (этап 2): море — нейтральное пространство, острова — личности.
