@@ -4057,5 +4057,6 @@
 "Сейчас не получилось, попробуй ещё раз": "Didn't work this time, try again",
 "Скачать": "Download",
 "Скопировать не получилось, нажми «Скачать»": "Couldn't copy, tap “Download”",
-"Сторис": "Story"
+"Сторис": "Story",
+"Telegram не отвечает приложению (версия {}). Работает кнопка Telegram, для остальных обнови Telegram.": "Telegram isn't answering the app (version {}). The Telegram button works; for the others, update Telegram."
 }
