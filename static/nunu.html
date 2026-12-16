@@ -1218,14 +1218,14 @@ sQR(x,q,l,qy,200,true);x.textAlign="left";x.fillStyle="#FBF3E6";x.fillText(sT("�
 return c}
 async function storyPick(d){const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(23,18,14,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px";
 ov.innerHTML=`<div style="color:#FBF3E6;font:500 1.125rem var(--disp)">Картинка для сторис</div><div id="stv" style="display:flex;gap:12px;max-width:520px;width:100%"></div><div id="stb" class="row" style="justify-content:center"></div><p id="stn" class="note" style="color:#FBF3E6;margin:0;text-align:center"></p>`;document.body.appendChild(ov);
-const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close()};let sel="A";const cs={},ups={};
+const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close()};let sel="A";const cs={},ups={},uu={};
 for(const [k,l] of [["A","Картина"],["C","Ночь"]]){const b=document.createElement("button");b.className="n";b.style.cssText="flex:1;padding:6px;display:flex;flex-direction:column;gap:6px;align-items:center;border-radius:14px;border:3px solid "+(k===sel?"#E8A33D":"transparent");
 b.innerHTML=`<span style="aspect-ratio:9/16;width:100%;background:#17120E;border-radius:8px;display:block"></span>${l}`;b.onclick=()=>{sel=k;[...$("stv").children].forEach(e=>e.style.borderColor="transparent");b.style.borderColor="#E8A33D"};$("stv").appendChild(b);
-storyDraw(k,d).then(c=>{cs[k]=c;if(TG&&AUTH)up(k).catch(()=>0);c.style.cssText="width:100%;border-radius:8px;display:block";b.firstChild.replaceWith(c)},()=>{$("stn").textContent="Картинка не нарисовалась, попробуй ещё раз"})}
+storyDraw(k,d).then(c=>{cs[k]=c;if(TG&&AUTH)(tgs?prep(k).then(id=>pid[k]=id):up(k)).catch(()=>0);c.style.cssText="width:100%;border-radius:8px;display:block";b.firstChild.replaceWith(c)},()=>{$("stn").textContent="Картинка не нарисовалась, попробуй ещё раз"})}
 const blob=()=>new Promise(ok=>cs[sel].toBlob(ok,"image/jpeg",.9)),file="joydao-most.jpg",note=t=>$("stn").textContent=t;
 /* 16.12: картинку отправляем на сервер сразу, как нарисовалась, — по нажатию ссылка уже готова и Telegram не теряет нажатие. Ошибка — с причиной */
 const up=k=>ups[k]||(ups[k]=new Promise(ok=>cs[k].toBlob(ok,"image/jpeg",.9)).then(b=>b?fetch("/nunu/api/story",{method:"POST",headers:{"X-Init-Data":AUTH},body:b}):Promise.reject("blob"))
-.then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>j.url)).catch(e=>{delete ups[k];throw e}),why=e=>` (${String(e&&e.message||e).slice(0,60)})`;
+.then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>uu[k]=j.url)).catch(e=>{delete ups[k];throw e}),why=e=>` (${String(e&&e.message||e).slice(0,60)})`;
 const story=TG&&TG.shareToStory&&TG.isVersionAtLeast&&TG.isVersionAtLeast("7.8");
 /* 11.12: на компьютере системное окно «Поделиться» неудобно — там «Скачать» и «Скопировать» (вставить Ctrl+V в чат или пост) */
 const desk=!story&&matchMedia("(hover:hover) and (pointer:fine)").matches,copy=desk&&navigator.clipboard&&window.ClipboardItem;
@@ -1234,8 +1234,12 @@ const tgs=TG&&AUTH&&TG.shareMessage&&TG.isVersionAtLeast&&TG.isVersionAtLeast("8
 $("stb").innerHTML=`${tgs?`<button class="main-btn" id="stg">Поделиться</button>`:""}${story?`<button class="${tgs?"n":"main-btn"}" id="sts">В сторис Telegram</button>`:""}<button class="${tgs||story?"n":"main-btn"}" id="std">${tgs||story?"Сохранить картинку":desk?"Скачать картинку":"Поделиться картинкой"}</button>${copy?`<button class="n" id="stc">Скопировать</button>`:""}<button class="n" id="stx">Закрыть</button>`;
 if(copy)$("stc").onclick=async()=>{if(!cs[sel])return;try{await navigator.clipboard.write([new ClipboardItem({"image/png":new Promise(ok=>cs[sel].toBlob(ok,"image/png"))})]);note("Картинка скопирована: вставь её в чат или пост (Ctrl+V)")}catch(e){note("Скопировать не получилось, нажми «Скачать картинку»")}};
 $("stx").onclick=close;
-if(tgs)$("stg").onclick=async()=>{if(!cs[sel])return;note("Готовлю картинку…");try{const u=await up(sel),r=await API("/share","POST",{text:sT("Построим мост?"),url:link,pic:u.split("/").pop().replace(".jpg","")});note("");TG.shareMessage(r.id)}catch(e){note("Сейчас поделиться не получилось, попробуй ещё раз"+why(e))}};
-if(story)$("sts").onclick=async()=>{if(!cs[sel])return;note("Готовлю картинку…");try{TG.shareToStory(await up(sel),{text:sT("Построим мост?")+" https://t.me/JOYDAO_bot/mosty?startapp=d-ugadai-storis"});note("")}catch(e){note("Сейчас отправить не получилось, попробуй ещё раз"+why(e))}};
+/* 16.12: сообщение готовим заранее (картинка → сервер → бот), а по нажатию сразу зовём shareMessage — без ожиданий,
+иначе Telegram на Android молча не открывает выбор чата. Одно окно за раз (иначе Telegram: WebAppShareMessageOpened) */
+const pm={},prep=k=>pm[k]||(pm[k]=up(k).then(u=>API("/share","POST",{text:sT("Построим мост?"),url:link,pic:u.split("/").pop().replace(".jpg","")})).then(r=>r.id).catch(e=>{delete pm[k];throw e}));
+let shb=0,sht=0,pid={};if(tgs)$("stg").onclick=()=>{if(!cs[sel]||shb)return;const go=id=>{shb=1;clearTimeout(sht);sht=setTimeout(()=>shb=0,15000);try{TG.shareMessage(id,ok=>{shb=0;clearTimeout(sht);note(ok?"Отправлено 🤝":"")});note("")}catch(e){shb=0;note(String(e).includes("ShareMessageOpened")?"Окно отправки уже открыто":"Сейчас поделиться не получилось, попробуй ещё раз"+why(e))}};
+if(pid[sel])return go(pid[sel]);note("Готовлю картинку…");prep(sel).then(id=>{pid[sel]=id;note("Готово, нажми «Поделиться» ещё раз")},e=>note("Сейчас поделиться не получилось, попробуй ещё раз"+why(e)))};
+if(story)$("sts").onclick=async()=>{if(!cs[sel])return;const sh=u=>TG.shareToStory(u,{text:sT("Построим мост?")+" https://t.me/JOYDAO_bot/mosty?startapp=d-ugadai-storis"});try{if(uu[sel])return sh(uu[sel]);note("Готовлю картинку…");await up(sel);note("Готово, нажми ещё раз")}catch(e){note("Сейчас отправить не получилось, попробуй ещё раз"+why(e))}};
 $("std").onclick=async()=>{if(!cs[sel])return;const b=await blob(),f=new File([b],file,{type:"image/jpeg"});
 try{if(!desk&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:sT("Построим мост?")+" https://t.me/JOYDAO_bot/mosty?startapp=d-ugadai-storis"});return}}catch(e){if(e&&e.name==="AbortError")return}
 if(TG&&AUTH){note("Готовлю картинку…");let u;try{u=await up(sel)}catch(e){note("Сейчас сохранить не получилось, попробуй ещё раз"+why(e));return}
