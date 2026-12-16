@@ -1234,28 +1234,22 @@ page=()=>uu.replace(/\.jpg$/,".html")+"?l="+L,
 /* нажатие: ссылка готова — сразу действие; нет — готовим и просим нажать ещё раз (Telegram выполняет вызов только прямо в нажатии) */
 need=f=>()=>{if(!cv)return;if(uu){note("");try{f()}catch(e){note("Сейчас не получилось, попробуй ещё раз"+why(e))}return}
 note("Готовлю картинку…");up().then(()=>note("Готово, нажми ещё раз"),e=>note("Сейчас не получилось, попробуй ещё раз"+why(e)))};
-const story=TG&&TG.shareToStory&&TG.isVersionAtLeast&&TG.isVersionAtLeast("7.8"),tg=TG&&AUTH,desk=!TG&&matchMedia("(hover:hover) and (pointer:fine)").matches,
+const tg=TG&&AUTH,desk=!TG&&matchMedia("(hover:hover) and (pointer:fine)").matches,
 ic=(id,bg,svg,l,a)=>`<${a?'a href="#"':"button"} id="${id}" aria-label="${l}" style="text-decoration:none;flex:1;min-width:0;max-width:84px;background:none;border:0;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:6px;color:inherit;font:400 .8125rem var(--body,system-ui)"><span style="width:52px;height:52px;border-radius:50%;background:${bg};display:grid;place-items:center;color:#fff">${svg}</span><span class="stl">${l}</span></${a?"a":"button"}>`,
 S=p=>`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${p}</svg>`,
 I={tg:S('<path d="M21.5 4.3 2.9 11.5c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.2-15c.3-1.3-.5-1.9-1.6-1.4ZM8.8 14.2l9.1-5.7c.4-.3.8-.1.5.2l-7.6 6.9-.3 3.3-1.7-4.7Z"/>'),
-st:S('<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 2.2"/><circle cx="12" cy="12" r="4.5"/>'),
-wa:S('<path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5Zm5.5 13.4c-.2.7-1.3 1.3-1.8 1.3-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.2-1.6-1.2-3s.8-2.2 1-2.5c.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.3 0 .2 0 .8-.2 1.4Z"/>'),
 sv:S('<path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M4 16.5V20h16v-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'),
 cp:S('<rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 5.5V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="2"/>'),
 mo:S('<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>')},
 canFiles=!desk&&navigator.canShare&&navigator.canShare({files:[new File([""],file,{type:"image/jpeg"})]}),copy=desk&&navigator.clipboard&&window.ClipboardItem;
-$("stb").innerHTML=tg?ic("s1","#2AABEE",I.tg,"Telegram",1)+(story?ic("s2","linear-gradient(45deg,#F0A877,#E2533F,#8E44AD)",I.st,"Сторис"):"")+ic("s3","#25D366",I.wa,"WhatsApp")+ic("s4","#1F7A5C",I.sv,"Сохранить")+ic("s5","#6B5E52",I.mo,"Ещё")
+$("stb").innerHTML=tg?ic("s1","#2AABEE",I.tg,"Telegram",1)
 :(canFiles?ic("s5","#1F7A5C",I.mo,"Поделиться"):"")+ic("s4","#1F7A5C",I.sv,desk?"Скачать":"Сохранить")+(copy?ic("s6","#6B5E52",I.cp,"Скопировать"):"");
 /* 16.12: Telegram на Android принимает команды приложения (openLink, shareToStory…) только по своему мосту; если мост молчит, все такие кнопки «тихие».
 Проверяем мост запросом размеров окна. Кнопка Telegram — обычная ссылка t.me: её Telegram открывает сам, без моста. */
 let alive=false;const tme=()=>"https://t.me/share/url?url="+encodeURIComponent(page())+"&text="+encodeURIComponent(txt());
 if(tg){const pv=()=>{alive=true};try{TG.onEvent("viewportChanged",pv);Telegram.WebView.postEvent("web_app_request_viewport")}catch(e){}
-setTimeout(()=>{try{TG.offEvent("viewportChanged",pv)}catch(e){}if(!alive&&ov.isConnected)note(sT("Telegram не отвечает приложению (версия {}). Работает кнопка Telegram, для остальных обнови Telegram.").replace("{}",TG.version||"?"))},1500);
-$("s1").onclick=e=>{e.stopPropagation();if(!cv||!uu){e.preventDefault();need(()=>0)();return}$("s1").href=tme();if(alive){e.preventDefault();TG.openTelegramLink(tme())}};
-if(story)$("s2").onclick=need(()=>TG.shareToStory(uu,{text:txt()}));
-$("s3").onclick=need(()=>TG.openLink("https://wa.me/?text="+encodeURIComponent(txt()+"\n"+page())));
-$("s4").onclick=need(()=>{if(TG.downloadFile&&TG.isVersionAtLeast("8.0"))TG.downloadFile({url:uu,file_name:file});else TG.openLink(page())});
-$("s5").onclick=need(()=>TG.openLink(page()))}
+setTimeout(()=>{try{TG.offEvent("viewportChanged",pv)}catch(e){}},1500);
+$("s1").onclick=e=>{e.stopPropagation();if(!cv||!uu){e.preventDefault();need(()=>0)();return}$("s1").href=tme();if(alive){e.preventDefault();TG.openTelegramLink(tme())}};}
 else{if(canFiles)$("s5").onclick=async()=>{if(!cv)return;try{await navigator.share({files:[new File([await blob()],file,{type:"image/jpeg"})],text:txt()})}catch(e){}};
 $("s4").onclick=async()=>{if(!cv)return;const a=document.createElement("a");a.href=URL.createObjectURL(await blob());a.download=file;document.body.appendChild(a);a.click();a.remove()};
 if(copy)$("s6").onclick=async()=>{if(!cv)return;try{await navigator.clipboard.write([new ClipboardItem({"image/png":blob("image/png")})]);note("Картинка скопирована: вставь её в чат или пост (Ctrl+V)")}catch(e){note("Скопировать не получилось, нажми «Скачать»")}}}
