@@ -1239,8 +1239,9 @@ def story_page(sid: str, l: str = "ru"):
         raise HTTPException(404)
     sh, sv, tx, title = STORY_PAGE.get(l, STORY_PAGE["ru"])
     link = f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}?startapp=d-ugadai-storis"
+    img = f"{config.WEBAPP_URL or 'https://joydao.org'}/nunu/api/story/{sid}.jpg"  # превью ссылки в чате — сама картинка
     return HTMLResponse(f"""<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title}</title><style>body{{margin:0;background:#17120E;color:#FBF3E6;font:16px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px}}
+<title>{title}</title><meta property="og:title" content="{tx}"><meta property="og:description" content="{title}"><meta property="og:image" content="{img}"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1920"><meta name="twitter:card" content="summary_large_image"><style>body{{margin:0;background:#17120E;color:#FBF3E6;font:16px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px}}
 img{{max-width:100%;max-height:72vh;border-radius:12px}}div{{display:flex;gap:10px}}button,a{{font:600 18px system-ui;padding:14px 22px;border-radius:12px;border:0;text-decoration:none}}
 button{{background:#1F7A5C;color:#fff}}a{{background:#FBF3E6;color:#17120E}}</style></head><body>
 <img src="{sid}.jpg" alt="{title}"><div><button id="s">{sh}</button><a href="{sid}.jpg" download="joydao-most.jpg">{sv}</a></div>
