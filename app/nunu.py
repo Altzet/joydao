@@ -1225,6 +1225,29 @@ def story_get(sid: str):
     return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=86400"})
 
 
+STORY_PAGE = {  # 16.12: страница картинки в обычном браузере — там системное «Поделиться» (Telegram на Android его не даёт)
+    "ru": ("Поделиться", "Сохранить", "Построим мост?", "Картинка JoyDAO"),
+    "uk": ("Поділитися", "Зберегти", "Збудуємо міст?", "Картинка JoyDAO"),
+    "en": ("Share", "Save", "Shall we build a bridge?", "JoyDAO picture"),
+}
+
+
+@router.get("/story/{sid}.html")
+def story_page(sid: str, l: str = "ru"):
+    from fastapi.responses import HTMLResponse
+    if not STORY_ID.fullmatch(sid) or not (_story_dir() / f"{sid}.jpg").is_file():
+        raise HTTPException(404)
+    sh, sv, tx, title = STORY_PAGE.get(l, STORY_PAGE["ru"])
+    link = f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}?startapp=d-ugadai-storis"
+    return HTMLResponse(f"""<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><style>body{{margin:0;background:#17120E;color:#FBF3E6;font:16px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px}}
+img{{max-width:100%;max-height:72vh;border-radius:12px}}div{{display:flex;gap:10px}}button,a{{font:600 18px system-ui;padding:14px 22px;border-radius:12px;border:0;text-decoration:none}}
+button{{background:#1F7A5C;color:#fff}}a{{background:#FBF3E6;color:#17120E}}</style></head><body>
+<img src="{sid}.jpg" alt="{title}"><div><button id="s">{sh}</button><a href="{sid}.jpg" download="joydao-most.jpg">{sv}</a></div>
+<script>document.getElementById("s").onclick=async()=>{{const t="{tx} {link}";try{{const b=await (await fetch("{sid}.jpg")).blob(),f=new File([b],"joydao-most.jpg",{{type:"image/jpeg"}});
+if(navigator.canShare&&navigator.canShare({{files:[f]}}))return await navigator.share({{files:[f],text:t}});await navigator.share({{text:t,url:location.href}})}}catch(e){{}}}}</script></body></html>""")
+
+
 def pic_gc(days: int = 30) -> int:
     """Убрать фото, чьё дело уже отмечено (или удалено), если фото старше месяца. Возвращает, сколько удалено."""
     root, n, old = Path(DB).parent / "media", 0, datetime.now().timestamp() - days * 86400
