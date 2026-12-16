@@ -496,49 +496,32 @@ async def page(path: str = ""):
 
 
 log = logging.getLogger("joydao")
-# Профиль бота. Картинки (аватарка, обложка описания) API не ставит — только @BotFather.
-NAME = "JoyDAO"
-ABOUT = "Делимся достатком без денег и играем с друзьями 🌱 Пусть ваш сад цветёт."
-DESCRIPTION = (
-    "🌱 JoyDAO — пусть ваш сад цветёт.\n\n"
-    "• Делимся достатком без денег: урожай, вещи, умения — дарю, меняю или часами\n"
-    "• Мосты: отвечайте на вопросы друг друга — чем лучше понимаете, тем крепче мост\n"
-    "• Сад добрых дел: дело с планом «если помешает — то сделаю», бот напомнит\n"
-    "• Большая цель: маленькие шаги растят её дерево\n"
-    "• Мой участок: нарисуй его и пройдись в 3D\n\n"
-    "Сделано автором для себя — теперь и для тебя. Жми «Открыть» 👇"
-)
+# Профиль бота. Русские имя, «О боте» и описание задаёт сам пользователь в @BotFather — код их НЕ трогает
+# (раньше код при каждом перезапуске возвращал старый текст поверх правки в BotFather).
 # Профиль на других языках: Telegram показывает его людям с этим языком приложения.
 PROFILE = {
-    "uk": ("JoyDAO", "Ділимося достатком без грошей і граємо з друзями 🌱 Нехай ваш сад квітне.",
-           "🌱 JoyDAO — нехай ваш сад квітне.\n\n"
-           "• Ділимося достатком без грошей: урожай, речі, вміння — дарую, міняю або годинами\n"
-           "• Мости: відповідайте на питання одне одного — що краще розумієте, то міцніший міст\n"
-           "• Сад добрих справ: справа з планом «якщо завадить — то зроблю», бот нагадає\n"
-           "• Велика мета: маленькі кроки ростять її дерево\n"
-           "• Моя ділянка: намалюй її і пройдися в 3D\n\n"
-           "Зроблено автором для себе — тепер і для тебе. Тисни «Відкрити» 👇"),
-    "en": ("JoyDAO", "Share what you have without money and play with friends 🌱 Let your garden bloom.",
-           "🌱 JoyDAO — let your garden bloom.\n\n"
-           "• Sharing what we have without money: harvest, things, skills — give, swap or trade in hours\n"
-           "• Bridges: answer each other's questions — the better you understand each other, the stronger the bridge\n"
-           "• Garden of good deeds: a deed with an “if something gets in the way — then I'll do this” plan, the bot will remind you\n"
-           "• Big goal: small steps grow its tree\n"
-           "• My plot: draw it and walk around it in 3D\n\n"
-           "Made by the author for personal use — now for you too. Tap “Open” 👇"),
+    "uk": ("JoyDAO", "JoyDAO — мости взаєморозуміння. Пізнай друзів ближче, саджай наміри, ділися достатком.",
+           "JoyDAO — простір, де люди будують мости взаєморозуміння.\n\n"
+           "🤝 Взаєморозуміння: відповідай на запитання й подивись, наскільки друзі розуміють тебе.\n"
+           "💞 Пізнай ближче: запитання для пари.\n"
+           "🌱 Сад намірів: план «якщо — то» на тиждень.\n"
+           "🔄 Обмін: ділися врожаєм, речами й уміннями з сусідами.\n"
+           "🏡 Ділянка мрії: намалюй свій маєток у 3D.\n\n"
+           "Без анкет, почати можна одразу."),
+    "en": ("JoyDAO", "JoyDAO — bridges of mutual understanding. Know your friends better, plant intentions, share your abundance.",
+           "JoyDAO is a place where people build bridges of mutual understanding.\n\n"
+           "🤝 Mutual understanding: answer questions and see how well your friends understand you.\n"
+           "💞 Get closer: questions for couples.\n"
+           "🌱 Garden of intentions: an “if — then” plan for the week.\n"
+           "🔄 Exchange: share harvest, things and skills with your neighbours.\n"
+           "🏡 Dream plot: draw your estate in 3D.\n\n"
+           "No forms to fill in — start right away."),
 }
 
 
 async def setup_profile(bot: Bot) -> None:
-    """Имя, «О боте», описание и кнопка меню — из кода. Меняем, только если отличается:
-    у setMyName жёсткий лимит частоты."""
+    """Кнопка меню и команды — из кода; русский профиль — только из @BotFather."""
     try:
-        if (await bot.get_my_name()).name != NAME:
-            await bot.set_my_name(NAME)
-        if (await bot.get_my_short_description()).short_description != ABOUT:
-            await bot.set_my_short_description(ABOUT)
-        if (await bot.get_my_description()).description != DESCRIPTION:
-            await bot.set_my_description(DESCRIPTION)
         await bot.set_my_commands([BotCommand(command="svet", description="💡 Предупреждать об отключениях света")])
         if config.WEBAPP_URL:  # кнопка слева от поля ввода: игра с аккаунтом в один тап
             u = urlsplit(config.WEBAPP_URL)
