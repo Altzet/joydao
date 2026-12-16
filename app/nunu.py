@@ -1226,9 +1226,9 @@ def story_get(sid: str):
 
 
 STORY_PAGE = {  # 16.12: страница картинки в обычном браузере — там системное «Поделиться» (Telegram на Android его не даёт)
-    "ru": ("Поделиться", "Сохранить", "Построим мост?", "Картинка JoyDAO"),
-    "uk": ("Поділитися", "Зберегти", "Збудуємо міст?", "Картинка JoyDAO"),
-    "en": ("Share", "Save", "Shall we build a bridge?", "JoyDAO picture"),
+    "ru": ("Открыть JoyDAO", "Сохранить", "Построим мост?", "Картинка JoyDAO"),
+    "uk": ("Відкрити JoyDAO", "Зберегти", "Збудуємо міст?", "Картинка JoyDAO"),
+    "en": ("Open JoyDAO", "Save", "Shall we build a bridge?", "JoyDAO picture"),
 }
 
 
@@ -1243,10 +1243,9 @@ def story_page(sid: str, l: str = "ru"):
     return HTMLResponse(f"""<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta property="og:title" content="{tx}"><meta property="og:description" content="{title}"><meta property="og:image" content="{img}"><meta property="og:image:width" content="1080"><meta property="og:image:height" content="1920"><meta name="twitter:card" content="summary_large_image"><style>body{{margin:0;background:#17120E;color:#FBF3E6;font:16px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px}}
 img{{max-width:100%;max-height:72vh;border-radius:12px}}div{{display:flex;gap:10px}}button,a{{font:600 18px system-ui;padding:14px 22px;border-radius:12px;border:0;text-decoration:none}}
-button{{background:#1F7A5C;color:#fff}}a{{background:#FBF3E6;color:#17120E}}</style></head><body>
-<img src="{sid}.jpg" alt="{title}"><div><button id="s">{sh}</button><a href="{sid}.jpg" download="joydao-most.jpg">{sv}</a></div>
-<script>document.getElementById("s").onclick=async()=>{{const t="{tx} {link}";try{{const b=await (await fetch("{sid}.jpg")).blob(),f=new File([b],"joydao-most.jpg",{{type:"image/jpeg"}});
-if(navigator.canShare&&navigator.canShare({{files:[f]}}))return await navigator.share({{files:[f],text:t}});await navigator.share({{text:t,url:location.href}})}}catch(e){{}}}}</script></body></html>""")
+a.go{{background:#1F7A5C;color:#fff}}a{{background:#FBF3E6;color:#17120E}}</style></head><body>
+<img src="{sid}.jpg" alt="{title}"><div><a class="go" href="{link}">{sh}</a><a href="{sid}.jpg" download="joydao-most.jpg">{sv}</a></div>
+</body></html>""")
 
 
 def pic_gc(days: int = 30) -> int:

@@ -1246,7 +1246,7 @@ $("stb").innerHTML=tg?ic("s1","#2AABEE",I.tg,"Telegram",1)
 :(canFiles?ic("s5","#1F7A5C",I.mo,"Поделиться"):"")+ic("s4","#1F7A5C",I.sv,desk?"Скачать":"Сохранить")+(copy?ic("s6","#6B5E52",I.cp,"Скопировать"):"");
 /* 16.12: Telegram на Android принимает команды приложения (openLink, shareToStory…) только по своему мосту; если мост молчит, все такие кнопки «тихие».
 Проверяем мост запросом размеров окна. Кнопка Telegram — обычная ссылка t.me: её Telegram открывает сам, без моста. */
-let alive=false;const tme=()=>"https://t.me/share/url?url="+encodeURIComponent(page())+"&text="+encodeURIComponent(txt());
+let alive=false;const tme=()=>"https://t.me/share/url?url="+encodeURIComponent(page())+"&text="+encodeURIComponent(sT("Построим мост?"));  // одна ссылка: страница картинки (превью), с неё кнопка в приложение
 if(tg){const pv=()=>{alive=true};try{TG.onEvent("viewportChanged",pv);Telegram.WebView.postEvent("web_app_request_viewport")}catch(e){}
 setTimeout(()=>{try{TG.offEvent("viewportChanged",pv)}catch(e){}},1500);
 $("s1").onclick=e=>{e.stopPropagation();if(!cv||!uu){e.preventDefault();need(()=>0)();return}$("s1").href=tme();if(alive){e.preventDefault();TG.openTelegramLink(tme())}};}
