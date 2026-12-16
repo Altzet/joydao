@@ -1249,6 +1249,7 @@ def pic_gc(days: int = 30) -> int:
 class ShareIn(BaseModel):
     text: str
     url: str
+    pic: str | None = None  # картинка итога для сторис (16.12): номер из POST /story — поделиться ею в чат
 
 
 @router.post("/share")
@@ -1257,7 +1258,7 @@ async def share(body: ShareIn, x_init_data: str | None = Header(default=None)):
     открывает выбор чата — работает и на компьютере, где t.me/share/url из мини-приложения молчит (25.11).
     Ссылка — только на наш бот (t.me/<бот>/…), чтобы через нас нельзя было рассылать чужие ссылки."""
     u = _user(x_init_data)
-    if not body.url.startswith(f"https://t.me/{config.BOT_USERNAME}/") or len(body.url) > 300:
+    if not body.url.lower().startswith(f"https://t.me/{config.BOT_USERNAME}/".lower()) or len(body.url) > 300:  # имя бота в t.me без учёта регистра
         raise HTTPException(422, "Не та ссылка")
     from aiogram import Bot
     from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, InlineQueryResultPhoto
@@ -1268,13 +1269,17 @@ async def share(body: ShareIn, x_init_data: str | None = Header(default=None)):
     except Exception:
         lang = "ru"
     # карточка-приглашение «Построим мост?» (04.12): большая картинка на языке отправителя, текст и кнопка под ней
-    pic = f"{config.WEBAPP_URL or 'https://joydao.org'}/img/priglashenie-{lang}.jpg"
+    pic, w, h = f"{config.WEBAPP_URL or 'https://joydao.org'}/img/priglashenie-{lang}.jpg", 1200, 675
+    if body.pic:
+        if not STORY_ID.fullmatch(body.pic) or not (_story_dir() / f"{body.pic}.jpg").is_file():
+            raise HTTPException(422, "Картинки уже нет")
+        pic, w, h = f"{config.WEBAPP_URL or 'https://joydao.org'}/nunu/api/story/{body.pic}.jpg", 1080, 1920
     bot = Bot(token=config.BOT_TOKEN)
     try:
         m = await bot.save_prepared_inline_message(
             user_id=u.id, allow_user_chats=True, allow_group_chats=True, allow_channel_chats=True,
             result=InlineQueryResultPhoto(
-                id=secrets.token_hex(8), photo_url=pic, thumbnail_url=pic, photo_width=1200, photo_height=675,
+                id=secrets.token_hex(8), photo_url=pic, thumbnail_url=pic, photo_width=w, photo_height=h,
                 title="JoyDAO", description=body.text[:120], caption=f"{body.text[:900]}\n{body.url}",
                 reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=i18n.tr("Открыть JoyDAO", lang), url=body.url)]])))
     except Exception as e:  # старый Telegram у бота/библиотеки — клиент откроет t.me/share как раньше
