@@ -550,3 +550,19 @@ def test_story_pic(tmp_path, monkeypatch):
     g = c.get("/nunu/api/story/" + r.json()["url"].rsplit("/", 1)[1])
     assert g.status_code == 200 and g.headers["content-type"] == "image/jpeg"
     assert c.get("/nunu/api/story/..%2Fx.jpg").status_code == 404
+    # «Поделиться» в Telegram (16.12): бот готовит сообщение с этой картинкой; чужой/старый номер — отказ
+    from aiogram import Bot
+
+    class M:
+        id = "pm2"
+    got = {}
+
+    async def fake(self, **kw):
+        got["r"] = kw["result"]
+        return M()
+    monkeypatch.setattr(Bot, "save_prepared_inline_message", fake)
+    sid = r.json()["url"].rsplit("/", 1)[1][:-4]
+    h = init_data(1, "Антон")
+    assert c.post("/nunu/api/share", json={"text": "Построим мост?", "url": nunu.link("g1"), "pic": "0" * 16}, headers=h).status_code == 422
+    assert c.post("/nunu/api/share", json={"text": "Построим мост?", "url": nunu.link("g1"), "pic": sid}, headers=h).json() == {"id": "pm2"}
+    assert got["r"].photo_url.endswith(f"/nunu/api/story/{sid}.jpg") and got["r"].photo_height == 1920
