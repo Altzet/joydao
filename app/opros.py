@@ -101,7 +101,7 @@ def uchastniki(c=None) -> str:
         with closing(_db()) as c:
             return uchastniki(c)
     n = c.execute("SELECT COUNT(DISTINCT uid) FROM opros_golos").fetchone()[0]
-    return f"Уже ответили больше {n // 100 * 100} человек." if n >= PERVYE else "Стань одним из первых."
+    return f"Уже ответили больше {(n - 1) // 100 * 100} человек." if n > PERVYE else "Стань одним из первых."  # 100 ровно — ещё «из первых»
 
 
 def pct(v: list[int]) -> int | None:
