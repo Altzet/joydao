@@ -92,6 +92,18 @@ def results(c, pid: int) -> dict:
     return {"n": sum(v), "v": v, "cc": cc}
 
 
+PERVYE = 100  # до стольких участников зовём «Стань одним из первых», потом показываем, сколько нас (17.12 решение пользователя)
+
+
+def uchastniki(c=None) -> str:
+    """Строка о числе участников (людей, не голосов): «Стань одним из первых.» или «Уже ответили больше 300 человек.»"""
+    if c is None:
+        with closing(_db()) as c:
+            return uchastniki(c)
+    n = c.execute("SELECT COUNT(DISTINCT uid) FROM opros_golos").fetchone()[0]
+    return f"Уже ответили больше {n // 100 * 100} человек." if n >= PERVYE else "Стань одним из первых."
+
+
 def pct(v: list[int]) -> int | None:
     return round(100 * (v[0] + v[1]) / sum(v)) if sum(v) else None
 
@@ -223,11 +235,11 @@ HOW = ('<details class="how"><summary>Как считаем уровень до�
        'Страна, где меньше 3 голосов, на карте бледная: рано делать выводы.</p></details>')
 # Видимый итог словами — для людей и поисковиков (карту и шкалы рисует браузер). Пишется сразу на языке страницы.
 ITOG = {"ru": ("Ответов: {n}, стран: {m}. Уровень доверия {l} ({z}), «да» или «скорее да» ответили {p}%.", "Больше всего доверяют: {}.",
-               "Меньше всего: {}.", ("высокий", "средний", "низкий"), "Ответов пока нет: стань первым."),
+               "Меньше всего: {}.", ("высокий", "средний", "низкий"), "Ответов пока нет: стань одним из первых."),
         "uk": ("Відповідей: {n}, країн: {m}. Рівень довіри {l} ({z}), «так» або «радше так» відповіли {p}%.", "Найбільше довіряють: {}.",
-               "Найменше: {}.", ("високий", "середній", "низький"), "Відповідей ще немає: стань першим."),
+               "Найменше: {}.", ("високий", "середній", "низький"), "Відповідей ще немає: стань одним із перших."),
         "en": ("Answers: {n}, countries: {m}. Trust level {l} ({z}); {p}% answered “yes” or “rather yes”.", "Highest trust: {}.",
-               "Lowest trust: {}.", ("high", "medium", "low"), "No answers yet: be the first.")}
+               "Lowest trust: {}.", ("high", "medium", "low"), "No answers yet: be one of the first.")}
 
 
 def itog(r: dict, lang: str) -> str:
@@ -288,6 +300,7 @@ def page_list(req: Request):
     return HTMLResponse(_head("Мост доверия — кому доверяют люди в разных странах · опросы JoyDAO",
                               "Доверяете ли вы государству, полиции, медикам, друзьям? Ответь через Telegram и смотри на карте мира, где доверяют больше.", "/opros", ld)
                         + f'<main class="r op"><section class="hero"><p class="lbl">🌉 Мост доверия</p><h1>Кому доверяют люди в разных странах?</h1>{WHY}'
+                        f'<p class="lead"><b>{uchastniki()}</b></p>'
                         f'{LEGEND}</section><div class="ocs">{"".join(h for h, _ in cards)}</div>{HOW}</main>'
                         + _foot({"list": [d for _, d in cards]}))
 
