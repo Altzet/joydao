@@ -234,10 +234,11 @@ async def site_langs(request: Request, call_next):
     """/en/… и /uk/… — те же страницы сайта, переведённые на сервере (для поисковиков); у всех трёх — hreflang."""
     m = re.match(r"^/(en|uk)(/.*)?$", request.url.path)
     lang, base = (m[1], m[2] or "/") if m else ("ru", request.url.path)
-    if request.method != "GET" or base not in i18n_web.LOC:
+    if request.method != "GET" or not i18n_web.localized(base):
         return await call_next(request)
     if m:
         request.scope["path"], request.scope["raw_path"] = base, base.encode()
+        request.scope["jd_lang"] = lang  # страница может сама взять текст на нужном языке (app/opros.py)
     r = await call_next(request)
     if r.status_code != 200 or not r.headers.get("content-type", "").startswith("text/html"):
         return r
@@ -494,7 +495,7 @@ async def page_manifest():
 
 @app.get("/sitemap.xml")
 async def sitemap():
-    u = "".join(f"<url><loc>{landing.SITE}{i18n_web.url(l, p)}</loc><priority>{w}</priority></url>" for l in i18n_web.OG for p, w in (("/", "1.0"), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/svet", "0.9"), ("/pro-tech", "0.6"), ("/manifest", "0.6"), ("/ugadai", "0.8"), ("/sad", "0.8"), ("/blizhe", "0.8"), ("/rules", "0.5"), ("/ot-avtora", "0.5"))) + f"<url><loc>{landing.SITE}/opros</loc><priority>0.8</priority></url><url><loc>{landing.SITE}/poselenie</loc><priority>0.8</priority></url><url><loc>{landing.SITE}/mir</loc><priority>0.7</priority></url>" \
+    u = "".join(f"<url><loc>{landing.SITE}{i18n_web.url(l, p)}</loc><priority>{w}</priority></url>" for l in i18n_web.OG for p, w in (("/", "1.0"), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/svet", "0.9"), ("/pro-tech", "0.6"), ("/manifest", "0.6"), ("/ugadai", "0.8"), ("/sad", "0.8"), ("/blizhe", "0.8"), ("/rules", "0.5"), ("/ot-avtora", "0.5"))) + opros.sitemap() + f"<url><loc>{landing.SITE}/poselenie</loc><priority>0.8</priority></url><url><loc>{landing.SITE}/mir</loc><priority>0.7</priority></url>" \
         + "".join(f"<url><loc>{landing.SITE}/svet/{k}</loc><priority>0.7</priority></url>" for k in svet.REG)  # очереди — ссылками со страниц областей  # макет пока только на русском
     return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                     + u + "</urlset>", media_type="application/xml")

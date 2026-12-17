@@ -1,0 +1,437 @@
+[
+{
+"slug": "gosudarstvo",
+"q": [
+"Доверяете ли вы государственной системе?",
+"Чи довіряєте ви державній системі?",
+"Do you trust the state system?"
+],
+"why": [
+"Когда люди доверяют государству, они охотнее платят налоги, соблюдают правила и поддерживают перемены. ОЭСР регулярно измеряет это доверие и называет его основой работы государственных институтов.",
+"Коли люди довіряють державі, вони охочіше сплачують податки, дотримуються правил і підтримують зміни. ОЕСР регулярно вимірює цю довіру й називає її основою роботи державних інституцій.",
+"When people trust the state, they are more willing to pay taxes, follow the rules and support change. The OECD measures this trust regularly and calls it the foundation of how public institutions work."
+],
+"src": [
+[
+"OECD Survey on Drivers of Trust in Public Institutions 2024",
+"https://www.oecd.org/en/publications/oecd-survey-on-drivers-of-trust-in-public-institutions-2024-results_9a20554b-en.html"
+],
+[
+"КМІС (Київський міжнародний інститут соціології)",
+"https://www.kiis.com.ua/"
+]
+]
+},
+{
+"slug": "policiya",
+"q": [
+"Доверяете ли вы полиции?",
+"Чи довіряєте ви поліції?",
+"Do you trust the police?"
+],
+"why": [
+"В Украине закон говорит прямо: уровень доверия населения к полиции — основной критерий оценки её работы (ст. 11 Закона «О Национальной полиции»). Где полиции доверяют, люди чаще сообщают о преступлениях и помогают их раскрыть.",
+"В Україні закон каже прямо: рівень довіри населення до поліції є основним критерієм оцінки її роботи (ст. 11 Закону «Про Національну поліцію»). Де поліції довіряють, люди частіше повідомляють про злочини й допомагають їх розкрити.",
+"Ukrainian law says it directly: the level of public trust in the police is the main criterion for evaluating its work (Article 11 of the Law on the National Police). Where people trust the police, they report crimes more often and help solve them."
+],
+"src": [
+[
+"Закон України «Про Національну поліцію», ст. 11",
+"https://zakon.rada.gov.ua/laws/show/580-19#Text"
+],
+[
+"Gallup: Confidence in Institutions",
+"https://news.gallup.com/poll/1597/confidence-institutions.aspx"
+]
+]
+},
+{
+"slug": "mediki",
+"q": [
+"Доверяете ли вы медикам?",
+"Чи довіряєте ви медикам?",
+"Do you trust medical workers?"
+],
+"why": [
+"От доверия к врачам и медсёстрам зависит, придёт ли человек к врачу вовремя, выполнит ли назначения и сделает ли прививку. Wellcome Global Monitor изучал это доверие более чем в 140 странах.",
+"Від довіри до лікарів і медсестер залежить, чи прийде людина до лікаря вчасно, чи виконає призначення й чи зробить щеплення. Wellcome Global Monitor досліджував цю довіру в понад 140 країнах.",
+"Trust in doctors and nurses decides whether people see a doctor in time, follow treatment and get vaccinated. The Wellcome Global Monitor studied this trust in more than 140 countries."
+],
+"src": [
+[
+"Wellcome Global Monitor 2018",
+"https://wellcome.org/insights/reports/wellcome-global-monitor-2018"
+]
+]
+},
+{
+"slug": "druzya",
+"q": [
+"Доверяете ли вы своим друзьям?",
+"Чи довіряєте ви своїм друзям?",
+"Do you trust your friends?"
+],
+"why": [
+"Друзья — первый круг доверия: им мы рассказываем важное и с ними делаем общие дела. Когда есть на кого положиться, легче пережить трудное время.",
+"Друзі — перше коло довіри: їм ми розповідаємо важливе й разом із ними робимо спільні справи. Коли є на кого покластися, легше пережити важкий час.",
+"Friends are the first circle of trust: we tell them what matters and do things together. When you have someone to rely on, hard times are easier to get through."
+],
+"src": [
+[
+"Our World in Data: Trust",
+"https://ourworldindata.org/trust"
+]
+]
+},
+{
+"slug": "sosedi",
+"q": [
+"Доверяете ли вы соседям?",
+"Чи довіряєте ви сусідам?",
+"Do you trust your neighbours?"
+],
+"why": [
+"Доверие к соседям делает место, где мы живём, безопаснее: соседи присматривают за домами друг друга, делятся и помогают в беде. На этом доверии строится обмен JoyDAO.",
+"Довіра до сусідів робить місце, де ми живемо, безпечнішим: сусіди наглядають за домівками одне одного, діляться й допомагають у біді. На цій довірі будується обмін JoyDAO.",
+"Trust in neighbours makes the place we live safer: neighbours look after each other's homes, share and help in hard times. The JoyDAO exchange is built on this trust."
+],
+"src": [
+[
+"Our World in Data: Trust",
+"https://ourworldindata.org/trust"
+]
+]
+},
+{
+"slug": "lyudi",
+"q": [
+"Можно ли доверять большинству людей?",
+"Чи можна довіряти більшості людей?",
+"Can most people be trusted?"
+],
+"why": [
+"Это классический вопрос исследований социального доверия. В одних странах «да» отвечает лишь малая часть людей, в других — большинство. Чем выше это доверие, тем легче людям договариваться и работать вместе.",
+"Це класичне запитання досліджень соціальної довіри. В одних країнах «так» відповідає лише мала частина людей, в інших — більшість. Що вища ця довіра, то легше людям домовлятися й працювати разом.",
+"This is the classic question of social trust research. In some countries only a small share of people say yes, in others most do. The higher this trust, the easier it is for people to agree and work together."
+],
+"src": [
+[
+"Our World in Data: Trust",
+"https://ourworldindata.org/trust"
+],
+[
+"World Values Survey",
+"https://www.worldvaluessurvey.org/"
+]
+]
+},
+{
+"slug": "hochu",
+"q": [
+"Хотели бы вы доверять людям больше, чем получается сейчас?",
+"Чи хотіли б ви довіряти людям більше, ніж виходить зараз?",
+"Would you like to trust people more than you manage to now?"
+],
+"why": [
+"Часто человек хочет доверять, но обман, страх или прошлый опыт мешают. Этот вопрос показывает разрыв между желанием доверять и жизнью. Его JoyDAO и хочет сокращать: понимание и общие дела строят мосты доверия.",
+"Часто людина хоче довіряти, але обман, страх чи минулий досвід заважають. Це запитання показує розрив між бажанням довіряти й життям. Саме його JoyDAO хоче скорочувати: розуміння та спільні справи будують мости довіри.",
+"People often want to trust, but deception, fear or past experience get in the way. This question shows the gap between wanting to trust and real life. JoyDAO wants to close that gap: understanding and shared deeds build bridges of trust."
+],
+"src": [
+[
+"Our World in Data: Trust",
+"https://ourworldindata.org/trust"
+]
+]
+},
+{
+"slug": "semya",
+"q": [
+"Доверяете ли вы своей семье?",
+"Чи довіряєте ви своїй родині?",
+"Do you trust your family?"
+],
+"why": [
+"Семья — самый близкий круг доверия. Здесь человек впервые учится доверять миру, и этот опыт он несёт дальше.",
+"Родина — найближче коло довіри. Тут людина вперше вчиться довіряти світові, і цей досвід вона несе далі.",
+"Family is the closest circle of trust. This is where we first learn to trust the world, and we carry that experience further."
+],
+"src": [
+[
+"World Values Survey",
+"https://www.worldvaluessurvey.org/"
+]
+]
+},
+{
+"slug": "neznakomcy",
+"q": [
+"Доверяете ли вы незнакомым людям?",
+"Чи довіряєте ви незнайомим людям?",
+"Do you trust people you don't know?"
+],
+"why": [
+"Доверие к незнакомым показывает здоровье общества: где оно выше, там проще договариваться, торговать и помогать друг другу. World Values Survey измеряет его уже больше 40 лет.",
+"Довіра до незнайомих показує здоров'я суспільства: де вона вища, там простіше домовлятися, торгувати й допомагати одне одному. World Values Survey вимірює її вже понад 40 років.",
+"Trust in strangers shows how healthy a society is: where it is higher, it is easier to agree, trade and help each other. The World Values Survey has measured it for more than 40 years."
+],
+"src": [
+[
+"World Values Survey",
+"https://www.worldvaluessurvey.org/"
+],
+[
+"Our World in Data: Trust",
+"https://ourworldindata.org/trust"
+]
+]
+},
+{
+"slug": "sud",
+"q": [
+"Доверяете ли вы судам?",
+"Чи довіряєте ви судам?",
+"Do you trust the courts?"
+],
+"why": [
+"В суд идут, когда не могут договориться сами. Если суду не доверяют, споры решают силой или не решают вовсе. Евросоюз каждый год сравнивает, как люди оценивают независимость судов.",
+"До суду йдуть, коли не можуть домовитися самі. Якщо суду не довіряють, спори вирішують силою або не вирішують зовсім. Євросоюз щороку порівнює, як люди оцінюють незалежність судів.",
+"People go to court when they cannot agree on their own. If courts are not trusted, disputes are settled by force or not at all. The EU compares every year how people rate the independence of courts."
+],
+"src": [
+[
+"EU Justice Scoreboard",
+"https://commission.europa.eu/strategy-and-policy/policies/justice-and-fundamental-rights/upholding-rule-law/eu-justice-scoreboard_en"
+],
+[
+"OECD Survey on Drivers of Trust in Public Institutions 2024",
+"https://www.oecd.org/en/publications/oecd-survey-on-drivers-of-trust-in-public-institutions-2024-results_9a20554b-en.html"
+]
+]
+},
+{
+"slug": "armiya",
+"q": [
+"Доверяете ли вы армии?",
+"Чи довіряєте ви армії?",
+"Do you trust the army?"
+],
+"why": [
+"Армия защищает страну, и в трудные времена от доверия к ней зависит, пойдут ли люди служить и помогать. Социологи многих стран регулярно спрашивают об этом доверии.",
+"Армія захищає країну, і в складні часи від довіри до неї залежить, чи підуть люди служити й допомагати. Соціологи багатьох країн регулярно запитують про цю довіру.",
+"The army defends the country, and in hard times trust in it decides whether people will serve and help. Sociologists in many countries ask about this trust regularly."
+],
+"src": [
+[
+"КМІС (Київський міжнародний інститут соціології)",
+"https://www.kiis.com.ua/"
+],
+[
+"Gallup: Confidence in Institutions",
+"https://news.gallup.com/poll/1597/confidence-institutions.aspx"
+]
+]
+},
+{
+"slug": "parlament",
+"q": [
+"Доверяете ли вы парламенту?",
+"Чи довіряєте ви парламенту?",
+"Do you trust parliament?"
+],
+"why": [
+"Парламент принимает законы, по которым живут все. Когда ему не доверяют, законы хуже исполняются, а люди реже ходят на выборы.",
+"Парламент ухвалює закони, за якими живуть усі. Коли йому не довіряють, закони гірше виконуються, а люди рідше ходять на вибори.",
+"Parliament passes the laws everyone lives by. When it is not trusted, laws are followed less and fewer people vote."
+],
+"src": [
+[
+"OECD Survey on Drivers of Trust in Public Institutions 2024",
+"https://www.oecd.org/en/publications/oecd-survey-on-drivers-of-trust-in-public-institutions-2024-results_9a20554b-en.html"
+]
+]
+},
+{
+"slug": "uchenye",
+"q": [
+"Доверяете ли вы учёным?",
+"Чи довіряєте ви науковцям?",
+"Do you trust scientists?"
+],
+"why": [
+"Доверие к науке помогает обществу принимать решения на основе фактов: о здоровье, климате, технологиях. JoyDAO решает вопросы научным подходом, поэтому этот опрос нам особенно важен.",
+"Довіра до науки допомагає суспільству ухвалювати рішення на основі фактів: про здоров'я, клімат, технології. JoyDAO вирішує питання науковим підходом, тому це опитування для нас особливо важливе.",
+"Trust in science helps society make decisions based on facts: about health, climate and technology. JoyDAO decides things with a scientific approach, so this poll matters to us a lot."
+],
+"src": [
+[
+"Wellcome Global Monitor 2018",
+"https://wellcome.org/insights/reports/wellcome-global-monitor-2018"
+]
+]
+},
+{
+"slug": "shkola",
+"q": [
+"Доверяете ли вы школе и учителям?",
+"Чи довіряєте ви школі та вчителям?",
+"Do you trust schools and teachers?"
+],
+"why": [
+"Школе мы доверяем самое дорогое — детей. Когда родители доверяют учителям, семья и школа действуют заодно.",
+"Школі ми довіряємо найдорожче — дітей. Коли батьки довіряють учителям, родина й школа діють разом.",
+"We trust schools with what matters most: our children. When parents trust teachers, family and school act together."
+],
+"src": [
+[
+"Gallup: Confidence in Institutions",
+"https://news.gallup.com/poll/1597/confidence-institutions.aspx"
+]
+]
+},
+{
+"slug": "smi",
+"q": [
+"Доверяете ли вы новостям в СМИ?",
+"Чи довіряєте ви новинам у ЗМІ?",
+"Do you trust the news media?"
+],
+"why": [
+"Новости складывают нашу картину мира. Reuters Institute каждый год спрашивает людей в десятках стран, доверяют ли они новостям, и следит, как это доверие меняется.",
+"Новини складають нашу картину світу. Reuters Institute щороку запитує людей у десятках країн, чи довіряють вони новинам, і стежить, як ця довіра змінюється.",
+"The news shapes our picture of the world. The Reuters Institute asks people in dozens of countries every year whether they trust the news and tracks how that trust changes."
+],
+"src": [
+[
+"Reuters Institute Digital News Report 2025",
+"https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025"
+],
+[
+"Edelman Trust Barometer 2025",
+"https://www.edelman.com/trust/2025/trust-barometer"
+]
+]
+},
+{
+"slug": "sotsseti",
+"q": [
+"Доверяете ли вы информации из соцсетей?",
+"Чи довіряєте ви інформації із соцмереж?",
+"Do you trust information on social media?"
+],
+"why": [
+"Всё больше людей узнают новости из соцсетей. От доверия к ним зависит, как быстро расходятся и правда, и слухи.",
+"Дедалі більше людей дізнаються новини із соцмереж. Від довіри до них залежить, як швидко поширюються і правда, і чутки.",
+"More and more people get their news from social media. Trust in it decides how fast both truth and rumours spread."
+],
+"src": [
+[
+"Reuters Institute Digital News Report 2025",
+"https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025"
+]
+]
+},
+{
+"slug": "volontery",
+"q": [
+"Доверяете ли вы волонтёрам и общественным организациям?",
+"Чи довіряєте ви волонтерам і громадським організаціям?",
+"Do you trust volunteers and civil society organisations?"
+],
+"why": [
+"Волонтёры и общественные организации часто приходят на помощь первыми. Доверие к ним решает, будут ли люди отдавать своё время и деньги на общее дело.",
+"Волонтери й громадські організації часто приходять на допомогу першими. Довіра до них вирішує, чи віддаватимуть люди свій час і гроші на спільну справу.",
+"Volunteers and civil society organisations are often the first to help. Trust in them decides whether people will give their time and money to a shared cause."
+],
+"src": [
+[
+"Edelman Trust Barometer 2025",
+"https://www.edelman.com/trust/2025/trust-barometer"
+],
+[
+"КМІС (Київський міжнародний інститут соціології)",
+"https://www.kiis.com.ua/"
+]
+]
+},
+{
+"slug": "banki",
+"q": [
+"Доверяете ли вы банкам?",
+"Чи довіряєте ви банкам?",
+"Do you trust banks?"
+],
+"why": [
+"Банки хранят сбережения людей. Когда доверие к ним падает, люди забирают деньги и держат их дома.",
+"Банки зберігають заощадження людей. Коли довіра до них падає, люди забирають гроші й тримають їх удома.",
+"Banks keep people's savings. When trust in them falls, people withdraw their money and keep it at home."
+],
+"src": [
+[
+"Edelman Trust Barometer 2025",
+"https://www.edelman.com/trust/2025/trust-barometer"
+]
+]
+},
+{
+"slug": "biznes",
+"q": [
+"Доверяете ли вы крупным компаниям?",
+"Чи довіряєте ви великим компаніям?",
+"Do you trust large companies?"
+],
+"why": [
+"Крупные компании влияют на цены, работу и природу. Edelman Trust Barometer 25 лет сравнивает доверие к бизнесу, государству, СМИ и общественным организациям.",
+"Великі компанії впливають на ціни, роботу й природу. Edelman Trust Barometer 25 років порівнює довіру до бізнесу, держави, ЗМІ та громадських організацій.",
+"Large companies shape prices, jobs and nature. The Edelman Trust Barometer has compared trust in business, government, media and NGOs for 25 years."
+],
+"src": [
+[
+"Edelman Trust Barometer 2025",
+"https://www.edelman.com/trust/2025/trust-barometer"
+]
+]
+},
+{
+"slug": "cerkov",
+"q": [
+"Доверяете ли вы церкви и религиозным организациям?",
+"Чи довіряєте ви церкві та релігійним організаціям?",
+"Do you trust the church and religious organisations?"
+],
+"why": [
+"Для многих людей религиозная община — опора и круг доверия. Gallup десятилетиями измеряет доверие к церкви наравне с другими институтами.",
+"Для багатьох людей релігійна громада — опора й коло довіри. Gallup десятиліттями вимірює довіру до церкви поряд з іншими інституціями.",
+"For many people a religious community is a support and a circle of trust. Gallup has measured confidence in the church alongside other institutions for decades."
+],
+"src": [
+[
+"Gallup: Confidence in Institutions",
+"https://news.gallup.com/poll/1597/confidence-institutions.aspx"
+],
+[
+"World Values Survey",
+"https://www.worldvaluessurvey.org/"
+]
+]
+},
+{
+"slug": "ii",
+"q": [
+"Доверяете ли вы искусственному интеллекту?",
+"Чи довіряєте ви штучному інтелекту?",
+"Do you trust artificial intelligence?"
+],
+"why": [
+"Искусственный интеллект уже помогает писать, учиться и лечить. Большое исследование KPMG и Мельбурнского университета в 47 странах показало: люди пользуются ИИ, но доверяют ему с осторожностью.",
+"Штучний інтелект уже допомагає писати, навчатися й лікувати. Велике дослідження KPMG і Мельбурнського університету в 47 країнах показало: люди користуються ШІ, але довіряють йому обережно.",
+"Artificial intelligence already helps people write, learn and heal. A large KPMG and University of Melbourne study in 47 countries found that people use AI but trust it with caution."
+],
+"src": [
+[
+"KPMG & University of Melbourne: Trust in AI, 2025",
+"https://kpmg.com/xx/en/our-insights/ai-and-technology/trust-attitudes-and-use-of-ai.html"
+]
+]
+}
+]

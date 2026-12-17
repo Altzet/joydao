@@ -30,3 +30,17 @@ def test_opros_flow(tmp_path, monkeypatch):
 def test_find_country():
     assert opros.find("германия") == ["DE"] and opros.find("USA") == ["US"] and opros.find("Англия") == ["GB"]
     assert opros.find("Україна") == ["UA"] and "AT" in opros.find("Авс") and opros.find("ыыы") == []
+
+
+def test_opros_languages_and_seo(tmp_path, monkeypatch):
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    cl = TestClient(pause.app)
+    en = cl.get("/en/opros/policiya").text
+    assert "<h1>Do you trust the police?</h1>" in en and "Why it matters" in en and "zakon.rada.gov.ua/laws/show/580-19" in en
+    assert 'hreflang="uk" href="https://joydao.org/uk/opros/policiya"' in en and '<html lang="en">' in en
+    assert "Чи довіряєте ви судам?" in cl.get("/uk/opros").text
+    sm = cl.get("/sitemap.xml").text
+    assert all(f"/{l}opros/hochu<" in sm for l in ("", "uk/", "en/"))
+    assert len(opros.POLLS) >= 20 and all(len(p["q"]) == len(p["why"]) == 3 and p["src"] for p in opros.POLLS.values())
+    assert all(opros.BT[l].keys() == opros.BT["ru"].keys() for l in opros.LANGS)
+    assert opros.name("UA", "en") == "Ukraine" and opros.name("UA", "uk") == "Україна"
