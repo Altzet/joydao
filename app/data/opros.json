@@ -4,12 +4,12 @@
 "q": [
 "Доверяете ли вы государственной системе?",
 "Чи довіряєте ви державній системі?",
-"Do you trust the state system?"
+"Do you trust the government?"
 ],
 "why": [
 "Когда люди доверяют государству, они охотнее платят налоги, соблюдают правила и поддерживают перемены. ОЭСР регулярно измеряет это доверие и называет его основой работы государственных институтов.",
 "Коли люди довіряють державі, вони охочіше сплачують податки, дотримуються правил і підтримують зміни. ОЕСР регулярно вимірює цю довіру й називає її основою роботи державних інституцій.",
-"When people trust the state, they are more willing to pay taxes, follow the rules and support change. The OECD measures this trust regularly and calls it the foundation of how public institutions work."
+"When people trust the government, they are more willing to pay taxes, follow the rules and support change. The OECD measures this trust regularly and calls it the foundation of how public institutions work."
 ],
 "src": [
 [
@@ -32,7 +32,7 @@
 "why": [
 "В Украине закон говорит прямо: уровень доверия населения к полиции — основной критерий оценки её работы (ст. 11 Закона «О Национальной полиции»). Где полиции доверяют, люди чаще сообщают о преступлениях и помогают их раскрыть.",
 "В Україні закон каже прямо: рівень довіри населення до поліції є основним критерієм оцінки її роботи (ст. 11 Закону «Про Національну поліцію»). Де поліції довіряють, люди частіше повідомляють про злочини й допомагають їх розкрити.",
-"Ukrainian law says it directly: the level of public trust in the police is the main criterion for evaluating its work (Article 11 of the Law on the National Police). Where people trust the police, they report crimes more often and help solve them."
+"Ukrainian law puts it plainly: the level of public trust in the police is the main criterion for evaluating its work (Article 11 of the Law on the National Police). Where people trust the police, they report crimes more often and help solve them."
 ],
 "src": [
 [
@@ -50,12 +50,12 @@
 "q": [
 "Доверяете ли вы медикам?",
 "Чи довіряєте ви медикам?",
-"Do you trust medical workers?"
+"Do you trust doctors and nurses?"
 ],
 "why": [
 "От доверия к врачам и медсёстрам зависит, придёт ли человек к врачу вовремя, выполнит ли назначения и сделает ли прививку. Wellcome Global Monitor изучал это доверие более чем в 140 странах.",
 "Від довіри до лікарів і медсестер залежить, чи прийде людина до лікаря вчасно, чи виконає призначення й чи зробить щеплення. Wellcome Global Monitor досліджував цю довіру в понад 140 країнах.",
-"Trust in doctors and nurses decides whether people see a doctor in time, follow treatment and get vaccinated. The Wellcome Global Monitor studied this trust in more than 140 countries."
+"Trust in doctors and nurses determines whether people see a doctor in time, follow treatment and get vaccinated. The Wellcome Global Monitor studied this trust in more than 140 countries."
 ],
 "src": [
 [
@@ -74,7 +74,7 @@
 "why": [
 "Друзья — первый круг доверия: им мы рассказываем важное и с ними делаем общие дела. Когда есть на кого положиться, легче пережить трудное время.",
 "Друзі — перше коло довіри: їм ми розповідаємо важливе й разом із ними робимо спільні справи. Коли є на кого покластися, легше пережити важкий час.",
-"Friends are the first circle of trust: we tell them what matters and do things together. When you have someone to rely on, hard times are easier to get through."
+"Friends are our first circle of trust: we share what matters with them and do things together. When you have someone to rely on, hard times are easier to get through."
 ],
 "src": [
 [
@@ -112,7 +112,7 @@
 "why": [
 "Это классический вопрос исследований социального доверия. В одних странах «да» отвечает лишь малая часть людей, в других — большинство. Чем выше это доверие, тем легче людям договариваться и работать вместе.",
 "Це класичне запитання досліджень соціальної довіри. В одних країнах «так» відповідає лише мала частина людей, в інших — більшість. Що вища ця довіра, то легше людям домовлятися й працювати разом.",
-"This is the classic question of social trust research. In some countries only a small share of people say yes, in others most do. The higher this trust, the easier it is for people to agree and work together."
+"This is the classic question in research on social trust. In some countries only a small share of people say yes, in others most do. The higher this trust, the easier it is for people to agree and work together."
 ],
 "src": [
 [
@@ -130,7 +130,7 @@
 "q": [
 "Хотели бы вы доверять людям больше, чем получается сейчас?",
 "Чи хотіли б ви довіряти людям більше, ніж виходить зараз?",
-"Would you like to trust people more than you manage to now?"
+"Would you like to be able to trust people more?"
 ],
 "why": [
 "Часто человек хочет доверять, но обман, страх или прошлый опыт мешают. Этот вопрос показывает разрыв между желанием доверять и жизнью. Его JoyDAO и хочет сокращать: понимание и общие дела строят мосты доверия.",
@@ -196,7 +196,7 @@
 "why": [
 "В суд идут, когда не могут договориться сами. Если суду не доверяют, споры решают силой или не решают вовсе. Евросоюз каждый год сравнивает, как люди оценивают независимость судов.",
 "До суду йдуть, коли не можуть домовитися самі. Якщо суду не довіряють, спори вирішують силою або не вирішують зовсім. Євросоюз щороку порівнює, як люди оцінюють незалежність судів.",
-"People go to court when they cannot agree on their own. If courts are not trusted, disputes are settled by force or not at all. The EU compares every year how people rate the independence of courts."
+"People go to court when they cannot agree on their own. If courts are not trusted, disputes are settled by force or not at all. Every year the EU compares how people rate the independence of their courts."
 ],
 "src": [
 [
@@ -219,7 +219,7 @@
 "why": [
 "Армия защищает страну, и в трудные времена от доверия к ней зависит, пойдут ли люди служить и помогать. Социологи многих стран регулярно спрашивают об этом доверии.",
 "Армія захищає країну, і в складні часи від довіри до неї залежить, чи підуть люди служити й допомагати. Соціологи багатьох країн регулярно запитують про цю довіру.",
-"The army defends the country, and in hard times trust in it decides whether people will serve and help. Sociologists in many countries ask about this trust regularly."
+"The army defends the country, and in hard times trust in it determines whether people will serve and help. Sociologists in many countries ask about this trust regularly."
 ],
 "src": [
 [
@@ -261,7 +261,7 @@
 "why": [
 "Доверие к науке помогает обществу принимать решения на основе фактов: о здоровье, климате, технологиях. JoyDAO решает вопросы научным подходом, поэтому этот опрос нам особенно важен.",
 "Довіра до науки допомагає суспільству ухвалювати рішення на основі фактів: про здоров'я, клімат, технології. JoyDAO вирішує питання науковим підходом, тому це опитування для нас особливо важливе.",
-"Trust in science helps society make decisions based on facts: about health, climate and technology. JoyDAO decides things with a scientific approach, so this poll matters to us a lot."
+"Trust in science helps society make decisions based on facts: about health, climate and technology. JoyDAO makes decisions with a scientific approach, so this poll matters to us a lot."
 ],
 "src": [
 [
@@ -322,7 +322,7 @@
 "why": [
 "Всё больше людей узнают новости из соцсетей. От доверия к ним зависит, как быстро расходятся и правда, и слухи.",
 "Дедалі більше людей дізнаються новини із соцмереж. Від довіри до них залежить, як швидко поширюються і правда, і чутки.",
-"More and more people get their news from social media. Trust in it decides how fast both truth and rumours spread."
+"More and more people get their news from social media. Trust in it determines how fast both facts and rumours spread."
 ],
 "src": [
 [
@@ -341,7 +341,7 @@
 "why": [
 "Волонтёры и общественные организации часто приходят на помощь первыми. Доверие к ним решает, будут ли люди отдавать своё время и деньги на общее дело.",
 "Волонтери й громадські організації часто приходять на допомогу першими. Довіра до них вирішує, чи віддаватимуть люди свій час і гроші на спільну справу.",
-"Volunteers and civil society organisations are often the first to help. Trust in them decides whether people will give their time and money to a shared cause."
+"Volunteers and civil society organisations are often the first to help. Trust in them determines whether people will give their time and money to a shared cause."
 ],
 "src": [
 [
@@ -383,7 +383,7 @@
 "why": [
 "Крупные компании влияют на цены, работу и природу. Edelman Trust Barometer 25 лет сравнивает доверие к бизнесу, государству, СМИ и общественным организациям.",
 "Великі компанії впливають на ціни, роботу й природу. Edelman Trust Barometer 25 років порівнює довіру до бізнесу, держави, ЗМІ та громадських організацій.",
-"Large companies shape prices, jobs and nature. The Edelman Trust Barometer has compared trust in business, government, media and NGOs for 25 years."
+"Large companies shape prices, jobs and the environment. The Edelman Trust Barometer has compared trust in business, government, media and NGOs for 25 years."
 ],
 "src": [
 [
@@ -402,7 +402,7 @@
 "why": [
 "Для многих людей религиозная община — опора и круг доверия. Gallup десятилетиями измеряет доверие к церкви наравне с другими институтами.",
 "Для багатьох людей релігійна громада — опора й коло довіри. Gallup десятиліттями вимірює довіру до церкви поряд з іншими інституціями.",
-"For many people a religious community is a support and a circle of trust. Gallup has measured confidence in the church alongside other institutions for decades."
+"For many people a religious community is a source of support and a circle of trust. Gallup has measured confidence in the church alongside other institutions for decades."
 ],
 "src": [
 [
