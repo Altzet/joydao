@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 from . import compat, config, db, joy, suisai
 from .i18n import NAMES, SUPPORTED, T, long_text, table, user_lang
 
-app = FastAPI(title="Suisai Dating API")
+app = FastAPI(title="Suisai Dating API", docs_url=None, redoc_url=None, openapi_url=None)
 from . import nunu, nunu_admin  # noqa: E402
 app.include_router(nunu.router)
 app.include_router(nunu_admin.router)
