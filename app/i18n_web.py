@@ -88,7 +88,12 @@ def lang_of(data: dict | None) -> str:
 LOC = ("/", "/obmen", "/uchastok", "/esli-to", "/manifest", "/ot-avtora", "/rules", "/ugadai", "/blizhe", "/sad", "/pro-ugadai", "/pro-blizhe", "/pro-sad", "/pro-obmen", "/pro-uchastok", "/svet", "/pro-tech")
 OG = {"ru": "ru_RU", "uk": "uk_UA", "en": "en_GB"}
 _ATTR = re.compile(r'(\s(?:content|alt|title|placeholder|aria-label)=")([^"]*[А-Яа-яЁё][^"]*)(")')
-_HREF = re.compile(r'href="(/[a-z-]*)(#[\w-]*)?"(?! data-lang)')
+_HREF = re.compile(r'href="(/[a-z0-9/-]*)(#[\w-]*)?"(?! data-lang)')
+
+
+def localized(path: str) -> bool:
+    """Есть ли у адреса версии /uk/… и /en/…: страницы из LOC и все опросы «Моста доверия»."""
+    return path in LOC or path == "/opros" or path.startswith("/opros/") and "/" not in path[7:] and path[7:] not in ("karta.json", "api")
 
 
 def url(lang: str, path: str) -> str:
@@ -121,7 +126,7 @@ def page(s: str, lang: str, path: str) -> str:
     s = s.replace('<html lang="ru"', f'<html lang="{lang}"', 1).replace('content="ru_RU"', f'content="{OG[lang]}"')
     s = s.replace(f'href="{landing.SITE}{path}"', f'href="{landing.SITE}{url(lang, path)}"') \
          .replace(f'content="{landing.SITE}{path}"', f'content="{landing.SITE}{url(lang, path)}"')
-    s = _HREF.sub(lambda m: f'href="{url(lang, m[1])}{m[2] or ""}"' if m[1] in LOC else m[0], s)
+    s = _HREF.sub(lambda m: f'href="{url(lang, m[1])}{m[2] or ""}"' if localized(m[1]) else m[0], s)
     s = s.replace("</head>", alt + "</head>", 1)
     parts = re.split(r"(<script\b.*?</script>|<style\b.*?</style>)", s, flags=re.S | re.I)
     return "".join(_text(p, lang) if i % 2 == 0 else p for i, p in enumerate(parts))
