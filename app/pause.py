@@ -215,7 +215,7 @@ async def any_callback(cb: CallbackQuery):
         await cb.message.answer(TEXTS[lang], parse_mode="HTML", reply_markup=kb(lang))
 
 
-app = FastAPI()
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)  # список адресов API наружу не показываем
 
 
 class HeadAsGet:
@@ -260,6 +260,19 @@ async def analytics(request: Request, call_next):
     if "</head>" in body and "G-W0DL15RH86" not in body:
         body = body.replace("</head>", GA + "</head>", 1)
     return HTMLResponse(body, headers={k: v for k, v in r.headers.items() if k not in ("content-length", "etag", "last-modified")})
+
+
+SECURE = {"Strict-Transport-Security": "max-age=31536000",  # браузер ходит только по HTTPS
+          "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin"}
+
+
+@app.middleware("http")
+async def secure_headers(request: Request, call_next):
+    """Защитные заголовки на каждый ответ (свои у админки не трогаем)."""
+    r = await call_next(request)
+    for k, v in SECURE.items():
+        r.headers.setdefault(k, v)
+    return r
 
 
 app.add_middleware(HeadAsGet)  # снаружи site_langs: тот видит HEAD как GET

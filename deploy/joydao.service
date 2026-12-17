@@ -3,10 +3,18 @@ Description=JoyDao bot + Mini App
 After=network.target
 
 [Service]
+# Не root: сервер общий с DOLF, взлом сайта не должен давать весь сервер.
+# Пользователь joydao владеет только /opt/joydao (useradd --system, chown -R).
+User=joydao
+Group=joydao
 WorkingDirectory=/opt/joydao
 ExecStart=/opt/joydao/.venv/bin/python -m app.main
 Restart=always
 RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=yes
+PrivateTmp=yes
 
 [Install]
 WantedBy=multi-user.target
