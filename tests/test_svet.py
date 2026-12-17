@@ -433,3 +433,19 @@ def test_queue_pages(monkeypatch):
     assert c.get("/svet/marс").status_code == 404 and c.get("/svet/kyiv/9.9").status_code == 404
     assert c.get("/svet/karta").status_code == 200 and "/svet/zakarpattia" in c.get("/sitemap.xml").text
     assert 'href="/svet/kyiv"' in c.get("/svet").text
+
+
+def test_solo_bot(tmp_path, monkeypatch):
+    """17.12: свет в отдельном боте — о переезде один раз каждому, кнопки сайта ведут туда."""
+    from app import config, pages
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    assert not svet.solo() and "t.me/JOYDAO_bot?start=svet" in svet.links("t.me/JOYDAO_bot?start=svet")
+    monkeypatch.setattr(config, "SVET_BOT_TOKEN", "2:x")
+    monkeypatch.setattr(config, "SVET_BOT_USERNAME", "JoyDAO_svet_bot")
+    assert svet.solo() and svet.move_rows()[0][0][1] == "https://t.me/JoyDAO_svet_bot?start=svet"
+    svet.save(1, "kyiv", "1.1", "", "ru")
+    svet.save(2, "kyiv", "2.1", "", "uk")
+    assert sorted(svet.to_move()) == [(1, "ru"), (2, "uk")] and svet.to_move() == []
+    html = pages.render("svet").body.decode()
+    assert "t.me/JoyDAO_svet_bot?start=svet" in html and "t.me/JOYDAO_bot?start=svet" not in html
+    assert i18n.tr(svet.MOVE, "uk").startswith("💡 Попередження про відключення світла тепер")

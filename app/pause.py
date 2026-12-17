@@ -58,7 +58,7 @@ def kb(lang: str = "ru") -> InlineKeyboardMarkup:
     b = BTN[lang]
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text=b[0], url=GAME_URL)],
-        [InlineKeyboardButton(text=b[4], callback_data="sv:start")],  # app/svet.py
+        *([] if svet.solo() else [[InlineKeyboardButton(text=b[4], callback_data="sv:start")]]),  # свет — app/svet.py (с 17.12 свой бот)
         [InlineKeyboardButton(text=b[1], url=CHANNEL_URL)],
         [InlineKeyboardButton(text=b[2], url=config.COMMUNITY_CHAT_URL)],
     ])
@@ -538,7 +538,10 @@ PROFILE = {
 async def setup_profile(bot: Bot) -> None:
     """Кнопка меню и команды — из кода; русский профиль — только из @BotFather."""
     try:
-        await bot.set_my_commands([BotCommand(command="svet", description="💡 Предупреждать об отключениях света")])
+        if svet.solo():  # у @JOYDAO_bot команд нет, /svet — в боте света
+            await bot.delete_my_commands()
+        else:
+            await bot.set_my_commands([BotCommand(command="svet", description="💡 Предупреждать об отключениях света")])
         if config.WEBAPP_URL:  # кнопка слева от поля ввода: игра с аккаунтом в один тап
             u = urlsplit(config.WEBAPP_URL)
             await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(
@@ -575,13 +578,23 @@ async def main() -> None:
     await setup_profile(bot)
     dp = Dispatcher()
     dp.include_router(opros.bot)  # раньше общего: /start op-…, кнопки и ввод страны
-    dp.include_router(svet.router)  # раньше общего: ввод улицы и геолокация для графика света
+    sbot = Bot(token=config.SVET_BOT_TOKEN) if svet.solo() else None  # 17.12: свет — отдельный бот
+    dp.include_router(svet.MOVED if sbot else svet.router)  # раньше общего: ввод улицы и геолокация для графика света
     dp.include_router(router)
     server = uvicorn.Server(uvicorn.Config(app, host=config.HOST, port=config.PORT, log_level="info"))
     tasks = [asyncio.create_task(dp.start_polling(bot)), asyncio.create_task(server.serve()),
              asyncio.create_task(remind_loop()), asyncio.create_task(nunu_subs.loop()),
              asyncio.create_task(nunu_wx.loop(bot)), asyncio.create_task(nunu_mood.loop(bot)),
-             asyncio.create_task(svet.loop(bot))]
+             asyncio.create_task(svet.loop(sbot, bot) if sbot else svet.loop(bot))]
+    if sbot:
+        try:
+            await sbot.set_my_commands([BotCommand(command="svet", description="💡 Мои предупреждения и настройки")])
+        except Exception:
+            log.exception("Не удалось задать команды бота света")
+        sdp = Dispatcher()
+        sdp.include_router(svet.router)
+        sdp.include_router(svet.SOLO)
+        tasks.append(asyncio.create_task(sdp.start_polling(sbot, handle_signals=False)))
     _, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
     for t in pending:
         t.cancel()
