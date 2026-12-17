@@ -56,7 +56,7 @@ CHECK = """<section class="gen" id="check" aria-labelledby="sch"><h2 id="sch">П
 <a class="src" id="s-site" target="_blank" rel="noopener" hidden>Очередь на сайте облэнерго</a>
 <div class="gout" id="s-out" aria-live="polite"></div>
 <p class="acts"><a class="btn" href="https://t.me/JOYDAO_bot?start=svet">💡 Предупреждать в Telegram</a></p>
-<p class="src">График открыт всем без входа. Предупреждения за 30 и 10 минут присылает бот @JOYDAO_bot.</p></section>
+<p class="src">График открыт всем без входа. Предупреждения за 30 и 10 минут присылает наш бот в Telegram.</p></section>
 <script>(function(){var $=function(i){return document.getElementById(i)},K="jd-svet",S={};try{S=JSON.parse(localStorage.getItem(K)||"{}")}catch(e){}
  var E=function(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
  var opt=function(v,t,on){return '<option value="'+E(v)+'"'+(on?" selected":"")+">"+E(t)+"</option>"};
@@ -205,7 +205,7 @@ PAGES = {
         "body": """<p class="lead">Бот JoyDAO сам следит за графиком отключений вашей очереди и пишет заранее: за 30 и за 10 минут до того, как выключат свет. Успеваете сохранить работу, выключить компьютер, поставить телефон на зарядку и набрать воды.</p>
 <p><a class="btn" href="https://t.me/JOYDAO_bot?start=svet">💡 Включить предупреждения в Telegram</a></p>
 <h2>Как это работает</h2>
-<ol><li><b>Откройте бота</b> по кнопке выше или командой /svet в @JOYDAO_bot.</li>
+<ol><li><b>Откройте бота</b> по кнопке выше и нажмите «Старт».</li>
 <li><b>Выберите место:</b> область кнопкой, геолокацией или по месту своего участка в JoyDAO.</li>
 <li><b>Укажите адрес</b> — бот сам найдёт вашу очередь. Если очередь уже известна, выберите её кнопкой.</li>
 <li><b>Готово.</b> Бот присылает предупреждение перед каждым отключением, график на завтра, как только его опубликуют, и сообщение, если график изменился.</li></ol>
@@ -300,7 +300,7 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
               {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in p["faq"]]}][:2 if p["faq"] else 1]
     ldj = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
     other = "".join(f'<a href="/{k}">{E(v["h1"])}</a><br>' for k, v in PAGES.items() if k != slug)
-    return HTMLResponse(f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">
+    page = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(p["title"])}</title><meta name="description" content="{E(p["desc"])}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="article"><meta property="og:title" content="{E(p["h1"])}"><meta property="og:description" content="{E(p["desc"])}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{landing.absu(p["img"])}"><meta property="og:locale" content="ru_RU"><meta name="twitter:card" content="summary_large_image">
@@ -309,7 +309,11 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
 {landing.header("/" + slug)}
 <main class="r"><h1>{E(p["h1"])}</h1>{DEMO3D if slug == "uchastok" else PLAN if slug == "esli-to" else CHECK + SV_LINKS() if slug == "svet" else ""}{p["body"]}{MANIFEST_END if slug == "manifest" else ""}<p><a class="btn go" href="/#doors">Открыть JoyDAO</a></p>
 {faq}<h2>Ещё</h2><p>{other}</p></main>
-<footer><div class="w"><span>JoyDAO</span><a class="sp" href="{play}">На карту →</a></div></footer>{landing.tg_js()}</body></html>""")
+<footer><div class="w"><span>JoyDAO</span><a class="sp" href="{play}">На карту →</a></div></footer>{landing.tg_js()}</body></html>"""
+    if slug == "svet":
+        from . import svet
+        page = svet.links(page)  # кнопки — в бот света (и в тексте из админки)
+    return HTMLResponse(page)
 
 
 def SV_LINKS() -> str:
@@ -378,7 +382,7 @@ def svet_page(reg: str, grp: str = "") -> HTMLResponse:
                 f'<p class="acts"><a class="btn" href="https://t.me/JOYDAO_bot?start=svet">💡 Предупреждать в Telegram</a></p>')
     others = "".join(f'<a href="/svet/{k}"{" class=on" if k == reg else ""}>{E(v[0])}</a>' for k, v in svet.REG.items())
     url = landing.SITE + path
-    return HTMLResponse(f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">
+    return HTMLResponse(svet.links(f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:title" content="{E(h1)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{landing.absu("/img/dver-tech2.webp")}">
 {landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{CSS}{SV_CSS}</style></head><body>
@@ -387,7 +391,7 @@ def svet_page(reg: str, grp: str = "") -> HTMLResponse:
 <p class="src">Источник: <a href="{E(svet.REG[reg][3])}" target="_blank" rel="noopener">официальный сайт облэнерго</a> · проверено в {got}</p>
 <p class="src">{E(svet.ASIDE)}</p>
 <h2>Области</h2><div class="chips">{others}</div></main>
-<footer><div class="w"><span>JoyDAO</span><a class="sp" href="/svet">Графики отключений →</a></div></footer>{landing.tg_js()}</body></html>""")
+<footer><div class="w"><span>JoyDAO</span><a class="sp" href="/svet">Графики отключений →</a></div></footer>{landing.tg_js()}</body></html>"""))
 
 
 def img(name: str) -> FileResponse:

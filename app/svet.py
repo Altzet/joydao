@@ -30,10 +30,11 @@ from zoneinfo import ZoneInfo
 
 from fastapi import Header
 from aiogram import F, Router
+from aiogram.exceptions import TelegramForbiddenError
 from aiogram.types import (CallbackQuery, InlineKeyboardButton as B, InlineKeyboardMarkup, KeyboardButton, Message,
                            ReplyKeyboardMarkup, ReplyKeyboardRemove)
 
-from . import i18n_web, nunu
+from . import config, i18n_web, nunu
 
 log = logging.getLogger("svet")
 KYIV = ZoneInfo("Europe/Kyiv")
@@ -70,6 +71,22 @@ ADDING: dict[int, int] = {}  # кто сейчас добавляет ещё а�
 PEND: dict[int, dict] = {}  # кто сейчас вводит улицу/дом (в памяти: после перезапуска просто начать заново)
 CACHE: dict[str, tuple[float, dict]] = {}
 router = Router()
+SOLO = Router()  # только у отдельного бота света: /start и прочие сообщения → меню
+MOVED = Router()  # у @JOYDAO_bot, когда свет в отдельном боте: /svet и старые кнопки ведут туда
+
+
+def solo() -> bool:
+    """17.12: предупреждения в отдельном боте (SVET_BOT_TOKEN в .env), чтобы @JOYDAO_bot оставался про JoyDAO."""
+    return bool(config.SVET_BOT_TOKEN and config.SVET_BOT_USERNAME)
+
+
+def bot_name() -> str:
+    return config.SVET_BOT_USERNAME if solo() else config.BOT_USERNAME
+
+
+def links(page: str) -> str:
+    """Кнопки сайта «Предупреждать в Telegram» (и из админки) — в бот света."""
+    return page.replace("t.me/JOYDAO_bot?start=svet", f"t.me/{bot_name()}?start=svet")
 
 
 # ---------- данные ----------
@@ -743,17 +760,55 @@ def due(now: datetime, sched=schedule) -> list[tuple[int, str, str]]:
     return out
 
 
-async def loop(bot) -> None:
-    """Раз в минуту: кому пора написать. Ночью (23–7) — без звука, кроме предупреждений."""
+MOVE = ("💡 Предупреждения об отключениях света теперь приходят из отдельного бота.\n"
+        "Нажми кнопку, потом «Старт» — твои адреса и очереди уже там, настраивать заново ничего не нужно.")
+MOVE_TAIL = "Это предупреждение пришло отсюда, потому что ты ещё не открыл бот света. Нажми кнопку и «Старт» 👇"
+
+
+def move_rows(start: str = "svet") -> list:
+    return [[("💡 Перейти в бот света", f"https://t.me/{config.SVET_BOT_USERNAME}?start={start}")]]
+
+
+def to_move() -> list[tuple[int, str]]:
+    """Подписчики, которым @JOYDAO_bot ещё не сказал о переезде (один раз каждому)."""
+    with closing(_db()) as c, c:
+        rows = [(r["tg_id"], r["lang"]) for r in c.execute(
+            "SELECT tg_id, lang FROM svet WHERE tg_id NOT IN (SELECT tg_id FROM reminders WHERE kind='svmv')")]
+        for uid, _ in rows:
+            mark(c, uid, "svmv", "1")
+    return rows
+
+
+async def loop(bot, old=None) -> None:
+    """Раз в минуту: кому пора написать. Ночью (23–7) — без звука, кроме предупреждений.
+    old — @JOYDAO_bot, когда свет в отдельном боте: говорит о переезде и пишет тем, кто ещё не нажал там «Старт»
+    (бот Telegram первым написать не может)."""
     while True:
         await asyncio.sleep(60 - time.time() % 60 + 1)
         try:
             now = datetime.now(KYIV)
+            night = now.hour >= 23 or now.hour < 7
+            if old and not night:  # ночью о переезде не будим
+                for uid, lang in await asyncio.to_thread(to_move):
+                    try:
+                        await old.send_message(uid, i18n_web.tr(MOVE, lang), reply_markup=_kb(move_rows(), lang))
+                    except Exception as e:
+                        log.info("Не сказал о переезде %s: %s", uid, e)
+                    await asyncio.sleep(0.05)
             for uid, text, lang in await asyncio.to_thread(due, now):
-                quiet = not text.startswith("⚡") and (now.hour >= 23 or now.hour < 7)
+                quiet = not text.startswith("⚡") and night
                 try:
                     await bot.send_message(uid, i18n_web.tr(text, lang), disable_notification=quiet,
                                            reply_markup=_kb([[("⚙ Настроить", "sv:menu")]], lang))
+                except TelegramForbiddenError as e:
+                    if not old or "initiate" not in str(e):  # заблокировал бот света — молчим
+                        log.info("Не отправил свет %s: %s", uid, e)
+                        continue
+                    try:
+                        await old.send_message(uid, i18n_web.tr(text, lang) + "\n\n" + i18n_web.tr(MOVE_TAIL, lang),
+                                               disable_notification=quiet, reply_markup=_kb(move_rows(), lang))
+                    except Exception as e2:
+                        log.info("Не отправил свет %s: %s", uid, e2)
                 except Exception as e:
                     log.info("Не отправил свет %s: %s", uid, e)
                 await asyncio.sleep(0.05)
@@ -804,6 +859,8 @@ async def _say(m: Message, text: str, lang: str, rows=None, reply_markup=None):
 
 
 INTRO = "💡 Предупрежу об отключении света заранее — успеешь сохранить работу и выключить компьютер.\nГде ты живёшь?"
+FROM_US = "🌉 Бота сделало сообщество JoyDAO: строим мосты взаимопонимания между людьми. Заглядывай, если интересно."
+US = ("🌉 Сообщество JoyDAO", f"https://t.me/{config.BOT_USERNAME}?start=src_svet")
 ABOUT_REG = "Сейчас графики есть для Киева и областей: Киевской, Днепропетровской, Одесской, Закарпатской, Волынской, Львовской, Николаевской, Черкасской, Запорожской, Черновицкой. Другие области добавим."
 
 
@@ -813,7 +870,7 @@ async def ask_place(m: Message, uid: int, lang: str) -> None:
     if plot_ll(uid):
         rows.append([("🏡 По месту моего участка", "sv:plot")])
     i = ADDING.get(uid)
-    await _say(m, f"{NAMES[i]}: где это?\n\n{ABOUT_REG}" if i else f"{INTRO}\n\n{ABOUT_REG}", lang, rows)
+    await _say(m, f"{NAMES[i]}: где это?\n\n{ABOUT_REG}" if i else f"{INTRO}\n\n{ABOUT_REG}" + (f"\n\n{FROM_US}" if solo() else ""), lang, rows)
 
 
 async def status(m: Message, uid: int, lang: str) -> None:
@@ -843,7 +900,8 @@ async def status(m: Message, uid: int, lang: str) -> None:
     rows += [[(f"✖ {p['name']}", f"sv:del:{p['n']}")] for p in more]
     if len(more) < MAX_MORE:
         rows.append([("➕ Добавить адрес", "sv:add")])
-    await _say(m, t, lang, rows + [[("🌐 Официальный график", REG[s["reg"]][3])], [("Выключить предупреждения", "sv:off")]])
+    await _say(m, t, lang, rows + [[("🌐 Официальный график", REG[s["reg"]][3])], [("Выключить предупреждения", "sv:off")]]
+               + ([[US]] if solo() else []))
 
 
 async def region_chosen(m: Message, uid: int, lang: str, reg: str) -> None:
@@ -1028,3 +1086,23 @@ async def button(cb: CallbackQuery):
             c.execute("DELETE FROM svet WHERE tg_id=?", (uid,))
             c.execute("DELETE FROM svet_more WHERE tg_id=?", (uid,))
         await _say(m, "Предупреждения выключены. Включить снова — /svet", lang)
+
+
+# ---------- 17.12: свет в отдельном боте ----------
+@SOLO.message(F.chat.type == "private")
+async def solo_any(msg: Message):
+    """Бот света: /start и любое сообщение вне разговора об адресе — меню (или выбор места для новичка)."""
+    await from_link(msg, msg.from_user.id, _lang(msg.from_user.id, msg.from_user.language_code), "")
+
+
+@MOVED.message(F.chat.type == "private", F.text.regexp(r"^/(svet|start svet)\b"))
+async def moved_cmd(msg: Message):
+    start = (msg.text or "").removeprefix("/start ").removeprefix("/")
+    await _say(msg, MOVE, _lang(msg.from_user.id, msg.from_user.language_code), move_rows(start if start.startswith("svet") else "svet"))
+
+
+@MOVED.callback_query(F.data.startswith("sv:"))
+async def moved_btn(cb: CallbackQuery):
+    await cb.answer()
+    if cb.message:
+        await _say(cb.message, MOVE, _lang(cb.from_user.id, cb.from_user.language_code), move_rows())
