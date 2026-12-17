@@ -178,7 +178,7 @@ def _head(title: str, desc: str, path: str) -> str:
     return (f'<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">'
             f'<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}">'
-            f'<meta property="og:image" content="{landing.absu("/img/og-joydao.jpg")}"><meta name="twitter:card" content="summary_large_image">'
+            f'<meta property="og:image" content="{landing.absu("/img/opros-og.jpg")}"><meta name="twitter:card" content="summary_large_image">'
             f'{landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{CSS}</style></head><body>{landing.header("/opros")}')
 
 
