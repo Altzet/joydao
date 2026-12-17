@@ -403,7 +403,8 @@ function draw(svg,pre){var s="";for(var c in K)s+='<path id="'+pre+"-"+c+'" d="'
 /* мини-карты рисуем, когда карточка показалась на экране: карточек много */
 var io=window.IntersectionObserver&&new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);mini(e.target)}})},{rootMargin:"300px"});
 function mini(m){var i=+m.dataset.i,x=(D.list||[])[i];if(K&&x){draw(m,"m"+i);fill(m,x.cc)}}
-function cards(){(D.list||[]).forEach(function(x,i){var g=document.querySelectorAll(".gauge")[i],m=document.querySelectorAll(".mini")[i];if(g)g.innerHTML=gauge(x.v);if(m&&K)io?io.observe(m):mini(m)})}
+/* по data-i, а не по порядку: на странице опроса итог #sum тоже .gauge — без этого карточки «Другие опросы» показывали соседний опрос */
+function cards(){(D.list||[]).forEach(function(x,i){var g=document.querySelector('.gauge[data-i="'+i+'"]'),m=document.querySelector('.mini[data-i="'+i+'"]');if(g)g.innerHTML=gauge(x.v);if(m&&K)io?io.observe(m):mini(m)})}
 fetch("/opros/karta.json").then(function(r){return r.json()}).then(function(k){K=k;cards();if(D.slug){draw($("#map"),"c");fill($("#map"),D.cc)}});
 cards();if(!D.slug)return;
 function sum(){var v=D.v,n=D.n,cc=Object.keys(D.cc).filter(function(k){return k}),A=t("ans");
