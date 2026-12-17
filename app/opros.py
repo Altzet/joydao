@@ -39,6 +39,8 @@ LANGS = ("ru", "uk", "en")
 # добавляются при запуске; правки вопроса в админке файл не перетирает.
 POLLS = {p["slug"]: p for p in json.loads((DATA / "opros.json").read_text(encoding="utf-8"))}
 SEED = [(k, *p["q"]) for k, p in POLLS.items()]
+EN_OLD = {"gosudarstvo": "Do you trust the state system?", "mediki": "Do you trust medical workers?",
+          "hochu": "Would you like to trust people more than you manage to now?"}
 _seeded: set = set()  # базы, где стартовые опросы уже проверены
 
 
@@ -58,6 +60,8 @@ CREATE TABLE IF NOT EXISTS opros_strana (uid INTEGER PRIMARY KEY, cc TEXT NOT NU
                 c.executemany("UPDATE opros SET q_uk=?, q_en=? WHERE slug=? AND q=?", [(u, e, k, r) for k, r, u, e in SEED])
         with c:
             c.executemany("INSERT OR IGNORE INTO opros(slug, q, q_uk, q_en) VALUES(?, ?, ?, ?)", SEED)
+            # 17.12 вычитка EN: старый перевод в базе меняем на новый (правку из админки не трогаем)
+            c.executemany("UPDATE opros SET q_en=? WHERE slug=? AND q_en=?", [(POLLS[k]["q"][2], k, o) for k, o in EN_OLD.items()])
         _seeded.add(nunu.DB)
     return c
 
@@ -238,7 +242,7 @@ ITOG = {"ru": ("Ответов: {n}, стран: {m}. Уровень довер�
                "Меньше всего: {}.", ("высокий", "средний", "низкий"), "Ответов пока нет: стань одним из первых."),
         "uk": ("Відповідей: {n}, країн: {m}. Рівень довіри {l} ({z}), «так» або «радше так» відповіли {p}%.", "Найбільше довіряють: {}.",
                "Найменше: {}.", ("високий", "середній", "низький"), "Відповідей ще немає: стань одним із перших."),
-        "en": ("Answers: {n}, countries: {m}. Trust level {l} ({z}); {p}% answered “yes” or “rather yes”.", "Highest trust: {}.",
+        "en": ("Answers: {n}, countries: {m}. Trust level {l} ({z}); {p}% answered “yes” or “mostly yes”.", "Highest trust: {}.",
                "Lowest trust: {}.", ("high", "medium", "low"), "No answers yet: be one of the first.")}
 
 
@@ -375,13 +379,13 @@ JS = r"""(function(){
 var D=JSON.parse(document.getElementById("od").textContent),$=function(s){return document.querySelector(s)},K=null,
 LG=(window.I18N&&I18N.lang)||document.documentElement.lang||"ru",COL=["#2E9E5B","#8CC152","#F29E4C","#D64545"];
 /* строки, которые рисует браузер; постоянный текст страницы переводят словари static/i18n */
-var S={ru:{ans:["Да","Скорее да","Скорее нет","Нет"],z:["высокое доверие","среднее доверие","низкое доверие"],n:["ответ","ответа","ответов"],tr:"доверяют {p}%",none:"ответов пока нет, будь первым",lvl:"Уровень доверия · стран: {m}",wait:"Как только люди ответят, здесь появится итог, а страны на карте окрасятся.",
+var S={ru:{ans:["Да","Скорее да","Скорее нет","Нет"],z:["высокое доверие","среднее доверие","низкое доверие"],n:["ответ","ответа","ответов"],tr:"доверяют {p}%",none:"ответов пока нет — стань одним из первых",lvl:"Уровень доверия · стран: {m}",wait:"Как только люди ответят, здесь появится итог, а страны на карте окрасятся.",
  hi:"🟢 Где доверяют больше",lo:"🔴 Где доверяют меньше",tip:"уровень {l}, доверяют {p}%",tip0:"ответов пока нет",cc:"<b>Голос учтён ✓</b> Из какой ты страны? Тогда твой ответ появится на карте. Спросим один раз, номер телефона не нужен.",pick:"— выбери страну —",ok:"Готово",no:"Не указывать",thx:"Спасибо! Твоя страна на карте 🌍 Теперь спроси друзей 👇",
  done:"Голос учтён ✓",done2:"Голос учтён ✓ Спроси друзей 👇",tg:"Отвечают через Telegram: так один человек — один голос. Бот запомнит твой ответ «{a}» и спросит страну.",tgb:"Ответить в Telegram",login:"Уже входил на сайт через Telegram? Нажми «Войти» вверху и отвечай прямо здесь.",err:"Не получилось.",err2:"Ответь в Telegram",cp:"🔗 Скопировать ссылку",cpd:"Готово ✓",sh:"Ответь и посмотри карту доверия:"},
-uk:{ans:["Так","Радше так","Радше ні","Ні"],z:["високий рівень довіри","середній рівень довіри","низький рівень довіри"],n:["відповідь","відповіді","відповідей"],tr:"довіряють {p}%",none:"відповідей ще немає, будь першим",lvl:"Рівень довіри · країн: {m}",wait:"Щойно люди відповідять, тут з'явиться підсумок, а країни на карті розфарбуються.",
+uk:{ans:["Так","Радше так","Радше ні","Ні"],z:["високий рівень довіри","середній рівень довіри","низький рівень довіри"],n:["відповідь","відповіді","відповідей"],tr:"довіряють {p}%",none:"відповідей ще немає — стань одним із перших",lvl:"Рівень довіри · країн: {m}",wait:"Щойно люди відповідять, тут з'явиться підсумок, а країни на карті розфарбуються.",
  hi:"🟢 Де довіряють більше",lo:"🔴 Де довіряють менше",tip:"рівень {l}, довіряють {p}%",tip0:"відповідей ще немає",cc:"<b>Голос враховано ✓</b> З якої ти країни? Тоді твоя відповідь з'явиться на карті. Запитаємо один раз, номер телефону не потрібен.",pick:"— обери країну —",ok:"Готово",no:"Не вказувати",thx:"Дякуємо! Твоя країна на карті 🌍 Тепер запитай друзів 👇",
  done:"Голос враховано ✓",done2:"Голос враховано ✓ Запитай друзів 👇",tg:"Відповідають через Telegram: так одна людина — один голос. Бот запам'ятає твою відповідь «{a}» і запитає країну.",tgb:"Відповісти в Telegram",login:"Уже входив на сайт через Telegram? Натисни «Увійти» вгорі й відповідай просто тут.",err:"Не вийшло.",err2:"Відповідай у Telegram",cp:"🔗 Скопіювати посилання",cpd:"Готово ✓",sh:"Відповідай і подивись карту довіри:"},
-en:{ans:["Yes","Rather yes","Rather no","No"],z:["high trust","medium trust","low trust"],n:["answer","answers","answers"],tr:"{p}% trust",none:"no answers yet, be the first",lvl:"Trust level · countries: {m}",wait:"Once people answer, the result appears here and the countries on the map get their colours.",
+en:{ans:["Yes","Mostly yes","Mostly no","No"],z:["high trust","medium trust","low trust"],n:["answer","answers","answers"],tr:"{p}% trust",none:"no answers yet — be one of the first",lvl:"Trust level · countries: {m}",wait:"Once people answer, the result appears here and the countries on the map get their colours.",
  hi:"🟢 Highest trust",lo:"🔴 Lowest trust",tip:"level {l}, {p}% trust",tip0:"no answers yet",cc:"<b>Vote counted ✓</b> Which country are you from? Then your answer appears on the map. We ask once, no phone number needed.",pick:"— choose your country —",ok:"Done",no:"Skip",thx:"Thank you! Your country is on the map 🌍 Now ask your friends 👇",
  done:"Vote counted ✓",done2:"Vote counted ✓ Ask your friends 👇",tg:"Answers go through Telegram: one person, one vote. The bot remembers your answer “{a}” and asks your country.",tgb:"Answer in Telegram",login:"Signed in on the site with Telegram before? Tap “Sign in” at the top and answer right here.",err:"Something went wrong.",err2:"Answer in Telegram",cp:"🔗 Copy link",cpd:"Done ✓",sh:"Answer and see the trust map:"}};S=S[LG]||S.ru;
 function t(k,o){var s=S[k];for(var x in o||{})s=s.replace("{"+x+"}",o[x]);return s}
@@ -464,7 +468,7 @@ BT = {"ru": {"ans": OTVETY, "title": "Мост доверия", "now": "Твой
              "closed": "Це опитування закрите. Усі опитування: ", "ask": "Голос враховано ✓\n\nЗ якої ти країни? Так на карті буде видно, де довіряють більше. "
              "Запитаю один раз, номер телефону не потрібен.", "pick": "Обери свою країну:", "type": "Напиши назву своєї країни, наприклад: Польща",
              "nf": "Такої країни не знайшов. Напиши ще раз, наприклад: Польща, Німеччина, Україна", "which": "Яка з них?"},
-      "en": {"ans": ("Yes", "Rather yes", "Rather no", "No"), "title": "Bridge of trust", "now": "Your answer: {}. Changed your mind? Tap another one.",
+      "en": {"ans": ("Yes", "Mostly yes", "Mostly no", "No"), "title": "Bridge of trust", "now": "Your answer: {}. Changed your mind? Tap another one.",
              "one": "One account, one vote.", "res": "📊 Results and map", "other": "🌍 Other — I'll type it", "skip": "Skip",
              "done": "✅ Vote counted: {}.", "lvl": "Trust level: {z} <b>{l}</b> out of ±100 ({zn}), {p}% trust · answers: {n}, countries: {m}.",
              "zn": ("high", "medium", "low"), "inc": "{c}: {z} {l} (answers: {n}).", "share": "📤 Invite friends",
