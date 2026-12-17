@@ -128,7 +128,7 @@ def absu(u: str) -> str:
 
 
 MOST_DOVERIA = {"t": "Мост доверия", "d": "Кому доверяют люди в разных странах? Ответь на вопрос и посмотри карту мира.",
-                "img": "/img/dver-doverie.webp", "u": "/opros"}
+                "img": "/img/dver-doverie2.webp", "u": "/opros"}
 BLOCKS = {"hero": "Первый экран", "doors": "Мосты", "start": "Как начать", "how": "Ценности", "author": "От автора", "features": "Инструменты",
           "science": "Куда мы идём", "cta": "Призыв", "faq": "Вопросы"}
 
