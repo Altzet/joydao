@@ -432,6 +432,7 @@ async def buttons(cb: CallbackQuery):
             WAIT[uid] = p["id"]
             return await cb.message.answer("Напиши название своей страны, например: Германия")
         set_cc(c, uid, x)
+        WAIT.pop(uid, None)  # выбрал кнопкой после «Какая из них?» — больше не ждём названия
         t, kb = _done(c, p, uid)
     await cb.message.answer(t, parse_mode="HTML", reply_markup=kb)
 
