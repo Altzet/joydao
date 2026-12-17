@@ -318,6 +318,8 @@ def _islands(b: dict, play: str, eager: bool = False) -> str:
     # Подмена здесь, чтобы не править опубликованную главную в админке; сам /mir работает по прямой ссылке.
     # «Полезные технологии» (/svet) тоже ждут сообщества: на главной скрыты, страница /svet и бот работают.
     items = [MOST_DOVERIA if x.get("u") in ("/mir", "/poselenie") else x for x in b["items"] if x.get("u") not in ("/svet", "/pro-tech")][:8]
+    from .opros import uchastniki  # пока нас меньше 100 — «Стань одним из первых», потом сколько нас
+    items = [{**x, "d": f'{x["d"]} {uchastniki()}'} if x.get("u") == "/opros" else x for x in items]
     items.sort(key=lambda x: x.get("u") != "/opros")  # 17.12 решение пользователя: «Мост доверия» — первый мост («здравствуй»)
     ISL_N.update({INTRO_BY_URL[x["u"]]: i + 1 for i, x in enumerate(items) if x.get("u") in INTRO_BY_URL})  # «Мост N» на /pro-…
     n, isl = len(items), []
