@@ -5,9 +5,11 @@
 - Страну человек выбирает сам, один раз на все опросы (номер телефона не нужен). Можно не указывать:
   голос идёт в общий итог, на карту — нет.
 - Уровень доверия от −100 до +100 (lvl), цвет светофора: 🟢 от +30, 🟡 от −30, 🔴 ниже; ещё «доверяют, %» = («Да» + «Скорее да») / все.
-- Опросы правятся в админке («Опросы»): добавить, переписать вопрос, спрятать.
+- Опросы правятся в админке («Опросы»): добавить, переписать вопрос (RU/UK/EN), спрятать.
+- Языки: вопрос — колонки q/q_uk/q_en; постоянный текст страниц — словари static/i18n (сервер отдаёт /uk/opros, /en/opros…,
+  app/pause.site_langs кладёт язык в scope["jd_lang"]); строки, которые рисует браузер, — таблица S в JS; бот — BOT.
 Карта: world-atlas 110m (Natural Earth, общественное достояние) в проекции Natural Earth → app/data/karta-mira.json;
-названия стран — i18n-iso-countries → app/data/strany.json (первое имя — как показываем).
+названия стран — i18n-iso-countries → app/data/strany.json: [ru, uk, en, другие имена для поиска].
 """
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton as B, InlineKeyboa
 from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 
-from . import config, landing, nunu
+from . import config, i18n_web, landing, nunu
 
 DATA = Path(__file__).parent / "data"
 STRANY: dict[str, list[str]] = json.loads((DATA / "strany.json").read_text(encoding="utf-8"))
@@ -32,9 +34,12 @@ KARTA = (DATA / "karta-mira.json").read_bytes()
 OTVETY = ("Да", "Скорее да", "Скорее нет", "Нет")  # голос 1..4
 MALO = 3  # ponytail: меньше голосов — страна на карте бледная («мало голосов»); подстроить по данным
 SLUG = re.compile(r"^[a-z0-9-]{2,40}$")
-SEED = (("gosudarstvo", "Доверяете ли вы государственной системе?"), ("policiya", "Доверяете ли вы полиции?"),
-        ("mediki", "Доверяете ли вы медикам?"), ("druzya", "Доверяете ли вы своим друзьям?"),
-        ("sosedi", "Доверяете ли вы соседям?"))
+LANGS = ("ru", "uk", "en")
+# Стартовые опросы с переводами и блоком «Почему это важно» (ссылки проверены 17.12.2026). Новые из файла
+# добавляются при запуске; правки вопроса в админке файл не перетирает.
+POLLS = {p["slug"]: p for p in json.loads((DATA / "opros.json").read_text(encoding="utf-8"))}
+SEED = [(k, *p["q"]) for k, p in POLLS.items()]
+_seeded: set = set()  # базы, где стартовые опросы уже проверены
 
 
 def _db() -> sqlite3.Connection:
@@ -45,14 +50,25 @@ CREATE TABLE IF NOT EXISTS opros (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEX
 CREATE TABLE IF NOT EXISTS opros_golos (opros INTEGER NOT NULL, uid INTEGER NOT NULL, v INTEGER NOT NULL,
     at TEXT DEFAULT (datetime('now')), PRIMARY KEY (opros, uid));
 CREATE TABLE IF NOT EXISTS opros_strana (uid INTEGER PRIMARY KEY, cc TEXT NOT NULL);""")
-    if not c.execute("SELECT 1 FROM opros").fetchone():
+    if nunu.DB not in _seeded:  # раз за жизнь процесса
+        if "q_en" not in {r[1] for r in c.execute("PRAGMA table_info(opros)")}:  # 17.12: переводы вопроса
+            with c:
+                c.execute("ALTER TABLE opros ADD COLUMN q_uk TEXT NOT NULL DEFAULT ''")
+                c.execute("ALTER TABLE opros ADD COLUMN q_en TEXT NOT NULL DEFAULT ''")
+                c.executemany("UPDATE opros SET q_uk=?, q_en=? WHERE slug=? AND q=?", [(u, e, k, r) for k, r, u, e in SEED])
         with c:
-            c.executemany("INSERT INTO opros(slug, q) VALUES(?, ?)", SEED)
+            c.executemany("INSERT OR IGNORE INTO opros(slug, q, q_uk, q_en) VALUES(?, ?, ?, ?)", SEED)
+        _seeded.add(nunu.DB)
     return c
 
 
-def name(cc: str) -> str:
-    return STRANY.get(cc, [cc])[0]
+def name(cc: str, lang: str = "ru") -> str:
+    return STRANY.get(cc, [cc, cc, cc])[LANGS.index(lang) if lang in LANGS else 0]
+
+
+def qt(p: dict, lang: str = "ru") -> str:
+    """Вопрос на языке lang; перевода нет — по-русски."""
+    return (p.get(f"q_{lang}") if lang != "ru" else "") or p["q"]
 
 
 def polls(c, all_: bool = False) -> list[dict]:
@@ -118,7 +134,6 @@ def find(text: str) -> list[str]:
 
 
 # ---------- сайт ----------
-# Опросы пока только по-русски: translate="no" на <main>, чтобы перевод сайта (static/i18n.js) не смешивал языки.
 router = APIRouter()
 
 
@@ -129,8 +144,8 @@ def _me(init_data: str | None):
         return None
 
 
-def _out(c, p: dict, uid: int | None = None) -> dict:
-    d = {"slug": p["slug"], "q": p["q"], **results(c, p["id"])}
+def _out(c, p: dict, uid: int | None = None, lang: str = "ru") -> dict:
+    d = {"slug": p["slug"], "q": qt(p, lang), **results(c, p["id"])}
     if uid:
         r = c.execute("SELECT v FROM opros_golos WHERE opros=? AND uid=?", (p["id"], uid)).fetchone()
         d["me"] = {"v": r["v"] if r else 0, "cc": my_cc(c, uid)}
@@ -173,12 +188,16 @@ def zone(l: int) -> tuple[str, str]:
     return next((z[1], z[2]) for z in ZONES if l >= z[0])
 
 
-def _head(title: str, desc: str, path: str) -> str:
+def _head(title: str, desc: str, path: str, ld: list | None = None) -> str:
     E, url = html.escape, landing.SITE + path
+    j = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
+    ldj = f'<script type="application/ld+json">{j}</script>' if ld else ""
     return (f'<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">'
+            f'<meta property="og:type" content="website"><meta property="og:site_name" content="JoyDAO"><meta property="og:locale" content="ru_RU">'
             f'<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}">'
-            f'<meta property="og:image" content="{landing.absu("/img/opros-og.jpg")}"><meta name="twitter:card" content="summary_large_image">'
+            f'<meta property="og:image" content="{landing.absu("/img/opros-og.jpg")}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            f'<meta name="twitter:card" content="summary_large_image">{ldj}'
             f'{landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{CSS}</style></head><body>{landing.header("/opros")}')
 
 
@@ -188,56 +207,117 @@ def _foot(d: dict) -> str:
             f'<footer><div class="w"><span>JoyDAO · Мост доверия</span><a class="sp" href="/opros">Все опросы →</a></div></footer>{landing.tg_js()}</body></html>')
 
 
+def _lang(req: Request) -> str:
+    """Язык страницы: /uk/opros…, /en/opros… — app/pause.site_langs."""
+    return req.scope.get("jd_lang", "ru")
+
+
 LEGEND = ('<div class="leg"><span><i class="z g"></i>Высокое доверие: от +30</span><span><i class="z y"></i>Среднее: от −30 до +30</span>'
           '<span><i class="z r"></i>Низкое: ниже −30</span><span><i class="z n"></i>Голосов пока нет</span></div>')
-WHY = ('<p class="lead">Сегодня людям трудно доверять друг другу. Мы хотим увидеть, <b>где и кому доверяют люди</b>: '
+WHY = ('<p class="lead">Сегодня людям трудно доверять друг другу. Мы хотим увидеть, где и кому доверяют люди: '
        'полиции, врачам, государству, друзьям — в Украине, Финляндии, Америке и любой другой стране. '
        'Ответь на вопрос, посмотри карту и спроси друзей: «А ты доверяешь?»</p>')
 HOW = ('<details class="how"><summary>Как считаем уровень доверия</summary><p>«Да» = +100, «Скорее да» = +50, «Скорее нет» = −50, «Нет» = −100. '
        'Уровень — среднее всех ответов: от −100 (никто не доверяет) до +100 (доверяют все). '
        'Голосуют через Telegram: один аккаунт — один голос. Страну человек выбирает сам, номер телефона не нужен. '
        'Страна, где меньше 3 голосов, на карте бледная: рано делать выводы.</p></details>')
+# Видимый итог словами — для людей и поисковиков (карту и шкалы рисует браузер). Пишется сразу на языке страницы.
+ITOG = {"ru": ("Ответов: {n}, стран: {m}. Уровень доверия {l} ({z}), «да» или «скорее да» ответили {p}%.", "Больше всего доверяют: {}.",
+               "Меньше всего: {}.", ("высокий", "средний", "низкий"), "Ответов пока нет: стань первым."),
+        "uk": ("Відповідей: {n}, країн: {m}. Рівень довіри {l} ({z}), «так» або «радше так» відповіли {p}%.", "Найбільше довіряють: {}.",
+               "Найменше: {}.", ("високий", "середній", "низький"), "Відповідей ще немає: стань першим."),
+        "en": ("Answers: {n}, countries: {m}. Trust level {l} ({z}); {p}% answered “yes” or “rather yes”.", "Highest trust: {}.",
+               "Lowest trust: {}.", ("high", "medium", "low"), "No answers yet: be the first.")}
 
 
-def _card(c, p: dict, i: int) -> str:
+def itog(r: dict, lang: str) -> str:
+    t = ITOG[lang]
+    if not r["n"]:
+        return t[4]
+    l = lvl(r["v"])
+    cc = sorted(((lvl(v), k) for k, v in r["cc"].items() if k and sum(v) >= MALO), reverse=True)
+    s = t[0].format(n=r["n"], m=len([k for k in r["cc"] if k]), l=sg(l), z=t[3][[z[1] for z in ZONES].index(zone(l)[0])], p=pct(r["v"]))
+    if len(cc) > 1:
+        f = lambda xs: ", ".join(f"{name(k, lang)} ({sg(v)})" for v, k in xs)  # noqa: E731
+        s += " " + t[1].format(f(cc[:3])) + " " + t[2].format(f(cc[::-1][:3]))
+    return s
+
+
+def _card(c, p: dict, i: int, lang: str) -> tuple[str, dict]:
     r = results(c, p["id"])
     cc = {k: v for k, v in r["cc"].items() if k}
     return (f'<a class="oc" href="/opros/{p["slug"]}"><svg class="mini" viewBox="0 0 1000 500" data-i="{i}" aria-hidden="true"></svg>'
-            f'<div class="ob"><b class="oq">{html.escape(p["q"])}</b><div class="gauge" data-i="{i}"></div>'
+            f'<div class="ob"><b class="oq">{html.escape(qt(p, lang))}</b><div class="gauge" data-i="{i}"><p class="mut">{html.escape(itog(r, lang).split(". ")[0])}</p></div>'
             f'<span class="go">Ответить и смотреть карту →</span></div></a>'), {"v": r["v"], "n": r["n"], "cc": cc}
 
 
-@router.get("/opros")
-def page_list():
+def sitemap() -> str:
+    """Опросы для sitemap.xml: список и каждый опрос на трёх языках."""
     with closing(_db()) as c:
-        cards = [_card(c, p, i) for i, p in enumerate(polls(c))]
+        ps = ["/opros"] + [f"/opros/{p['slug']}" for p in polls(c)]
+    return "".join(f"<url><loc>{landing.SITE}{i18n_web.url(l, u)}</loc><priority>{0.8 if u == '/opros' else 0.7}</priority></url>"
+                   for l in LANGS for u in ps)
+
+
+WHY_H = {"ru": ("Почему это важно", "Источники")}  # заголовки переводят словари static/i18n
+
+
+def _why(slug: str, lang: str) -> str:
+    """«Почему это важно» со ссылками на исследования и документы; уже на языке страницы."""
+    p = POLLS.get(slug)
+    if not p:
+        return ""
+    h, src = WHY_H["ru"], "".join(f'<li><a href="{html.escape(u)}" target="_blank" rel="noopener">{html.escape(n)}</a></li>' for n, u in p["src"])
+    return (f'<section class="card why"><h2>{h[0]}</h2><p>{html.escape(p["why"][LANGS.index(lang)])}</p>'
+            f'<p class="mut">{h[1]}:</p><ul>{src}</ul></section>')
+
+
+def _crumbs(*xs) -> dict:
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": landing.SITE + u} for i, (n, u) in enumerate(xs)]}
+
+
+@router.get("/opros")
+def page_list(req: Request):
+    lang = _lang(req)
+    with closing(_db()) as c:
+        ps = polls(c)
+        cards = [_card(c, p, i, lang) for i, p in enumerate(ps)]
+    ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": "Мост доверия", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": qt(p, lang), "url": f"{landing.SITE}/opros/{p['slug']}"} for i, p in enumerate(ps)]}]
     return HTMLResponse(_head("Мост доверия — кому доверяют люди в разных странах · опросы JoyDAO",
-                              "Доверяете ли вы государству, полиции, медикам, друзьям? Ответь через Telegram и смотри на карте мира, где доверяют больше.", "/opros")
-                        + f'<main class="r op" translate="no"><section class="hero"><p class="lbl">🌉 Мост доверия</p><h1>Кому доверяют люди в&nbsp;разных странах?</h1>{WHY}'
+                              "Доверяете ли вы государству, полиции, медикам, друзьям? Ответь через Telegram и смотри на карте мира, где доверяют больше.", "/opros", ld)
+                        + f'<main class="r op"><section class="hero"><p class="lbl">🌉 Мост доверия</p><h1>Кому доверяют люди в разных странах?</h1>{WHY}'
                         f'{LEGEND}</section><div class="ocs">{"".join(h for h, _ in cards)}</div>{HOW}</main>'
                         + _foot({"list": [d for _, d in cards]}))
 
 
 @router.get("/opros/{slug}")
-def page_poll(slug: str):
+def page_poll(slug: str, req: Request):
+    lang = _lang(req)
     with closing(_db()) as c:
         p = poll(c, slug)
-        d = _out(c, p)
-        others = [_card(c, x, i) for i, x in enumerate(y for y in polls(c) if y["id"] != p["id"])]
+        d = _out(c, p, lang=lang)
+        others = [_card(c, x, i, lang) for i, x in enumerate(y for y in polls(c) if y["id"] != p["id"])]
+    q, path = qt(p, lang), f"/opros/{slug}"
     desc = (f"Уровень доверия {sg(lvl(d['v']))}, ответов: {d['n']}. " if d["n"] else "") + "Ответь через Telegram и посмотри на карте мира, где доверяют больше."
+    ld = [{"@context": "https://schema.org", "@type": "WebPage", "name": q, "description": itog(d, lang), "url": landing.SITE + path,
+           "isPartOf": {"@type": "WebSite", "name": "JoyDAO", "url": landing.SITE + "/"}},
+          _crumbs(("JoyDAO", "/"), ("Мост доверия", "/opros"), (q, path))]
     btns = "".join(f'<button type="button" data-v="{i + 1}" class="a{i}"><span>{ICONS[i]}</span>{o}</button>' for i, o in enumerate(OTVETY))
-    return HTMLResponse(_head(f"{p['q']} — карта доверия по странам · JoyDAO", desc, f"/opros/{slug}")
-                        + f'<main class="r op" translate="no"><p class="lbl"><a href="/opros">← 🌉 Мост доверия</a></p>'
-                        f'<section class="card q"><h1>{html.escape(p["q"])}</h1><p class="mut">Твой ответ — одна точка на карте мира. Один аккаунт Telegram — один голос, передумаешь — нажми другой.</p>'
+    return HTMLResponse(_head(f"{q} — карта доверия по странам · JoyDAO", desc, path, ld)
+                        + f'<main class="r op"><p class="lbl"><a href="/opros">← 🌉 Мост доверия</a></p>'
+                        f'<section class="card q"><h1>{html.escape(q)}</h1><p class="mut">Твой ответ — одна точка на карте мира. Один аккаунт Telegram — один голос, передумаешь — нажми другой.</p>'
                         f'<div class="btns">{btns}</div><div id="ask" hidden></div></section>'
                         '<section class="card sum" id="sum"></section>'
                         '<section class="card"><h2>Карта доверия</h2>' + LEGEND
                         + '<div class="map"><svg id="map" viewBox="0 0 1000 500" role="img" aria-label="Карта доверия по странам"></svg><div id="tip" hidden></div></div>'
-                        '<p class="mut">Наведи или нажми на страну. Бледная — меньше 3 голосов.</p><div id="tops"></div></section>'
-                        '<section class="card shr"><h2>А твои друзья доверяют?</h2><p>Отправь опрос — посмотрим, совпадёте ли вы.</p><div class="share" id="share"></div></section>'
+                        f'<p class="mut">Наведи или нажми на страну. Бледная — меньше 3 голосов.</p><div id="tops"></div><p class="itog">{html.escape(itog(d, lang))}</p></section>'
+                        + _why(slug, lang)
+                        + '<section class="card shr"><h2>А твои друзья доверяют?</h2><p>Отправь опрос — посмотрим, совпадёте ли вы.</p><div class="share" id="share"></div></section>'
                         + HOW + (f'<h2>Другие опросы</h2><div class="ocs">{"".join(h for h, _ in others)}</div>' if others else "")
                         + "</main>" + _foot({**d, "bot": config.BOT_USERNAME, "names": {k: v[0] for k, v in STRANY.items()},
-                                             "url": f"{landing.SITE}/opros/{slug}", "malo": MALO, "list": [x for _, x in others]}))
+                                             "url": landing.SITE + i18n_web.url(lang, path), "malo": MALO, "list": [x for _, x in others]}))
 
 
 CSS = """body{background:#FBF3E6}main.op{max-width:1040px;margin:0 auto;padding:28px clamp(16px,4vw,48px) 80px}.op .lbl{margin:0 0 6px;color:var(--acc);font-weight:600}.op .lbl a{color:inherit;text-decoration:none}
@@ -275,41 +355,57 @@ main.r.op h1{font-size:clamp(1.7rem,5vw,2.8rem);margin:.1em 0 .3em}.op h2{margin
 #tops{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}#tops h3{margin:0 0 6px;font-size:1rem}@media(max-width:600px){#tops{grid-template-columns:1fr}}
 .row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #F0E9DB;font-size:15px}.row b{margin-left:auto;font-variant-numeric:tabular-nums}.row s{text-decoration:none;color:var(--muted,#5E655C);font-size:13px;white-space:nowrap}
 .shr{background:linear-gradient(135deg,#E3F1EA,#FFFDF8)}.share{display:flex;flex-wrap:wrap;gap:8px}
-.how{margin:16px 0;padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px var(--line)}.how summary{cursor:pointer;font-weight:600;color:var(--acc)}"""
+.how{margin:16px 0;padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px var(--line)}.how summary{cursor:pointer;font-weight:600;color:var(--acc)}.itog{margin:14px 0 0;line-height:1.55}.why p{line-height:1.6;max-width:760px}.why ul{margin:0;padding-left:20px}.why li{margin:4px 0}"""
 
 # Страницы считаются в браузере из одних данных: и при загрузке, и при живом обновлении раз в 20 с.
 JS = r"""(function(){
 var D=JSON.parse(document.getElementById("od").textContent),$=function(s){return document.querySelector(s)},K=null,
-COL=["#2E9E5B","#8CC152","#F29E4C","#D64545"],ANS=["Да","Скорее да","Скорее нет","Нет"];
+LG=(window.I18N&&I18N.lang)||document.documentElement.lang||"ru",COL=["#2E9E5B","#8CC152","#F29E4C","#D64545"];
+/* строки, которые рисует браузер; постоянный текст страницы переводят словари static/i18n */
+var S={ru:{ans:["Да","Скорее да","Скорее нет","Нет"],z:["высокое доверие","среднее доверие","низкое доверие"],n:["ответ","ответа","ответов"],tr:"доверяют {p}%",none:"ответов пока нет, будь первым",lvl:"Уровень доверия · стран: {m}",wait:"Как только люди ответят, здесь появится итог, а страны на карте окрасятся.",
+ hi:"🟢 Где доверяют больше",lo:"🔴 Где доверяют меньше",tip:"уровень {l}, доверяют {p}%",tip0:"ответов пока нет",cc:"<b>Голос учтён ✓</b> Из какой ты страны? Тогда твой ответ появится на карте. Спросим один раз, номер телефона не нужен.",pick:"— выбери страну —",ok:"Готово",no:"Не указывать",thx:"Спасибо! Твоя страна на карте 🌍 Теперь спроси друзей 👇",
+ done:"Голос учтён ✓",done2:"Голос учтён ✓ Спроси друзей 👇",tg:"Отвечают через Telegram: так один человек — один голос. Бот запомнит твой ответ «{a}» и спросит страну.",tgb:"Ответить в Telegram",login:"Уже входил на сайт через Telegram? Нажми «Войти» вверху и отвечай прямо здесь.",err:"Не получилось.",err2:"Ответь в Telegram",cp:"🔗 Скопировать ссылку",cpd:"Готово ✓",sh:"Ответь и посмотри карту доверия:"},
+uk:{ans:["Так","Радше так","Радше ні","Ні"],z:["високий рівень довіри","середній рівень довіри","низький рівень довіри"],n:["відповідь","відповіді","відповідей"],tr:"довіряють {p}%",none:"відповідей ще немає, будь першим",lvl:"Рівень довіри · країн: {m}",wait:"Щойно люди відповідять, тут з'явиться підсумок, а країни на карті розфарбуються.",
+ hi:"🟢 Де довіряють більше",lo:"🔴 Де довіряють менше",tip:"рівень {l}, довіряють {p}%",tip0:"відповідей ще немає",cc:"<b>Голос враховано ✓</b> З якої ти країни? Тоді твоя відповідь з'явиться на карті. Запитаємо один раз, номер телефону не потрібен.",pick:"— обери країну —",ok:"Готово",no:"Не вказувати",thx:"Дякуємо! Твоя країна на карті 🌍 Тепер запитай друзів 👇",
+ done:"Голос враховано ✓",done2:"Голос враховано ✓ Запитай друзів 👇",tg:"Відповідають через Telegram: так одна людина — один голос. Бот запам'ятає твою відповідь «{a}» і запитає країну.",tgb:"Відповісти в Telegram",login:"Уже входив на сайт через Telegram? Натисни «Увійти» вгорі й відповідай просто тут.",err:"Не вийшло.",err2:"Відповідай у Telegram",cp:"🔗 Скопіювати посилання",cpd:"Готово ✓",sh:"Відповідай і подивись карту довіри:"},
+en:{ans:["Yes","Rather yes","Rather no","No"],z:["high trust","medium trust","low trust"],n:["answer","answers","answers"],tr:"{p}% trust",none:"no answers yet, be the first",lvl:"Trust level · countries: {m}",wait:"Once people answer, the result appears here and the countries on the map get their colours.",
+ hi:"🟢 Highest trust",lo:"🔴 Lowest trust",tip:"level {l}, {p}% trust",tip0:"no answers yet",cc:"<b>Vote counted ✓</b> Which country are you from? Then your answer appears on the map. We ask once, no phone number needed.",pick:"— choose your country —",ok:"Done",no:"Skip",thx:"Thank you! Your country is on the map 🌍 Now ask your friends 👇",
+ done:"Vote counted ✓",done2:"Vote counted ✓ Ask your friends 👇",tg:"Answers go through Telegram: one person, one vote. The bot remembers your answer “{a}” and asks your country.",tgb:"Answer in Telegram",login:"Signed in on the site with Telegram before? Tap “Sign in” at the top and answer right here.",err:"Something went wrong.",err2:"Answer in Telegram",cp:"🔗 Copy link",cpd:"Done ✓",sh:"Answer and see the trust map:"}};S=S[LG]||S.ru;
+function t(k,o){var s=S[k];for(var x in o||{})s=s.replace("{"+x+"}",o[x]);return s}
 function N(v){return v[0]+v[1]+v[2]+v[3]}
 function lvl(v){var n=N(v);return n?Math.round((100*v[0]+50*v[1]-50*v[2]-100*v[3])/n):null}
 function pct(v){var n=N(v);return n?Math.round(100*(v[0]+v[1])/n):null}
 function sg(l){return(l>0?"+":l<0?"−":"")+Math.abs(l)}
-function zn(l){return l>=30?["#2E9E5B","высокое доверие"]:l>=-30?["#D9A21B","среднее доверие"]:["#D64545","низкое доверие"]}
-function mix(a,b,t){var x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16),r=function(s){return Math.round(((x>>s)&255)*(1-t)+((y>>s)&255)*t)};return"rgb("+r(16)+","+r(8)+","+r(0)+")"}
+function zn(l){return l>=30?["#2E9E5B",t("z")[0]]:l>=-30?["#D9A21B",t("z")[1]]:["#D64545",t("z")[2]]}
+function mix(a,b,f){var x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16),r=function(s){return Math.round(((x>>s)&255)*(1-f)+((y>>s)&255)*f)};return"rgb("+r(16)+","+r(8)+","+r(0)+")"}
 function col(l){return l<0?mix("#D64545","#F2B632",(l+100)/100):mix("#F2B632","#2E9E5B",l/100)}
-function w(n,a,b,c){var m=n%10,h=n%100;return m==1&&h!=11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c}
+function w(n){var f=t("n"),m=n%10,h=n%100;return n+" "+(LG=="en"?(n==1?f[0]:f[1]):m==1&&h!=11?f[0]:m>=2&&m<=4&&(h<10||h>=20)?f[1]:f[2])}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
-function gauge(v){var n=N(v),l=lvl(v);if(!n)return'<div class="t"><span class="l" style="color:#9A917F">—</span><span class="s">ответов пока нет, будь первым</span></div><div class="gb"></div><div class="gs"><span>−100</span><span>0</span><span>+100</span></div>';
- var z=zn(l);return'<div class="t"><span class="l" style="color:'+z[0]+'">'+sg(l)+'</span><span class="s"><b style="color:'+z[0]+'">'+z[1]+'</b><br>доверяют '+pct(v)+'% · '+n+' '+w(n,"ответ","ответа","ответов")+'</span></div><div class="gb"><b style="left:'+(l+100)/2+'%"></b></div><div class="gs"><span>−100</span><span>0</span><span>+100</span></div>'}
+var DN=null;try{if(LG!="ru")DN=new Intl.DisplayNames([LG],{type:"region"})}catch(e){}
+function nm(k){try{if(DN)return DN.of(k)}catch(e){}return D.names&&D.names[k]||k}
+function gauge(v){var n=N(v),l=lvl(v),sc='<div class="gs"><span>−100</span><span>0</span><span>+100</span></div>';if(!n)return'<div class="t"><span class="l" style="color:#9A917F">—</span><span class="s">'+t("none")+'</span></div><div class="gb"></div>'+sc;
+ var z=zn(l);return'<div class="t"><span class="l" style="color:'+z[0]+'">'+sg(l)+'</span><span class="s"><b style="color:'+z[0]+'">'+z[1]+'</b><br>'+t("tr",{p:pct(v)})+' · '+w(n)+'</span></div><div class="gb"><b style="left:'+(l+100)/2+'%"></b></div>'+sc}
 function fill(svg,cc){svg.querySelectorAll("path").forEach(function(e){var c=cc[e.id.split("-")[1]],n=c?N(c):0;e.classList.toggle("v",!!n);e.style.fill=n?col(lvl(c)):"";e.style.fillOpacity=n&&n<(D.malo||3)?.4:""})}
 function draw(svg,pre){var s="";for(var c in K)s+='<path id="'+pre+"-"+c+'" d="'+K[c]+'"/>';svg.innerHTML=s}
-function cards(){(D.list||[]).forEach(function(x,i){var g=document.querySelectorAll(".gauge")[i],m=document.querySelectorAll(".mini")[i];if(g)g.innerHTML=gauge(x.v);if(m&&K){draw(m,"m"+i);fill(m,x.cc)}})}
+/* мини-карты рисуем, когда карточка показалась на экране: карточек много */
+var io=window.IntersectionObserver&&new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);mini(e.target)}})},{rootMargin:"300px"});
+function mini(m){var i=+m.dataset.i,x=(D.list||[])[i];if(K&&x){draw(m,"m"+i);fill(m,x.cc)}}
+function cards(){(D.list||[]).forEach(function(x,i){var g=document.querySelectorAll(".gauge")[i],m=document.querySelectorAll(".mini")[i];if(g)g.innerHTML=gauge(x.v);if(m&&K)io?io.observe(m):mini(m)})}
 fetch("/opros/karta.json").then(function(r){return r.json()}).then(function(k){K=k;cards();if(D.slug){draw($("#map"),"c");fill($("#map"),D.cc)}});
 cards();if(!D.slug)return;
-function sum(){var v=D.v,n=D.n,cc=Object.keys(D.cc).filter(function(k){return k});
- $("#sum").innerHTML='<div class="gauge">'+gauge(v)+'<p class="mut">Уровень доверия · стран: '+cc.length+'</p></div><div>'+(n?'<div class="sbar">'+v.map(function(x,i){return'<i style="width:'+(100*x/n)+'%;background:'+COL[i]+'"></i>'}).join("")+'</div><ul>'+v.map(function(x,i){return'<li><i style="background:'+COL[i]+'"></i>'+ANS[i]+': <b>'+Math.round(100*x/n)+'%</b> ('+x+')</li>'}).join("")+'</ul>':'<p>Как только люди ответят, здесь появится итог, а страны на карте окрасятся.</p>')+'</div>';
+function sum(){var v=D.v,n=D.n,cc=Object.keys(D.cc).filter(function(k){return k}),A=t("ans");
+ $("#sum").innerHTML='<div class="gauge">'+gauge(v)+'<p class="mut">'+t("lvl",{m:cc.length})+'</p></div><div>'+(n?'<div class="sbar">'+v.map(function(x,i){return'<i style="width:'+(100*x/n)+'%;background:'+COL[i]+'"></i>'}).join("")+'</div><ul>'+v.map(function(x,i){return'<li><i style="background:'+COL[i]+'"></i>'+A[i]+': <b>'+Math.round(100*x/n)+'%</b> ('+x+')</li>'}).join("")+'</ul>':'<p>'+t("wait")+'</p>')+'</div>';
  var rows=cc.map(function(k){return[k,lvl(D.cc[k]),N(D.cc[k])]}).filter(function(r){return r[2]>=D.malo});
- function lst(a){return a.map(function(r){return'<div class="row"><i class="z" style="background:'+col(r[1])+'"></i>'+esc(D.names[r[0]]||r[0])+'<s>'+r[2]+' '+w(r[2],"ответ","ответа","ответов")+'</s><b>'+sg(r[1])+'</b></div>'}).join("")}
- $("#tops").innerHTML=rows.length>1?'<div><h3>🟢 Где доверяют больше</h3>'+lst(rows.slice().sort(function(a,b){return b[1]-a[1]}).slice(0,5))+'</div><div><h3>🔴 Где доверяют меньше</h3>'+lst(rows.slice().sort(function(a,b){return a[1]-b[1]}).slice(0,5))+'</div>':"";
+ function lst(a){return a.map(function(r){return'<div class="row"><i class="z" style="background:'+col(r[1])+'"></i>'+esc(nm(r[0]))+'<s>'+w(r[2])+'</s><b>'+sg(r[1])+'</b></div>'}).join("")}
+ $("#tops").innerHTML=rows.length>1?'<div><h3>'+t("hi")+'</h3>'+lst(rows.slice().sort(function(a,b){return b[1]-a[1]}).slice(0,5))+'</div><div><h3>'+t("lo")+'</h3>'+lst(rows.slice().sort(function(a,b){return a[1]-b[1]}).slice(0,5))+'</div>':"";
  if(K)fill($("#map"),D.cc);if(D.me&&D.me.v)document.querySelectorAll(".btns button").forEach(function(b){b.classList.toggle("on",+b.dataset.v===D.me.v)})}
 var tip=$("#tip"),box=$(".map");
 function show(e){var p=e.target.closest&&e.target.closest("path");if(!p||p.id.charAt(2)=="_"){tip.hidden=true;return}var k=p.id.slice(2),c=D.cc[k],n=c?N(c):0,b=box.getBoundingClientRect(),x=(e.touches?e.touches[0]:e).clientX,y=(e.touches?e.touches[0]:e).clientY;
- tip.innerHTML="<b>"+esc(D.names[k]||k)+"</b><br>"+(n?"уровень "+sg(lvl(c))+", доверяют "+pct(c)+"% · "+n+" "+w(n,"ответ","ответа","ответов"):"ответов пока нет");tip.hidden=false;
+ tip.innerHTML="<b>"+esc(nm(k))+"</b><br>"+(n?t("tip",{l:sg(lvl(c)),p:pct(c)})+" · "+w(n):t("tip0"));tip.hidden=false;
  tip.style.left=Math.min(Math.max(x-b.left,100),b.width-100)+"px";tip.style.top=(y-b.top)+"px"}
 box.addEventListener("mousemove",show);box.addEventListener("click",show);box.addEventListener("mouseleave",function(){tip.hidden=true});
 function auth(){if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)return Telegram.WebApp.initData;try{var s=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData;if(s)return s}catch(e){}try{var l=localStorage.getItem("obmen-login");return l?"tglogin:"+l:""}catch(e){return""}}
-function put(d){var nm=D.names,ls=D.list;D=Object.assign(D,d);D.names=nm;D.list=ls;sum();return d}
+function put(d){var nm0=D.names,ls=D.list,q=D.q;D=Object.assign(D,d);D.names=nm0;D.list=ls;D.q=q;sum();return d}
 function load(){fetch("/opros/api/"+D.slug,{headers:auth()?{"X-Init-Data":auth()}:{}}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d)put(d)})}
 var tgLink="https://t.me/"+D.bot+"?start=op-"+D.slug;
 function guess(){var l=(navigator.languages||[navigator.language||""]).map(function(x){return(x.split("-")[1]||"").toUpperCase()}).filter(function(x){return D.names[x]})[0];
@@ -317,16 +413,16 @@ function guess(){var l=(navigator.languages||[navigator.language||""]).map(funct
 function send(v,cc){var body={v:v};if(cc)body.cc=cc;
  return fetch("/opros/api/"+D.slug+"/golos",{method:"POST",headers:{"X-Init-Data":auth(),"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw r;return r.json()}).then(put)}
 function ask(h){$("#ask").innerHTML=h;$("#ask").hidden=false}
-function askCc(v){var g=guess(),o=Object.keys(D.names).map(function(k){return[k,D.names[k]]}).sort(function(a,b){return a[1].localeCompare(b[1],"ru")});
- ask('<p><b>Голос учтён ✓</b> Из какой ты страны? Тогда твой ответ появится на карте. Спросим один раз, номер телефона не нужен.</p><select id="cc"><option value="">— выбери страну —</option>'+o.map(function(x){return'<option value="'+x[0]+'"'+(x[0]==g?" selected":"")+'>'+esc(x[1])+'</option>'}).join("")+'</select><div class="acts"><button class="pb" id="ccok">Готово</button><button class="pb g" id="ccno">Не указывать</button></div>');
- $("#ccok").onclick=function(){var c=$("#cc").value;if(c)send(v,c).then(function(){ask("<p>Спасибо! Твоя страна на карте 🌍 Теперь спроси друзей 👇</p>")})};
- $("#ccno").onclick=function(){send(v,"-").then(function(){ask("<p>Голос учтён ✓</p>")})}}
+function askCc(v){var g=guess(),o=Object.keys(D.names).map(function(k){return[k,nm(k)]}).sort(function(a,b){return a[1].localeCompare(b[1],LG)});
+ ask('<p>'+t("cc")+'</p><select id="cc"><option value="">'+t("pick")+'</option>'+o.map(function(x){return'<option value="'+x[0]+'"'+(x[0]==g?" selected":"")+'>'+esc(x[1])+'</option>'}).join("")+'</select><div class="acts"><button class="pb" id="ccok">'+t("ok")+'</button><button class="pb g" id="ccno">'+t("no")+'</button></div>');
+ $("#ccok").onclick=function(){var c=$("#cc").value;if(c)send(v,c).then(function(){ask("<p>"+t("thx")+"</p>")})};
+ $("#ccno").onclick=function(){send(v,"-").then(function(){ask("<p>"+t("done")+"</p>")})}}
 document.querySelectorAll(".btns button").forEach(function(b){b.onclick=function(){var v=+b.dataset.v;
- if(!auth())return ask('<p>Отвечают через Telegram: так один человек — один голос. Бот запомнит твой ответ «'+ANS[v-1]+'» и спросит страну.</p><div class="acts"><a class="pb" href="'+tgLink+'_'+v+'">Ответить в Telegram</a></div><p class="mut">Уже входил на сайт через Telegram? Нажми «Войти» вверху и отвечай прямо здесь.</p>');
- send(v).then(function(d){d.me&&d.me.cc===null?askCc(v):ask("<p>Голос учтён ✓ Спроси друзей 👇</p>")}).catch(function(){ask('<p>Не получилось. <a href="'+tgLink+'_'+v+'">Ответь в Telegram</a></p>')})}});
-var u=encodeURIComponent(D.url),t=encodeURIComponent(D.q+" Ответь и посмотри карту доверия:");
-$("#share").innerHTML='<a target="_blank" rel="noopener" href="https://t.me/share/url?url='+u+'&text='+t+'">✈️ Telegram</a><a target="_blank" rel="noopener" href="https://wa.me/?text='+t+'%20'+u+'">WhatsApp</a><a target="_blank" rel="noopener" href="https://vk.com/share.php?url='+u+'">ВКонтакте</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u='+u+'">Facebook</a><a target="_blank" rel="noopener" href="https://x.com/intent/post?url='+u+'&text='+t+'">X</a><button type="button" id="cp">🔗 Скопировать ссылку</button>';
-$("#cp").onclick=function(){(navigator.share?navigator.share({title:D.q,url:D.url}):navigator.clipboard.writeText(D.url)).then(function(){$("#cp").textContent="Готово ✓"}).catch(function(){})};
+ if(!auth())return ask('<p>'+t("tg",{a:t("ans")[v-1]})+'</p><div class="acts"><a class="pb" href="'+tgLink+'_'+v+'">'+t("tgb")+'</a></div><p class="mut">'+t("login")+'</p>');
+ send(v).then(function(d){d.me&&d.me.cc===null?askCc(v):ask("<p>"+t("done2")+"</p>")}).catch(function(){ask('<p>'+t("err")+' <a href="'+tgLink+'_'+v+'">'+t("err2")+'</a></p>')})}});
+var u=encodeURIComponent(D.url),tx=encodeURIComponent(D.q+" "+t("sh"));
+$("#share").innerHTML='<a target="_blank" rel="noopener" href="https://t.me/share/url?url='+u+'&text='+tx+'">✈️ Telegram</a><a target="_blank" rel="noopener" href="https://wa.me/?text='+tx+'%20'+u+'">WhatsApp</a><a target="_blank" rel="noopener" href="https://vk.com/share.php?url='+u+'">VK</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u='+u+'">Facebook</a><a target="_blank" rel="noopener" href="https://x.com/intent/post?url='+u+'&text='+tx+'">X</a><button type="button" id="cp">'+t("cp")+'</button>';
+$("#cp").onclick=function(){(navigator.share?navigator.share({title:D.q,url:D.url}):navigator.clipboard.writeText(D.url)).then(function(){$("#cp").textContent=t("cpd")}).catch(function(){})};
 sum();if(auth())load();setInterval(function(){if(!document.hidden)load()},20000)})()"""
 
 
@@ -338,44 +434,77 @@ GUESS = {"ru": ("UA", "RU", "BY", "KZ"), "uk": ("UA", "PL", "DE", "CZ"), "be": (
          "tr": ("TR",), "uz": ("UZ",), "ro": ("RO", "MD"), "he": ("IL",), "lv": ("LV",), "lt": ("LT",), "et": ("EE",), "ka": ("GE",),
          "hy": ("AM",), "az": ("AZ",), "cs": ("CZ",), "sk": ("SK",), "bg": ("BG",), "sr": ("RS",), "hu": ("HU",), "nl": ("NL", "BE")}
 LINK = re.compile(r"^/start op-([a-z0-9-]{2,40})(?:_([1-4]))?$")
+# Тексты бота на языке Telegram человека (как приветствие в app/pause.py).
+BT = {"ru": {"ans": OTVETY, "title": "Мост доверия", "now": "Твой ответ: {}. Передумаешь — нажми другой.", "one": "Один аккаунт — один голос.",
+             "res": "📊 Результаты и карта", "other": "🌍 Другая — напишу название", "skip": "Не указывать",
+             "done": "✅ Голос учтён: {}.", "lvl": "Уровень доверия: {z} <b>{l}</b> из ±100 ({zn}), доверяют {p}% · ответов: {n}, стран: {m}.",
+             "zn": ("высокий", "средний", "низкий"), "inc": "{c}: {z} {l} (ответов: {n}).", "share": "📤 Позвать друзей",
+             "sharet": " Ответь и посмотри карту доверия", "next": "➡️ Следующий опрос", "cc": "🌍 Страна: {} — сменить", "nocc": "не указана",
+             "closed": "Этот опрос закрыт. Все опросы: ", "ask": "Голос учтён ✓\n\nИз какой ты страны? Так на карте будет видно, где доверяют больше. "
+             "Спрошу один раз, номер телефона не нужен.", "pick": "Выбери свою страну:", "type": "Напиши название своей страны, например: Германия",
+             "nf": "Такую страну не нашёл. Напиши ещё раз, например: Германия, Казахстан, США", "which": "Какая из них?"},
+      "uk": {"ans": ("Так", "Радше так", "Радше ні", "Ні"), "title": "Міст довіри", "now": "Твоя відповідь: {}. Передумаєш — натисни іншу.",
+             "one": "Один акаунт — один голос.", "res": "📊 Результати й карта", "other": "🌍 Інша — напишу назву", "skip": "Не вказувати",
+             "done": "✅ Голос враховано: {}.", "lvl": "Рівень довіри: {z} <b>{l}</b> з ±100 ({zn}), довіряють {p}% · відповідей: {n}, країн: {m}.",
+             "zn": ("високий", "середній", "низький"), "inc": "{c}: {z} {l} (відповідей: {n}).", "share": "📤 Покликати друзів",
+             "sharet": " Відповідай і подивись карту довіри", "next": "➡️ Наступне опитування", "cc": "🌍 Країна: {} — змінити", "nocc": "не вказана",
+             "closed": "Це опитування закрите. Усі опитування: ", "ask": "Голос враховано ✓\n\nЗ якої ти країни? Так на карті буде видно, де довіряють більше. "
+             "Запитаю один раз, номер телефону не потрібен.", "pick": "Обери свою країну:", "type": "Напиши назву своєї країни, наприклад: Польща",
+             "nf": "Такої країни не знайшов. Напиши ще раз, наприклад: Польща, Німеччина, Україна", "which": "Яка з них?"},
+      "en": {"ans": ("Yes", "Rather yes", "Rather no", "No"), "title": "Bridge of trust", "now": "Your answer: {}. Changed your mind? Tap another one.",
+             "one": "One account, one vote.", "res": "📊 Results and map", "other": "🌍 Other — I'll type it", "skip": "Skip",
+             "done": "✅ Vote counted: {}.", "lvl": "Trust level: {z} <b>{l}</b> out of ±100 ({zn}), {p}% trust · answers: {n}, countries: {m}.",
+             "zn": ("high", "medium", "low"), "inc": "{c}: {z} {l} (answers: {n}).", "share": "📤 Invite friends",
+             "sharet": " Answer and see the trust map", "next": "➡️ Next poll", "cc": "🌍 Country: {} — change", "nocc": "not set",
+             "closed": "This poll is closed. All polls: ", "ask": "Vote counted ✓\n\nWhich country are you from? Then the map shows where trust is higher. "
+             "I ask once, no phone number needed.", "pick": "Choose your country:", "type": "Type the name of your country, for example: Germany",
+             "nf": "I couldn't find that country. Try again, for example: Germany, Canada, USA", "which": "Which one?"}}
+
+
+def _lg(u) -> str:
+    from .pause import lang_of  # pause подключает этот модуль: импорт здесь
+    return lang_of(getattr(u, "language_code", None))
+
+
+def _url(lang: str, path: str) -> str:
+    return landing.SITE + i18n_web.url(lang, path)
 
 
 def _kb(rows) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
 
-def _ask(p: dict, now: int = 0) -> tuple[str, InlineKeyboardMarkup]:
-    t = f"🌉 <b>Мост доверия</b>\n\n<b>{html.escape(p['q'])}</b>\n\n" + (
-        f"Твой ответ: {OTVETY[now - 1]}. Передумаешь — нажми другой." if now else "Один аккаунт — один голос.")
-    b = [B(text=f"{ICONS[i]} {o}", callback_data=f"op:{p['id']}:{i + 1}") for i, o in enumerate(OTVETY)]
-    return t, _kb([b[:2], b[2:], [B(text="📊 Результаты и карта", web_app=WebAppInfo(url=f"{landing.SITE}/opros/{p['slug']}"))]])
+def _ask(p: dict, lang: str, now: int = 0) -> tuple[str, InlineKeyboardMarkup]:
+    T = BT[lang]
+    t = f"🌉 <b>{T['title']}</b>\n\n<b>{html.escape(qt(p, lang))}</b>\n\n" + (T["now"].format(T["ans"][now - 1]) if now else T["one"])
+    b = [B(text=f"{ICONS[i]} {o}", callback_data=f"op:{p['id']}:{i + 1}") for i, o in enumerate(T["ans"])]
+    return t, _kb([b[:2], b[2:], [B(text=T["res"], web_app=WebAppInfo(url=_url(lang, f"/opros/{p['slug']}")))]])
 
 
-def _cc_kb(pid: int, lang: str | None) -> InlineKeyboardMarkup:
-    lc, _, reg = (lang or "ru").partition("-")
+def _cc_kb(pid: int, code: str | None, lang: str) -> InlineKeyboardMarkup:
+    lc, _, reg = (code or "ru").partition("-")
     ccs = list(dict.fromkeys(([reg.upper()] if reg.upper() in STRANY else []) + list(GUESS.get(lc.lower(), GUESS["en"]))))
-    b = [B(text=name(cc), callback_data=f"oc:{pid}:{cc}") for cc in ccs]
-    return _kb([b[i:i + 2] for i in range(0, len(b), 2)] + [[B(text="🌍 Другая — напишу название", callback_data=f"oc:{pid}:?")],
-                                                          [B(text="Не указывать", callback_data=f"oc:{pid}:-")]])
+    b = [B(text=name(cc, lang), callback_data=f"oc:{pid}:{cc}") for cc in ccs]
+    return _kb([b[i:i + 2] for i in range(0, len(b), 2)] + [[B(text=BT[lang]["other"], callback_data=f"oc:{pid}:?")],
+                                                          [B(text=BT[lang]["skip"], callback_data=f"oc:{pid}:-")]])
 
 
-def _done(c, p: dict, uid: int) -> tuple[str, InlineKeyboardMarkup]:
-    r, cc = results(c, p["id"]), my_cc(c, uid)
+def _done(c, p: dict, uid: int, lang: str) -> tuple[str, InlineKeyboardMarkup]:
+    T, r, cc = BT[lang], results(c, p["id"]), my_cc(c, uid)
     v = c.execute("SELECT v FROM opros_golos WHERE opros=? AND uid=?", (p["id"], uid)).fetchone()
-    strany = len([k for k in r["cc"] if k])
-    lv = lvl(r["v"])
-    t = (f"✅ Голос учтён: {OTVETY[v['v'] - 1]}.\n\n<b>{html.escape(p['q'])}</b>\n"
-         f"Уровень доверия: {zone(lv)[0]} <b>{sg(lv)}</b> из ±100 ({zone(lv)[1]}), доверяют {pct(r['v'])}% · ответов: {r['n']}, стран: {strany}.")
+    lv, zi = lvl(r["v"]), [z[1] for z in ZONES]
+    t = (T["done"].format(T["ans"][v["v"] - 1]) + f"\n\n<b>{html.escape(qt(p, lang))}</b>\n"
+         + T["lvl"].format(z=zone(lv)[0], l=sg(lv), zn=T["zn"][zi.index(zone(lv)[0])], p=pct(r["v"]), n=r["n"], m=len([k for k in r["cc"] if k])))
     if cc and cc in r["cc"]:
         lc = lvl(r["cc"][cc])
-        t += f"\n{name(cc)}: {zone(lc)[0]} {sg(lc)} (ответов: {sum(r['cc'][cc])})."
-    url = f"{landing.SITE}/opros/{p['slug']}"
-    rows = [[B(text="📊 Результаты и карта", web_app=WebAppInfo(url=url))],
-            [B(text="📤 Позвать друзей", url=f"https://t.me/share/url?url={quote(url)}&text={quote(p['q'] + ' Проголосуй и посмотри карту доверия')}")]]
+        t += "\n" + T["inc"].format(c=name(cc, lang), z=zone(lc)[0], l=sg(lc), n=sum(r["cc"][cc]))
+    url = _url(lang, f"/opros/{p['slug']}")
+    rows = [[B(text=T["res"], web_app=WebAppInfo(url=url))],
+            [B(text=T["share"], url=f"https://t.me/share/url?url={quote(url)}&text={quote(qt(p, lang) + T['sharet'])}")]]
     nxt = c.execute("SELECT id FROM opros WHERE vkl=1 AND id NOT IN (SELECT opros FROM opros_golos WHERE uid=?) ORDER BY id LIMIT 1", (uid,)).fetchone()
     if nxt:
-        rows.append([B(text="➡️ Следующий опрос", callback_data=f"on:{nxt['id']}")])
-    rows.append([B(text=f"🌍 Страна: {name(cc) if cc else 'не указана'} — сменить", callback_data=f"oc:{p['id']}:!")])
+        rows.append([B(text=T["next"], callback_data=f"on:{nxt['id']}")])
+    rows.append([B(text=T["cc"].format(name(cc, lang) if cc else T["nocc"]), callback_data=f"oc:{p['id']}:!")])
     return t, _kb(rows)
 
 
@@ -387,69 +516,69 @@ def _by_id(c, pid: int) -> dict | None:
 @bot.message(F.chat.type == "private", F.text.regexp(LINK.pattern))
 async def start_link(msg: Message):
     slug, v = LINK.match(msg.text).groups()
-    uid = msg.from_user.id
+    uid, lang = msg.from_user.id, _lg(msg.from_user)
     with closing(_db()) as c:
         nunu.mark_src(c, uid, f"op-{slug}"[:32] + ":bot")  # «Откуда приходят» в админке
         r = c.execute("SELECT * FROM opros WHERE slug=? AND vkl=1", (slug,)).fetchone()
         if not r:
-            return await msg.answer("Этот опрос закрыт. Все опросы: " + landing.SITE + "/opros")
+            return await msg.answer(BT[lang]["closed"] + _url(lang, "/opros"))
         p = dict(r)
         if v:
             vote(c, p["id"], uid, int(v))
-            return await _after(msg, c, p, uid, msg.from_user.language_code)
+            return await _after(msg, c, p, uid, msg.from_user)
         now = c.execute("SELECT v FROM opros_golos WHERE opros=? AND uid=?", (p["id"], uid)).fetchone()
-    t, kb = _ask(p, now["v"] if now else 0)
+    t, kb = _ask(p, lang, now["v"] if now else 0)
     await msg.answer(t, parse_mode="HTML", reply_markup=kb)
 
 
-async def _after(m: Message, c, p: dict, uid: int, lang: str | None):
+async def _after(m: Message, c, p: dict, uid: int, u):
     """После голоса: страну спросить один раз, потом итог."""
+    lang = _lg(u)
     if my_cc(c, uid) is None:
-        return await m.answer("Голос учтён ✓\n\nИз какой ты страны? Так на карте будет видно, где доверяют больше. "
-                              "Спрошу один раз, номер телефона не нужен.", reply_markup=_cc_kb(p["id"], lang))
-    t, kb = _done(c, p, uid)
+        return await m.answer(BT[lang]["ask"], reply_markup=_cc_kb(p["id"], u.language_code, lang))
+    t, kb = _done(c, p, uid, lang)
     await m.answer(t, parse_mode="HTML", reply_markup=kb)
 
 
 @bot.callback_query(F.data.regexp(r"^(op|oc|on):"))
 async def buttons(cb: CallbackQuery):
     k, pid, x = (cb.data.split(":") + [""])[:3]
-    uid = cb.from_user.id
+    uid, lang = cb.from_user.id, _lg(cb.from_user)
     await cb.answer()
     with closing(_db()) as c:
         p = _by_id(c, int(pid))
         if not p:
-            return await cb.message.answer("Этот опрос закрыт. Все опросы: " + landing.SITE + "/opros")
+            return await cb.message.answer(BT[lang]["closed"] + _url(lang, "/opros"))
         if k == "on":
-            t, kb = _ask(p)
+            t, kb = _ask(p, lang)
             return await cb.message.answer(t, parse_mode="HTML", reply_markup=kb)
         if k == "op":
             vote(c, p["id"], uid, int(x))
-            return await _after(cb.message, c, p, uid, cb.from_user.language_code)
+            return await _after(cb.message, c, p, uid, cb.from_user)
         if x == "!":
-            return await cb.message.answer("Выбери свою страну:", reply_markup=_cc_kb(p["id"], cb.from_user.language_code))
+            return await cb.message.answer(BT[lang]["pick"], reply_markup=_cc_kb(p["id"], cb.from_user.language_code, lang))
         if x == "?":
             WAIT[uid] = p["id"]
-            return await cb.message.answer("Напиши название своей страны, например: Германия")
+            return await cb.message.answer(BT[lang]["type"])
         set_cc(c, uid, x)
         WAIT.pop(uid, None)  # выбрал кнопкой после «Какая из них?» — больше не ждём названия
-        t, kb = _done(c, p, uid)
+        t, kb = _done(c, p, uid, lang)
     await cb.message.answer(t, parse_mode="HTML", reply_markup=kb)
 
 
 @bot.message(F.chat.type == "private", F.text, F.func(lambda m: m.from_user and m.from_user.id in WAIT and not m.text.startswith("/")))
 async def typed_country(msg: Message):
-    uid, found = msg.from_user.id, find(msg.text)
+    uid, found, lang = msg.from_user.id, find(msg.text), _lg(msg.from_user)
     if not found:
-        return await msg.answer("Такую страну не нашёл. Напиши ещё раз, например: Германия, Казахстан, США")
+        return await msg.answer(BT[lang]["nf"])
     if len(found) > 1:
-        return await msg.answer("Какая из них?", reply_markup=_kb([[B(text=name(cc), callback_data=f"oc:{WAIT[uid]}:{cc}")] for cc in found]))
+        return await msg.answer(BT[lang]["which"], reply_markup=_kb([[B(text=name(cc, lang), callback_data=f"oc:{WAIT[uid]}:{cc}")] for cc in found]))
     pid = WAIT.pop(uid)
     with closing(_db()) as c:
         set_cc(c, uid, found[0])
         p = _by_id(c, pid)
         if p:
-            t, kb = _done(c, p, uid)
+            t, kb = _done(c, p, uid, lang)
             await msg.answer(t, parse_mode="HTML", reply_markup=kb)
 
 
@@ -468,7 +597,7 @@ def adm_list(req: Request, x_admin_key: str | None = Header(default=None)):
 
 @admin.post("")
 async def adm_save(req: Request, x_admin_key: str | None = Header(default=None)):
-    """{slug, q, vkl}: новый опрос или правка вопроса/видимости по адресу."""
+    """{slug, q, q_uk, q_en, vkl}: новый опрос или правка вопроса/видимости по адресу."""
     from . import admin_more
     admin_more._a(req, x_admin_key)
     b = await req.json()
@@ -476,6 +605,7 @@ async def adm_save(req: Request, x_admin_key: str | None = Header(default=None))
     if not SLUG.match(slug) or not q:
         raise HTTPException(422, "Адрес — латиницей, цифрами и дефисом (2–40 знаков), вопрос — не пустой")
     with closing(_db()) as c, c:
-        c.execute("INSERT INTO opros(slug, q, vkl) VALUES(?,?,?) ON CONFLICT(slug) DO UPDATE SET q=excluded.q, vkl=excluded.vkl",
-                  (slug, q, 1 if b.get("vkl", True) else 0))
+        c.execute("INSERT INTO opros(slug, q, q_uk, q_en, vkl) VALUES(?,?,?,?,?) ON CONFLICT(slug) DO UPDATE SET "
+                  "q=excluded.q, q_uk=excluded.q_uk, q_en=excluded.q_en, vkl=excluded.vkl",
+                  (slug, q, str(b.get("q_uk", "")).strip()[:200], str(b.get("q_en", "")).strip()[:200], 1 if b.get("vkl", True) else 0))
     return {"ok": True}

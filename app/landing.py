@@ -127,6 +127,7 @@ def absu(u: str) -> str:
     return SITE + u if u.startswith("/") else u
 
 
+HERO_TITLE = "Доверие начинается\nс честного ответа"
 MOST_DOVERIA = {"t": "Мост доверия", "d": "Кому доверяют люди в разных странах? Ответь на вопрос и посмотри карту мира.",
                 "img": "/img/dver-doverie2.webp", "u": "/opros"}
 BLOCKS = {"hero": "Первый экран", "doors": "Мосты", "start": "Как начать", "how": "Ценности", "author": "От автора", "features": "Инструменты",
@@ -463,6 +464,8 @@ def render(lp: dict) -> str:
         if k in off:
             continue
         b = lp[k]
+        if k == "hero" and " ".join(b.get("title", "").split()) == "Ценность создают люди":  # 17.12 выбор пользователя; в админке — старый текст
+            b = {**b, "title": HERO_TITLE}
         if k == "hero" and "doors" not in off and lp["doors"].get("items"):
             # первый экран = слоган + острова-двери с мостами; блок «Двери» уже здесь
             kick = '<span class="kick">%s</span>' % E(b["kicker"]) if b.get("kicker") else ""
