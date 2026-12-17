@@ -472,7 +472,7 @@ def intro(k: str) -> HTMLResponse:
     from .landing import _src
     p, E = INTRO[k], html.escape
     url = f"{landing.SITE}/pro-{k}"
-    n = list(INTRO).index(k) + 1
+    n = landing.ISL_N.get(k) or list(INTRO).index(k) + 2  # как на главной; до её первого показа — по порядку INTRO после «Моста доверия»
     more = f'<a class="more" href="{p["more"][0]}">{E(p["more"][1])} →</a>' if p.get("more") else ""
     desc = p["lead"]
     web, tg = p.get("to", p["u"]), tg_link(k)
