@@ -294,7 +294,7 @@ const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.Web
    открытие двери — счётчик по дням, без людей (app/nunu.py hit) */
 /* 15.12 все выкладываемые ссылки ведут в Telegram (в браузере человек не вошёл): t.me/JOYDAO_bot/mosty?startapp=d-<мост>-<метка>
    открывает мост в приложении с аккаунтом; pos-<поселение>-<поместье>-<ключ> — приглашение в поместье */
-const DGO={ugadai:"/ugadai",blizhe:"/blizhe",sad:"/sad",obmen:"/obmen",plot:"/nunu?startapp=plot",map:"/nunu?to=map",week:"/nunu?to=week",mir:"/mir",poselenie:"/poselenie",manifest:"/manifest"};
+const DGO={ugadai:"/ugadai",blizhe:"/blizhe",sad:"/sad",obmen:"/obmen",plot:"/nunu?startapp=plot",map:"/nunu?to=map",week:"/nunu?to=week",mir:"/mir",poselenie:"/poselenie",manifest:"/manifest",opros:"/opros"};
 const DL=(()=>{const sp=(TG&&(TG.initDataUnsafe||{}).start_param)||"";let m=sp.match(/^pos-(\d+)-(\d+)-([0-9a-f]{12})$/);
 if(m)return{d:"nunu",s:"",u:`/poselenie?p=${m[1]}&n=${m[2]}&k=${m[3]}`};m=sp.toLowerCase().match(/^d-([a-z]+)(?:-([a-z0-9_-]{1,32}))?$/);
 return m&&DGO[m[1]]?{d:m[1],s:m[2]||"",u:DGO[m[1]]}:null})();

@@ -129,7 +129,7 @@ def _seen(c: sqlite3.Connection, u) -> None:
 # 15.12 выкладываем только ссылки в Telegram: t.me/<бот>/<app>?startapp=d-<дверь>-<метка> (static/nunu.html, DL).
 # Первая метка человека запоминается на его устройстве и записывается при входе; «вернулся» — заходил в 2 разных дня.
 # ponytail: открытия без входа — просто счётчик по дням без людей; накрутить можно, для своих посевов хватит
-DOORS = {"ugadai", "blizhe", "sad", "obmen", "nunu", "site", "bot", "plot", "map", "week", "mir", "poselenie", "manifest"}
+DOORS = {"ugadai", "blizhe", "sad", "obmen", "nunu", "site", "bot", "plot", "map", "week", "mir", "poselenie", "manifest", "opros"}
 SRC_RE = re.compile(r"^[a-z0-9_-]{1,32}$")
 
 
@@ -317,7 +317,7 @@ FORGET = ("DELETE FROM state WHERE tg_id=:u", "DELETE FROM users WHERE tg_id=:u"
           "DELETE FROM invited WHERE guest=:u OR inviter=:u",
           "DELETE FROM offer_replies WHERE by=:u OR offer IN (SELECT id FROM offers WHERE owner=:u)",
           "DELETE FROM offers WHERE owner=:u", "DELETE FROM mood_ask WHERE tg_id=:u", "DELETE FROM mood_no WHERE tg_id=:u",
-          "DELETE FROM subs WHERE uid=:u")
+          "DELETE FROM subs WHERE uid=:u", "DELETE FROM opros_golos WHERE uid=:u", "DELETE FROM opros_strana WHERE uid=:u")
 
 
 async def forget(uid: int) -> None:

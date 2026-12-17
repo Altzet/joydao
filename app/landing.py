@@ -20,7 +20,7 @@ SITE = re.sub(r"/nunu/?$", "", (config.WEBAPP_URL or "https://joydao.org").rstri
 I18N = '<script src="/i18n.js"></script>'
 LANGS = '<span class="langs" translate="no">' + " · ".join(
     f'<a href="?lang={l}" data-lang="{l}">{l.upper()}</a>' for l in ("ru", "uk", "en")) + "</span>"
-MENU = (("/", "Главная"), ("/obmen", "Обмен"), ("/uchastok", "Участок"), ("/esli-to", "План"), ("/manifest", "Манифест"), ("/ot-avtora", "От автора"))
+MENU = (("/", "Главная"), ("/obmen", "Обмен"), ("/uchastok", "Участок"), ("/esli-to", "План"), ("/opros", "Опросы"), ("/manifest", "Манифест"), ("/ot-avtora", "От автора"))
 HEADER_CSS = """.site{position:sticky;top:0;z-index:9;background:var(--card,#FFFDF8);border-bottom:1px solid var(--line,#E8DEC8);font-family:inherit}
 .site .sw{margin:0 auto;padding:10px clamp(16px,3vw,48px);display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
 .site .logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink,#1F2A24);font:500 16px Unbounded,"Golos Text",sans-serif;white-space:nowrap}.site .logo span{color:var(--acc,#1D7A5C)}
@@ -127,6 +127,8 @@ def absu(u: str) -> str:
     return SITE + u if u.startswith("/") else u
 
 
+MOST_DOVERIA = {"t": "Мост доверия", "d": "Кому доверяют люди в разных странах? Ответь на вопрос и посмотри карту мира.",
+                "img": "/img/dver-doverie.webp", "u": "/opros"}
 BLOCKS = {"hero": "Первый экран", "doors": "Мосты", "start": "Как начать", "how": "Ценности", "author": "От автора", "features": "Инструменты",
           "science": "Куда мы идём", "cta": "Призыв", "faq": "Вопросы"}
 
@@ -150,8 +152,8 @@ def default() -> dict:
             {"t": "Сад намерений", "d": "Посади намерение на неделю и вырасти его делами, в своём темпе.", "img": "/img/dver-sad.webp", "u": "/sad"},
             {"t": "Обмен", "d": "Урожай, вещи и умения: поделись тем, что есть в избытке, и найди нужное у соседей и друзей.", "img": "/img/dver-obmen.webp", "u": "/obmen"},
             {"t": "Участок мечты", "d": "Нарисуй дом и сад своей мечты поверх снимка со спутника и пройдись по ним в 3D.", "img": "/img/dver-uchastok.webp", "u": "/nunu?startapp=plot"},
-            {"t": "Мир JoyDAO", "d": "Карта поселений, где живут по правилам ресурсо-ориентированной экономики. Внутри — 3D-поселение JoyDAO с экскурсией; основай своё или поселись в поместье.", "img": "/img/dver-poselenie.webp", "u": "/mir"},
-            {"t": "Полезные технологии", "d": "Инструменты, которые берегут время и технику. Бот предупредит об отключении света за 30 минут.", "img": "/img/dver-tech2.webp", "u": "/svet"}]},
+            MOST_DOVERIA,
+            {"t": "Полезные технологии", "d": "Инструменты, которые берегут время и технику. Бот предупредит об отключении света за 30 минут.", "img": "/img/dver-tech2.webp", "u": "/svet"}]},  # на главной скрыт (17.12, _islands)
         "start": {"title": "Как начать за 30 секунд", "items": [
             {"t": "Выбери мост", "d": "Нажми на любой остров выше. Регистрация и анкета подождут: сначала попробуй."},
             {"t": "Сделай первый шаг", "d": "Ответь на пару вопросов, посади намерение на неделю или выложи то, чем готов поделиться."},
@@ -308,7 +310,10 @@ TEL_BR = ('<svg class="isl-c" viewBox="0 0 400 90" preserveAspectRatio="none" ar
 
 def _islands(b: dict, play: str, eager: bool = False) -> str:
     from .pages import INTRO, INTRO_BY_URL, tg_link  # страничка «что это и зачем» перед дверью
-    items = b["items"][:8]
+    # 17.12 решение пользователя: «Мир JoyDAO» пока ждёт сообщества — его место на главной занимает «Мост доверия».
+    # Подмена здесь, чтобы не править опубликованную главную в админке; сам /mir работает по прямой ссылке.
+    # «Полезные технологии» (/svet) тоже ждут сообщества: на главной скрыты, страница /svet и бот работают.
+    items = [MOST_DOVERIA if x.get("u") in ("/mir", "/poselenie") else x for x in b["items"] if x.get("u") not in ("/svet", "/pro-tech")][:8]
     n, isl = len(items), []
     lazy = "" if eager else ' loading="lazy"'  # первый экран грузим сразу — его ждёт заставка
     w = min(19, 90 / n)  # ширина острова на ПК, % сцены
