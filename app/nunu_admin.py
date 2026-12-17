@@ -440,7 +440,11 @@ async def preview(req: Request, x_admin_key: str | None = Header(default=None)):
     if e:
         return HTMLResponse("<body style='font:16px system-ui;padding:24px;color:#B5452F'>" +
                             "<br>".join(landing.E(x) for x in e) + "</body>")
-    return HTMLResponse(landing.render(lp))
+    keep = dict(landing.ISL_N)  # номера «Мост N» на /pro-… — только по опубликованной главной
+    try:
+        return HTMLResponse(landing.render(lp))
+    finally:
+        landing.ISL_N.clear(); landing.ISL_N.update(keep)
 
 
 IMG = {b"\x89PNG": "png", b"\xff\xd8\xff": "jpg", b"RIFF": "webp", b"GIF8": "gif"}
