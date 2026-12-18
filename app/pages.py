@@ -148,53 +148,77 @@ PAGES = {
                 ("Что делать, если план не сработал?", "Это сигнал, что ситуация или действие выбраны неудачно. Поменяйте одно из них — без самокритики.")],
     },
     "manifest": {
-        "title": "Манифест JoyDAO — ценность, которую создают люди",
-        "desc": "JoyDAO — ДАО с истинными ценностями на пути к ресурсо-ориентированной экономике. Мы за честную меру ценности: время, руки, умения, урожай и доверие. Делимся ими с теми, кому доверяем.",
+        "title": "Манифест JoyDAO — мосты доверия",
+        "desc": "Доверие — основа JoyDAO: мосты доверия и путь от дефицита к изобилию: понимаем друг друга, доверяем друг другу, делимся достатком, разумно распоряжаемся тем, что у нас есть. Доверие меряем в JOY — его дают только настоящие дела.",
         "h1": "Манифест JoyDAO",
-        "img": "/img/og-joydao2.jpg",
-        "body": """<p class="lead">JoyDAO — это ДАО, сообщество людей, которые решают вместе и держатся на истинных ценностях: доверии, честном труде и том, что вырастил(а) своими руками.</p>
-<p>Нас объединяет простое дело: делиться тем, что у нас есть в избытке, с теми, кому мы доверяем. Урожаем, вещами, умениями, временем.</p>
+        "img": "/img/og-joydao2.jpg",  # 18.12: манифест обновлён — слоган «мосты доверия», JOY, мосты главной, поселения
+        "body": """<p class="lead">JoyDAO — сообщество людей, которых объединяют доверие, честный труд, образование и полезные технологии.</p>
+<p class="way">JoyDAO — путь от дефицита к изобилию: понимаем друг друга, доверяем друг другу, делимся достатком, разумно распоряжаемся тем, что у нас есть. Идём по нему вместе, по мостам доверия между людьми.</p>
+<h2>Доверие — основа</h2>
+<p>Всё в JoyDAO стоит на доверии: мосты между людьми, обмен, общие дела, будущие поселения. Сначала люди начинают понимать друг друга, потом держат слово, и только потом вместе делятся и строят.</p>
+<blockquote>Деньги работают на дефиците: чтобы у одного прибавилось, у другого должно убавиться. Доверие устроено иначе. Когда оно растёт у тебя, ни у кого его не становится меньше.</blockquote>
+<div class="joy"><p>Доверие в JoyDAO видно. Мы меряем его в JOY.</p>
+<ul><li><b>JOY дают только другие люди.</b> За общее дело или обмен, когда оба отметили «Получилось».</li>
+<li><b>Важнее, со сколькими людьми получилось.</b> Первое дело с новым человеком — +1 JOY, повторные с ним же — понемногу.</li>
+<li><b>Честность стоит дешевле молчания.</b> Сорвалось из-за обстоятельств — JOY прежний. Сам признал, что подвёл, — теряешь меньше, чем если подтвердил партнёр.</li>
+<li><b>JOY — только мера доверия.</b> Его нельзя купить, передать или потратить. Он не даёт ни власти, ни призов, и у нас нет таблицы лидеров.</li>
+<li><b>Ступень видят все, число — близкие.</b> Ступень показывает опыт общих дел, поэтому с новым человеком можно договориться спокойно. Число JOY видишь ты и те, с кем у тебя мост или общее дело.</li></ul>
+<p><a href="/pro-joy">JOY — мера доверия</a> · <a href="/rules#doverie">Как считается JOY — в правилах</a></p></div>
 <h2>Из дефицита — в изобилие</h2>
 <p>Деньги появились как уговор между людьми: я сделал полезное для тебя, ты — для меня. Хорошая идея, но со временем она превратилась в ограничитель.</p>
 <p>Сегодня деньги решают, что нам доступно. Поле готово дать урожай, мастер готов строить, учитель — учить, а дело ждёт, пока на него найдутся деньги. Земля, руки и знания есть, а возможность зависит от цифры на счёте. Так устроена система дефицита: ценность держится на нехватке.</p>
 <p>Мы смотрим на то, что есть на самом деле: земля, вода, энергия солнца, знания, умения и время людей. Если честно всё это посчитать, становится видно, что хватает на всех. Так работает ресурсо-ориентированная экономика: решения принимают по реальным ресурсам и данным, а тяжёлую и скучную работу берут на себя технологии.</p>
-<p>Путь к изобилию начинается рядом с домом. Сосед делится урожаем с соседом, умение мастера помогает всей улице, одна дрель служит десятку семей. Каждый обмен и каждое общее дело укрепляют доверие, а доверие и есть главная мера ценности в JoyDAO.</p>
-<p>Шаг за шагом мы строим жизнь, где возможности человека зависят от его желания, знаний и доверия людей вокруг.</p>
+<p>Путь к изобилию начинается рядом с домом. Сосед делится урожаем с соседом, умение мастера помогает всей улице, одна дрель служит десятку семей. Всё это держится на доверии. Шаг за шагом мы строим жизнь, где возможности человека зависят от его желания, знаний и доверия людей вокруг.</p>
 <h2>Что для нас ценность</h2>
 <p>Ценно то, что создают люди.</p>
-<ul><li><b>Время.</b> Час жизни одного человека равен часу жизни другого. Поэтому у нас можно меняться часами.</li>
-<li><b>То, что выросло и сделано руками.</b> Урожай, хлеб, починенная вещь, саженец.</li>
-<li><b>Умения.</b> То, что ты знаешь и можешь передать.</li>
-<li><b>Избыток.</b> То, чего у одного много, становится радостью для другого.</li>
-<li><b>Доверие.</b> Оно растёт понемногу, из сдержанных слов и сделанных вместе дел. Оно и есть настоящее обеспечение любого обмена. В JoyDAO доверие видно: у каждого ступень и счёт выполненных дел, поэтому с новым человеком можно договориться спокойно.</li></ul>
-<p>Ценность вещи определяют два человека, которые ею меняются.</p>
-<h2>Как это устроено</h2>
-<p>У каждого из нас свой остров. Между островами мы строим мосты доверия — в игре «Взаимопонимание», отвечая на вопросы друг друга и делая общие дела. Каждое общее дело добавляет мосту доски, и он растёт постепенно, как настоящая дружба.</p>
+<ul class="vals"><li><i>🤝</i><b>Доверие.</b> Оно растёт понемногу, из сдержанных слов и сделанных вместе дел. Оно и есть настоящее обеспечение любого обмена.</li>
+<li><i>⏳</i><b>Время.</b> Час жизни одного человека равен часу жизни другого. Поэтому у нас можно меняться часами.</li>
+<li><i>🌾</i><b>То, что выросло и сделано руками.</b> Урожай, хлеб, починенная вещь, саженец.</li>
+<li><i>🛠️</i><b>Умения.</b> То, что ты знаешь и можешь передать.</li>
+<li><i>🧺</i><b>Достаток.</b> То, что у одного есть в избытке, становится радостью для другого.</li>
+<li><i>💬</i><b>Взаимопонимание.</b> Мы стараемся понять друг друга: что важно другому, как он видит мир. С понимания начинается любой мост.</li></ul>
+<blockquote>Ценность вещи определяют два человека, которые ею меняются.</blockquote>
+<h2>Мосты JoyDAO</h2>
+<p>У каждого из нас свой остров. Между островами мы строим мосты доверия. Каждое общее дело добавляет мосту доски, и он растёт постепенно, как настоящая дружба. Начать можно с любого моста:</p>
+<div class="brs"><a href="/opros"><img src="/img/dver-doverie2-480.webp" alt="" loading="lazy"><b>Мост доверия</b><span>Короткие опросы: каким профессиям и людям доверяют, и карта стран, где видно, как отвечает мир. Доверие начинается с честного ответа.</span></a>
+<a href="/pro-joy"><img src="/img/dver-joy2-480.webp" alt="" loading="lazy"><b>JOY — мера доверия</b><span>Твой уровень доверия и то, из каких дел он сложился.</span></a>
+<a href="/ugadai"><img src="/img/dver-drug-480.webp" alt="" loading="lazy"><b>Взаимопонимание</b><span>Карточки с вопросами для друзей и компании. Отвечаешь за себя и за друга: чем лучше понимаете друг друга, тем крепче мост.</span></a>
+<a href="/blizhe"><img src="/img/dver-para-480.webp" alt="" loading="lazy"><b>Узнай ближе</b><span>Вопросы для двоих: сравните ответы и поговорите.</span></a>
+<a href="/sad"><img src="/img/dver-sad-480.webp" alt="" loading="lazy"><b>Сад намерений</b><span>Намерение на неделю и план «если — то». Каждое сделанное дело вырастает растением в саду, в твоём темпе.</span></a>
+<a href="/obmen"><img src="/img/dver-obmen-480.webp" alt="" loading="lazy"><b>Обмен</b><span>Делимся достатком: урожаем, вещами, умениями и временем.</span></a>
+<a href="/uchastok"><img src="/img/dver-uchastok-480.webp" alt="" loading="lazy"><b>Участок мечты</b><span>Дом и сад своей мечты поверх снимка со спутника, с прогулкой в 3D. Есть готовые планы, например семейное поместье по идеям РОЭ.</span></a>
+<a href="/svet"><img src="/img/dver-tech2-480.webp" alt="" loading="lazy"><b>Полезные технологии</b><span>Инструменты, которые берегут время и силы. Первый из них — бот предупредит об отключении света за 30 минут.</span></a></div>
+<p>Мосты соединяют не только двоих. На карточке друга есть «Общие связи»: там можно познакомить друзей между собой. Так сеть доверия растёт через тех, кого ты уже знаешь.</p>
+<h2>Как мы делимся</h2>
 <p>Когда доверие есть, есть и с кем делиться. Обмен идёт кругами, от близких к дальним:</p>
-<ol><li>Сначала — те, с кем у тебя уже есть мост.</li>
+<ol class="rings"><li>Сначала — те, с кем у тебя уже есть мост.</li>
 <li>Потом — друзья друзей.</li>
 <li>Потом — все, кто пришёл с тем же намерением.</li></ol>
 <p>Делиться можно тремя способами: <b>дарю</b>, <b>меняю</b>, <b>часами</b>.</p>
-<p>Обмен между друзьями — это всегда общее дело. Он достраивает мост: каждый честный обмен добавляет ему доски. Так ценность остаётся между людьми.</p>
-<p><a href="/obmen">Обмен</a> · <a href="/nunu">Игра «Взаимопонимание»</a></p>
+<p>Обмен между друзьями — это всегда общее дело. Он достраивает мост и приносит обоим JOY, когда оба отметили «Получилось». Так ценность остаётся между людьми.</p>
 <h2>Куда мы идём</h2>
 <p>Наша цель — ресурсо-ориентированная экономика (РОЭ), по духу идей, которые развивал Жак Фреско, но по-своему. В ней ценность меряют реальными ресурсами: что есть, сколько, где и кому нужно. Решения принимают по данным и научному методу.</p>
-<p>Начинаем с малого: с урожая своего участка и обмена с друзьями по мостам. Дальше — общая база, к которой подключаются сообщества, готовые делиться запасами и своей продукцией.</p>
+<ul class="path"><li><b>Сегодня.</b> Понимаем друг друга, растим свой участок и делимся достатком с друзьями по мостам.</li>
+<li><b>Завтра.</b> Поселения. В <a href="/mir">мире JoyDAO</a> каждый может основать поселение, где рядом живут родные и друзья. Табло ресурсов показывает, чего хватает, а нужды «Возьмусь» и «Могу дать» превращаются в общие дела. Жители правят поселение вместе, и видно, чья правка.</li>
+<li><b>Дальше.</b> Общая база, к которой подключаются сообщества, готовые делиться запасами и своей продукцией.</li></ul>
 <h2>На чём стоит наше ДАО</h2>
-<ol><li><b>Решения — на науке.</b> Лучший ответ рождается из проверки: большинство может ошибаться так же, как один человек. Поэтому при любом решении мы опираемся на научный подход: исследования, данные, проверку. Где опоры пока мало, честно пишем «гипотеза» и проверяем её. Так уже устроена игра «Взаимопонимание»: мосты, вопросы и планы «если — то» взяты из исследований. Новые решения мы будем строить так же.</li>
-<li><b>Всё открыто.</b> Код лежит в открытом доступе (<a href="https://github.com/Altzet/joydao">github.com/Altzet/joydao</a>, AGPL-3.0). Каждый может проверить, как устроены мосты и обмен.</li>
-<li><b>Доверие впереди сделки.</b> Сначала мост, потом обмен. Мы строим сообщество знакомых людей. Каждый выполненный уговор прибавляет человеку доверия, сорванный по его причине — убавляет. Отмечают оба, правила подсчёта открыты в <a href="/rules#r5">своде правил</a>.</li>
-<li><b>Ценность создают дела.</b> Доски моста появляются только из настоящих дел.</li>
+<ol class="prin"><li><b>Доверие впереди сделки.</b> Сначала мост, потом обмен. Мы строим сообщество знакомых людей.</li>
+<li><b>Решения — на науке.</b> Лучший ответ рождается из проверки: большинство может ошибаться так же, как один человек. Поэтому при любом решении мы опираемся на научный подход: исследования, данные, проверку. Где опоры пока мало, честно пишем «гипотеза» и проверяем её. Так уже устроены мосты: вопросы «Взаимопонимания», планы «если — то» и подсчёт доверия взяты из исследований.</li>
+<li><b>Всё открыто.</b> Код лежит в открытом доступе (<a href="https://github.com/Altzet/joydao">github.com/Altzet/joydao</a>, AGPL-3.0), правила подсчёта JOY — в <a href="/rules">своде правил</a>. Каждый может проверить, как устроены мосты, обмен и доверие.</li>
+<li><b>Ценность создают дела.</b> Доски моста и JOY появляются только из настоящих дел, которые подтвердил другой человек.</li>
 <li><b>Каждый ценен.</b> Мы видим в людях людей, без делений на богатых и бедных. Ступень доверия показывает опыт общих дел, а ценен каждый. У каждого есть что дать.</li>
+<li><b>Сначала польза.</b> Любой мост можно попробовать сразу, без регистрации и анкет. Храним только нужное для работы, а удалить свои данные можно в Настройках.</li>
 <li><b>Деньги — инструмент.</b> Когда деньги снова станут честной мерой труда, мы им обрадуемся. А пока мы мерим ценность тем, что создано по-настоящему.</li></ol>
 <h2>Что можно сделать сегодня</h2>
 <p>Новую меру ценности строят люди, по одному мосту за раз.</p>
-<ul><li>Позови друга в JoyDAO и положите первые доски моста.</li>
-<li>Сделай с другом одно общее дело и отметьте вместе «Получилось» — так начинается твоё доверие.</li>
+<ul class="todo"><li>Выбери любой мост на <a href="/#doors">главной</a> и сделай первый шаг.</li>
+<li>Позови друга в JoyDAO и положите первые доски моста.</li>
+<li>Сделай с другом одно общее дело и отметьте вместе «Получилось» — так появляется твой первый JOY.</li>
+<li>Ответь на опрос <a href="/opros">Моста доверия</a> и поделись им с друзьями.</li>
 <li>Посмотри, что у тебя есть в избытке, и предложи это в <a href="/obmen">обмене</a>.</li>
-<li>Предложи свою ситуацию или правило — и голосуй за чужие в канале <a href="https://t.me/joydao">@joydao</a>.</li>
 <li>Приходи в клуб <a href="https://t.me/joydao_club">@joydao_club</a> — там мы решаем, куда расти дальше.</li></ul>
-<p><b>Пусть ваш сад цветёт.</b></p>""",
+<p class="rl"><a href="/rules">Свод правил JoyDAO</a>: как эти ценности живут на мостах, в саду и в обмене.</p>
+<p class="fin"><b>Пусть ваш сад цветёт.</b><a class="btn" href="/#doors">Выбрать мост →</a></p>""",
         "faq": [],
     },
     "svet": {
@@ -273,11 +297,55 @@ PAGES = {
 }
 
 
+# Оформление /manifest (18.12): закатное небо с облаками сверху, колонка для чтения, ценности и мосты карточками,
+# JOY — «тёплая ночь», круги обмена, путь Сегодня → Завтра → Дальше, финал на картине. Классы — в тексте манифеста.
+MF_CSS = """main.mf{max-width:none;padding:0 clamp(20px,4vw,64px) 80px;counter-reset:s;position:relative;isolation:isolate}
+main.mf:before,main.mf:after{content:"";position:absolute;left:0;right:0;z-index:-1;pointer-events:none}
+main.mf:before{top:0;height:900px;background:radial-gradient(40% 300px at 50% 170px,#FFF6DD 0,rgba(255,246,221,0) 70%),linear-gradient(180deg,#F2BE86 0,#F7D7AC 30%,#FBE9CF 60%,var(--bg) 100%)}
+main.mf:after{top:260px;height:640px;background:url(/img/oblaka.webp) center/cover;opacity:.95;
+-webkit-mask:linear-gradient(transparent,#000 35%,#000 60%,transparent);mask:linear-gradient(transparent,#000 35%,#000 60%,transparent)}
+main.mf>*{max-width:760px;margin-left:auto;margin-right:auto}main.r.mf>h1,main.r.mf>h2{max-width:960px;margin-left:auto;margin-right:auto}
+main.mf>h1{text-align:center;font-size:clamp(40px,6.4vw,76px);letter-spacing:-.02em;line-height:1.05;padding-top:clamp(56px,9vw,120px);margin-top:0;margin-bottom:.35em;color:#2B1A08}
+main.mf>.lead{text-align:center;font-size:clamp(19px,2.2vw,23px);color:var(--ink);max-width:700px}
+main.mf>.way{text-align:center;font-family:Unbounded,"Golos Text",sans-serif;font-size:clamp(17px,2vw,21px);line-height:1.5;color:var(--amber-ink);
+background:rgba(255,250,241,.82);border-radius:24px;padding:24px 28px;margin:28px auto clamp(120px,16vw,220px);box-shadow:0 20px 50px -30px rgba(150,85,15,.6);max-width:720px}
+main.mf>h2{text-align:center;font-size:clamp(26px,3.4vw,40px);letter-spacing:-.015em;line-height:1.15;margin-top:2.4em;margin-bottom:.8em}
+main.mf>h2:not(:last-of-type){counter-increment:s}main.mf>h2:not(:last-of-type):before{content:counter(s,decimal-leading-zero);display:block;font:700 14px/1 "Golos Text",sans-serif;letter-spacing:.14em;color:var(--amber-ink);margin-bottom:14px}
+main.mf blockquote{font-family:Unbounded,"Golos Text",sans-serif;font-size:clamp(18px,2.2vw,22px);line-height:1.5;margin:1.6em auto;padding:28px 32px;border-radius:24px;background:var(--amber-soft);color:#5A3408;position:relative}
+main.mf blockquote:before{content:"“";position:absolute;left:18px;top:-14px;font-size:72px;line-height:1;color:var(--amber)}
+main.mf>.vals,main.mf>.brs,main.mf>.prin,main.mf>.path,main.mf>.rings{max-width:1100px;list-style:none;padding:0;display:grid;gap:16px;margin-top:1.4em;margin-bottom:1.4em}
+.mf .vals,.mf .prin{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.mf .vals li,.mf .prin li,.mf .path li,.mf .rings li{background:var(--card);border:1px solid #F0DFC4;border-radius:20px;padding:24px;box-shadow:0 14px 34px -24px rgba(120,70,10,.45)}
+.mf .vals i{display:block;font-style:normal;font-size:32px;line-height:1;margin-bottom:14px}.mf .vals b,.mf .prin b,.mf .path b{display:block;font-size:19px;margin-bottom:6px;color:var(--ink)}
+.mf .vals li,.mf .prin li{color:var(--muted)}
+.mf .joy{max-width:900px;background:radial-gradient(70% 90% at 85% 0,rgba(232,163,61,.35) 0,rgba(232,163,61,0) 60%),#17120E;color:#F3E6D2;border-radius:28px;padding:clamp(26px,4vw,44px)}
+.mf .joy p{color:#F3E6D2;margin:0 0 14px}.mf .joy p:first-child{font-family:Unbounded,"Golos Text",sans-serif;font-size:clamp(19px,2.4vw,24px);color:#FFE1A8}
+.mf .joy ul{list-style:none;padding:0;margin:0 0 20px}.mf .joy li{position:relative;padding:12px 0 12px 34px;border-top:1px solid rgba(255,225,168,.14)}
+.mf .joy li:before{content:"✦";position:absolute;left:4px;top:12px;color:#F0B455}.mf .joy b{color:#FFF7EA}.mf .joy a{color:#F0B455}
+.mf .brs{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px}
+.mf .brs a{display:block;background:var(--card);border:1px solid #F0DFC4;border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 14px 34px -22px rgba(120,70,10,.45);transition:transform .15s,box-shadow .15s}
+.mf .brs a:hover{transform:translateY(-3px);box-shadow:0 22px 44px -18px rgba(232,163,61,.6)}.mf .brs img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}
+.mf .brs b{display:block;margin:16px 18px 6px;font-size:18px}.mf .brs b:after{content:" →";color:var(--amber)}.mf .brs span{display:block;margin:0 18px 18px;font-size:15px;line-height:1.5;color:var(--muted)}
+.mf .rings{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.mf .rings li{text-align:center;font-weight:600}
+.mf .rings li:before{content:"";display:block;width:64px;height:64px;margin:0 auto 14px;--d:radial-gradient(circle,#E8A33D 0 9px,transparent 10px)}
+.mf .rings li:nth-child(1):before{background:var(--d)}
+.mf .rings li:nth-child(2):before{background:radial-gradient(circle,#E8A33D 0 9px,transparent 10px 17px,#F0C47E 18px 20px,transparent 21px)}
+.mf .rings li:nth-child(3):before{background:radial-gradient(circle,#E8A33D 0 9px,transparent 10px 17px,#F0C47E 18px 20px,transparent 21px 27px,#F6DDB0 28px 30px,transparent 31px)}
+.mf .path{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:28px}.mf .path li{position:relative;border-top:4px solid var(--amber);color:var(--muted)}
+.mf .path b{font-family:Unbounded,"Golos Text",sans-serif;font-weight:500;color:var(--amber-ink)}
+@media(min-width:900px){.mf .path li:not(:last-child):after{content:"→";position:absolute;right:-24px;top:50%;transform:translateY(-50%);color:var(--amber);font-size:22px}}
+@media(min-width:1000px){.mf .prin{grid-template-columns:repeat(4,1fr)}.mf .prin li:first-child{grid-row:span 2}}.mf .prin{counter-reset:p}.mf .prin li{counter-increment:p}.mf .prin li:before{content:counter(p);display:block;font:500 40px/1 Unbounded,"Golos Text",sans-serif;color:var(--amber);margin-bottom:12px}
+.mf .todo{list-style:none;padding:0}.mf .todo li{position:relative;padding:10px 0 10px 44px}
+.mf .todo li:before{content:"✓";position:absolute;left:0;top:8px;width:30px;height:30px;border-radius:50%;background:var(--acc-soft);color:var(--acc);font-weight:700;display:flex;align-items:center;justify-content:center}
+main.mf>.fin{max-width:1100px;margin-top:2em;text-align:center;border-radius:28px;padding:clamp(70px,10vw,130px) 24px;
+background:linear-gradient(rgba(43,30,18,.45),rgba(43,30,18,.65)),url(/img/glavnaya.webp) center 40%/cover}
+main.mf>.fin .btn{margin-top:28px;background:var(--amber);color:#2B1A08}main.mf>.fin .btn:hover{background:#F0B455}main.mf>.fin b{display:block;font-family:Unbounded,"Golos Text",sans-serif;font-weight:500;font-size:clamp(26px,4vw,44px);color:#FFF7EA}
+@media(max-width:760px){main.mf>.fin{background-image:linear-gradient(rgba(43,30,18,.45),rgba(43,30,18,.65)),url(/img/glavnaya-720.webp)}}"""
+
 BASE = PAGES  # для админки: встроенный текст
-# конец манифеста: ссылка на правила; старые ссылки /manifest#rules и #r0…#r6 уводят на /rules (якорь до сервера не доходит).
+# конец манифеста (ссылка на свод правил — в самом тексте, абзац .rl): старые ссылки /manifest#rules и #r0…#r6 уводят на /rules (якорь до сервера не доходит).
 # Ведём на /rules?m=1: у кого браузер запомнил старый 301 /rules → /manifest#rules, иначе ходил бы по кругу.
-MANIFEST_END = ('<p><a href="/rules">Свод правил JoyDAO</a>: как эти ценности живут на мостах, в саду и в обмене.</p>'
-                '<script>if(/^#r(ules|\\d+)$/.test(location.hash))location.replace("/rules?m=1"+(location.hash==="#rules"?"":location.hash))</script>')
+MANIFEST_END = ('<script>if(/^#r(ules|\\d+)$/.test(location.hash))location.replace("/rules?m=1"+(location.hash==="#rules"?"":location.hash))</script>')
 
 
 def render(slug: str, draft: dict | None = None) -> HTMLResponse:
@@ -305,9 +373,9 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
 <meta property="og:type" content="article"><meta property="og:title" content="{E(p["h1"])}"><meta property="og:description" content="{E(p["desc"])}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{landing.absu(p["img"])}"><meta property="og:locale" content="ru_RU"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{ldj}</script>
-{landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{CSS}{rules.CSS if slug == "rules" else ""}{SV_CSS if slug == "svet" else ""}</style></head><body>
+{landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{CSS}{rules.CSS if slug == "rules" else ""}{SV_CSS if slug == "svet" else ""}{MF_CSS if slug == "manifest" else ""}</style></head><body>
 {landing.header("/" + slug)}
-<main class="r"><h1>{E(p["h1"])}</h1>{DEMO3D if slug == "uchastok" else PLAN if slug == "esli-to" else CHECK + SV_LINKS() if slug == "svet" else ""}{p["body"]}{MANIFEST_END if slug == "manifest" else ""}<p><a class="btn go" href="/#doors">Открыть JoyDAO</a></p>
+<main class="r{" mf" if slug == "manifest" else ""}"><h1>{E(p["h1"])}</h1>{DEMO3D if slug == "uchastok" else PLAN if slug == "esli-to" else CHECK + SV_LINKS() if slug == "svet" else ""}{p["body"]}{MANIFEST_END if slug == "manifest" else '<p><a class="btn go" href="/#doors">Открыть JoyDAO</a></p>'}
 {faq}<h2>Ещё</h2><p>{other}</p></main>
 <footer><div class="w"><span>JoyDAO</span><a class="sp" href="{play}">На карту →</a></div></footer>{landing.tg_js()}</body></html>"""
     if slug == "svet":
