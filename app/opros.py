@@ -204,6 +204,16 @@ def karta():
     return Response(KARTA, media_type="application/json", headers={"Cache-Control": "public, max-age=604800"})
 
 
+@router.get("/opros/api/_mine")  # до /opros/api/{slug}; «_» в адресе опроса не бывает (SLUG)
+def api_mine(x_init_data: str | None = Header(default=None)):
+    """Мои ответы {адрес: голос} — браузер опускает отвеченные карточки вниз (18.12 просьба пользователя)."""
+    u = _me(x_init_data)
+    if not u:
+        return {}
+    with closing(_db()) as c:
+        return {r["slug"]: r["v"] for r in c.execute("SELECT o.slug, g.v FROM opros_golos g JOIN opros o ON o.id=g.opros WHERE g.uid=?", (u.id,))}
+
+
 @router.get("/opros/api/{slug}")
 def api_get(slug: str, x_init_data: str | None = Header(default=None)):
     u = _me(x_init_data)
@@ -437,7 +447,7 @@ main.r.op h1{font-size:clamp(1.7rem,5vw,2.8rem);margin:.1em 0 .3em}.op h2{margin
 #tops{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}#tops h3{margin:0 0 6px;font-size:1rem}@media(max-width:600px){#tops{grid-template-columns:1fr}}
 .row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #F0E9DB;font-size:15px}.row b{margin-left:auto;font-variant-numeric:tabular-nums}.row s{text-decoration:none;color:var(--muted,#5E655C);font-size:13px;white-space:nowrap}
 .shr{background:linear-gradient(135deg,#E3F1EA,#FFFDF8)}.share{display:flex;flex-wrap:wrap;gap:8px}
-.gh{margin:28px 0 0}.wm{padding:clamp(12px,2vw,22px)}.wf{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px}.wf label{display:flex;flex-direction:column;gap:4px;flex:1 1 240px;min-width:0}.cmore summary{display:block;cursor:pointer;font-size:16px;font-weight:600;color:var(--acc);padding:12px 0}.op .cmore summary:after{content:" ▾";font-size:16px;color:inherit}.op .cmore[open] summary:after{content:" ▴"}.wf select{width:100%;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);max-width:100%}
+.gh{margin:28px 0 0}.oc.done{opacity:.75}.oc.done .oq:before{content:"✓ ";color:#2E9E5B}.wm{padding:clamp(12px,2vw,22px)}.wf{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px}.wf label{display:flex;flex-direction:column;gap:4px;flex:1 1 240px;min-width:0}.cmore summary{display:block;cursor:pointer;font-size:16px;font-weight:600;color:var(--acc);padding:12px 0}.op .cmore summary:after{content:" ▾";font-size:16px;color:inherit}.op .cmore[open] summary:after{content:" ▴"}.wf select{width:100%;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);max-width:100%}
 .wm .map{margin:8px 0 0}#wmap{display:block;width:100%;height:auto}#wmap path{fill:#E3DCCD;stroke:#fff;stroke-width:.6;cursor:pointer}#wmap path:hover{stroke:#1F2A24;stroke-width:1.4}#wmap path.sel{stroke:#1F2A24;stroke-width:2.4}
 .tip{position:absolute;pointer-events:none;padding:8px 12px;border-radius:10px;background:#1F2A24;color:#fff;font-size:14px;white-space:nowrap;transform:translate(-50%,-125%);z-index:2}
 #cp{margin-top:16px}#cp h2{margin:0 0 4px}.cr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F0E9DB}.cr .rn{width:22px;text-align:right;color:var(--muted,#5E655C);font-weight:600}
@@ -486,7 +496,11 @@ function mini(m){var i=+m.dataset.i,x=(D.list||[])[i];if(K&&x){draw(m,"m"+i);fil
 function cards(){(D.list||[]).forEach(function(x,i){var g=document.querySelector('.gauge[data-i="'+i+'"]'),m=document.querySelector('.mini[data-i="'+i+'"]');if(g)g.innerHTML=gauge(x.v);if(m&&K)io?io.observe(m):mini(m)})}
 var WP=null;
 fetch("/opros/karta.json").then(function(r){return r.json()}).then(function(k){K=k;cards();if(D.slug){draw($("#map"),"c");fill($("#map"),D.cc)}else if(WP)WP()});
-cards();if(!D.slug){world();return}
+cards();
+/* отвеченные карточки — вниз своего списка, с галочкой; неотвеченные остаются наверху */
+var MINE={};function done(){document.querySelectorAll(".ocs").forEach(function(o){[].slice.call(o.children).forEach(function(c){if(MINE[c.getAttribute("href").split("/").pop()]){c.classList.add("done");o.appendChild(c)}})})}
+if(auth())fetch("/opros/api/_mine",{headers:{"X-Init-Data":auth()}}).then(function(r){return r.ok?r.json():{}}).then(function(m){MINE=m;done();if(window.WPM)WPM()});
+if(!D.slug){world();return}
 /* /opros: большая карта — цвет по всем профессиям или по одной; страна → её рейтинг профессий и ответы прямо здесь */
 function world(){var M=$("#wmap");if(!M)return;var L=D.list||[],P=L.filter(function(x){return x.g}),cur="",CC=tzc()||guess()||"",MY,ICN=["✅","🙂","🤔","❌"],ME={},
  sel=$("#wsel"),wcc=$("#wcc"),cp=$("#cp"),tp=$("#wtip"),box=M.parentNode;
@@ -503,6 +517,7 @@ function world(){var M=$("#wmap");if(!M)return;var L=D.list||[],P=L.filter(funct
  function row(r,i){var x=r[0],z=r[1]===null?null:zn(r[1]);return'<div class="cr" data-s="'+x.slug+'"><span class="rn">'+(r[1]===null?"":i+1)+'</span><a href="/opros/'+x.slug+'"><b>'+esc(x.p)+'</b><s>'+(r[2]?w(r[2]):t("none2"))+'</s></a><span class="cl" style="color:'+(z?z[0]:"#9A917F")+'">'+(z?sg(r[1]):"—")+'</span><span class="qv">'
    +[1,2,3,4].map(function(v){return'<button type="button" data-v="'+v+'" title="'+t("ans")[v-1]+'"'+(ME[x.slug]==v?' class="on"':"")+'>'+ICN[v-1]+'</button>'}).join("")+'</span></div>'}
  function pick(c){CC=c;paint();panel()}
+ window.WPM=function(){for(var k in MINE)ME[k]=MINE[k];panel()};
  WP=paint;sel.onchange=function(){cur=sel.value;paint()};wcc.onchange=function(){pick(wcc.value)};
  M.addEventListener("click",function(e){var p=e.target.closest&&e.target.closest("path");if(p){pick(p.id.slice(2));cp.scrollIntoView({behavior:"smooth",block:"nearest"})}});
  M.addEventListener("mousemove",function(e){var p=e.target.closest&&e.target.closest("path");if(!p){tp.hidden=true;return}var k=p.id.slice(2),c=agg()[k],n=c?N(c):0,b=box.getBoundingClientRect();
@@ -511,7 +526,7 @@ function world(){var M=$("#wmap");if(!M)return;var L=D.list||[],P=L.filter(funct
  cp.addEventListener("click",function(e){var bt=e.target.closest&&e.target.closest("button[data-v]");if(!bt)return;var s=bt.closest(".cr").dataset.s,v=+bt.dataset.v,tg="https://t.me/"+D.bot+"?start=op-"+s+"_"+v;
   if(!auth()){location.href=tg;return}var body={v:v};if(MY===null)body.cc=CC;  /* страну ещё не выбирал — берём ту, что выбрал на карте */
   fetch("/opros/api/"+s+"/golos",{method:"POST",headers:{"X-Init-Data":auth(),"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw r;return r.json()}).then(function(d){
-   var x=L.filter(function(y){return y.slug==s})[0];x.v=d.v;x.n=d.n;x.cc={};for(var k in d.cc)if(k)x.cc[k]=d.cc[k];MY=d.me.cc;ME[s]=v;paint();panel();cards()}).catch(function(){location.href=tg})});
+   var x=L.filter(function(y){return y.slug==s})[0];x.v=d.v;x.n=d.n;x.cc={};for(var k in d.cc)if(k)x.cc[k]=d.cc[k];MY=d.me.cc;ME[s]=v;MINE[s]=v;paint();panel();cards();done()}).catch(function(){location.href=tg})});
  if(auth()&&P[0])fetch("/opros/api/"+P[0].slug,{headers:{"X-Init-Data":auth()}}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.me){MY=d.me.cc;if(MY)CC=MY;paint();panel()}});
  paint();panel()}
 function sum(){var v=D.v,n=D.n,cc=Object.keys(D.cc).filter(function(k){return k}),A=t("ans");
