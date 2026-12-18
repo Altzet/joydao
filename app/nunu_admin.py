@@ -331,7 +331,11 @@ def content(req: Request, x_admin_key: str | None = Header(default=None)):
     with closing(_c()) as c:
         v, live = _live(c)
         r = c.execute("SELECT v FROM admin_kv WHERE k='draft'").fetchone()
-        return {"base": base(), "live": live, "v": v, "draft": json.loads(r["v"]) if r else None,
+        draft = json.loads(r["v"]) if r else None
+        live = {**live, "LP": landing.norm(live["LP"])}  # прежние подмены из кода → видны и правятся в админке
+        if isinstance(draft, dict) and "LP" in draft:
+            draft["LP"] = landing.norm(draft["LP"])
+        return {"base": base(), "live": live, "v": v, "draft": draft,
                 "decks": _decks(c), "texts": TEXTS}
 
 

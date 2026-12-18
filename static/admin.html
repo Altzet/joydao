@@ -172,13 +172,13 @@ const LB={hero:"Первый экран",doors:"Мосты",start:"Как нач
 function lpSec(){const D=B.LP;for(const k in LB)if(!W.LP[k])W.LP[k]=clone(D[k]);{const o=W.LP.order.filter(k=>LB[k]);D.order.forEach((k,i)=>{if(!o.includes(k))o.splice(i,0,k)});W.LP.order=o}const P=W.LP,m=$("#m"),F=(p,l,v,o={})=>`<label>${l}</label>${o.ta?`<textarea data-l="${p}" maxlength="${o.max||600}" style="min-height:${o.h||70}px">${esc(v)}</textarea>`:`<input data-l="${p}" value="${esc(v)}" maxlength="${o.max||120}" placeholder="${esc(o.ph||"")}">`}`,
 img=(p,v,hint)=>`<label>Картинка</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${v?`<img src="${esc(v)}" alt="" style="height:54px;border-radius:8px;border:1px solid var(--line)">`:`<span class="hint" style="margin:0">${hint}</span>`}
 <button class="s" data-up="${p}">${v?"Заменить":"Загрузить"}</button>${v?`<button class="s d" data-rm="${p}">Убрать</button>`:""}</div>`,
-items=(k,a,b,mx,withImg)=>`${P[k].items.map((x,i)=>`<div class="grp" style="margin-top:10px"><div style="display:flex;gap:6px;align-items:center;margin-top:8px"><b style="font-size:13px">№${i+1}</b><span style="margin-left:auto"></span>
+items=(k,a,b,mx,withImg)=>`${P[k].items.map((x,i)=>`<div class="grp" style="margin-top:10px${x.off?";opacity:.55":""}"><div style="display:flex;gap:6px;align-items:center;margin-top:8px"><b style="font-size:13px">№${i+1}</b>${k==="doors"?`<label class="chk" style="margin:0 0 0 8px"><input type="checkbox" data-io="${k}.items.${i}.off"${x.off?"":" checked"}> показывать на главной</label>`:""}<span style="margin-left:auto"></span>
 <button class="s" data-mv="${k}:${i}:-1"${i?"":" disabled"} aria-label="Выше">↑</button><button class="s" data-mv="${k}:${i}:1"${i<P[k].items.length-1?"":" disabled"} aria-label="Ниже">↓</button><button class="s d" data-del="${k}:${i}">Удалить</button></div>
 ${F(`${k}.items.${i}.${a[0]}`,a[1],x[a[0]],{max:120})}${F(`${k}.items.${i}.${b[0]}`,b[1],x[b[0]],{ta:1})}${withImg?F(`${k}.items.${i}.u`,"Ссылка «Открыть» (необязательно)",x.u||"",{max:500,ph:"/obmen"})+img(`${k}.items.${i}.img`,x.img,"без картинки"):""}</div>`).join("")}
 ${P[k].items.length<mx?`<div class="bar" style="border:0;padding-top:10px"><button data-add="${k}">＋ Добавить</button></div>`:""}`,
 blk={hero:()=>`${F("hero.kicker","Надпись над заголовком",P.hero.kicker,{max:60})}${F("hero.title","Заголовок",P.hero.title,{ta:1,max:120,h:56})}${F("hero.sub","Текст под заголовком",P.hero.sub,{ta:1,max:400})}
 <div class="g2"><div>${F("hero.cta","Главная кнопка (ведёт к мостам главной; если блок скрыт — на карту)",P.hero.cta,{max:40})}</div><div>${F("hero.cta2","Вторая кнопка (к блоку «Ценности»)",P.hero.cta2,{max:40})}</div></div>${img("hero.img",P.hero.img,"своя не загружена — показан сад на парящем острове")}`,
-doors:()=>`${F("doors.title","Заголовок блока",P.doors.title,{max:80})}${F("doors.sub","Текст под заголовком",P.doors.sub||"",{ta:1,max:300,h:56})}${items("doors",["t","Название"],["d","Описание"],8,1)}`,
+doors:()=>`${F("doors.title","Заголовок блока",P.doors.title,{max:80})}${F("doors.sub","Текст под заголовком",P.doors.sub||"",{ta:1,max:300,h:56})}<p class="hint">Острова идут в этом порядке (↑ ↓). Снятая галочка прячет мост с главной, его страница работает по прямой ссылке. К описанию «Моста доверия» (/opros) сайт сам добавляет число участников. Без своей картинки — картинка моста из кода. Страничку «что это и зачем» (/pro-…) правь в «Страницах сайта».</p>${items("doors",["t","Название"],["d","Описание"],8,1)}`,
 start:()=>`${F("start.title","Заголовок блока",P.start.title,{max:80})}${items("start",["t","Шаг"],["d","Пояснение"],6)}`,
 how:()=>`${F("how.title","Заголовок блока",P.how.title,{max:80})}${items("how",["t","Шаг"],["d","Пояснение"],6)}`,
 features:()=>`${F("features.title","Заголовок блока",P.features.title,{max:80})}${items("features",["t","Название"],["d","Описание"],8,1)}`,
@@ -197,7 +197,7 @@ ${P.order.map(k=>`<div class="box"${P.off.includes(k)?' style="opacity:.55"':""}
 ${pvBox("Превью лендинга")}</div>`;
 const set=(p,v)=>{const a=p.split("."),l=a.pop();a.reduce((o,k)=>o[k],P)[l]=v};
 m.oninput=e=>{const t=e.target;if(t.dataset.l){set(t.dataset.l,t.value);touch();pvSoon()}};
-m.onchange=e=>{const t=e.target;if(t.dataset.on){P.off=t.checked?P.off.filter(k=>k!==t.dataset.on):[...P.off,t.dataset.on];touch();lpSec()}};
+m.onchange=e=>{const t=e.target;if(t.dataset.io){set(t.dataset.io,!t.checked);touch();lpSec();return}if(t.dataset.on){P.off=t.checked?P.off.filter(k=>k!==t.dataset.on):[...P.off,t.dataset.on];touch();lpSec()}};
 m.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
 if(d.ord){const[i,s2]=d.ord.split(":").map(Number);const o=P.order;[o[i],o[i+s2]]=[o[i+s2],o[i]];touch();lpSec();return}
 if(d.mv){const[k,i,s2]=d.mv.split(":");const a=P[k].items,j=+i+ +s2;[a[+i],a[j]]=[a[j],a[+i]];touch();lpSec();return}
@@ -330,18 +330,21 @@ const draw=()=>{$("#grb").innerHTML=`<div class="box">${o.map((k,i)=>`<div style
 $("#grb").className="";$("#grb").querySelectorAll("[data-u],[data-d]").forEach(b=>b.onclick=()=>{const i=+(b.dataset.u??b.dataset.d),j=b.dataset.u!=null?i-1:i+1;[o[i],o[j]]=[o[j],o[i]];draw()});
 $("#grr").onclick=()=>{o=["stats","ins","goals","how","list","scene"];draw()};
 $("#grs").onclick=async()=>{try{await api(X("garden"),{method:"PUT",body:J({order:o})});alert("Сохранено");grdSec()}catch(e){alert(e.message)}}};draw()}
-async function pgSec(){const m=$("#m");m.innerHTML=`<h1>Страницы сайта</h1><p class="sub">Статьи для поиска Google. Справа — превью черновика, «Сохранить» делает его живым. Пустое поле — вернётся текст из кода. Текст статьи — HTML, как в коде (абзацы &lt;p&gt;, заголовки &lt;h2&gt;). Заголовок и текст обмена — в разделе «Обмен». Свод правил меняется через Claude: игроки его принимают, и смена сути требует новой версии.</p><div id="gb" class="empty">Загружаю…</div>`;
+const PGF={title:"Заголовок в поиске (title)",desc:"Описание в поиске",h1:"Заголовок на странице",body:"Текст статьи (HTML)",t:"Название моста",lead:"Главный абзац (он же описание в поиске)",pts:"Пункты — каждый с новой строки",go:"Текст главной кнопки",img:"Картинка: адрес, например /img/dver-drug.webp"},PGT={body:12,pts:5,desc:2,lead:3};
+async function pgSec(){const m=$("#m");m.innerHTML=`<h1>Страницы сайта</h1><p class="sub">Меню сайта, статьи и странички мостов «что это и зачем» (/pro-…). Справа — превью черновика, «Сохранить» делает его живым. Пустое поле — вернётся текст из кода. Текст статьи — HTML, как в коде (абзацы &lt;p&gt;, заголовки &lt;h2&gt;). Мосты на главной — в «Лендинге», обмен — в «Обмене», опросы — в «Опросах». Свод правил меняется через Claude: игроки его принимают, и смена сути требует новой версии.</p><div id="gb" class="empty">Загружаю…</div>`;
 const d=await xload("gb","pages","PG");if(!d)return;
 const ks=Object.keys(d.pages);if(!ks.includes(pgK))pgK=ks[0];const k=pgK,p=d.pages[k];let dirty=false;
-$("#gb").outerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${ks.map(x=>`<button class="s" data-pg="${x}"${x===k?' style="background:var(--acc2)"':""}>/${x}${d.changed.includes(x)?" · изменено":""}</button>`).join("")}</div>
+$("#gb").outerHTML=`<div class="box"><h3>Меню сайта${d.menu_own?' <span class="tag ch">изменено</span>':""}</h3><p class="hint">Шапка на компьютере, «Ещё» в нижнем меню телефона и ссылки внизу главной. Каждая строка: адрес, пробел, название. Очисти поле — вернётся меню из кода.</p>
+<textarea id="mnu" rows="${d.menu.length+1}">${esc(d.menu.map(x=>x[0]+" "+x[1]).join("\n"))}</textarea><div class="bar"><button class="p" id="mnus">Сохранить меню</button></div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${ks.map(x=>`<button class="s" data-pg="${x}"${x===k?' style="background:var(--acc2)"':""}>/${x}${d.changed.includes(x)?" · изменено":""}</button>`).join("")}</div>
 <div class="lp"><div class="box"><h3>/${k}${d.changed.includes(k)?' <span class="tag ch">изменено</span>':""} <a class="s" href="/${k}" target="_blank" rel="noopener">открыть</a></h3>
-<label>Заголовок в поиске (title)</label><input data-f="title" data-p="${k}" value="${esc(p.title)}"><label>Описание в поиске</label><textarea data-f="desc" data-p="${k}" rows="2">${esc(p.desc)}</textarea>
-<label>Заголовок на странице</label><input data-f="h1" data-p="${k}" value="${esc(p.h1)}"><label>Текст статьи (HTML)</label><textarea data-f="body" data-p="${k}" rows="12" style="font-family:monospace;font-size:12px">${esc(p.body)}</textarea>
+${Object.keys(p).map(f=>`<label>${PGF[f]||f}</label>${PGT[f]?`<textarea data-f="${f}" data-p="${k}" rows="${PGT[f]}"${f==="body"?' style="font-family:monospace;font-size:12px"':""}>${esc(p[f])}</textarea>`:`<input data-f="${f}" data-p="${k}" value="${esc(p[f])}">`}`).join("")}
 <div class="bar"><button class="p" data-sv="${k}">Сохранить /${k}</button></div></div>${pvBox("Превью страницы")}</div>`;
 const val=()=>{const o={};m.querySelectorAll(`[data-p="${k}"]`).forEach(e=>o[e.dataset.f]=e.value);return o};
 m.oninput=m.onchange=e=>{if(e.target.dataset.p){dirty=true;pvSoon()}};
 m.querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{if(b.dataset.pg===k||dirty&&!confirm("Правки этой страницы не сохранены. Перейти без них?"))return;pgK=b.dataset.pg;pgSec()});
 pvOn(`/nunu/admin/api/x/pages/${k}/preview`,val);
+$("#mnus").onclick=async()=>{try{await api(X("menu"),{method:"PUT",body:J({text:$("#mnu").value})});pgSec()}catch(e){alert(e.message)}};
 m.querySelector("[data-sv]").onclick=async()=>{try{await api(X("pages/"+k),{method:"PUT",body:J(val())});pgSec()}catch(e){alert(e.message)}}}
 async function sysSec(){const m=$("#m");m.innerHTML=`<h1>Копия базы</h1><p class="sub">Все данные игры, обмена и админки — в одном файле nunu.db. Скачай копию перед большими изменениями и время от времени. Храни её у себя: в ней личные данные игроков.</p><div id="yb" class="empty">Загружаю…</div>`;
 const d=await xload("yb","sys","SYS");if(!d)return;

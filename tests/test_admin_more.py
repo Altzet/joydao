@@ -83,3 +83,30 @@ def test_admin_more(tmp_path, monkeypatch):
     r = c.get("/nunu/admin/api/x/backup", headers=K)
     assert r.status_code == 200 and r.content[:15] == b"SQLite format 3"
     assert "db_mb" in c.get("/nunu/admin/api/x/sys", headers=K).json()
+
+
+def test_pages_menu_and_doors(tmp_path, monkeypatch):
+    """18.12: меню, странички /pro-… и мосты главной правятся в админке; старая главная переносится как была."""
+    from app import landing, nunu_admin
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    monkeypatch.setattr(config, "NUNU_ADMIN_KEY", "k" * 20)
+    nunu_admin._cache.pop("lp", None)
+    c = TestClient(pause.app)
+    assert c.put("/nunu/admin/api/x/menu", json={"text": "/ Главная\n/opros Доверие"}, headers=K).status_code == 200
+    m = c.get("/manifest").text
+    assert "<a href=\"/opros\">Доверие</a>" in m and ">От автора</a>" not in m.split("</header>")[0]
+    assert c.put("/nunu/admin/api/x/menu", json={"text": "плохо"}, headers=K).status_code == 422
+    assert c.put("/nunu/admin/api/x/pages/pro-sad", json={"t": "Сад", "pts": "Раз\nДва"}, headers=K).status_code == 200
+    t = c.get("/pro-sad").text
+    assert "<h1>Сад</h1>" in t and "<li>Раз</li><li>Два</li>" in t
+    assert "pro-sad" in c.get("/nunu/admin/api/x/pages", headers=K).json()["pages"]
+    # старая опубликованная главная: «Мир» и «Свет» → «Мост доверия» первым, «Свет» скрыт галочкой
+    old = landing.default()
+    old.pop("v")
+    old["doors"]["items"] = [{"t": "Обмен", "d": "", "img": "", "u": "/obmen"}, {"t": "Мир", "d": "", "img": "", "u": "/mir"},
+                             {"t": "Свет", "d": "", "img": "", "u": "/svet"}]
+    it = landing.norm(old)["doors"]["items"]
+    assert [(x["u"], bool(x.get("off"))) for x in it] == [("/opros", False), ("/obmen", False), ("/svet", True)]
+    it[0]["t"] = "Мой мост"  # правка из админки больше не перебивается кодом
+    h = landing.render(landing.norm({**old, "doors": {**old["doors"], "items": it}, "v": 2}))
+    assert "Мой мост" in h and ">Свет<" not in h
