@@ -127,7 +127,8 @@ def results(c, pid: int) -> dict:
     return {"n": sum(v), "v": v, "cc": cc}
 
 
-PERVYE = 100  # до стольких участников зовём «Стань одним из первых», потом показываем, сколько нас (17.12 решение пользователя)
+LEAD = '<p class="lead"><b>{}</b></p>'
+PERVYE = 100  # до стольких участников фразы нет, потом показываем, сколько нас (17.12 решение пользователя)
 
 
 def uchastniki(c=None) -> str:
@@ -136,7 +137,7 @@ def uchastniki(c=None) -> str:
         with closing(_db()) as c:
             return uchastniki(c)
     n = c.execute("SELECT COUNT(DISTINCT uid) FROM opros_golos").fetchone()[0]
-    return f"Уже ответили больше {(n - 1) // 100 * 100} человек." if n > PERVYE else "Стань одним из первых."  # 100 ровно — ещё «из первых»
+    return f"Уже ответили больше {(n - 1) // 100 * 100} человек." if n > PERVYE else ""  # 18.12 решение пользователя: «Стань одним из первых» убрано
 
 
 def pct(v: list[int]) -> int | None:
@@ -386,7 +387,7 @@ def page_list(req: Request):
                               "от уважения до позора и карту доверия по странам.", "/opros", ld)
                         + f'<main class="r op"><section class="hero"><p class="lbl">🌉 Мост доверия</p><h1>Где каким профессиям доверяют?</h1>'
                         '<p class="lead">Нажми на свою страну: увидишь, каким профессиям там доверяют, и ответишь сам.</p></section>'
-                        + WORLD + f'<section class="hero">{WHY}<p class="lead"><b>{uchastniki()}</b></p></section>{rate}{grouped}{HOW}</main>'
+                        + WORLD + f'<section class="hero">{WHY}{LEAD.format(uchastniki()) if uchastniki() else ""}</section>{rate}{grouped}{HOW}</main>'
                         + _foot({"list": [d for _, d in cards], "bot": config.BOT_USERNAME, "malo": MALO, "names": {k: v[0] for k, v in STRANY.items()},
                                  "geo": _geo(req)}))
 

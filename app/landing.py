@@ -342,8 +342,8 @@ ISL_N: dict = {}  # номер моста на главной по ключу с
 def _islands(b: dict, play: str, eager: bool = False) -> str:
     from .pages import INTRO, INTRO_BY_URL, tg_link  # страничка «что это и зачем» перед дверью
     items = [x for x in b["items"] if not x.get("off")]  # порядок, тексты и показ — из админки (Лендинг → Мосты)
-    from .opros import uchastniki  # пока нас меньше 100 — «Стань одним из первых», потом сколько нас
-    items = [{**x, "d": f'{x["d"]} {uchastniki()}'} if x.get("u") == "/opros" else x for x in items]
+    from .opros import uchastniki  # с 100 ответивших — «Уже ответили больше N человек», до того ничего
+    items = [{**x, "d": f'{x["d"]} {uchastniki()}'.strip()} if x.get("u") == "/opros" else x for x in items]
     ISL_N.update({INTRO_BY_URL[x["u"]]: i + 1 for i, x in enumerate(items) if x.get("u") in INTRO_BY_URL})  # «Мост N» на /pro-…
     n, isl = len(items), []
     lazy = "" if eager else ' loading="lazy"'  # первый экран грузим сразу — его ждёт заставка
