@@ -30,11 +30,14 @@ header.site nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-
 .site .play{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:12px;background:var(--acc,#1D7A5C);color:var(--acc-fg,#fff);
 text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
 .site .langs{font-size:13px;color:var(--muted,#5E655C);white-space:nowrap}.site .langs a{color:inherit;text-decoration:none;padding:4px 2px}
+@media(max-width:760px),(pointer:coarse){.site .langs a{display:inline-block;padding:12px 5px;margin:-12px -1px}}
 .site .langs a:hover,.site .langs a[aria-current]{color:var(--ink,#1F2A24)}.site .langs a[aria-current]{font-weight:600}
 @media(max-width:860px){header.site nav{order:3;width:calc(100% + 16px);margin:0 -8px;flex-wrap:wrap;overflow:visible}.site nav a{padding:6px 9px;font-size:14px}.site .play{margin-left:auto}}
 .site .me{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 10px 0 4px;border-radius:99px;text-decoration:none;color:var(--ink,#2B231B);font-size:14px;font-weight:600;white-space:nowrap;background:none;border:1px solid var(--line,#EEDDC2);cursor:pointer;font-family:inherit}
 .site .me i{width:28px;height:28px;border-radius:50%;background:var(--acc-soft,#E6F2EA) center/cover;color:var(--acc,#1F7A5C);display:flex;align-items:center;justify-content:center;font-style:normal}
 .site .me.out{padding:0 14px;color:var(--acc,#1F7A5C)}.site .me[hidden]{display:none}
+.me-err{position:fixed;z-index:30;top:64px;left:12px;right:12px;max-width:420px;margin:0 auto;padding:14px 16px;border-radius:14px;background:#17120E;color:#FBF3E6;font-size:15px;line-height:1.45;box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}
+.me-err a{color:#F0B455;font-weight:600}
 .tabbar,.tb-sheet{display:none}
 @media(max-width:760px){.site .sw{padding:8px 16px;flex-wrap:nowrap}header.site nav,.site .play{display:none}.site .langs{margin-left:auto}.site .me b{max-width:88px;overflow:hidden;text-overflow:ellipsis}
 body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
@@ -45,7 +48,7 @@ padding:4px 2px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px -
 .tabbar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar a[aria-current=page]{color:var(--acc,#1F7A5C);font-weight:600}.tabbar a[aria-current=page] svg{stroke-width:2.2}
 .tabbar .tb-m svg{width:40px;height:40px;margin-top:-16px;padding:8px;border-radius:50%;background:var(--acc,#1F7A5C);color:var(--acc-fg,#fff);box-shadow:0 6px 16px -6px rgba(31,122,92,.8)}
-.tabbar .tb-m{color:var(--acc,#1F7A5C);font-weight:600}
+.tabbar .tb-m:not([aria-current]) svg{background:var(--acc-soft,#E6F2EA);color:var(--acc,#1F7A5C);box-shadow:none}
 .tb-sheet.on{display:block;position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:21;background:var(--card,#FFFAF1);
 border:1px solid var(--line,#EEDDC2);border-radius:18px;padding:8px;box-shadow:0 18px 40px -16px rgba(60,40,10,.45)}
 .tb-sheet a{display:block;padding:13px 14px;border-radius:12px;text-decoration:none;color:var(--ink,#2B231B);font-size:16px}.tb-sheet a[aria-current=page]{color:var(--acc,#1F7A5C);background:var(--acc-soft,#E6F2EA);font-weight:600}}
@@ -70,7 +73,9 @@ try{u=JSON.parse(decodeURIComponent(localStorage.getItem("obmen-login")||""));if
 if(u){var a=document.createElement("a");a.className="me";a.href="/nunu?to=map";a.title="Мой остров";var i=document.createElement("i"),n=document.createElement("b");
 if(u.photo_url)i.style.backgroundImage="url("+JSON.stringify(u.photo_url)+")";else i.textContent=(u.first_name||"?")[0];n.textContent=u.first_name||"Профиль";
 a.append(i,n);b.replaceWith(a);return}
-function ld(f){var s=document.createElement("script");s.src="https://telegram.org/js/telegram-widget.js?22";s.onload=f;document.head.appendChild(s)}
+function ld(f){var s=document.createElement("script");s.src="https://telegram.org/js/telegram-widget.js?22";s.onload=f;s.onerror=function(){s.remove();if(f)no()};document.head.appendChild(s)}
+function no(){if(document.querySelector(".me-err"))return;var e=document.createElement("p"),a=document.createElement("a");e.className="me-err";e.setAttribute("role","alert");
+a.href="https://t.me/%(name)s";a.textContent="открой JoyDAO в Telegram";e.append("Не удалось загрузить вход Telegram. Проверь соединение или ",a);document.body.appendChild(e);setTimeout(function(){e.remove()},10000)}
 addEventListener("load",function(){setTimeout(function(){if(!window.Telegram||!Telegram.Login)ld()},1500)});  /* заранее: окно входа должно открыться прямо по нажатию */
 b.onclick=function(){function go(){Telegram.Login.auth({bot_id:"%(bot)s",request_access:"write"},function(v){if(!v)return;
 try{localStorage.setItem("obmen-login",encodeURIComponent(JSON.stringify(v)))}catch(e){}location.reload()})}
@@ -117,7 +122,7 @@ def header(cur: str, brand: str = "JoyDAO") -> str:
     nav = "".join(f'<a href="{E(u)}"{" aria-current=page" if u == cur else ""}>{E(t)}</a>' for u, t in menu())
     return (f'<header class="site"><div class="sw"><a class="logo" href="/">{LOGO}{_brand(brand)}</a>'
             f'<nav aria-label="Разделы сайта">{nav}</nav>{LANGS}<button class="me out" type="button" hidden>Войти</button><a class="play" href="/nunu?to=map">Карта</a></div></header>'
-            + tabbar(cur) + UP + ME_JS % {"bot": config.BOT_TOKEN.split(":")[0]})
+            + tabbar(cur) + UP + ME_JS % {"bot": config.BOT_TOKEN.split(":")[0], "name": config.BOT_USERNAME})
 
 
 def tabbar(cur: str) -> str:
@@ -349,10 +354,11 @@ ISL_N: dict = {}  # номер моста на главной по ключу с
 
 
 def _islands(b: dict, play: str, eager: bool = False) -> str:
-    from .pages import INTRO, INTRO_BY_URL, tg_link  # страничка «что это и зачем» перед дверью
+    from .pages import INTRO, INTRO_BY_URL  # страничка «что это и зачем» перед дверью
     items = [x for x in b["items"] if not x.get("off")]  # порядок, тексты и показ — из админки (Лендинг → Мосты)
     from .opros import uchastniki  # с 100 ответивших — «Уже ответили больше N человек», до того ничего
     items = [{**x, "d": f'{x["d"]} {uchastniki()}'.strip()} if x.get("u") == "/opros" else x for x in items]
+    ISL_N.clear()  # скрытый в админке мост теряет номер
     ISL_N.update({INTRO_BY_URL[x["u"]]: i + 1 for i, x in enumerate(items) if x.get("u") in INTRO_BY_URL})  # «Мост N» на /pro-…
     n, isl = len(items), []
     lazy = "" if eager else ' loading="lazy"'  # первый экран грузим сразу — его ждёт заставка
@@ -365,7 +371,7 @@ def _islands(b: dict, play: str, eager: bool = False) -> str:
         img = f'<img class="isl-p" {_src(src, "(max-width:1000px) 44vw, 240px")} alt=""{lazy} width="840" height="560">' if src else '<span class="isl-p"></span>'
         if i:
             isl.append(TEL_BR.replace('class="isl-c"', 'class="isl-c m"') if i % 2 == 0 else TEL_BR)
-        go = f'href="/pro-{k}" data-intro="{k}" data-go="{INTRO[k].get("to", INTRO[k]["u"])}" data-tg="{tg_link(k)}"' if k else f'href="{E(u)}"'
+        go = f'href="/pro-{k}" data-intro="{k}" data-go="{INTRO[k].get("to", INTRO[k]["u"])}"' if k else f'href="{E(u)}"'
         isl.append(f'<a class="isl rv{" r" if i % 2 else ""}" {go} style="--x:{px};--y:{py};--d:-{i * 1.7:.1f}s">'
                    f'<span class="isl-f">{img}{ROCK}</span><span class="isl-t"><b>{E(x["t"])}</b><span>{_p(x["d"])}</span></span></a>')
     return (f'<div class="arch" style="--w:{w:.1f}"><div class="arch-sky"></div>'
@@ -373,9 +379,10 @@ def _islands(b: dict, play: str, eager: bool = False) -> str:
             + "".join(isl) + "</div>" + SKIP_JS)
 
 
-# дверь с галочкой «Сразу открывать» — остров ведёт прямо в неё (на /en/, /uk/ — в переведённую)
+# дверь с галочкой «Сразу открывать» — остров ведёт прямо в неё (на /en/, /uk/ — в переведённую); 18.12: и в браузере тоже в дверь,
+# не на t.me — у гостя без Telegram не было пути назад
 SKIP_JS = """<script>(function(){var l=(location.pathname.match(/^\\/(en|uk)\\//)||[])[1];document.querySelectorAll("a[data-intro]").forEach(function(a){
-try{if(localStorage.getItem("jd-intro-"+a.dataset.intro)!=="1")return}catch(e){return}var g=a.dataset.go,t;try{t=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){}if(a.dataset.tg&&!t&&!/tgWebAppData/.test(location.hash)){a.href=a.dataset.tg;return}a.href=l&&/^\\/[a-z-]+$/.test(g)?"/"+l+g:g})})()</script>"""
+try{if(localStorage.getItem("jd-intro-"+a.dataset.intro)!=="1")return}catch(e){return}var g=a.dataset.go;a.href=l&&/^\\/[a-z-]+$/.test(g)?"/"+l+g:g})})()</script>"""
 
 
 # заставка первого экрана: острова по очереди всплывают и соединяются мостами, пока грузятся картинки;
@@ -438,6 +445,8 @@ summary::-webkit-details-marker{display:none}summary:after{content:"+";font-weig
 @media(max-width:860px){.author{grid-template-columns:1fr;gap:20px}.author p{font-size:18px}}
 footer{border-top:1px solid var(--line);padding:36px 0;font-size:15px;color:var(--muted)}footer .w{display:flex;gap:24px;flex-wrap:wrap;align-items:center}footer a{text-decoration:none}footer a:hover{color:var(--ink)}footer .sp{margin-left:auto}
 .js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}.js .rv.in{opacity:1;transform:none}
+@media(max-width:760px){.acts{flex-direction:column;align-items:stretch}.acts .btn{justify-content:center}}
+:focus-visible{outline:3px solid #17120E;outline-offset:2px}.cta :focus-visible,.fin :focus-visible,.joy :focus-visible{outline-color:#FBF3E6}
 @media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 @media(max-width:860px){.hero{padding:48px 0 64px}.hero .w{grid-template-columns:1fr;gap:48px}section{padding:72px 0}h2{margin-bottom:32px}.lead{font-size:18px}}
 body{background:radial-gradient(1100px 620px at 88% -8%,#FBDDB0 0,rgba(251,221,176,0) 62%),radial-gradient(900px 500px at -10% 30%,#F6E7CF 0,rgba(246,231,207,0) 60%),var(--bg) no-repeat}
@@ -482,7 +491,7 @@ background:radial-gradient(40% 34% at 50% 34%,#FFF6DD 0,rgba(255,246,221,0) 70%)
 @media(max-width:1000px){.hero.ih{padding:36px 0 8px}.arch{aspect-ratio:auto;display:flex;flex-direction:column;max-width:580px;margin:0 auto;padding:8px 0 28px}
 .arch-sky{border-radius:24px}.arch-br.pc{display:none}
 .isl{position:relative;left:auto;top:auto;width:auto;display:flex;align-items:center;gap:6px}.isl.r{flex-direction:row-reverse}
-.isl-f{width:44%;flex:none}.isl-t{flex:1;min-width:0;margin:0;padding:10px;text-align:left}.isl.r .isl-t{text-align:right}
+.isl-f{width:44%;flex:none}.isl-t{flex:1;min-width:0;margin:0;padding:10px;text-align:left}
 .isl-t b{font-size:clamp(11px,3.3vw,15px)}.isl-t>span{font-size:13px}
 .isl-c{display:block;width:100%;height:84px;margin:-50px 0 -34px;position:relative;z-index:0}.isl-c.m{transform:scaleX(-1)}}"""
 

@@ -29,7 +29,7 @@ body.has-nav{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 #up{position:fixed;right:16px;bottom:24px;z-index:9;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--acc);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 22px -10px rgba(60,40,10,.5);opacity:0;visibility:hidden;transform:translateY(12px);transition:.25s ease}
 #up.on{opacity:1;visibility:visible;transform:none}#up svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}body.has-nav #up{bottom:calc(92px + env(safe-area-inset-bottom,0px))}body.full #up{display:none}
 #nav svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#nav button[aria-current="page"] svg{stroke-width:2.2}
-#nav button{font-size:11.5px;-webkit-tap-highlight-color:transparent}#nav .nm{color:var(--acc);font-weight:600}
+#nav button{font-size:11.5px;-webkit-tap-highlight-color:transparent}#nav .nm:not([aria-current]) svg{background:var(--acc-soft,rgba(29,122,92,.16));color:var(--acc);box-shadow:none}
 #nav .nm svg{width:40px;height:40px;margin-top:-16px;padding:8px;border-radius:50%;background:var(--acc);color:var(--acc-fg,#fff);box-shadow:0 6px 16px -6px rgba(31,122,92,.8)}
 #navx{display:none}#navx.on{display:block;position:fixed;left:10px;right:10px;max-width:540px;margin:0 auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:11;background:var(--card);
 border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 18px 40px -16px rgba(60,40,10,.45)}
@@ -66,7 +66,8 @@ label.n{display:inline-flex;align-items:center;justify-content:center;gap:6px;bo
 .lad{display:flex;gap:4px;align-items:center;height:8px}.lad i{flex:1;height:5px;border-radius:3px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo button{text-align:center;padding:18px 8px;min-height:112px;border-radius:14px}.duo button::before{content:attr(data-e);display:block;font-size:2rem;line-height:1.3}
 button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid;padding:9px 13px;text-align:left;line-height:1.35}
-button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+:focus-visible{outline:3px solid #17120E;outline-offset:2px}:root[data-theme="dark"] :focus-visible{outline-color:#FBF3E6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :focus-visible{outline-color:#FBF3E6}}
 .p{background:var(--sad);color:var(--sad-fg);border-color:var(--sad-b)}
 .t{background:var(--les);color:var(--les-fg);border-color:var(--les-b)}
 .own{border:2px solid var(--acc);font-weight:500}.own::before{content:"✨ "}
@@ -103,7 +104,7 @@ input,textarea,select{font:inherit;padding:9px 12px;border-radius:10px;border:1p
 .pcomp{position:absolute;left:10px;top:10px;pointer-events:none}.pscale{position:absolute;left:10px;top:60px;font-size:11px;color:#3B2F1A;background:rgba(255,248,231,.78);border-radius:6px;padding:2px 6px;pointer-events:none}
 .pscale i{display:block;height:5px;border:2px solid #3B2F1A;border-top:0;margin-top:1px}
 @media (prefers-reduced-motion:no-preference){#pm .pop{animation:pop .9s ease-out}@keyframes pop{0%{transform:scale(.2)}60%{transform:scale(1.35)}100%{transform:scale(1)}}}
-.err{font-size:0.8125rem;color:#C0392B;min-height:1em}
+.err{font-size:0.8125rem;color:#C0392B;min-height:1em}input[aria-invalid="true"]{border-color:#C0392B;box-shadow:0 0 0 1px #C0392B}
 .pass{text-align:center;align-items:center;padding:40px 20px}
 .res{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
 .res .s{font-size:0.875rem;color:var(--muted)}
@@ -143,7 +144,7 @@ body.guest #pmode,body.guest #pu,body.guest #pvw,body.guest .pslope{display:none
 .fold>summary::after{content:"▾";margin-left:auto;color:var(--muted);transition:transform .2s}.fold:not([open])>summary::after{transform:rotate(-90deg)}.fold>summary .who{align-self:center}.fold:not([open]){gap:0}
 .fold .isl{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.fold .isl div{padding:8px 10px;font-size:0.8125rem;line-height:1.25}.fold .isl b{font-size:1.25rem}.isl div[data-v]{cursor:pointer}.isl div[aria-pressed="true"]{box-shadow:0 0 0 2px currentColor}
 .isl b{font:500 1.75rem var(--disp);display:block;font-variant-numeric:tabular-nums}
-.note{font-size:0.8125rem;color:var(--muted)}
+.note{font-size:0.8125rem;color:var(--muted)}.tgo{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:12px;text-decoration:none;font-weight:500;align-self:flex-start}
 .aura{transition:fill 2.6s ease,opacity 2.6s ease}
 @media (prefers-reduced-motion:no-preference){.breathe{animation:br 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .mill{animation:mill 9s linear infinite}@keyframes mill{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.mill{animation:none}}@keyframes br{50%{transform:scale(1.035)}}}
@@ -296,6 +297,8 @@ const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.Web
    открытие двери — счётчик по дням, без людей (app/nunu.py hit) */
 /* 15.12 все выкладываемые ссылки ведут в Telegram (в браузере человек не вошёл): t.me/JOYDAO_bot/mosty?startapp=d-<мост>-<метка>
    открывает мост в приложении с аккаунтом; pos-<поселение>-<поместье>-<ключ> — приглашение в поместье */
+/* 18.12 события Google Analytics (gtag вставляет сервер): без tg_id и имён. ev1 — раз за открытие страницы (экран перерисовывается часто) */
+const ev=(n,p)=>{try{gtag("event",n,p||{})}catch(e){}},evd={},ev1=(n,p,k=n)=>{if(evd[k])return;evd[k]=1;ev(n,p)};
 const DGO={ugadai:"/ugadai",blizhe:"/blizhe",sad:"/sad",obmen:"/obmen",plot:"/nunu?startapp=plot",map:"/nunu?to=map",week:"/nunu?to=week",mir:"/mir",poselenie:"/poselenie",manifest:"/manifest",opros:"/opros"};
 const DL=(()=>{const sp=(TG&&(TG.initDataUnsafe||{}).start_param)||"";let m=sp.match(/^pos-(\d+)-(\d+)-([0-9a-f]{12})$/);
 if(m)return{d:"nunu",s:"",u:`/poselenie?p=${m[1]}&n=${m[2]}&k=${m[3]}`};m=sp.toLowerCase().match(/^d-([a-z]+)(?:-([a-z0-9_-]{1,32}))?$/);
@@ -303,7 +306,7 @@ return m&&DGO[m[1]]?{d:m[1],s:m[2]||"",u:DGO[m[1]]}:null})();
 const SRC=(door=>{let v="";try{const q=new URLSearchParams(location.search),sp=(TG&&(TG.initDataUnsafe||{}).start_param)||"",
 s=(q.get("src")||(sp.indexOf("src_")===0?sp.slice(4):"")||(DL?DL.s:"")).toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,32)||"direct";
 v=localStorage.getItem("jd-src")||"";if(!v){v=s+":"+door;localStorage.setItem("jd-src",v)}
-if(!sessionStorage.getItem("jd-hit-"+door)){sessionStorage.setItem("jd-hit-"+door,1);fetch("/nunu/api/hit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({src:s,door}),keepalive:true}).catch(()=>{})}}catch(e){}return v})(DL?DL.d:(location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe|sad)/)||[0,"nunu"])[1]);
+if(!sessionStorage.getItem("jd-hit-"+door)){sessionStorage.setItem("jd-hit-"+door,1);fetch("/nunu/api/hit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({src:s,door}),keepalive:true}).catch(()=>{});ev("door_open",{door})}}catch(e){}return v})(DL?DL.d:(location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe|sad)/)||[0,"nunu"])[1]);
 /* ссылка из Telegram на мост — один раз за окно уходим на его страницу (start_param живёт всё окно) */
 if(DL&&/^\/nunu\/?$/.test(location.pathname)&&!new URLSearchParams(location.search).has("to")&&!new URLSearchParams(location.search).has("startapp")){let f;try{f=sessionStorage.getItem("jd-dl");sessionStorage.setItem("jd-dl",1)}catch(e){}if(!f){location.replace(DL.u);throw 0}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -598,7 +601,7 @@ $("gs").onclick=()=>{const t=$("gt").value.trim();if(!t){$("ge").textContent="Н
 const by=$("gb").value&&$("gb").value>=today()?$("gb").value:(g&&g.by&&$("gb").value===g.by?g.by:null),wx=sky?wxOut(o,t,""):undefined;
 if(g){Object.assign(g,{t,why:$("gw").value.trim(),by});if(wx)g.wx=wx;else delete g.wx}else{const id="g"+Math.random().toString(36).slice(2,9);goals.push({id,t,why:$("gw").value.trim(),by,d:today(),...(wx?{wx}:{})});gSel(id)}done()};
 if(g){$("gd").onclick=()=>{g.done=today();done()};$("gg").onclick=()=>{if(confirm("Отпустить цель «"+g.t+"»?")){g.gone=today();done()}}}};draw()}
-function plant(){const d=new Date().toISOString().slice(0,10);for(let k=0;k<GN();k++){const t=sit(k);if(st.s[k]===PASS||t.lv===0)continue;seeds.push({c:t.c,q:t.q,r:opt(t,st.s[k]),z:Z(t,st.s[k]),d,life:null,mine:!!(st.mine&&st.mine[k])})}saveSeeds()}
+function plant(){ev("seed_plant");const d=new Date().toISOString().slice(0,10);for(let k=0;k<GN();k++){const t=sit(k);if(st.s[k]===PASS||t.lv===0)continue;seeds.push({c:t.c,q:t.q,r:opt(t,st.s[k]),z:Z(t,st.s[k]),d,life:null,mine:!!(st.mine&&st.mine[k])})}saveSeeds()}
 /* фильтр сада: показываем только фильтры, у которых есть семена в текущем виде */
 let gf="all";const GF=[["all","Все"],["mine","Было со мной"],["deed","🌱 Свои дела"],["goal","🎯 К цели"],["sky","☀ Хорошая погода"],["warn","🔔 Предупредить"],["due","📅 Со сроком"]],
 gfOk={all:()=>true,mine:x=>!!x.mine,deed:x=>!!x.step,goal:x=>!!x.goal,sky:x=>!!x.wx&&!wxWarn(x.wx),warn:x=>!!x.wx&&wxWarn(x.wx),due:x=>!!x.due};
@@ -625,7 +628,7 @@ fJoy=n=>String(+(+n||0).toFixed(2)).replace(".",","),tName=t=>String(t.name||"")
 trustBoards=t=>{if(!t||t.hold||!t.total)return"";const n=Math.min(t.total,20),ok=Math.round(n*t.done/t.total);let h="";for(let i=0;i<n;i++)h+=i<ok?`<i style="flex:1;max-width:14px;height:22px;border-radius:3px;background:#C9904A;box-shadow:inset 0 -3px #8B6B3E"></i>`:`<i style="flex:1;max-width:14px;height:22px;border-radius:3px;background:repeating-linear-gradient(135deg,#D9A9A0 0 4px,#C97B6E 4px 6px);opacity:.8"></i>`;
 return`<div style="display:flex;gap:3px;align-items:flex-end" role="img" aria-label="Сделано ${t.done} из ${t.total}">${h}</div>`};
 const trustH=t=>!t?"":t.hold?`<p class="note" style="margin:0">Доверие на проверке</p>`:`<p class="note" style="margin:0">${trustIco(t)}<b style="font-weight:500">Доверие: ${esc(tName(t)+(t.joy!=null?" · "+fJoy(t.joy)+" JOY":""))}</b>${t.total?` · сделано ${t.done} из ${t.total} ${pl(t.total,["дела","дел","дел"])} · с ${t.people} ${t.people===1?"человеком":"людьми"}`:""}</p>${trustBoards(t)}`;
-function markSeed(k,same,note,why){const x=seeds[k];addNote(k,note);x.life={same,note:!same&&why?WHYT[why]:"",d:new Date().toISOString().slice(0,10)};
+function markSeed(k,same,note,why){ev("seed_mark",{same:!!same});const x=seeds[k];addNote(k,note);x.life={same,note:!same&&why?WHYT[why]:"",d:new Date().toISOString().slice(0,10)};
 if(!same&&why&&x.fid&&x.pid&&API)API("/friend/"+x.fid+"/outcome","POST",{pid:x.pid,res:"fail",why}).catch(()=>{});
 if(x.with&&same&&!x.bridged){const b=x.fid?"id:"+x.fid:x.with;bridges[b]=(bridges[b]||0)+3;if(x.fid&&API)API("/friend/"+x.fid+"/deed","POST",{pid:x.pid||null}).catch(()=>{});x.bridged=1;ls.set("nunu-bridges",bridges)}saveSeeds()}
 /* большие цели в Саду (24.11): маленькая карточка на цель — дерево растёт от сделанных шагов; нажал — изменить цель */
@@ -756,7 +759,7 @@ const PIC={},picURL=pid=>PIC[pid]?Promise.resolve(PIC[pid]):(ls.get("nunu-pics")
 flushPics=()=>{if(!API)return;const L=ls.get("nunu-pics")||{};Object.keys(L).forEach(pid=>API("/seedpic/"+pid,"PUT",{data:L[pid]}).then(()=>{const x=seeds.find(v=>v.pid===pid);if(x){x.pic=1;delete x.lpic;saveSeeds()}
 const M=ls.get("nunu-pics")||{};PIC[pid]=M[pid];delete M[pid];raw("nunu-pics",M)},()=>{}))};
 const GORD=["stats","ins","goals","how","list","scene"],gOrder=()=>{const o=((window.NUNU_GARDEN||{}).order||[]).filter(k=>GORD.includes(k));return[...new Set([...o,...GORD])]};
-function garden(){setNav("garden");const mineN=seeds.filter(x=>x.mine&&inView(x)).length,inN=seeds.filter(inView).length;
+function garden(){setNav("garden");ev1("garden_open");const mineN=seeds.filter(x=>x.mine&&inView(x)).length,inN=seeds.filter(inView).length;
 const G=seeds.filter(inGarden),up=G.filter(x=>x.life&&x.life.same).length,other=G.filter(x=>x.life&&!x.life.same).length,tile=v=>`data-v="${v}" role="button" tabindex="0" aria-pressed="${gview===v}"`;
 const ins0=insight(),P={};let h=``;P.stats=`<div class="card fold"><div class="isl"><div ${tile("bloom")} style="background:var(--sad);color:var(--sad-fg)"><span class="note" style="color:inherit"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${GC[0]};margin-right:5px;vertical-align:-1px"></i>Взошло</span><b>${up}</b>${lc(SAME())}</div>
 <div ${tile("other")} style="background:var(--sk);color:var(--sk-fg)"><span class="note" style="color:inherit"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${GC[1]};margin-right:5px;vertical-align:-1px"></i>Проросло иначе</span><b>${other}</b>в жизни по-другому</div>
@@ -997,7 +1000,7 @@ app.innerHTML=`<h1>Взаимопонимание</h1><div class="card"><p style
 <p style="margin:0">Начни с себя: семь карточек, ответ в один тап. Прямо здесь, без анкет и паролей.</p>
 <button class="main-btn" id="try">Попробовать сразу</button></div>
 <div class="card"><p style="margin:0">Уже с нами? Войди через Telegram — здесь будут твой остров, мосты к друзьям и сад.</p>
-<div id="tgw"></div><p class="note" style="margin:0">Или <a href="https://t.me/JOYDAO_bot/mosty">открой JoyDAO в Telegram</a>.</p></div>
+<div id="tgw"></div><a class="n tgo" href="https://t.me/JOYDAO_bot/mosty">Открыть JoyDAO в Telegram</a></div>
 <p class="note">Компас, а не рентген: игра показывает, как ты видишь себя и как тебя видят другие. В основе — окно Джохари (Лафт и Ингэм, 1955).</p>`;
 $("try").onclick=()=>fresh("solo");tgWidget("tgw")}
 window.onTgAuth=u=>{try{localStorage.setItem("obmen-login",encodeURIComponent(JSON.stringify(u)))}catch(e){}location.reload()};
@@ -1076,7 +1079,7 @@ pl.sort((a,b)=>a[0]-b[0]).forEach(p=>g+=p[1]);
 g+=Array.from({length:show.length?12:5},()=>`<circle cx="${f1(30+r()*260)}" cy="${f1(40+r()*80)}" r="${f1(.8+r())}" fill="#FFF0B0" opacity="${f1(.5+r()*.5)}"/>`).join("");  /* светлячки — лёгкая магия */
 lab.forEach((l,z)=>{const x=(Zx[z][0]+Zx[z][1])/2,t=`${l} ${cnt[z]}`,w=t.length*6+16;g+=`<rect x="${f1(x-w/2)}" y="179" width="${w}" height="16" rx="8" fill="#FFF8EC" opacity=".88"/><text x="${x}" y="190.5" text-anchor="middle" font-size="11" fill="#5A3B12" font-family="Golos Text,system-ui">${l} ${cnt[z]}</text>`});
 return g+`</svg>`}
-function soloResult(){
+function soloResult(){ev1("game_answered",{mode:st.mode},"ga"+st.seed);
 const c=[0,0,0];st.s.forEach((x,k)=>{const z=Z(sit(k),x);if(z>=0)c[z]++});const top=["цветов: ты чаще идёшь к людям","деревьев: ты чаще берёшь паузу и отходишь","скал: ты чаще стоишь за своё"][c.indexOf(Math.max(...c))];
 let h=`<h1>Остров: ${esc(st.name)}</h1><div class="card">${island(st.s,st.s)}<p style="margin:0">Больше всего ты вырастил ${top}.</p>
 <p class="note" style="margin:0">Это ты своими глазами.</p></div>
@@ -1090,7 +1093,7 @@ app.innerHTML=h;$("nw").onclick=()=>fresh("solo");
 $("hm").onclick=()=>{if(!API){const c=$("tgs");if(c)c.parentNode.scrollIntoView({behavior:"smooth"});return}  /* гостю друга позвать — после входа */
 fresh("hero",{seed:st.seed,lv:st.lv,n:st.n,s:st.s,g:st.g,planted:1,pm:st.pm})}}  /* те же карточки и ответы → сразу ссылка «поймите меня» */
 /* все отвечают за меня: герой отвечает, собирает коды друзей, видит рейтинг */
-function heroShare(){
+function heroShare(){ev1("game_answered",{mode:st.mode},"ga"+st.seed);
 const G=st.guessers||[];if(st.only)return onlyShare(G);
 const sc=G.map(f=>({n:f.name,p:f.g.filter((x,k)=>hit(sit(k),st.s[k],x)>0).length})).sort((a,b)=>b.p-a.p);
 const ops=G.length?st.s.map((x,k)=>.32+.68*G.filter(f=>Z(sit(k),f.g[k])>=0&&Z(sit(k),f.g[k])===Z(sit(k),x)).length/G.length):null;
@@ -1151,7 +1154,7 @@ return`<div class="card"><h2>${title}</h2>${bridge(v,max)}
 <div class="row"><button class="main-btn" id="brd">Сделать дело вместе: +3 доски</button><button class="n" id="brp">Ещё партию</button></div>
 <p class="note" style="margin:0">Общее дело в жизни сближает сильнее разговоров. Выберите его вместе, а когда сделаете — отметь в саду.</p></div>`}
 function bridgeBtns(name){$("brd").onclick=()=>stepWeek(name);$("brp").onclick=()=>{const f=st.friend;fresh("duo",API&&f&&f.id?{to:f.id,toName:f.name}:{})}}
-function result(){
+function result(){ev1("game_answered",{mode:st.mode},"ga"+st.seed);
 const f=st.friend,fn=esc(f.name),L=MKf(f.gn),Lm=MKf(prefs.gn);
 const v=[...Array(GN())].map((_,k)=>hit(sit(k),f.s[k],st.g[k])+hit(sit(k),st.s[k],f.g[k]));
 /* взаимопонимание: «понял» = точное попадание (в разминке — любое), как метка на карточке */
@@ -1774,7 +1777,7 @@ plot={...(nx.data||{}),pid:id,pname:nx.name,alt};PS.sel=null;PS.seed=null;PS.his
 /* пробный участок без входа (01.12): рисуется и хранится в этом браузере; после входа через Telegram он уходит в аккаунт
 (boot сливает несохранённое с сервером). ponytail: если в аккаунте уже есть свой участок, поля сливаются — отдельный проект не заводим */
 function pTry(){const w=$("mapw");if(!w)return;const b=document.createElement("div");b.id="gsv";b.className="card";
-b.style.cssText="position:absolute;left:50%;top:10px;transform:translateX(-50%);margin:0;padding:8px 10px 8px 14px;flex-direction:row;align-items:center;gap:10px;z-index:6;width:max-content;max-width:calc(100% - 150px);box-shadow:0 4px 16px rgba(0,0,0,.12)";
+b.style.cssText=(innerWidth<640?"position:absolute;right:62px;top:44px;":"position:absolute;left:50%;top:10px;transform:translateX(-50%);")+"margin:0;padding:8px 10px 8px 14px;flex-direction:row;align-items:center;gap:10px;z-index:6;width:max-content;max-width:calc(100% - 150px);box-shadow:0 4px 16px rgba(0,0,0,.12)";
 b.innerHTML=`${innerWidth<640?"":`<span style="font-size:14px">Пробный участок: он хранится в этом браузере</span>`}<button class="main-btn" id="gsvb" style="padding:6px 14px;flex:none;width:auto">💾 Сохранить</button>`;w.appendChild(b);
 $("gsvb").onclick=()=>{b.style.flexDirection="column";b.style.width="min(420px,calc(100% - 150px))";b.style.alignItems="stretch";b.innerHTML=`<p style="margin:0">Войди через Telegram — участок сохранится в аккаунте, и рисовать можно дальше с любого устройства, в том числе в JoyDAO в Telegram.</p><p class="note" style="margin:0">Уже есть участок в аккаунте? Тогда пробный объединится с ним: всё нарисованное здесь добавится к нему.</p><div id="tgw2"></div><button class="n" id="gsvx" style="align-self:flex-start">Позже</button>`;
 tgWidget("tgw2");$("gsvx").onclick=()=>{b.remove();pTry()}}}
@@ -1793,7 +1796,7 @@ const id=b.dataset.pd;plot.alt=(plot.alt||[]).filter(x=>x.id!==id);seeds.forEach
 [["ptpl","tple",PGA],["ptpl2","tple2",PGF]].forEach(([b,e,P0])=>$(b).onclick=()=>{if(L.length>=PMAX){$(e).textContent=`Проектов уже ${PMAX}. Удали ненужный — и план встанет новым проектом.`;return}pTpl(P0)});
 if($("padd"))$("padd").onclick=()=>{const v=nm($("pnew").value);if(!v){$("pne").textContent="Придумай название";return}
 const id=pid();plot.alt=[...(plot.alt||[]),{id,name:v,data:{}}];if(!plot.pid)plot.pid="p1";plotSwitch(id);plotMap()}}
-function plotMap(opt){opt=opt||{};setNav("plot");document.body.classList.add("on-map");document.body.classList.toggle("guest",!!PS.guest);if(!PS.guest){pSync();if(API&&!opt.noComm)API("/plot/comments").then(c=>{myComm=c;if($("pm")&&!PS.guest){pDraw();pPanel()}},()=>{})}if(opt.fresh!=null){PS.fresh=opt.fresh;PS.seed=opt.fresh;PS.sel=null}
+function plotMap(opt){opt=opt||{};setNav("plot");ev1("plot_open");document.body.classList.add("on-map");document.body.classList.toggle("guest",!!PS.guest);if(!PS.guest){pSync();if(API&&!opt.noComm)API("/plot/comments").then(c=>{myComm=c;if($("pm")&&!PS.guest){pDraw();pPanel()}},()=>{})}if(opt.fresh!=null){PS.fresh=opt.fresh;PS.seed=opt.fresh;PS.sel=null}
 app.innerHTML=`<div id="mapw" class="pw" style="background:#D3DEC6">${pArt()}<div class="mctl"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button><button id="zm" aria-label="Весь участок">◎</button><button id="p3b" aria-label="Пройтись в 3D" style="font-size:14px;font-weight:600">3D</button><button id="pu" aria-label="Отменить">↶</button>${fsBtn()}</div>
 <div class="pcomp" aria-hidden="true">${pComp()}</div><button id="pvw" aria-label="Вид карты: спутник или схема" style="position:absolute;right:62px;top:10px;font-size:12px;color:#3B2F1A;background:rgba(255,248,231,.88);border:0;border-radius:10px;padding:6px 9px;line-height:1.1;text-align:right">${pVwTxt()}</button><div class="pslope" id="pslope">${pSlopeChip()}</div><div class="pscale" id="pscale"></div><div class="pmode" id="pmode" role="toolbar" aria-label="Режимы карты"></div>
 ${PS.guest?`<div class="gbar"><span>🏡 В гостях: <b>${esc(PS.guest.name)}</b></span><button class="n" id="ghome">Домой</button></div>`:""}<div class="card min" id="sh"><button id="grab" aria-label="Свернуть или развернуть"></button><div id="pn" style="display:flex;flex-direction:column;gap:12px"></div></div></div>`;
@@ -2760,9 +2763,9 @@ pn.innerHTML=h;pOTBind(pn);pLockUI(o);pCommBind(pn,()=>pPanel());
 if($("olk"))$("olk").onclick=()=>pLock(o);$("ox").onclick=()=>{PS.sel=null;pDraw();pPanel()};pEmBind(pn,o);
 $("onm").onchange=()=>{const v=$("onm").value.trim();if(!v)return;pHist();o.n=v.slice(0,40);pBack(o);pSave();pDraw()};
 [["ow","w"],["oh","h"],["ohh","hh"],["olw","lw"]].forEach(([id,k])=>{const e=$(id);if(!e)return;e.onchange=()=>{const v=pnum(e.value),er=pn.querySelector(`[data-e="${id}"]`);
-const ok=v!=null&&v>=0&&v<1000&&(k==="hh"||v>=.1);er.textContent=ok?"":"Только число, например 2,5";if(!ok)return;pHist();o[k]=psnap(v);if(c&&k==="w")o.h=o[k];pBack(o);pSave();pDraw()}});
+const ok=v!=null&&v>=0&&v<1000&&(k==="hh"||v>=.1);er.textContent=ok?"":"Только число, например 2,5";e.setAttribute("aria-invalid",!ok);if(!ok)return;pHist();o[k]=psnap(v);if(c&&k==="w")o.h=o[k];pBack(o);pSave();pDraw()}});
 [1,2].forEach(j=>{const sv=$("os"+j),e=$("oo"+j);if(!sv)return;sv.onchange=()=>{o["s"+j]=+sv.value;pBack(o);pSave();pDraw();pPanel()};
-e.onchange=()=>{const v=pnum(e.value),er=pn.querySelector(`[data-e="oo${j}"]`),s1=o.s1||1,s2=o.s2||pN();if(v==null||Math.abs(v)>=1000){er.textContent="Только число, например 2,5";return}
+e.onchange=()=>{const v=pnum(e.value),er=pn.querySelector(`[data-e="oo${j}"]`),s1=o.s1||1,s2=o.s2||pN();e.setAttribute("aria-invalid",v==null||Math.abs(v)>=1000);if(v==null||Math.abs(v)>=1000){er.textContent="Только число, например 2,5";return}
 pHist();const ok=pPlace(o,s1,j===1?v:pOffs(o,s1),s2,j===2?v:pOffs(o,s2));er.textContent=ok?"":"Стороны отступов параллельны — выбери соседние";if(!ok){PS.hist.pop();return}pBack(o);pSave();pDraw()}});
 if($("orr"))$("orr").onchange=()=>{const v=pnum($("orr").value),er=pn.querySelector('[data-e="orr"]');if(v==null){er.textContent="Число градусов, например 15";return}
 pHist();const s1=o.s1||1,s2=o.s2||pN(),d1=pOffs(o,s1),d2=pOffs(o,s2);o.rot=pNorm(pSideAng(s1)+v);pPlace(o,s1,d1,s2,d2);pBack(o);pSave();pDraw();pPanel()};
@@ -2780,7 +2783,7 @@ const{real}=pDim(),here=seeds.map((x,k)=>[x,k]).filter(([x])=>x.loc),wait=here.f
 dueN=wait.filter(([x])=>pDue(x)),tray=seeds.map((x,k)=>[x,k]).filter(([x])=>!x.loc&&!x.loff&&!x.life&&inGarden(x)).sort((a,b)=>(b[0].step?1:0)-(a[0].step?1:0)).slice(0,6),sun=pSun(),th=pTheta();
 h=`<div class="row" style="justify-content:space-between;align-items:center"><button class="n" id="ppick" style="padding-left:10px;padding-right:10px"><b style="font-weight:600">${esc(plot.pname||"Мой участок")}</b> ▾</button><span class="note">🌱 ${wait.length} · 🌸 ${bloom}</span>${API?`<button class="n" id="pinv">👋 Пригласить гостей</button>`:""}</div>
 ${dueN.length?`<button class="n" id="pdue" style="text-align:left">💧 Пора: <b style="font-weight:500">${esc(dueN[0][0].r.slice(0,70))}</b>${dueN.length>1?` и ещё ${dueN.length-1}`:""}</button>`:""}
-${real?"":plot.sides||pN()!==4?`<button class="n" id="psides" style="text-align:left">📐 ${esc(pShapeTxt())} Стороны и диагонали — в анкете.</button>`:`<div class="pgrid"><p class="note pf w" style="margin:0">Впиши стороны участка — карта станет в настоящем масштабе. Не прямоугольник — 📋 анкета, там любое число углов.</p><div class="pf"><label class="zone" for="sa">Сторона 1, м</label><input id="sa" inputmode="decimal" maxlength="7" placeholder="30"></div><div class="pf"><label class="zone" for="sb">Сторона 2, м</label><input id="sb" inputmode="decimal" maxlength="7" placeholder="20"></div></div>`}
+${real?"":plot.sides||pN()!==4?`<button class="n" id="psides" style="text-align:left">📐 ${esc(pShapeTxt())} Стороны и диагонали — в анкете.</button>`:`<div class="pgrid"><p class="note pf w" style="margin:0">Впиши стороны участка — карта станет в настоящем масштабе. Не прямоугольник — 📋 анкета, там любое число углов.</p><div class="pf"><label class="zone" for="sa">Сторона 1, м</label><input id="sa" inputmode="decimal" maxlength="7" placeholder="30"></div><div class="pf"><label class="zone" for="sb">Сторона 2, м</label><input id="sb" inputmode="decimal" maxlength="7" placeholder="20"></div><span class="err pf w" id="serr" role="alert"></span></div>`}
 ${real&&(pDim().err||pDim().guess&&pN()>3)?`<button class="n" id="psides" style="text-align:left">📐 ${esc(pShapeTxt())}</button>`:""}
 ${(pM().objs||[]).length||plot.sides?"":`<button class="n" id="ptpl" style="text-align:left">🏡 Начать с готового плана: семейное поместье 1 га</button><button class="n" id="ptpl2" style="text-align:left">🔮 Начать с готового плана: поместье будущего</button>`}
 <div class="seg2"><button class="main-btn" id="psd">🌱 Посадить намерение</button><button class="n" id="pad">＋ Объект</button></div>
@@ -2804,7 +2807,12 @@ pn.innerHTML=h;
 $("psd").onclick=()=>pMode("plant");$("pad").onclick=()=>pMode("add");$("pmo").onclick=()=>{PS.more=!PS.more;pPanel()};
 if($("ppick"))$("ppick").onclick=plotPick;if($("pinv"))$("pinv").onclick=pInvite;if($("ptpl"))$("ptpl").onclick=()=>pTpl(PGA);if($("ptpl2"))$("ptpl2").onclick=()=>pTpl(PGF);if($("pdue"))$("pdue").onclick=()=>{PS.seed=dueN[0][1];pDraw();pPanel()};
 pn.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{PS.place=+b.dataset.tr;$("sh").classList.add("min");pPanel()});
-if($("sa")){const sv=()=>{const a=pnum($("sa").value),b=pnum($("sb").value);if(a>0&&b>0&&a<2000&&b<2000){plot.site=plot.site||{};plot.site.n="4";plot.sides={1:{l:pm1(a)},2:{l:pm1(b)}};pSave();plotMap()}};$("sa").onchange=sv;$("sb").onchange=sv}
+if($("sa")){/* 18.12: одна сторона — вторая из подсказки; неверное число — сказать, а не молчать. Пока палец в соседнем поле — ждём */
+ const sv=()=>setTimeout(()=>{const A=$("sa"),B=$("sb");if(!A||[A,B].includes(document.activeElement))return;const ra=A.value.trim(),rb=B.value.trim();if(!ra&&!rb)return;
+  const a=pnum(ra||A.placeholder),b=pnum(rb||B.placeholder),ok=x=>x!=null&&x>=1&&x<=2000;A.setAttribute("aria-invalid",!ok(a));B.setAttribute("aria-invalid",!ok(b));
+  if(!ok(a)||!ok(b)){$("serr").textContent="Сторона — от 1 до 2000 м";return}
+  plot.site=plot.site||{};plot.site.n="4";plot.sides={1:{l:pm1(a)},2:{l:pm1(b)}};ev("plot_draw");pSave();plotMap()});
+ ["sa","sb"].forEach(i=>{$(i).onchange=$(i).onblur=sv})}
 if($("psides"))$("psides").onclick=()=>plotSec(0);
 if(!PS.more)return;$("pq").onclick=plotHome;
 $("pslb").onclick=()=>{const b=$("pslb");b.disabled=true;b.textContent="Спрашиваю рельеф…";pSlope((r,msg)=>{if(!r){b.disabled=false;b.textContent="🛰 Взять из данных рельефа";$("psle").textContent=msg;return}$("pslope").innerHTML=pSlopeChip();pPanel()})};
@@ -2863,7 +2871,7 @@ const NAV=[["home","Главная","home",()=>{location.href="/"}],["obmen","О
 ["map","Карта","mosty",()=>API?world():home()],["garden","Сад","sad",()=>API||seeds.some(inGarden)?garden():stepWeek("")],
 ["more","Ещё","more",()=>$("navx").classList.toggle("on")]];
 const MORE=()=>[...(API?[["week",TX["nav.week"]||"Удиви себя",()=>{curFid=null;stepWeek()}],["settings",TX["nav.settings"]||"Настройки",()=>settings()]]:[]),
-["/uchastok","Участок"],["/esli-to","План"],["/manifest","Манифест"],["/ot-avtora","От автора"]];
+["/uchastok","Участок"],["/esli-to","План"],["/opros","Опросы"],["/manifest","Манифест"],["/ot-avtora","От автора"]];
 NAV.forEach(n=>{if(n[0]==="garden"&&TX["nav.garden"])n[1]=TX["nav.garden"]});
 function navEl(s){let el=$("nav");
 if(!el){el=document.createElement("nav");el.id="nav";el.setAttribute("aria-label","Меню");document.body.appendChild(el);document.body.classList.add("has-nav");
@@ -2934,7 +2942,7 @@ card(`<span class="who">Приглашение</span><h2>Позови друга
 const P10=()=>Array(3).fill(PASS),onlyStory=(o={})=>fresh("hero",{only:1,s:P10(),g:P10(),...o});
 /* ступень лесенки: мост с этим другом < 3 досок — разминка; < 10 — +«Кто я»; < 20 — +сцена; дальше — «Кто я», сцена, «Личное» */
 const LADDER=b=>b<10?0:b<30?1:b<60?2:3,lvFor=(mode,o)=>o.bottle?9:o.to?LADDER(((W&&W.friends||[]).find(f=>f.id===o.to)||{}).boards||0):mode==="solo"?2:0;
-const fresh=(mode,o={})=>{const lv=o.lv!=null?o.lv:lvFor(mode,o),n=o.n||(o.only?3:7);st={name:st.name||(W&&W.me.name)||tgName||"Я",seed:newSeed(lv,n),s:[],g:[],friend:null,started:1,mode,guessers:[],lv,n,...o};save();go()};
+const fresh=(mode,o={})=>{ev("game_start",{mode});const lv=o.lv!=null?o.lv:lvFor(mode,o),n=o.n||(o.only?3:7);st={name:st.name||(W&&W.me.name)||tgName||"Я",seed:newSeed(lv,n),s:[],g:[],friend:null,started:1,mode,guessers:[],lv,n,...o};save();go()};
 const half=x=>String(Math.round(x*2)/2).replace(".",",");
 const stage=b=>{const i=STG.filter(s=>b>=s[0]).length-1,nx=STG[i+1];return`Мост ${STG[i][1]}: ${half(b)} ${pl(Math.floor(b),["доска","доски","досок"])}.`+(nx?` До ${nx[1].replace(/[ыо]й$/,"ого")} ещё ${half(nx[0]-b)}.`:"")};
 /* ===== карта как карта: тащить, щипок, колесо, двойной тап, кнопки; остров — подлететь и открыть карточку ===== */
@@ -3065,7 +3073,7 @@ API("/share","POST",{text:msg,url:l}).then(r=>{try{TG.shareMessage(r.id)}catch(e
 function wireLink(msg,l=st.glink){$("snd").onclick=()=>sendTG(msg,l);$("qr").onclick=()=>qrShow(l);
 $("cp").onclick=()=>navigator.clipboard.writeText(pgL(l)).then(()=>$("cpn").textContent="Ссылка скопирована.",()=>{getSelection().selectAllChildren($("cd"));$("cpn").textContent="Выделил ссылку, скопируй вручную."})}
 /* хозяин: игра ложится на сервер один раз, дальше только ссылка; кто ответил — видно здесь */
-function shareTG(M){if(!st.gid&&!st.storyAsk)return storyWrite(M);busy("Готовлю ссылку…");
+function shareTG(M){ev("game_share",{mode:st.mode});if(!st.gid&&!st.storyAsk)return storyWrite(M);busy("Готовлю ссылку…");
 (st.gid?Promise.resolve():API("/game","POST",{name:st.name,seed:st.seed,mode:M,s:st.s,g:M==="hero"?[]:st.g,to:st.to||null,story:st.story||null,bottle:!!st.bottle,lv:st.lv==null?null:st.lv}).then(r=>{st.gid=r.id;st.glink=r.link;save()}))
 .then(()=>API("/game/"+st.gid)).then(v=>{const P=v.plays;
 if(st.to&&!P.length){card(`<span class="who">Отправлено</span><h2>Партия ушла: ${esc(st.toName)}</h2><p style="margin:0">Бот уже прислал сообщение. Когда ${esc(st.toName)} ответит, мост на карте подрастёт.</p><button class="n" id="rf" style="align-self:flex-start">Ответил? Проверить</button>`);$("rf").onclick=go;return tail(M)}
@@ -3081,7 +3089,7 @@ app.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{st.friend=fp(P[
 function sendPlay(){busy("Отправляю ответы…");API("/game/"+st.join+"/play","POST",{name:st.name,s:st.mode==="guess"?[]:st.s,g:st.g,guess:st.sg||null})
 .then(v=>{st.friend={id:v.owner,name:v.name,gn:v.gn,s:v.s,g:v.g,seed:v.seed};st.story=v.story||null;st.smark=v.my?v.my.mark:null;st.wish=v.my&&v.my.wish;save();go()},()=>oops(sendPlay))}
 const fp=(p,seed)=>({id:p.id,name:p.name,gn:p.gn,s:p.s,g:p.g,seed,guess:p.guess,mark:p.mark});
-async function join(sp,fid){const v=await API("/game/"+sp),md=v.mode==="hero"?"guess":"duo";
+async function join(sp,fid){ev("game_join");const v=await API("/game/"+sp),md=v.mode==="hero"?"guess":"duo";
 if(v.mine){const p=v.mode==="duo"&&(fid?v.plays.find(p=>p.id===fid):v.plays[v.plays.length-1]);st={name:v.name,seed:v.seed,s:v.s,g:v.mode==="hero"?v.s:v.g,mode:v.mode,started:1,planted:1,gid:v.id,glink:v.link,guessers:[],
 friend:p?fp(p,v.seed):null,story:v.story||null,only:v.story&&v.story.only?1:0,storyAsk:1,bottle:v.bottle,lv:v.lv,n:v.n};save();return}
 st=v.played?{name:v.my.name,seed:v.seed,s:md==="guess"?v.my.g:v.my.s,g:v.my.g,mode:md,started:1,planted:1,join:sp,friend:{id:v.owner,name:v.name,gn:v.gn,s:v.s,g:v.g,seed:v.seed},story:v.story||null,only:v.story&&v.story.only?1:0,sg:v.my.guess||"",smark:v.my.mark,bottle:v.bottle,wish:v.my.wish,lv:v.lv,n:v.n}
@@ -3108,7 +3116,7 @@ b.innerHTML=`<p style="margin:0"><b style="font-weight:600">📌 Ярлык на
 document.body.appendChild(b);$("hsadd").onclick=()=>{b.remove();HS.add()};
 $("hsno").onclick=()=>{b.remove();const x=HS.get();x.asked=(x.asked||0)+1;x.next=new Date(Date.now()+14*864e5).toISOString().slice(0,10);HS.put(x)}})}
 async function boot(){if(/[?&]demo\b/.test(location.search))return demo3d();if(!API)return home();setTimeout(hsMaybe,6000);busy("Загружаю твой остров…");
-try{const r=await API("/state"),d=r.data;tgName=r.name||"";
+try{const r=await API("/state"),d=r.data;tgName=r.name||"";try{if(!sessionStorage.getItem("jd-ev-login")){sessionStorage.setItem("jd-ev-login",1);ev("login",{method:TG&&TG.initData?"telegram_app":"telegram_site"})}}catch(e){}
 /* на этом устройстве остались несохранённые действия — сливаем их с сервером, иначе берём серверное */
 if(d){adopt(dirty&&sync.base?mergeAll(sync.base,mine(),d):dirty?mergeAll({},mine(),d):d);setSync(r.rev,d)}else{setSync(r.rev||0,null);setDirty(true)}
 /* общие дела от друзей: ложатся в сад, если такого ещё нет */

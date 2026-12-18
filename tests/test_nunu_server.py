@@ -516,11 +516,19 @@ def test_seed_pictures(tmp_path, monkeypatch):
     monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
     c = TestClient(pause.app)
     h = init_data(1, "Антон")
-    jpg = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0" + b"0" * 100).decode()
+    import io
+    from PIL import Image
+    buf, exif = io.BytesIO(), Image.Exif()
+    exif[0x010F] = "Камера с местом съёмки"
+    Image.new("RGB", (40, 30), "green").save(buf, "JPEG", exif=exif)
+    jpg = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    fake = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0" + b"0" * 100).decode()
+    assert c.put("/nunu/api/seedpic/p1abcd", json={"data": fake}, headers=h).status_code == 422  # не картинка
     assert c.put("/nunu/api/seedpic/a.b-c", json={"data": jpg}, headers=h).status_code == 422
     assert c.put("/nunu/api/seedpic/p1abcd", json={"data": base64.b64encode(b"GIF89a").decode()}, headers=h).status_code == 422
     assert c.put("/nunu/api/seedpic/p1abcd", json={"data": jpg}, headers=h).json() == {"ok": True}
     assert nunu.seed_pic(1, "p1abcd") and nunu.seed_pic(1, "nope") is None
+    assert not Image.open(nunu.seed_pic(1, "p1abcd")).getexif()  # EXIF не сохраняется
     g = c.get("/nunu/api/seedpic/p1abcd", headers=h)  # фото в саду — только хозяину
     assert g.status_code == 200 and g.content.startswith(b"\xff\xd8")
     assert c.get("/nunu/api/seedpic/p1abcd", headers=init_data(2, "Боря")).status_code == 404
@@ -625,3 +633,47 @@ def test_story_pic(tmp_path, monkeypatch):
     assert c.post("/nunu/api/share", json={"text": "Построим мост?", "url": nunu.link("g1"), "pic": "0" * 16}, headers=h).status_code == 422
     assert c.post("/nunu/api/share", json={"text": "Построим мост?", "url": nunu.link("g1"), "pic": sid}, headers=h).json() == {"id": "pm2"}
     assert got["r"].photo_url.endswith(f"/nunu/api/story/{sid}.jpg") and got["r"].photo_height == 1920
+
+
+def test_spam_limits(tmp_path, monkeypatch):
+    """Повторный ответ и повторное «хочу мост» не шлют владельцу новых сообщений; партий — не больше GAMES_DAY в сутки."""
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    monkeypatch.setattr(nunu, "_DAY", {})
+    sent = []
+    monkeypatch.setattr(nunu, "_bg", lambda co: (co.close(), sent.append(1)))  # каждое фоновое сообщение
+    c, anton, olya = TestClient(pause.app), init_data(1, "Антон"), init_data(5, "Оля")
+    g = c.post("/nunu/api/game", json={"name": "Антон", "seed": 5, "mode": "hero", "s": [0] * 10, "bottle": True},
+               headers=anton).json()
+    for _ in range(3):
+        c.post(f"/nunu/api/game/{g['id']}/play", json={"name": "Оля", "g": [1] * 10}, headers=olya)
+    assert len(sent) == 1
+    for _ in range(3):
+        c.post(f"/nunu/api/bottle/{g['id']}/wish", json={"other": 1}, headers=olya)
+    assert len(sent) == 2
+    monkeypatch.setattr(nunu, "GAMES_DAY", 2)
+    new = lambda: c.post("/nunu/api/game", json={"name": "О", "seed": 5, "mode": "duo", "s": [0] * 10, "g": [1] * 10},  # noqa: E731
+                         headers=olya).status_code
+    assert (new(), new(), new()) == (200, 200, 429)
+
+
+def test_per_day(monkeypatch):
+    import pytest
+    from fastapi import HTTPException
+    monkeypatch.setattr(nunu, "_DAY", {})
+    for _ in range(3):
+        nunu._per_day("story", 1, 3)
+    with pytest.raises(HTTPException):
+        nunu._per_day("story", 1, 3)
+    nunu._per_day("story", 2, 3)  # счёт у каждого свой
+
+
+def test_tiles_cap(tmp_path, monkeypatch):
+    """Плитки сверх TILES_MAX отдаются, но на диск не ложатся."""
+    import asyncio
+    monkeypatch.setattr(nunu, "TILES", tmp_path / "tiles")
+    monkeypatch.setattr(nunu, "_TN", [])
+    monkeypatch.setattr(nunu, "TILES_MAX", 1)
+    monkeypatch.setattr(nunu, "_get", lambda url, t: (200, b"\xff\xd8tile"))
+    assert asyncio.run(nunu._fetch_tile(17, 1, 1)) == b"\xff\xd8tile"
+    assert asyncio.run(nunu._fetch_tile(17, 1, 2)) == b"\xff\xd8tile"
+    assert sum(1 for p in (tmp_path / "tiles").rglob("*") if p.is_file()) == 1

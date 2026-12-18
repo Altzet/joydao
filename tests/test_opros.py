@@ -40,8 +40,17 @@ def test_opros_languages_and_seo(tmp_path, monkeypatch):
     assert "<h1>Do you trust police officers?</h1>" in en and "Why it matters" in en and "zakon.rada.gov.ua/laws/show/580-19" in en
     assert 'hreflang="uk" href="https://joydao.org/uk/opros/policiya"' in en and '<html lang="en">' in en
     assert "Чи довіряєте ви суддям?" in cl.get("/uk/opros").text
+    assert 'content="noindex,follow"' in en and 'content="noindex' not in cl.get("/opros").text  # мало ответов — не в индекс, хаб — в индексе
+    assert '<meta name="description" content="Do you trust police officers? Answer in Telegram' in en
     sm = cl.get("/sitemap.xml").text
-    assert all(f"/{l}opros/hochu<" in sm for l in ("", "uk/", "en/"))
+    assert all(f"/{l}opros<" in sm for l in ("", "uk/", "en/")) and "/opros/hochu<" not in sm
+    for i in range(1, 4):
+        cl.post("/opros/api/hochu/golos", json={"v": 1}, headers=init_data(i, "Аня"))
+    assert all(f"/{l}opros/hochu<" in cl.get("/sitemap.xml").text for l in ("", "uk/", "en/"))
+    t = cl.get("/opros/hochu").text
+    assert "noindex" not in t and "ответов: 3." in t
+    with nunu._db() as c:  # голос — это и визит
+        assert c.execute("SELECT COUNT(*) FROM visit_days").fetchone()[0] == 3
     assert len(opros.POLLS) >= 20 and all(len(p["q"]) == len(p["why"]) == 3 and p["src"] for p in opros.POLLS.values())
     assert all(opros.BT[l].keys() == opros.BT["ru"].keys() for l in opros.LANGS)
     assert opros.name("UA", "en") == "Ukraine" and opros.name("UA", "uk") == "Україна"
@@ -67,7 +76,12 @@ def test_professions_rename_keeps_votes_and_ranking(tmp_path, monkeypatch):
     t = cl.get("/opros").text
     assert "Рейтинг профессий: от уважения до позора" in t and "<h2 class=\"gh\">Государство</h2>" in t
     r = t.split('id="rate"')[1].split("</section>")[0]
-    assert r.index("Врачи и медсёстры") < r.index("Полицейские") and "позор" in r and "Друзья" not in r and "Пока без ответов: Чиновники" in r
+    assert r.index("Врачи и медсёстры") < r.index("Полицейские") and "Друзья" not in r and "Пока без ответов: Чиновники" in r
+    assert "−100" not in r and "мало ответов" in r  # пока ответов меньше MALO — без балла
+    for i in (3, 4):
+        cl.post("/opros/api/policiya/golos", json={"v": 4}, headers=init_data(i, "Ещё"))
+    r = cl.get("/opros").text.split('id="rate"')[1].split("</section>")[0]
+    assert "−100" in r and "позор" in r.split("</h2>")[1]
     assert "Professions ranked: from respect to shame" in cl.get("/en/opros").text
     assert 'id="wmap"' in t and '"slug": "mediki"' in t and "Which professions are trusted where?" in cl.get("/en/opros").text
 

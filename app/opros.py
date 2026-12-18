@@ -155,6 +155,7 @@ def vote(c, pid: int, uid: int, v: int) -> None:
     with c:
         c.execute("INSERT INTO opros_golos(opros, uid, v) VALUES(?,?,?) ON CONFLICT(opros, uid) DO UPDATE SET v=excluded.v, at=datetime('now')",
                   (pid, uid, v))
+    nunu.mark_src(c, uid, None)  # голос — тоже визит (visit_days), и на сайте, и в боте
 
 
 def set_cc(c, uid: int, cc: str) -> None:
@@ -246,12 +247,13 @@ def zone(l: int) -> tuple[str, str]:
     return next((z[1], z[2]) for z in ZONES if l >= z[0])
 
 
-def _head(title: str, desc: str, path: str, ld: list | None = None) -> str:
+def _head(title: str, desc: str, path: str, ld: list | None = None, noindex: bool = False) -> str:
     E, url = html.escape, landing.SITE + path
     j = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
     ldj = f'<script type="application/ld+json">{j}</script>' if ld else ""
     return (f'<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<title>{E(title)}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">'
+            + ('<meta name="robots" content="noindex,follow">' if noindex else "") +
             f'<meta property="og:type" content="website"><meta property="og:site_name" content="JoyDAO"><meta property="og:locale" content="ru_RU">'
             f'<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{url}">'
             f'<meta property="og:image" content="{landing.absu("/img/opros-og.jpg")}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
@@ -284,11 +286,15 @@ WHY = ('<p class="lead">Полицейские, врачи, учителя, су
 # Рейтинг профессий на /opros (18.12 просьба пользователя: «какая профессия становится позором, а какая вызывает уважение»).
 # Пишется сразу на языке страницы; зоны — те же, что у светофора (ZONES).
 RATE = {"ru": ("Рейтинг профессий: от уважения до позора", "Выше — те, кому доверяют больше. Пока ответов мало, места быстро меняются.",
-               ("уважение", "сомнение", "позор"), "ответов: {}", "Пока без ответов: {}.", "Рейтинг появится, как только люди ответят."),
+               ("уважение", "сомнение", "позор"), "ответов: {}", "Пока без ответов: {}.", "Рейтинг появится, как только люди ответят.", "мало ответов"),
         "uk": ("Рейтинг професій: від поваги до ганьби", "Вище — ті, кому довіряють більше. Поки відповідей мало, місця швидко змінюються.",
-               ("повага", "сумнів", "ганьба"), "відповідей: {}", "Поки без відповідей: {}.", "Рейтинг з'явиться, щойно люди відповідять."),
+               ("повага", "сумнів", "ганьба"), "відповідей: {}", "Поки без відповідей: {}.", "Рейтинг з'явиться, щойно люди відповідять.", "мало відповідей"),
         "en": ("Professions ranked: from respect to shame", "Higher means more trusted. With few answers so far, places change quickly.",
-               ("respect", "doubt", "shame"), "answers: {}", "No answers yet: {}.", "The ranking appears as soon as people answer.")}
+               ("respect", "doubt", "shame"), "answers: {}", "No answers yet: {}.", "The ranking appears as soon as people answer.", "few answers")}
+# Описание и хвост заголовка страницы опроса — сразу на языке страницы (словарь static/i18n не переводит склеенные фразы).
+DESC = {"ru": ("Уровень доверия {}, ответов: {}.", "Ответь через Telegram и посмотри на карте мира, где доверяют больше.", " — карта доверия по странам"),
+        "uk": ("Рівень довіри {}, відповідей: {}.", "Відповідай у Telegram і подивись на карті світу, де довіряють більше.", " — карта довіри за країнами"),
+        "en": ("Trust level {}, answers: {}.", "Answer in Telegram and see on the world map where trust is higher.", " — trust map by country")}
 ZC = {"🟢": "#2E9E5B", "🟡": "#D9A21B", "🔴": "#D64545"}
 
 
@@ -296,13 +302,15 @@ def rating(c, ps: list[dict], lang: str) -> str:
     """Профессии (опросы с группой) по уровню доверия: сверху уважение, снизу позор."""
     t, li = RATE[lang], LANGS.index(lang)
     rs = [(results(c, p["id"]), p) for p in ps if group(p)]
-    on = sorted(((lvl(r["v"]), r["n"], p) for r, p in rs if r["n"]), key=lambda x: (-x[0], -x[1]))
-    rows = "".join(f'<li><a href="/opros/{p["slug"]}"><span class="rn">{i + 1}</span><span class="rp"><b>{html.escape(POLLS[p["slug"]]["p"][li])}</b>'
-                   f'<s>{GROUPS[group(p)][li]} · {t[3].format(n)}</s></span><span class="rl" style="color:{ZC[zone(l)[0]]}">{sg(l)}'
-                   f'<em>{t[2][[z[1] for z in ZONES].index(zone(l)[0])]}</em></span></a></li>' for i, (l, n, p) in enumerate(on))
+    on = sorted(((lvl(r["v"]), r["n"], p) for r, p in rs if r["n"] >= MALO), key=lambda x: (-x[0], -x[1]))
+    few = sorted(((r["n"], p) for r, p in rs if 0 < r["n"] < MALO), key=lambda x: -x[0])  # балл по 1–2 ответам не показываем
+    li_ = lambda rn, n, p, col, val, em: (f'<li><a href="/opros/{p["slug"]}"><span class="rn">{rn}</span><span class="rp"><b>{html.escape(POLLS[p["slug"]]["p"][li])}</b>'  # noqa: E731
+                                          f'<s>{GROUPS[group(p)][li]} · {t[3].format(n)}</s></span><span class="rl" style="color:{col}">{val}<em>{em}</em></span></a></li>')
+    rows = "".join(li_(i + 1, n, p, ZC[zone(l)[0]], sg(l), t[2][[z[1] for z in ZONES].index(zone(l)[0])]) for i, (l, n, p) in enumerate(on)) \
+        + "".join(li_("", n, p, "#9A917F", "—", t[6]) for n, p in few)
     zero = ", ".join(POLLS[p["slug"]]["p"][li] for r, p in rs if not r["n"])
-    return (f'<section class="card rate" id="rate"><h2>{t[0]}</h2><p class="mut">{t[1] if on else t[5]}</p>'
-            + (f'<ol>{rows}</ol>' if on else "") + (f'<p class="mut">{html.escape(t[4].format(zero))}</p>' if zero else "") + '</section>')
+    return (f'<section class="card rate" id="rate"><h2>{t[0]}</h2><p class="mut">{t[1] if rows else t[5]}</p>'
+            + (f'<ol>{rows}</ol>' if rows else "") + (f'<p class="mut">{html.escape(t[4].format(zero))}</p>' if zero else "") + '</section>')
 # 18.12 просьба пользователя: большая карта первым экраном — «там доверяют, там не доверяют». Цвет страны — её общий уровень доверия
 # по всем ответам жителей во всех опросах (или по одной профессии на выбор); страна на карте → её рейтинг профессий и ответы (JS world()).
 WORLD = ('<section class="card wm"><div class="wf"><label>Цвет страны: <select id="wsel"></select></label><label>Страна: <select id="wcc"></select></label></div>'
@@ -346,7 +354,7 @@ def _card(c, p: dict, i: int, lang: str) -> tuple[str, dict]:
 def sitemap() -> str:
     """Опросы для sitemap.xml: список и каждый опрос на трёх языках."""
     with closing(_db()) as c:
-        ps = ["/opros"] + [f"/opros/{p['slug']}" for p in polls(c)]
+        ps = ["/opros"] + [f"/opros/{p['slug']}" for p in polls(c) if results(c, p["id"])["n"] >= MALO]  # остальные пока noindex
     return "".join(f"<url><loc>{landing.SITE}{i18n_web.url(l, u)}</loc><priority>{0.8 if u == '/opros' else 0.7}</priority></url>"
                    for l in LANGS for u in ps)
 
@@ -399,13 +407,16 @@ def page_poll(slug: str, req: Request):
         p = poll(c, slug)
         d = _out(c, p, lang=lang)
         others = [_card(c, x, i, lang) for i, x in enumerate(y for y in polls(c) if y["id"] != p["id"])]
-    q, path = qt(p, lang), f"/opros/{slug}"
-    desc = (f"Уровень доверия {sg(lvl(d['v']))}, ответов: {d['n']}. " if d["n"] else "") + "Ответь через Telegram и посмотри на карте мира, где доверяют больше."
+    q, path, T = qt(p, lang), f"/opros/{slug}", DESC[lang]
+    desc = f"{q} " + (T[0].format(sg(lvl(d['v'])), d['n']) + " " if d["n"] >= MALO else "") + T[1]  # мало ответов — без числа
+    title = f"{q}{T[2]} · JoyDAO"
+    if len(title) > 65:
+        title = f"{q} · JoyDAO"
     ld = [{"@context": "https://schema.org", "@type": "WebPage", "name": q, "description": itog(d, lang), "url": landing.SITE + path,
            "isPartOf": {"@type": "WebSite", "name": "JoyDAO", "url": landing.SITE + "/"}},
           _crumbs(("JoyDAO", "/"), ("Мост доверия", "/opros"), (q, path))]
     btns = "".join(f'<button type="button" data-v="{i + 1}" class="a{i}"><span>{ICONS[i]}</span>{o}</button>' for i, o in enumerate(OTVETY))
-    return HTMLResponse(_head(f"{q} — карта доверия по странам · JoyDAO", desc, path, ld)
+    return HTMLResponse(_head(title, desc, path, ld, noindex=d["n"] < MALO)
                         + f'<main class="r op"><p class="lbl"><a href="/opros">← 🌉 Мост доверия</a></p>'
                         f'<section class="card q"><h1>{html.escape(q)}</h1><p class="mut">Твой ответ — одна точка на карте мира. Один аккаунт Telegram — один голос, передумаешь — нажми другой.</p>'
                         f'<div class="btns">{btns}</div><div id="ask" hidden></div></section>'
@@ -460,7 +471,7 @@ main.r.op h1{font-size:clamp(1.7rem,5vw,2.8rem);margin:.1em 0 .3em}.op h2{margin
 .tip{position:absolute;pointer-events:none;padding:8px 12px;border-radius:10px;background:#1F2A24;color:#fff;font-size:14px;white-space:nowrap;transform:translate(-50%,-125%);z-index:2}
 #cp{margin-top:16px}#cp h2{margin:0 0 4px}.cr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F0E9DB}.cr .rn{width:22px;text-align:right;color:var(--muted,#5E655C);font-weight:600}
 .cr a{display:flex;flex-direction:column;flex:1;min-width:0;color:inherit;text-decoration:none}.cr s{text-decoration:none;font-size:13px;color:var(--muted,#5E655C)}.cr .cl{font:500 1.1rem/1 Unbounded,sans-serif;min-width:44px;text-align:right}
-.qv{display:flex;gap:4px}.qv button{font-size:18px;width:38px;height:38px;border-radius:10px;border:0;cursor:pointer;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.qv button.on{box-shadow:inset 0 0 0 3px var(--acc)}
+.qv{display:flex;gap:4px}.qv button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:18px;line-height:1.2;min-width:44px;padding:4px 5px;border-radius:10px;border:0;cursor:pointer;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}.qv button.on{box-shadow:inset 0 0 0 3px var(--acc)}.qv small{font-size:10px;line-height:1.1;color:var(--muted,#5E655C);white-space:nowrap}
 @media(max-width:560px){.cr{flex-wrap:wrap}.cr .qv{width:100%;justify-content:flex-end}}.rate ol{list-style:none;margin:10px 0 0;padding:0}.rate li a{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #F0E9DB;text-decoration:none;color:inherit}
 .rate .rn{width:28px;text-align:right;font-weight:600;color:var(--muted,#5E655C);font-variant-numeric:tabular-nums}.rate .rp{display:flex;flex-direction:column;flex:1;min-width:0}
 .rate .rp s{text-decoration:none;font-size:13px;color:var(--muted,#5E655C)}.rate .rl{font:500 1.3rem/1 Unbounded,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
@@ -523,9 +534,9 @@ function world(){var M=$("#wmap");if(!M)return;var L=D.list||[],P=L.filter(funct
   var all=(function(){var a=[0,0,0,0];L.forEach(function(x){var c=x.cc[CC];if(c)for(var j=0;j<4;j++)a[j]+=c[j]});return a})(),az=N(all)?zn(lvl(all)):null;
   cp.innerHTML='<h2>'+esc(nm(CC))+(az?' <span style="color:'+az[0]+'">'+sg(lvl(all))+'</span>':"")+'</h2>'+(az?'<p><b style="color:'+az[0]+'">'+az[1]+'</b> · '+w(N(all))+'</p>':"")+'<p class="mut">'+t("cpl")+'</p>'+(!auth()?'<p class="mut">'+t("tgn")+'</p>':MY===null?'<p class="home">'+t("home")+' <select id="home"><option value="">'+t("pickc")+'</option>'+OPTS.replace('value="'+HOME+'"','value="'+HOME+'" selected')+'</select></p>':MY&&MY!=CC?'<p class="mut">'+t("yours",{c:esc(nm(MY))})+'</p>':"")
    +'<div class="cpl">'+rows.filter(function(r){return r[1]!==null}).map(row).join("")+'</div>'
-   +(function(z){return z.length?'<details class="cmore"'+(z.length==rows.length?" open":"")+'><summary>'+t("more",{n:z.length})+'</summary>'+z.map(row).join("")+'</details>':""})(rows.filter(function(r){return r[1]===null}))}
+   +(function(z){return z.length?'<details class="cmore"><summary>'+t("more",{n:z.length})+'</summary>'+z.map(row).join("")+'</details>':""})(rows.filter(function(r){return r[1]===null}))}
  function row(r,i){var x=r[0],z=r[1]===null?null:zn(r[1]);return'<div class="cr" data-s="'+x.slug+'"><span class="rn">'+(r[1]===null?"":i+1)+'</span><a href="/opros/'+x.slug+'"><b>'+esc(x.p)+'</b><s>'+(r[2]?w(r[2]):t("none2"))+'</s></a><span class="cl" style="color:'+(z?z[0]:"#9A917F")+'">'+(z?sg(r[1]):"—")+'</span><span class="qv">'
-   +[1,2,3,4].map(function(v){return'<button type="button" data-v="'+v+'" title="'+t("ans")[v-1]+'"'+(ME[x.slug]==v?' class="on"':"")+'>'+ICN[v-1]+'</button>'}).join("")+'</span></div>'}
+   +[1,2,3,4].map(function(v){return'<button type="button" data-v="'+v+'" aria-label="'+t("ans")[v-1]+'"'+(ME[x.slug]==v?' class="on"':"")+'>'+ICN[v-1]+'<small>'+t("ans")[v-1]+'</small></button>'}).join("")+'</span></div>'}
  function pick(c){CC=c;paint();panel()}
  window.WPM=function(){for(var k in MINE)ME[k]=MINE[k];panel()};
  WP=paint;sel.onchange=function(){cur=sel.value;paint()};wcc.onchange=function(){pick(wcc.value)};
@@ -535,7 +546,7 @@ function world(){var M=$("#wmap");if(!M)return;var L=D.list||[],P=L.filter(funct
  M.addEventListener("mouseleave",function(){tp.hidden=true});
  cp.addEventListener("click",function(e){var bt=e.target.closest&&e.target.closest("button[data-v]");if(!bt)return;var s=bt.closest(".cr").dataset.s,v=+bt.dataset.v,tg="https://t.me/"+D.bot+"?start=op-"+s+"_"+v;
   if(!auth()){location.href=tg;return}var body={v:v};if(MY===null&&HOME)body.cc=HOME;  /* страну ещё не выбирал — ту, что подтвердил в «Твои ответы запишутся в страну» */
-  fetch("/opros/api/"+s+"/golos",{method:"POST",headers:{"X-Init-Data":auth(),"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw r;return r.json()}).then(function(d){
+  fetch("/opros/api/"+s+"/golos",{method:"POST",headers:{"X-Init-Data":auth(),"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw r;return r.json()}).then(function(d){try{gtag("event","poll_vote",{slug:s})}catch(e){}
    var x=L.filter(function(y){return y.slug==s})[0];x.v=d.v;x.n=d.n;x.cc={};for(var k in d.cc)if(k)x.cc[k]=d.cc[k];MY=d.me.cc;ME[s]=v;MINE[s]=v;paint();panel();cards();done()}).catch(function(){location.href=tg})});
  if(auth()&&P[0])fetch("/opros/api/"+P[0].slug,{headers:{"X-Init-Data":auth()}}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.me){MY=d.me.cc;if(MY)CC=MY;paint();panel()}});
  paint();panel()}
@@ -558,7 +569,7 @@ function tzc(){return{"Europe/Kiev":"UA","Europe/Kyiv":"UA","Europe/Uzhgorod":"U
 function guess(){var l=(navigator.languages||[navigator.language||""]).map(function(x){return(x.split("-")[1]||"").toUpperCase()}).filter(function(x){return D.names[x]})[0];
  if(l)return l;var tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||"");return{"Europe/Kiev":"UA","Europe/Kyiv":"UA","Europe/Uzhgorod":"UA","Europe/Moscow":"RU","Europe/Minsk":"BY","Asia/Almaty":"KZ","Europe/Berlin":"DE","Europe/Warsaw":"PL","Europe/Chisinau":"MD","Europe/Riga":"LV","Europe/Vilnius":"LT","Europe/Tallinn":"EE","Asia/Tbilisi":"GE","Europe/London":"GB","Europe/Prague":"CZ","Europe/Helsinki":"FI"}[tz]||""}
 function send(v,cc){var body={v:v};if(cc)body.cc=cc;
- return fetch("/opros/api/"+D.slug+"/golos",{method:"POST",headers:{"X-Init-Data":auth(),"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw r;return r.json()}).then(put)}
+ return fetch("/opros/api/"+D.slug+"/golos",{method:"POST",headers:{"X-Init-Data":auth(),"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw r;return r.json()}).then(function(d){try{gtag("event","poll_vote",{slug:D.slug})}catch(e){}return put(d)})}
 function ask(h){$("#ask").innerHTML=h;$("#ask").hidden=false}
 function askCc(v){var g=D.geo||guess(),o=Object.keys(D.names).map(function(k){return[k,nm(k)]}).sort(function(a,b){return a[1].localeCompare(b[1],LG)});
  ask('<p>'+t("cc")+'</p><select id="cc"><option value="">'+t("pick")+'</option>'+o.map(function(x){return'<option value="'+x[0]+'"'+(x[0]==g?" selected":"")+'>'+esc(x[1])+'</option>'}).join("")+'</select><div class="acts"><button class="pb" id="ccok">'+t("ok")+'</button><button class="pb g" id="ccno">'+t("no")+'</button></div>');

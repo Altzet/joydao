@@ -348,7 +348,7 @@ if(tg){{tg.ready();tg.expand();try{{tg.setHeaderColor("#FFF7FA");tg.setBackgroun
 async def nunu(request: Request):
     """Игра «Взаимопонимание» работает и на паузе. Файл перечитывается, если изменился: обновлять без перезапуска.
     Правки из админки подставляются в страницу."""
-    return nunu_admin.page(request.url.path)
+    return nunu_admin.page(request.url.path, request.scope.get("jd_lang", "ru"))
 
 
 @app.get("/rules")
@@ -443,7 +443,10 @@ async def page_poselenie():
 async def page_mir():
     """Карта мира с поселениями JoyDAO (static/mir.html, app/mir.py)."""
     f = Path(__file__).resolve().parent.parent / "static" / "mir.html"
-    return HTMLResponse(f.read_text(encoding="utf-8").replace("%BOT%", config.BOT_TOKEN.split(":")[0]).replace("</body>", landing.tg_js() + "</body>"))
+    h1 = ('<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">'
+          'Мир JoyDAO — карта поселений</h1>')  # на странице только карта: заголовок для поиска и экранного диктора
+    return HTMLResponse(f.read_text(encoding="utf-8").replace("%BOT%", config.BOT_TOKEN.split(":")[0]).replace("<body>", "<body>" + h1, 1)
+                        .replace("</body>", landing.tg_js() + "</body>"))
 
 
 @app.get("/esli-to")
@@ -508,7 +511,7 @@ async def page_manifest():
 @app.get("/sitemap.xml")
 async def sitemap():
     pro = tuple((f"/pro-{k}", "0.6") for k in pages.INTRO)  # все странички мостов; /uk/, /en/ — только у переведённых (i18n_web.LOC)
-    u = "".join(f"<url><loc>{landing.SITE}{i18n_web.url(l, p)}</loc><priority>{w}</priority></url>" for l in i18n_web.OG for p, w in (("/", "1.0"), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/svet", "0.9"), *pro, ("/manifest", "0.6"), ("/ugadai", "0.8"), ("/sad", "0.8"), ("/blizhe", "0.8"), ("/rules", "0.5"), ("/ot-avtora", "0.5"))
+    u = "".join(f"<url><loc>{landing.SITE}{i18n_web.url(l, p)}</loc><priority>{w}</priority></url>" for l in i18n_web.OG for p, w in (("/", "1.0"), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/svet", "0.9"), *pro, ("/manifest", "0.6"), ("/rules", "0.5"), ("/ot-avtora", "0.5"))
                 if l == "ru" or i18n_web.localized(p)) + opros.sitemap() + f"<url><loc>{landing.SITE}/poselenie</loc><priority>0.8</priority></url><url><loc>{landing.SITE}/mir</loc><priority>0.7</priority></url>" \
         + "".join(f"<url><loc>{landing.SITE}/svet/{k}</loc><priority>0.7</priority></url>" for k in svet.REG)  # очереди — ссылками со страниц областей  # макет пока только на русском
     return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
@@ -516,10 +519,14 @@ async def sitemap():
 
 
 @app.get("/{path:path}")
-async def page(path: str = ""):
+async def page(request: Request, path: str = ""):
     """Сайт: лендинг из админки (раздел «Лендинг»). Остальные адреса — честная 404, а не копия главной (дубли вредят поиску)."""
     if path.strip("/") in ("", "index.html"):
         return nunu_admin.landing_page()
+    t = "/" + path.strip("/")
+    if path.endswith("/") and re.fullmatch(r"(/[\w.-]+)+", t):  # /obmen/ → /obmen (корень, /en/, /uk/ сюда не доходят)
+        q = request.url.query
+        return RedirectResponse(t + ("?" + q if q else ""), 301)
     return HTMLResponse(f'<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">'
                         f'<meta name="robots" content="noindex"><title>Страница не найдена · JoyDAO</title>{landing.ICON}<style>{landing.CSS}</style></head>'
                         f'<body><main class="w" style="padding:80px 20px"><h1>Такой страницы нет</h1><p><a href="/">На главную →</a></p></main></body></html>', 404)

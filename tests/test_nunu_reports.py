@@ -73,3 +73,35 @@ def test_offer_report(tmp_path, monkeypatch):
     asyncio.run(nunu_reports._clean(7))
     with closing(nunu._db()) as c:
         assert c.execute("SELECT closed FROM offers WHERE id=?", (oid,)).fetchone()[0] == 1
+
+
+def test_offer_report_needs_visibility(tmp_path, monkeypatch):
+    """Предложение «только мостам» чужак не видел — и жаловаться на него не может."""
+    import pytest
+    from contextlib import closing
+    from fastapi import HTTPException
+    from app import obmen
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    with closing(obmen._db()) as c, c:
+        c.execute("INSERT INTO offers(owner, kind, type, title, text, how, circle) VALUES(7,'give','food','Кабачки','x','gift','bridge')")
+        c.execute("INSERT INTO friends(a, b) VALUES(5, 7)")
+        oid = str(c.execute("SELECT id FROM offers").fetchone()[0])
+    with closing(nunu._db()) as c:
+        with pytest.raises(HTTPException) as e:
+            nunu_reports._target(c, 8, "offer", oid)
+        assert e.value.status_code == 403
+        assert nunu_reports._target(c, 5, "offer", oid)[0] == 7
+
+
+def test_strangers_cannot_close_access(tmp_path, monkeypatch):
+    """Три жалобы от людей без моста с человеком — не выше ступени 2."""
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    monkeypatch.setattr(nunu_reports, "cfg_get", lambda: nunu_reports.DEF)
+    with nunu._db() as db, db:
+        db.executemany("INSERT INTO reports(by, uid, kind, ref) VALUES(?, 9, 'comment', ?)", [(i, str(i)) for i in (1, 2, 3)])
+    with nunu._db() as db:
+        assert nunu_reports._judge(db, 9)[1] == 2
+    with nunu._db() as db, db:
+        db.execute("INSERT INTO friends(a, b) VALUES(3, 9)")
+    with nunu._db() as db:
+        assert nunu_reports._judge(db, 9)[1] == 3

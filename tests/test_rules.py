@@ -93,6 +93,8 @@ def test_ugadai_door_opens_game_for_guest():
     """Дверь «Взаимопонимание»: та же игра, гость начинает без входа."""
     r = TestClient(pause.app).get("/ugadai")
     assert r.status_code == 200 and "Попробовать сразу" in r.text and "guestSave" in r.text
+    assert 'rel="canonical" href="https://joydao.org/pro-ugadai"' in r.text  # в поиске — статья про игру
+    assert 'rel="canonical" href="https://joydao.org/en/pro-ugadai"' in TestClient(pause.app).get("/en/ugadai").text
 
 
 def test_sad_door_opens_garden_for_guest():
@@ -105,3 +107,17 @@ def test_blizhe_door_for_couples():
     """Дверь «Узнай ближе»: гость отвечает о себе и о близком, ссылку шлёт после входа."""
     r = TestClient(pause.app).get("/blizhe")
     assert r.status_code == 200 and "duoGuest" in r.text
+
+
+def test_trailing_slash_redirects():
+    """/obmen/ → 301 /obmen (и на /en/, /uk/); корень и /en/ — как были."""
+    c = TestClient(pause.app)
+    for a, b in (("/obmen/", "/obmen"), ("/svet/", "/svet"), ("/en/uchastok/", "/en/uchastok"), ("/obmen/?x=1", "/obmen?x=1")):
+        r = c.get(a, follow_redirects=False)
+        assert r.status_code == 301 and r.headers["location"] == b
+    assert c.get("/", follow_redirects=False).status_code == c.get("/en/", follow_redirects=False).status_code == 200
+    assert c.get("/a\\b/", follow_redirects=False).status_code == 404  # странные адреса не перенаправляем
+
+
+def test_mir_has_h1():
+    assert "<h1" in TestClient(pause.app).get("/mir").text

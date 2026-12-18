@@ -268,17 +268,19 @@ DOORS = {
 }
 
 
-def _door_head(path: str) -> str:
+def _door_head(path: str, lang: str = "ru") -> str:
+    """canonical — на статью /pro-… (на том же языке): дверь — та же игра, в поиске должна быть статья."""
     from html import escape as E
+    from .i18n_web import url
     t, d, img = DOORS[path]
     u = landing.SITE + path
-    return (f'<title>{E(t)}</title><meta name="description" content="{E(d)}"><link rel="canonical" href="{u}">'
+    return (f'<title>{E(t)}</title><meta name="description" content="{E(d)}"><link rel="canonical" href="{landing.SITE}{url(lang, "/pro-" + path[1:])}">'
             f'<meta property="og:type" content="website"><meta property="og:site_name" content="JoyDAO"><meta property="og:url" content="{u}">'
             f'<meta property="og:title" content="{E(t.split(" · ")[0])}"><meta property="og:description" content="{E(d)}">'
             f'<meta property="og:image" content="{landing.absu(img)}"><meta property="og:locale" content="ru_RU"><meta name="twitter:card" content="summary_large_image">')
 
 
-def page(path: str = "/nunu") -> HTMLResponse:
+def page(path: str = "/nunu", lang: str = "ru") -> HTMLResponse:
     """nunu.html с живыми правками: данные идут до основного скрипта, без лишнего запроса."""
     base()
     s, c = _cache["html"], cfg()
@@ -295,7 +297,7 @@ def page(path: str = "/nunu") -> HTMLResponse:
             s = s.replace("<title>JoyDAO</title>", f"<title>{t.replace('<', '').replace('&', '')}</title>", 1)
     if path in DOORS:
         s = s.replace('<meta name="robots" content="noindex">', "", 1)
-        s = re.sub(r"<title>.*?</title>", lambda m: _door_head(path), s, count=1)
+        s = re.sub(r"<title>.*?</title>", lambda m: _door_head(path, lang), s, count=1)
     return HTMLResponse(s, headers={"Cache-Control": "no-cache"})  # Telegram не держит старую игру: проверяет обновление при каждом открытии
 
 
