@@ -83,7 +83,7 @@ def test_professions_rename_keeps_votes_and_ranking(tmp_path, monkeypatch):
     r = cl.get("/opros").text.split('id="rate"')[1].split("</section>")[0]
     assert "−100" in r and "позор" in r.split("</h2>")[1]
     assert "Professions ranked: from respect to shame" in cl.get("/en/opros").text
-    assert 'id="wmap"' in t and '"slug": "mediki"' in t and "Which professions are trusted where?" in cl.get("/en/opros").text
+    assert 'id="wmap"' in t and '"slug": "mediki"' in t and "Trust in professions by country" in cl.get("/en/opros").text
 
 
 def test_geo_country(tmp_path, monkeypatch):

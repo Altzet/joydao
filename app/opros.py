@@ -393,7 +393,7 @@ def page_list(req: Request):
     return HTMLResponse(_head("Рейтинг доверия к профессиям по странам — каким профессиям доверяют люди · Мост доверия JoyDAO",
                               "Уровень доверия к полицейским, врачам, судьям, учителям, журналистам в разных странах. Ответь на опрос через Telegram и смотри рейтинг доверия профессиям "
                               "от уважения до позора и карту доверия по странам.", "/opros", ld)
-                        + f'<main class="r op"><section class="hero"><p class="lbl">🌉 Мост доверия</p><h1>Где каким профессиям доверяют?</h1>'
+                        + f'<main class="r op"><section class="hero"><p class="lbl">🌉 Мост доверия</p><h1>Доверие к профессиям по странам</h1>'
                         '<p class="lead">Нажми на свою страну: увидишь, каким профессиям там доверяют, и ответишь сам.</p></section>'
                         + WORLD + f'<section class="hero">{WHY}{LEAD.format(uchastniki()) if uchastniki() else ""}</section>{rate}{grouped}{HOW}</main>'
                         + _foot({"list": [d for _, d in cards], "bot": config.BOT_USERNAME, "malo": MALO, "names": {k: v[0] for k, v in STRANY.items()},
