@@ -390,6 +390,9 @@ async def post_forget(body: ForgetIn, x_init_data: str | None = Header(default=N
     return {"ok": True}
 
 
+GAMES_DAY = 30  # новых партий в сутки на человека
+
+
 @router.post("/game")
 async def new_game(body: GameIn, x_init_data: str | None = Header(default=None)):
     u = _user(x_init_data)
@@ -410,6 +413,9 @@ async def new_game(body: GameIn, x_init_data: str | None = Header(default=None))
         story = json.dumps({"q": body.story.q.strip()[:400], "a": a, "real": body.story.real, "o": o,
                             "only": body.story.only}, ensure_ascii=False)
     with closing(_db()) as c, c:
+        if c.execute("SELECT COUNT(*) FROM games WHERE owner=? AND created_at >= datetime('now','-1 day')",
+                     (u.id,)).fetchone()[0] >= GAMES_DAY:
+            raise HTTPException(429, "На сегодня партий хватит — продолжим завтра")
         if body.to and (body.to == u.id or not _related(c, u.id, body.to)):
             body.to = None  # партию «кому-то» — только другу с карты; ссылкой делиться можно с кем угодно
         c.execute("INSERT INTO games(id, owner, name, seed, mode, s, g, to_id, story, bottle, lv) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
@@ -474,6 +480,7 @@ async def play(gid: str, body: PlayIn, x_init_data: str | None = Header(default=
         st = json.loads(r["story"]) if r["story"] else {}
         auto = 2 if guess and guess == st.get("a") else 0 if guess in (st.get("o") or []) else None
         name = body.name.strip()[:30] or u.first_name
+        first = not c.execute("SELECT 1 FROM plays WHERE game_id=? AND player=?", (gid, u.id)).fetchone()
         with c:
             c.execute("INSERT OR REPLACE INTO plays(game_id, player, name, s, g, guess, mark) VALUES(?,?,?,?,?,?,?)",
                       (gid, u.id, name, _answers(body.s, empty_ok=r["mode"] == "hero", n=len(json.loads(r["s"]))),
@@ -492,7 +499,8 @@ async def play(gid: str, body: PlayIn, x_init_data: str | None = Header(default=
             else f"{name} {V('ответил', 'ответила', 'отвечает')} в JoyDAO на твою ситуацию. "
                  f"Отметь, {V('понял ли', 'поняла ли', 'понято ли')} ✍️" if guess
             else f"{name} {V('ответил', 'ответила', 'отвечает')} в JoyDAO. Посмотри ваш мост 🌉")
-    _bg(_notify(r["owner"], text, link(f"{gid}_{u.id}"), pic="bottle" if r["bottle"] else "party"))  # сразу мост с ответившим
+    if first:  # повторный ответ того же игрока — без нового сообщения
+        _bg(_notify(r["owner"], text, link(f"{gid}_{u.id}"), pic="bottle" if r["bottle"] else "party"))  # сразу мост с ответившим
     return view
 
 
@@ -876,13 +884,15 @@ async def wish(gid: str, body: WishIn, x_init_data: str | None = Header(default=
         if not ok:
             raise HTTPException(404, "Бутылка не найдена")
         with c:
-            c.execute("INSERT OR IGNORE INTO wishes(a, b) VALUES(?, ?)", (u.id, body.other))
+            new = c.execute("INSERT OR IGNORE INTO wishes(a, b) VALUES(?, ?)", (u.id, body.other)).rowcount
             w = _wish(c, u.id, body.other)
             if w["them"] and not w["friends"]:
                 a, b = sorted((u.id, body.other))
                 c.execute("INSERT OR IGNORE INTO friends(a, b) VALUES(?, ?)", (a, b))
                 w["friends"] = True
         _seen(c, u)
+    if not new:  # уже хотел раньше — второй раз не пишем
+        return w
     if w["friends"]:
         _bg(_notify(body.other, f"Взаимная бутылка 🍾 {u.first_name} тоже захотел мост. Ваши острова теперь рядом",
                     f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", pic="bottle"))
@@ -1204,6 +1214,32 @@ def world(x_init_data: str | None = Header(default=None)):
                 "paired": paired}
 
 
+_DAY: dict = {}
+
+
+def _per_day(kind: str, uid: int, n: int) -> None:
+    """Не больше n раз в сутки на человека. ponytail: в памяти, после перезапуска счёт с нуля — от спама хватает."""
+    now = time.time()
+    t = [x for x in _DAY.get((kind, uid), ()) if x > now - 86400]
+    if len(t) >= n:
+        raise HTTPException(429, "На сегодня хватит — продолжим завтра")
+    _DAY[(kind, uid)] = t + [now]
+
+
+def clean_jpeg(raw: bytes, side: int):
+    """Пересобрать картинку в чистый RGB (без EXIF: места съёмки и прочего), не больше side px. Не картинка — ValueError."""
+    from PIL import Image, ImageOps
+    import io
+    try:
+        im = Image.open(io.BytesIO(raw))
+        im.draft("RGB", (side * 2, side * 2))
+        im = ImageOps.exif_transpose(im).convert("RGB")
+        im.thumbnail((side, side))
+        return im
+    except Exception:
+        raise ValueError
+
+
 class PicIn(BaseModel):
     data: str  # JPEG в base64 (телефон уже сжал до ~1000 px)
 
@@ -1223,9 +1259,14 @@ def seedpic_put(pid: str, body: PicIn, x_init_data: str | None = Header(default=
         raise HTTPException(422, "Не картинка")
     if not raw.startswith(b"\xff\xd8") or len(raw) > 800_000:
         raise HTTPException(422, "Нужна фотография JPEG до 800 КБ")
+    try:
+        im = clean_jpeg(raw, 1280)
+    except ValueError:
+        raise HTTPException(422, "Нужна фотография JPEG до 800 КБ")
+    _per_day("seedpic", u.id, 30)
     d = _media(u.id)
     d.mkdir(parents=True, exist_ok=True)
-    (d / f"{pid}.jpg").write_bytes(raw)
+    im.save(d / f"{pid}.jpg", "JPEG", quality=82, optimize=True)
     return {"ok": True}
 
 
@@ -1260,7 +1301,7 @@ async def story_put(req: Request, x_init_data: str | None = Header(default=None)
     Пересохраняем сами в JPEG 1080×1920 — в папку попадает только картинка. Живёт сутки."""
     from PIL import Image
     import io
-    _user(x_init_data)
+    u = _user(x_init_data)
     raw = await req.body()
     if not raw or len(raw) > 6_000_000:
         raise HTTPException(413, "Картинка слишком большая")
@@ -1271,6 +1312,7 @@ async def story_put(req: Request, x_init_data: str | None = Header(default=None)
         im = im.convert("RGB")
     except Exception:
         raise HTTPException(415, "Это не картинка итога")
+    _per_day("story", u.id, 20)
     d, old = _story_dir(), time.time() - 86400
     d.mkdir(parents=True, exist_ok=True)
     for f in d.glob("*.jpg"):  # ponytail: уборка при каждой записи — файлов за сутки немного

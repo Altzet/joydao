@@ -11,7 +11,6 @@ import asyncio
 import hashlib
 import hmac
 import html
-import io
 import re
 import secrets
 import json
@@ -221,7 +220,6 @@ async def photo(req: Request, x_init_data: str | None = Header(default=None),
                 x_tg_login: str | None = Header(default=None)):
     """Фото к предложению: тело запроса — картинка. Пересохраняем сами (JPEG до 1280 px):
     так пропадают метаданные (место съёмки) и в папку не попадает ничего, кроме картинки."""
-    from PIL import Image, ImageOps
     u = _who(x_init_data, x_tg_login)
     raw = await req.body()
     if not raw or len(raw) > PHOTO_BYTES:
@@ -232,11 +230,8 @@ async def photo(req: Request, x_init_data: str | None = Header(default=None),
                      (u.id,)).fetchone()[0] >= PHOTOS_DAY:
             raise HTTPException(429, "На сегодня фото достаточно, продолжим завтра")
         try:
-            im = Image.open(io.BytesIO(raw))
-            im.draft("RGB", (2560, 2560))
-            im = ImageOps.exif_transpose(im).convert("RGB")
-            im.thumbnail((1280, 1280))
-        except Exception:
+            im = nunu.clean_jpeg(raw, 1280)
+        except ValueError:
             raise HTTPException(415, "Это не похоже на фото")
         pid = secrets.token_hex(8)
         MEDIA.mkdir(parents=True, exist_ok=True)
