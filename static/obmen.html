@@ -139,7 +139,7 @@ footer .w{padding:18px 16px}
 {{HEADER}}
 <div class="w" style="display:flex;justify-content:flex-end;padding-top:10px"><span class="me" id="me" style="font-size:.875rem;color:var(--muted)"></span></div>
 <main class="w" id="app"></main>
-<footer><div class="w">Закон сообщества: между друзьями денег нет. Договариваетесь напрямую. <a href="/rules#r4">Правила обмена</a></div></footer>
+<footer><div class="w">Закон сообщества: между друзьями денег нет. Договариваетесь напрямую. <a href="/rules#obmen">Правила обмена</a></div></footer>
 <div id="sheet"></div>
 <script>
 const PLAY="{{PLAY}}";
@@ -297,7 +297,7 @@ ${o.replied?`<div class="ok">Ты уже откликнулся — ${esc(o.name
 if(o.share)$("shr").onclick=()=>share(o);
 if(!D.me){$("gin").onclick=()=>login("Откликнуться");return}
 if(!mine)$("rpb").onclick=()=>{$("rep").innerHTML=`<p class="sub" style="margin:0 0 6px">Что не так?</p><div class="row" style="display:flex;gap:6px;flex-wrap:wrap">${REPW.map(w=>`<button class="chip" data-w="${w}">${w}</button>`).join("")}</div>`;
- $("rep").querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>API("/offer/"+o.id+"/report","POST",{why:b.dataset.w}).then(()=>{$("rep").innerHTML=`<p class="sub" style="margin:0">Спасибо, жалоба принята. Решает доля жалоб разных участников — <a href="/rules#r6">как это работает</a>.</p>`},e=>{$("rep").innerHTML=`<p class="err">${esc(String(e))}</p>`}))};
+ $("rep").querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>API("/offer/"+o.id+"/report","POST",{why:b.dataset.w}).then(()=>{$("rep").innerHTML=`<p class="sub" style="margin:0">Спасибо, жалоба принята. Решает доля жалоб разных участников — <a href="/rules#zhaloby">как это работает</a>.</p>`},e=>{$("rep").innerHTML=`<p class="err">${esc(String(e))}</p>`}))};
 if(mine)$("ed").onclick=()=>form(o);
 if(mine)$("cl").onclick=()=>API("/offer/"+o.id+"/close","POST").then(()=>{closeSheet();load()},e=>alertMsg(e));
 else if(!o.replied)$("rp").onclick=()=>{$("rp").disabled=true;API("/offer/"+o.id+"/reply","POST",{text:$("rt").value,link:o.share||""})
