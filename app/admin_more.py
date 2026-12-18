@@ -65,6 +65,27 @@ def _a(req: Request, key: str | None) -> None:
     nunu_admin._auth(req, key)
 
 
+# ---------- есть ли перевод текста из админки (метки EN/UK у полей) ----------
+@admin.post("/i18n-check")
+async def i18n_check(req: Request, x_admin_key: str | None = Header(default=None)):
+    """{"texts":[…]} → {"en":[bool…], "uk":[bool…]}: переведёт ли сайт каждую строку текста теми же словарями.
+    Словари читаются раз за жизнь процесса: новый перевод в static/i18n виден после перезапуска."""
+    _a(req, x_admin_key)
+    from . import i18n_web as T
+    texts = [str(t)[:4000] for t in ((await req.json()).get("texts") or [])[:300]]
+
+    def ok(s: str, lang: str) -> bool:
+        d, pats = T._load(lang)
+        for line in s.split("\n"):
+            k = " ".join(line.split())
+            if k and T.CYR.search(k):
+                t = T._one(k, d, pats)
+                if t is None or lang == "en" and T.CYR.search(t):
+                    return False
+        return True
+    return {lang: [ok(t, lang) for t in texts] for lang in ("en", "uk")}
+
+
 # ---------- последние ошибки сервиса: в памяти, без чтения journald ----------
 class _Tail(logging.Handler):
     def __init__(self):
@@ -163,16 +184,16 @@ def funnel(req: Request, x_admin_key: str | None = Header(default=None)):
         one = lambda q: c.execute(q).fetchone()[0]  # noqa: E731
         bridged = {r[0] for r in c.execute("SELECT a FROM friends UNION SELECT b FROM friends")}
         played = {r[0] for r in c.execute(
-            "SELECT g.owner FROM games g JOIN plays p ON p.game_id=g.id WHERE g.bottle=0 AND p.player<>g.owner "
-            "UNION SELECT p.player FROM games g JOIN plays p ON p.game_id=g.id WHERE g.bottle=0 AND p.player<>g.owner")}
+            "SELECT g.owner FROM games g JOIN plays p ON p.game_id=g.id WHERE g.bottle IS NULL AND p.player<>g.owner "
+            "UNION SELECT p.player FROM games g JOIN plays p ON p.game_id=g.id WHERE g.bottle IS NULL AND p.player<>g.owner")}
         planted = {u for u, s in st.items() if _seeds(s["d"])}
         did = {u for u, s in st.items() if any(isinstance(x, dict) and (x.get("life") or {}).get("same") for x in _seeds(s["d"]))}
         weeks = []
         for w in range(7, -1, -1):  # 8 недель, последняя — текущая
-            a, b = f"date('now','-{w * 7 + 6} day')", f"date('now','-{w * 7 - 1} day')"
+            a, b = f"date('now','-{w * 7 + 6} day')", f"date('now','{1 - w * 7:+d} day')"
             rng = f"created_at >= {a} AND created_at < {b}"
             weeks.append({"from": one(f"SELECT {a}"), "bridges": one(f"SELECT COUNT(*) FROM friends WHERE {rng}"),
-                          "games": one(f"SELECT COUNT(*) FROM games WHERE bottle=0 AND {rng}"),
+                          "games": one(f"SELECT COUNT(*) FROM games WHERE bottle IS NULL AND {rng}"),
                           "plays": one(f"SELECT COUNT(*) FROM plays WHERE {rng}")})
         steps = [("В боте (открывали приложение)", one("SELECT COUNT(*) FROM users")),
                  ("Сохранили игру", len(st)), ("Есть мост с другом", len(bridged)),
@@ -194,7 +215,7 @@ def people(req: Request, x_admin_key: str | None = Header(default=None)):
         for r in c.execute("SELECT a, b FROM friends"):
             br[r[0]] += 1
             br[r[1]] += 1
-        games = collections.Counter(r[0] for r in c.execute("SELECT owner FROM games WHERE bottle=0"))
+        games = collections.Counter(r[0] for r in c.execute("SELECT owner FROM games WHERE bottle IS NULL"))
         lv = {r[0]: r[1] for r in c.execute("SELECT uid, level FROM sanctions")}
         offers = collections.Counter(r[0] for r in c.execute("SELECT owner FROM offers")) if c.execute(
             "SELECT 1 FROM sqlite_master WHERE name='offers'").fetchone() else collections.Counter()

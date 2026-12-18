@@ -2,7 +2,8 @@
 
 Ступени — по доле жалоб на человека: сколько разных людей пожаловалось / сколько людей с ним связано
 (друзья + те, кто жаловался со стороны), но не меньше «аудитории» из настроек — один голос не решает.
-1 — убрать нарушения, 2 — + нельзя предлагать ситуации, комментировать и звать на общие дела, 3 — + доступ закрыт.
+1 — убрать нарушения, 2 — + нельзя предлагать ситуации, комментировать и звать на общие дела, 3 — + доступ закрыт
+(только если среди пожаловавшихся есть хоть один его мост: чужаки сами по себе доступ не закроют).
 Ступень сама только растёт; снимает её автор в админке. Пороги — в админке («Жалобы»).
 """
 import json
@@ -69,9 +70,12 @@ def _target(c, uid: int, kind: str, ref: str) -> tuple[int, str]:
         for s in nunu._owner_state(c, uid).get("nunu-seeds") or []:
             if isinstance(s, dict) and s.get("pid") == ref and isinstance(s.get("by"), int) and s["by"] != uid:
                 return s["by"], str(s.get("r") or "")
-    elif kind == "offer":  # ponytail: не сверяем круг видимости — решает доля разных пожаловавшихся, а не один голос
-        r = c.execute("SELECT owner, title, text FROM offers WHERE id=? AND closed=0", (int(ref) if ref.isdigit() else -1,)).fetchone()
+    elif kind == "offer":
+        from . import obmen
+        r = c.execute("SELECT * FROM offers WHERE id=? AND closed=0", (int(ref) if ref.isdigit() else -1,)).fetchone()
         if r:
+            if not obmen._visible(r, obmen._rel(r["owner"], uid, *obmen._circles(c, uid))):
+                raise HTTPException(403, "Это предложение тебе не показывали")
             return r["owner"], f"{r['title']}: {r['text']}"
     raise HTTPException(404, "Не нашли, на что жалоба")
 
@@ -84,6 +88,8 @@ def _judge(c, uid: int) -> tuple[int, int, float]:
     fr = {r[0] for r in c.execute("SELECT CASE WHEN a=? THEN b ELSE a END FROM friends WHERE a=? OR b=?", (uid, uid, uid))}
     pct = 100 * len(by) / max(cf["aud"], len(fr | by))
     new = next((n for n, p in ((3, cf["p3"]), (2, cf["p2"]), (1, cf["p1"])) if len(by) >= cf["min"] and pct >= p), 0)
+    if new == 3 and not by & fr:  # закрыть доступ можно, только если жалуется хоть кто-то из его мостов — иначе хватит ступени 2
+        new = 2
     old = nunu._level(c, uid)
     if new > old:
         with c:

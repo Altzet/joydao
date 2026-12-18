@@ -6,7 +6,7 @@
 *{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:7px 12px}button:hover{border-color:#C9C2B3}
 button.p{background:var(--acc);border-color:var(--acc);color:#fff}button.p:hover{filter:brightness(1.08)}button:disabled{opacity:.45;cursor:default}
-button.d{color:var(--warn)}button.s{padding:4px 9px;font-size:13px}.rst{display:flex;gap:6px;justify-content:flex-end;margin:4px 0 0}.rst[hidden]{display:none}
+button.d{color:var(--warn)}button.s{padding:4px 9px;font-size:13px}.rst{display:flex;gap:6px;justify-content:flex-end;margin:4px 0 0}.rst[hidden]{display:none}.trb{float:right;margin:-22px 0 0;display:flex;gap:4px;font-size:11px;line-height:1}.trb span{padding:3px 6px;border-radius:6px;background:var(--acc2);color:var(--acc)}.trb span.no{background:var(--warn2);color:var(--warn);font-weight:600}
 input,textarea,select{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fff}
 input:focus,textarea:focus,select:focus{outline:2px solid #9CCBB8;border-color:var(--acc)}textarea{resize:vertical;min-height:84px}
 label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
@@ -171,6 +171,13 @@ const[bd,bb]=w.children,h=UNDO[k]||(UNDO[k]=[]),upd=()=>{bd.disabled=el.value===
 put=v=>{el.value=el._v=v;el.dispatchEvent(new Event("input",{bubbles:true}));upd()};
 el.addEventListener("focus",()=>{el._v=el.value});el.addEventListener("change",()=>{if(el._v!=null&&el._v!==el.value){h.push(el._v);el._v=el.value}upd()});el.addEventListener("input",upd);
 bd.onclick=()=>{h.push(el.value);put(d)};bb.onclick=()=>{if(h.length)put(h.pop())};el.after(w);upd()})}
+/* 18.12: метки EN · UK у текстов сайта — красная, если словарь static/i18n не переводит фразу (на /en/ и /uk/ останется по-русски). */
+function trAdd(root,pick){const els=[...root.querySelectorAll("input:not([type]),textarea")].filter(pick);if(!els.length)return;
+const put=(el,en,uk)=>{let b=el.previousElementSibling;if(!b||!b.classList.contains("trb")){b=document.createElement("div");b.className="trb";el.before(b)}
+b.innerHTML=["EN","UK"].map((l,i)=>{const y=i?uk:en;return`<span class="${y?"":"no"}" title="${y?"Перевод есть":"Нет перевода: на /"+l.toLowerCase()+"/ останется по-русски. Новый перевод — в static/i18n/"+l.toLowerCase()+".json"}">${l}${y?"":" ✕"}</span>`}).join("")},
+cyr=v=>/[А-Яа-яЁё]/.test(v),chk=async list=>{list=list.filter(el=>{if(cyr(el.value))return true;const b=el.previousElementSibling;if(b&&b.classList.contains("trb"))b.remove();return false});if(!list.length)return;
+try{const r=await api("x/i18n-check",{method:"POST",body:J({texts:list.map(e=>e.value)})});list.forEach((el,i)=>put(el,r.en[i],r.uk[i]))}catch(e){}};
+els.forEach(el=>{let t;el.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>chk([el]),700)})});chk(els)}
 /* ---------- названия ---------- */
 const TL={"title":"Название приложения (вкладка браузера)","nav.map":"Нижнее меню: карта","nav.garden":"Нижнее меню: сад","nav.week":"Нижнее меню: «Удиви себя»","nav.plot":"Нижнее меню: участок","nav.settings":"Нижнее меню: настройки","lv0":"Уровень 0 (разминка)","lv1":"Уровень 1 (кто я)"};
 function texts(){const m=$("#m");m.innerHTML=`<h1>Названия</h1><p class="sub">Пустое поле — встроенное название. Новое название появится у игроков после публикации.</p><div class="box">
@@ -205,7 +212,7 @@ ${F("seo.gsc","Код подтверждения Google Search Console (толь
 ${P.order.map(k=>`<div class="box"${P.off.includes(k)?' style="opacity:.55"':""}><h3>${LB[k]}${P.off.includes(k)?" · скрыт":""}</h3>${blk[k]()}</div>`).join("")}<input type="file" id="lpf" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div>
 ${pvBox("Превью лендинга")}</div>`;
 const set=(p,v)=>{const a=p.split("."),l=a.pop();a.reduce((o,k)=>o[k],P)[l]=v};
-rstAdd(m,e=>e.dataset.l?"lp:"+e.dataset.l:null,e=>{const a=e.dataset.l.split(".");if(a[1]==="items"){const x=P[a[0]].items[+a[2]],dl=D[a[0]].items,y=x&&x.u?dl.find(z=>z.u===x.u):dl[+a[2]];return y?y[a[3]]??"":null}
+trAdd(m,e=>!!e.dataset.l);rstAdd(m,e=>e.dataset.l?"lp:"+e.dataset.l:null,e=>{const a=e.dataset.l.split(".");if(a[1]==="items"){const x=P[a[0]].items[+a[2]],dl=D[a[0]].items,y=x&&x.u?dl.find(z=>z.u===x.u):dl[+a[2]];return y?y[a[3]]??"":null}
 const v=a.reduce((o,k)=>o==null?o:o[k],D);return typeof v==="string"?v:null});
 m.oninput=e=>{const t=e.target;if(t.dataset.l){set(t.dataset.l,t.value);touch();pvSoon()}};
 m.onchange=e=>{const t=e.target;if(t.dataset.io){set(t.dataset.io,!t.checked);touch();lpSec();return}if(t.dataset.on){P.off=t.checked?P.off.filter(k=>k!==t.dataset.on):[...P.off,t.dataset.on];touch();lpSec()}};
@@ -302,7 +309,7 @@ $("#ob").outerHTML=`<div class="lp"><div class="box"><h3>Настройки</h3>
 <div class="box"><h3>Последние отклики</h3>${d.replies.length?tbl(["Кто","На что","Слова","Когда"],d.replies.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.title)}</td><td>${esc(r.text||"—")}</td><td>${dt(r.created_at)}</td></tr>`)):`<p class="hint">Откликов пока нет.</p>`}</div>`;
 const ocf=()=>({hows:[...m.querySelectorAll("[data-h]:checked")].map(x=>x.dataset.h),types:[...m.querySelectorAll("[data-t]:checked")].map(x=>x.dataset.t),max_open:+$("#omx").value,h1:$("#oh1").value,lead:$("#old").value});
 m.oninput=m.onchange=e=>{if(e.target.closest(".lp .box"))pvSoon()};pvOn("/nunu/admin/api/x/obmen/preview",ocf);
-rstAdd(m,e=>e.id==="oh1"||e.id==="old"?"ob:"+e.id:null,e=>d.base?d.base[e.id==="oh1"?"h1":"lead"]:null);
+trAdd(m,e=>e.id==="oh1"||e.id==="old");rstAdd(m,e=>e.id==="oh1"||e.id==="old"?"ob:"+e.id:null,e=>d.base?d.base[e.id==="oh1"?"h1":"lead"]:null);
 $("#osv").onclick=async()=>{try{await api(X("obmen/cfg"),{method:"PUT",body:J(ocf())});obmSec()}catch(e){alert(e.message)}};
 m.querySelectorAll("[data-oh],[data-oo]").forEach(b=>b.onclick=async()=>{if(b.dataset.oh&&!confirm("Закрыть это предложение? Автор его больше не увидит в ленте."))return;b.disabled=true;try{await api(X(`obmen/${b.dataset.oh||b.dataset.oo}/${b.dataset.oh?"hide":"open"}`),{method:"POST"})}catch(e){alert(e.message)}obmSec()})}
 async function bcSec(){const m=$("#m");m.innerHTML=`<h1>Рассылка</h1><p class="sub">Одно сообщение от бота с кнопкой «Открыть». Сначала пришли пробное себе. Анонсы — только когда сам сыграл и одобрил. Тем, у кого доступ закрыт по жалобам, не уходит.</p><div id="bb" class="empty">Загружаю…</div>`;
@@ -353,7 +360,7 @@ $("#gb").outerHTML=`<div class="box"><h3>Меню сайта${d.menu_own?' <span
 ${Object.keys(p).map(f=>`<label>${PGF[f]||f}</label>${PGT[f]?`<textarea data-f="${f}" data-p="${k}" rows="${PGT[f]}"${f==="body"?' style="font-family:monospace;font-size:12px"':""}>${esc(p[f])}</textarea>`:`<input data-f="${f}" data-p="${k}" value="${esc(p[f])}">`}`).join("")}
 <div class="bar"><button class="p" data-sv="${k}">Сохранить /${k}</button></div></div>${pvBox("Превью страницы")}</div>`;
 const val=()=>{const o={};m.querySelectorAll(`[data-p="${k}"]`).forEach(e=>o[e.dataset.f]=e.value);return o};
-rstAdd(m,e=>e.dataset.f?`pg:${k}:${e.dataset.f}`:e.id==="mnu"?"menu":null,e=>e.id==="mnu"?d.menu_base.map(x=>x[0]+" "+x[1]).join("\n"):(d.base[k]||{})[e.dataset.f]??null);
+trAdd(m,e=>!!e.dataset.f);rstAdd(m,e=>e.dataset.f?`pg:${k}:${e.dataset.f}`:e.id==="mnu"?"menu":null,e=>e.id==="mnu"?d.menu_base.map(x=>x[0]+" "+x[1]).join("\n"):(d.base[k]||{})[e.dataset.f]??null);
 m.oninput=m.onchange=e=>{if(e.target.dataset.p){dirty=true;pvSoon()}};
 m.querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{if(b.dataset.pg===k||dirty&&!confirm("Правки этой страницы не сохранены. Перейти без них?"))return;pgK=b.dataset.pg;pgSec()});
 pvOn(`/nunu/admin/api/x/pages/${k}/preview`,val);

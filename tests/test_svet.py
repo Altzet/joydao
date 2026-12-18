@@ -449,3 +449,21 @@ def test_solo_bot(tmp_path, monkeypatch):
     html = pages.render("svet").body.decode()
     assert "t.me/JoyDAO_svet_bot?start=svet" in html and "t.me/JOYDAO_bot?start=svet" not in html
     assert i18n.tr(svet.MOVE, "uk").startswith("💡 Попередження про відключення світла тепер")
+
+
+def test_lines_area_and_busy(monkeypatch):
+    """/svet/lines: точки вне Украины — пусто без запроса к Overpass; больше двух запросов сразу — 503."""
+    import pytest
+    from fastapi import HTTPException
+    from app import svet_karta
+    monkeypatch.setattr(svet_karta, "overpass", lambda q: pytest.fail("не должно идти в Overpass"))
+    assert svet_karta.lines(55.75, 37.6) == {"elements": []}
+    for _ in range(2):
+        svet_karta.BUSY.acquire()
+    try:
+        with pytest.raises(HTTPException) as e:
+            svet_karta.lines(48.6, 22.3)
+        assert e.value.status_code == 503
+    finally:
+        for _ in range(2):
+            svet_karta.BUSY.release()

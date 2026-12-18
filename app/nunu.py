@@ -166,12 +166,19 @@ def _site_login(tg_login: str):
     return None
 
 
+INIT_DAYS = 7
+
+
 def _user(init_data: str | None):
     """Кто играет: в Telegram — подпись initData, на сайте — подпись виджета входа. Без них — 401."""
     from aiogram.utils.web_app import safe_parse_webapp_init_data
     site = (init_data or "").startswith(SITE)
     try:
-        u = _site_login(init_data[len(SITE):]) if site else safe_parse_webapp_init_data(config.BOT_TOKEN, init_data or "").user
+        if site:
+            u = _site_login(init_data[len(SITE):])
+        else:  # подпись Telegram не стареет сама: старше недели — не принимаем (мини-приложение держат открытым днями)
+            w = safe_parse_webapp_init_data(config.BOT_TOKEN, init_data or "")
+            u = w.user if time.time() - w.auth_date.timestamp() < INIT_DAYS * 86400 else None
     except Exception:
         u = None
     if not u:
@@ -317,7 +324,8 @@ FORGET = ("DELETE FROM state WHERE tg_id=:u", "DELETE FROM users WHERE tg_id=:u"
           "DELETE FROM invited WHERE guest=:u OR inviter=:u",
           "DELETE FROM offer_replies WHERE by=:u OR offer IN (SELECT id FROM offers WHERE owner=:u)",
           "DELETE FROM offers WHERE owner=:u", "DELETE FROM mood_ask WHERE tg_id=:u", "DELETE FROM mood_no WHERE tg_id=:u",
-          "DELETE FROM subs WHERE uid=:u", "DELETE FROM opros_golos WHERE uid=:u", "DELETE FROM opros_strana WHERE uid=:u")
+          "DELETE FROM subs WHERE uid=:u", "DELETE FROM opros_golos WHERE uid=:u", "DELETE FROM opros_strana WHERE uid=:u",
+          "DELETE FROM visit_days WHERE tg_id=:u", "DELETE FROM sources WHERE tg_id=:u")
 
 
 async def forget(uid: int) -> None:
@@ -382,6 +390,9 @@ async def post_forget(body: ForgetIn, x_init_data: str | None = Header(default=N
     return {"ok": True}
 
 
+GAMES_DAY = 30  # новых партий в сутки на человека
+
+
 @router.post("/game")
 async def new_game(body: GameIn, x_init_data: str | None = Header(default=None)):
     u = _user(x_init_data)
@@ -402,6 +413,11 @@ async def new_game(body: GameIn, x_init_data: str | None = Header(default=None))
         story = json.dumps({"q": body.story.q.strip()[:400], "a": a, "real": body.story.real, "o": o,
                             "only": body.story.only}, ensure_ascii=False)
     with closing(_db()) as c, c:
+        if c.execute("SELECT COUNT(*) FROM games WHERE owner=? AND created_at >= datetime('now','-1 day')",
+                     (u.id,)).fetchone()[0] >= GAMES_DAY:
+            raise HTTPException(429, "На сегодня партий хватит — продолжим завтра")
+        if body.to and (body.to == u.id or not _related(c, u.id, body.to)):
+            body.to = None  # партию «кому-то» — только другу с карты; ссылкой делиться можно с кем угодно
         c.execute("INSERT INTO games(id, owner, name, seed, mode, s, g, to_id, story, bottle, lv) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                   (gid, u.id, name, body.seed, body.mode, s, g, body.to, story, 1 if body.bottle else None, body.lv))
         _seen(c, u)
@@ -464,6 +480,7 @@ async def play(gid: str, body: PlayIn, x_init_data: str | None = Header(default=
         st = json.loads(r["story"]) if r["story"] else {}
         auto = 2 if guess and guess == st.get("a") else 0 if guess in (st.get("o") or []) else None
         name = body.name.strip()[:30] or u.first_name
+        first = not c.execute("SELECT 1 FROM plays WHERE game_id=? AND player=?", (gid, u.id)).fetchone()
         with c:
             c.execute("INSERT OR REPLACE INTO plays(game_id, player, name, s, g, guess, mark) VALUES(?,?,?,?,?,?,?)",
                       (gid, u.id, name, _answers(body.s, empty_ok=r["mode"] == "hero", n=len(json.loads(r["s"]))),
@@ -482,7 +499,8 @@ async def play(gid: str, body: PlayIn, x_init_data: str | None = Header(default=
             else f"{name} {V('ответил', 'ответила', 'отвечает')} в JoyDAO на твою ситуацию. "
                  f"Отметь, {V('понял ли', 'поняла ли', 'понято ли')} ✍️" if guess
             else f"{name} {V('ответил', 'ответила', 'отвечает')} в JoyDAO. Посмотри ваш мост 🌉")
-    _bg(_notify(r["owner"], text, link(f"{gid}_{u.id}"), pic="bottle" if r["bottle"] else "party"))  # сразу мост с ответившим
+    if first:  # повторный ответ того же игрока — без нового сообщения
+        _bg(_notify(r["owner"], text, link(f"{gid}_{u.id}"), pic="bottle" if r["bottle"] else "party"))  # сразу мост с ответившим
     return view
 
 
@@ -564,12 +582,29 @@ class PlanIn(BaseModel):
     wx: dict | None = None  # заказ погоды к делу (app/nunu_wx.py): бот напишет и другу
 
 
+WX_BOOL, WX_NUM, WX_STR = ("dry", "sun", "calm", "adv", "wet", "windy"), ("t", "tx", "pp", "wmax", "need", "tn", "hot"), {"ll": 60, "what": 80, "where": 60}
+
+
+def _wx_clean(wx: dict) -> dict:
+    """Погода к общему делу уходит в сад друга: только известные ключи (как шлёт wxOut в nunu.html)."""
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and abs(v) < 1e4
+    out = {k: bool(wx[k]) for k in WX_BOOL if k in wx}
+    out |= {k: wx[k] if num(wx[k]) else None for k in WX_NUM if k in wx}
+    out |= {k: str(wx[k])[:n] for k, n in WX_STR.items() if isinstance(wx.get(k), str)}
+    h, dw = wx.get("h"), wx.get("dw")
+    if isinstance(h, list) and len(h) == 2 and all(isinstance(x, int) and 0 <= x <= 24 for x in h):
+        out["h"] = h
+    if isinstance(dw, list) and all(isinstance(x, int) and 0 <= x <= 6 for x in dw):
+        out["dw"] = dw[:7] or None
+    return out
+
+
 def _related(c: sqlite3.Connection, a: int, b: int) -> bool:
-    """Друзья — те, кто на карте друг у друга: приглашение или хоть одна партия (не бутылка)."""
+    """Друзья — мост (приглашение) или хоть одна партия (не бутылка), на которую другой ответил.
+    Партия с to_id без ответа связью не считается: иначе любой открыл бы себе чужой участок, прислав партию."""
     return _friends(c, a, b) or c.execute(
-        "SELECT 1 FROM games g LEFT JOIN plays p ON p.game_id=g.id WHERE g.bottle IS NULL AND "
-        "((g.owner=? AND (g.to_id=? OR p.player=?)) OR (g.owner=? AND (g.to_id=? OR p.player=?))) LIMIT 1",
-        (a, b, b, b, a, a)).fetchone() is not None
+        "SELECT 1 FROM games g JOIN plays p ON p.game_id=g.id WHERE g.bottle IS NULL AND "
+        "((g.owner=? AND p.player=?) OR (g.owner=? AND p.player=?)) LIMIT 1", (a, b, b, a)).fetchone() is not None
 
 
 @router.post("/friend/{fid}/deed")
@@ -605,8 +640,8 @@ async def plan_deed(fid: int, body: PlanIn, x_init_data: str | None = Header(def
         here = _plot_obj(c, fid, body.obj) if body.obj and not (_owner_state(c, fid).get("nunu-prefs") or {}).get("visitClosed") else None
         seed = deed_seed(text, body.pid.strip()[:16], u.id, u.id, u.first_name) | {
             "due": due, "at": (body.at or "")[:5] or None, "tz": body.tz}
-        if body.wx and len(json.dumps(body.wx)) < 2000:  # общее дело — общая погода
-            seed["wx"] = body.wx
+        if body.wx:  # общее дело — общая погода
+            seed["wx"] = _wx_clean(body.wx)
         if here and "x" in here:  # семя встанет у этого объекта на участке друга
             seed["loc"] = {"x": here["x"] + (here.get("w") or 0) / 2, "y": here["y"] + (here.get("h") or 0) / 2,
                            "o": here["id"], "dx": 0, "dy": 0}
@@ -849,13 +884,15 @@ async def wish(gid: str, body: WishIn, x_init_data: str | None = Header(default=
         if not ok:
             raise HTTPException(404, "Бутылка не найдена")
         with c:
-            c.execute("INSERT OR IGNORE INTO wishes(a, b) VALUES(?, ?)", (u.id, body.other))
+            new = c.execute("INSERT OR IGNORE INTO wishes(a, b) VALUES(?, ?)", (u.id, body.other)).rowcount
             w = _wish(c, u.id, body.other)
             if w["them"] and not w["friends"]:
                 a, b = sorted((u.id, body.other))
                 c.execute("INSERT OR IGNORE INTO friends(a, b) VALUES(?, ?)", (a, b))
                 w["friends"] = True
         _seen(c, u)
+    if not new:  # уже хотел раньше — второй раз не пишем
+        return w
     if w["friends"]:
         _bg(_notify(body.other, f"Взаимная бутылка 🍾 {u.first_name} тоже захотел мост. Ваши острова теперь рядом",
                     f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", pic="bottle"))
@@ -1035,9 +1072,22 @@ async def _fetch_tile(z: int, x: int, y: int) -> bytes:
         raise HTTPException(502, "Снимок сейчас недоступен")
     if not raw.startswith((b"\xff\xd8", b"\x89PNG")):
         raise HTTPException(502, "Снимок сейчас недоступен")
-    f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_bytes(raw)
+    if _tiles_n() < TILES_MAX:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(raw)
+        _TN[0] += 1
     return raw
+
+
+# ponytail: потолок по числу файлов (~25 КБ плитка → ~2,5 ГБ). Сверх него плитки отдаются, но не сохраняются.
+TILES_MAX = int(os.environ.get("TILES_MAX", "100000"))
+_TN: list = []
+
+
+def _tiles_n() -> int:
+    if not _TN:
+        _TN.append(sum(1 for p in TILES.rglob("*") if p.is_file()) if TILES.exists() else 0)
+    return _TN[0]
 
 
 async def _is_blank(z: int, x: int, y: int, raw: bytes) -> bool:
@@ -1164,6 +1214,32 @@ def world(x_init_data: str | None = Header(default=None)):
                 "paired": paired}
 
 
+_DAY: dict = {}
+
+
+def _per_day(kind: str, uid: int, n: int) -> None:
+    """Не больше n раз в сутки на человека. ponytail: в памяти, после перезапуска счёт с нуля — от спама хватает."""
+    now = time.time()
+    t = [x for x in _DAY.get((kind, uid), ()) if x > now - 86400]
+    if len(t) >= n:
+        raise HTTPException(429, "На сегодня хватит — продолжим завтра")
+    _DAY[(kind, uid)] = t + [now]
+
+
+def clean_jpeg(raw: bytes, side: int):
+    """Пересобрать картинку в чистый RGB (без EXIF: места съёмки и прочего), не больше side px. Не картинка — ValueError."""
+    from PIL import Image, ImageOps
+    import io
+    try:
+        im = Image.open(io.BytesIO(raw))
+        im.draft("RGB", (side * 2, side * 2))
+        im = ImageOps.exif_transpose(im).convert("RGB")
+        im.thumbnail((side, side))
+        return im
+    except Exception:
+        raise ValueError
+
+
 class PicIn(BaseModel):
     data: str  # JPEG в base64 (телефон уже сжал до ~1000 px)
 
@@ -1183,9 +1259,14 @@ def seedpic_put(pid: str, body: PicIn, x_init_data: str | None = Header(default=
         raise HTTPException(422, "Не картинка")
     if not raw.startswith(b"\xff\xd8") or len(raw) > 800_000:
         raise HTTPException(422, "Нужна фотография JPEG до 800 КБ")
+    try:
+        im = clean_jpeg(raw, 1280)
+    except ValueError:
+        raise HTTPException(422, "Нужна фотография JPEG до 800 КБ")
+    _per_day("seedpic", u.id, 30)
     d = _media(u.id)
     d.mkdir(parents=True, exist_ok=True)
-    (d / f"{pid}.jpg").write_bytes(raw)
+    im.save(d / f"{pid}.jpg", "JPEG", quality=82, optimize=True)
     return {"ok": True}
 
 
@@ -1220,7 +1301,7 @@ async def story_put(req: Request, x_init_data: str | None = Header(default=None)
     Пересохраняем сами в JPEG 1080×1920 — в папку попадает только картинка. Живёт сутки."""
     from PIL import Image
     import io
-    _user(x_init_data)
+    u = _user(x_init_data)
     raw = await req.body()
     if not raw or len(raw) > 6_000_000:
         raise HTTPException(413, "Картинка слишком большая")
@@ -1231,6 +1312,7 @@ async def story_put(req: Request, x_init_data: str | None = Header(default=None)
         im = im.convert("RGB")
     except Exception:
         raise HTTPException(415, "Это не картинка итога")
+    _per_day("story", u.id, 20)
     d, old = _story_dir(), time.time() - 86400
     d.mkdir(parents=True, exist_ok=True)
     for f in d.glob("*.jpg"):  # ponytail: уборка при каждой записи — файлов за сутки немного
@@ -1261,7 +1343,8 @@ def story_page(sid: str, l: str = "ru"):
     from fastapi.responses import HTMLResponse
     if not STORY_ID.fullmatch(sid) or not (_story_dir() / f"{sid}.jpg").is_file():
         raise HTTPException(404)
-    sh, sv, tx, title = STORY_PAGE.get(l, STORY_PAGE["ru"])
+    l = l if l in STORY_PAGE else "ru"  # l идёт в <html lang> — только известные языки
+    sh, sv, tx, title = STORY_PAGE[l]
     link = f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}?startapp=d-ugadai-storis"
     img = f"{config.WEBAPP_URL or 'https://joydao.org'}/nunu/api/story/{sid}.jpg"  # превью ссылки в чате — сама картинка
     return HTMLResponse(f"""<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

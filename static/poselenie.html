@@ -82,7 +82,7 @@ const POI = [
   tx:["Маленькие электромобили ездят по кольцу и приходят по вызову.","Личная машина стоит 23 часа в сутки, поэтому общий транспорт выгоднее для всех: одна машина заменяет десяток личных, а земля под гаражами уходит под сады."]},
  {id:"most",ic:"🌉",t:"Мост доверия",roe:"Доверие — главный ресурс",p:[250,3,0],v:[-30,22,48],
   tx:["Мост через ручей ведёт к теплицам.","В JoyDAO мост — это мера понимания между людьми. Чем лучше вы знаете друг друга, тем легче вместе решать задачи и делиться. Каждое общее дело и каждый обмен добавляют мосту доски."],
-  u:[["/ugadai","Взаимопонимание с другом"]]},
+  u:[["/ugadai","Понимание с другом"]]},
  {id:"teplica",ic:"🥬",t:"Теплицы",roe:"Еда круглый год",p:[325,3,0],v:[60,45,-60],
   tx:["Овощи, зелень и ягоды круглый год.","Датчики следят за влагой, светом и теплом, полив идёт по капле. Урожай считают и делят по потребностям: каждый берёт столько, сколько нужно."]},
  {id:"kompost",ic:"🪱",t:"Компостная станция",roe:"Всё по кругу",p:[305,2,115],v:[70,55,85],
@@ -668,7 +668,7 @@ if (PD) {
   document.querySelector("#top .t").textContent = PD.name; document.getElementById("vid").innerHTML = `<a href="/mir?p=${PD.id}">🗺<span> Карта мира</span></a>`;
   document.getElementById("vidtx")?.remove();
   const free = PD.total - PD.plots.length, w = document.querySelector("#intro .w");
-  w.querySelector("h1").textContent = PD.name;
+  w.querySelector("h1").textContent = PD.name || "Поселение JoyDAO";
   w.querySelectorAll("p")[0].textContent = `Поселение JoyDAO, местность: ${VIDY[VID].t.toLowerCase()}. Занято ${PD.plots.length} из ${PD.total} поместий, свободно ${free}.`;
   w.querySelectorAll("p")[1].textContent = "Свободные поместья светятся — нажми, чтобы занять для себя и своих. Между соседями видны их мосты доверия.";
   if (+QS.get("n")) { document.getElementById("intro").remove(); plotCard(+QS.get("n")); }

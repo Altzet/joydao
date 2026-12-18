@@ -23,7 +23,7 @@ def test_rules(tmp_path, monkeypatch):
     assert r.status_code == 200 and "<h1>Свод правил JoyDAO</h1>" in r.text and "Жалобы и нарушения" in r.text and 'id="doverie"' in r.text and 'href="#zhaloby"' in r.text
     assert 'href="/manifest"' in r.text and 'rel="canonical" href="https://' in r.text and r.text.count("<h1>") == 1
     p = c.get("/manifest")
-    assert "Мы за честную меру ценности" in p.text and 'href="/rules"' in p.text and "Жалобы и нарушения" not in p.text
+    assert "путь от дефицита к изобилию" in p.text and 'class="r mf"' in p.text and 'href="/rules"' in p.text and "Жалобы и нарушения" not in p.text
     assert 'location.replace("/rules?m=1"' in p.text  # старые ссылки уводят на /rules, мимо запомненного браузером 301
     assert c.get("/rules?m=1").status_code == 200
     assert "window.NUNU_RULES=" in c.get("/nunu").text
@@ -71,7 +71,7 @@ def test_seo_pages(tmp_path, monkeypatch):
         assert f"/{slug}</loc>" in c.get("/sitemap.xml").text
     assert c.get("/img/uchastok-3d.webp").status_code == 200 and c.get("/img/../app/config.py").status_code == 404
     assert 'href="/uchastok"' in c.get("/").text and 'href="/manifest"' in c.get("/").text
-    assert "Мы за честную меру ценности" in c.get("/manifest").text
+    assert "Манифест JoyDAO — мосты доверия" in c.get("/manifest").text
 
 
 def test_head():
@@ -93,6 +93,8 @@ def test_ugadai_door_opens_game_for_guest():
     """Дверь «Взаимопонимание»: та же игра, гость начинает без входа."""
     r = TestClient(pause.app).get("/ugadai")
     assert r.status_code == 200 and "Попробовать сразу" in r.text and "guestSave" in r.text
+    assert 'rel="canonical" href="https://joydao.org/pro-ugadai"' in r.text  # в поиске — статья про игру
+    assert 'rel="canonical" href="https://joydao.org/en/pro-ugadai"' in TestClient(pause.app).get("/en/ugadai").text
 
 
 def test_sad_door_opens_garden_for_guest():
@@ -105,3 +107,17 @@ def test_blizhe_door_for_couples():
     """Дверь «Узнай ближе»: гость отвечает о себе и о близком, ссылку шлёт после входа."""
     r = TestClient(pause.app).get("/blizhe")
     assert r.status_code == 200 and "duoGuest" in r.text
+
+
+def test_trailing_slash_redirects():
+    """/obmen/ → 301 /obmen (и на /en/, /uk/); корень и /en/ — как были."""
+    c = TestClient(pause.app)
+    for a, b in (("/obmen/", "/obmen"), ("/svet/", "/svet"), ("/en/uchastok/", "/en/uchastok"), ("/obmen/?x=1", "/obmen?x=1")):
+        r = c.get(a, follow_redirects=False)
+        assert r.status_code == 301 and r.headers["location"] == b
+    assert c.get("/", follow_redirects=False).status_code == c.get("/en/", follow_redirects=False).status_code == 200
+    assert c.get("/a\\b/", follow_redirects=False).status_code == 404  # странные адреса не перенаправляем
+
+
+def test_mir_has_h1():
+    assert "<h1" in TestClient(pause.app).get("/mir").text

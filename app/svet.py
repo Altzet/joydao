@@ -70,6 +70,7 @@ MAX_MORE = 4
 ADDING: dict[int, int] = {}  # кто сейчас добавляет ещё адрес: номер имени из NAMES
 PEND: dict[int, dict] = {}  # кто сейчас вводит улицу/дом (в памяти: после перезапуска просто начать заново)
 CACHE: dict[str, tuple[float, dict]] = {}
+FAILED: dict[str, float] = {}  # когда источники места последний раз промолчали
 router = Router()
 SOLO = Router()  # только у отдельного бота света: /start и прочие сообщения → меню
 MOVED = Router()  # у @JOYDAO_bot, когда свет в отдельном боте: /svet и старые кнопки ведут туда
@@ -390,7 +391,7 @@ SRC = {"inneti": from_inneti, "loe": from_loe, "mk": from_mk, "ck": from_cherkas
 def schedule(reg: str, get=_get) -> tuple[dict, dict]:
     """График места ({очередь: отрезки}, {дни}): сначала Yasno, если нет — зеркало ДТЭК. Пусто — источники молчат."""
     hit = CACHE.get(reg)
-    if hit and time.time() - hit[0] < TTL:
+    if hit and time.time() - max(hit[0], FAILED.get(reg, 0)) < TTL:  # источник молчал — не ждать тайм-аут на каждом запросе
         return hit[1]
     _, ys, mirror, _, inn = REG[reg]
     data = ({}, {})
@@ -411,6 +412,8 @@ def schedule(reg: str, get=_get) -> tuple[dict, dict]:
             log.info("Зеркало %s: %s", reg, e)
     if data[0] or not hit:
         CACHE[reg] = (time.time(), data)
+    else:  # старые данные остаются, время «проверено» — их; повтор — через TTL
+        FAILED[reg] = time.time()
     return data if data[0] or not hit else hit[1]
 
 

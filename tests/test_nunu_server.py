@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import json
 import os
+import time
 from urllib.parse import urlencode
 
 os.environ.setdefault("BOT_TOKEN", "1:test")
@@ -12,8 +13,8 @@ from fastapi.testclient import TestClient  # noqa: E402
 from app import config, nunu, pause  # noqa: E402
 
 
-def init_data(uid, name):
-    d = {"auth_date": "1700000000", "user": json.dumps({"id": uid, "first_name": name})}
+def init_data(uid, name, ago=0):
+    d = {"auth_date": str(int(time.time()) - ago), "user": json.dumps({"id": uid, "first_name": name})}
     dcs = "\n".join(f"{k}={v}" for k, v in sorted(d.items()))
     key = hmac.new(b"WebAppData", config.BOT_TOKEN.encode(), hashlib.sha256).digest()
     d["hash"] = hmac.new(key, dcs.encode(), hashlib.sha256).hexdigest()
@@ -29,6 +30,7 @@ def test_game_by_link(tmp_path, monkeypatch):
     c, anton, evgen = TestClient(pause.app), init_data(1, "Антон"), init_data(2, "Евген")
 
     assert c.get("/nunu/api/state").status_code == 401  # без Telegram не пускаем
+    assert c.get("/nunu/api/state", headers=init_data(1, "Антон", ago=8 * 86400)).status_code == 401  # подпись старше недели
     assert c.put("/nunu/api/state", json={"data": {"seeds": [1]}}, headers=anton).status_code == 200
     assert c.get("/nunu/api/state", headers=anton).json() == {"data": {"seeds": [1]}, "rev": 1, "name": "Антон", "inbox": []}
 
@@ -60,6 +62,12 @@ def test_world_map(tmp_path, monkeypatch):
     c, anton, evgen = TestClient(pause.app), init_data(1, "Антон"), init_data(2, "Евген")
     c.put("/nunu/api/state", json={"data": {"nunu-seeds": [{"z": 0, "life": {"same": True}}, {"z": 0}, {"z": 2},
                                                            {"z": 2, "life": {"same": False}}, {"z": -1}]}}, headers=evgen)
+    stranger = c.post("/nunu/api/game", json={"name": "Антон", "seed": 7, "mode": "duo", "s": [0] * 10, "g": [1] * 10,
+                                              "to": 2}, headers=anton).json()
+    assert not hasattr(quiet, "sent") and c.get("/nunu/api/world", headers=evgen).json()["friends"] == []  # не друг: to не действует
+    with nunu._db() as db:  # мост (приглашение) — теперь друзья
+        db.execute("DELETE FROM games WHERE id=?", (stranger["id"],))
+        db.execute("INSERT INTO friends(a, b) VALUES(1, 2)")
     g = c.post("/nunu/api/game", json={"name": "Антон", "seed": 7, "mode": "duo", "s": [0] * 10, "g": [1] * 10,
                                        "to": 2}, headers=anton).json()
     assert quiet.sent[0] == 2  # Евгену сразу сообщение
@@ -201,15 +209,18 @@ def test_joint_deed(tmp_path, monkeypatch):
         sent.append(a)
     monkeypatch.setattr(nunu, "_notify", quiet)
     c, anton, evgen, boris = TestClient(pause.app), init_data(1, "Антон"), init_data(2, "Евген"), init_data(3, "Боря")
-    c.post("/nunu/api/game", json={"name": "Антон", "seed": 3, "mode": "duo", "s": [0] * 10, "g": [0] * 10, "to": 2},
-           headers=anton)
-    plan = {"pid": "abc12345", "text": "Сходим в баню", "due": "2026-11-20", "wx": {"t": 5, "ll": "48.44, 22.72"}}
+    g = c.post("/nunu/api/game", json={"name": "Антон", "seed": 3, "mode": "duo", "s": [0] * 10, "g": [0] * 10, "to": 2},
+               headers=anton).json()
+    c.post("/nunu/api/game", json={"name": "Боря", "seed": 3, "mode": "duo", "s": [0] * 10, "g": [0] * 10, "to": 1},
+           headers=boris)  # партия без ответа — ещё не связь
+    c.post(f"/nunu/api/game/{g['id']}/play", json={"name": "Евген", "s": [2] * 10, "g": [0] * 10}, headers=evgen)
+    plan = {"pid": "abc12345", "text": "Сходим в баню", "due": "2026-11-20", "wx": {"t": 5, "ll": "48.44, 22.72", "pp": "<b>", "x": 1}}
     assert c.post("/nunu/api/friend/3/plan", json=plan, headers=anton).status_code == 404  # не друг
     assert c.post("/nunu/api/friend/2/plan", json=plan, headers=anton).json()["ok"]
     assert "общее дело" in sent[-1][1] and "Сходим в баню" in sent[-1][1]
     inbox = c.get("/nunu/api/state", headers=evgen).json()["inbox"]
     assert inbox[0]["pid"] == "abc12345" and inbox[0]["fid"] == 1 and inbox[0]["due"] == "2026-11-20"
-    assert inbox[0]["wx"]["t"] == 5  # общее дело — тот же заказ погоды и у друга
+    assert inbox[0]["wx"] == {"t": 5, "ll": "48.44, 22.72", "pp": None}  # тот же заказ погоды у друга, чужое — отброшено
     assert c.get("/nunu/api/state", headers=evgen).json()["inbox"] == []  # отдаётся один раз
     assert nunu.deed_answer("jd:y:abc12345", 3)[1] is None  # Боря не звали
     reply, note = nunu.deed_answer("jd:y:abc12345", 2)  # Евген нажал «Принимаю» — Антону весть
@@ -429,6 +440,8 @@ def test_gender_reaches_friend(tmp_path, monkeypatch):
     monkeypatch.setattr(nunu, "_notify", quiet)
     c, anton, evgen = TestClient(pause.app), init_data(1, "Аня"), init_data(2, "Евген")
     c.put("/nunu/api/state", json={"data": {"nunu-prefs": {"gn": "f"}}}, headers=anton)
+    with nunu._db() as db:
+        db.execute("INSERT INTO friends(a, b) VALUES(1, 2)")
     g = c.post("/nunu/api/game", json={"name": "Аня", "seed": 7, "mode": "duo", "s": [0] * 10, "g": [1] * 10,
                                        "to": 2}, headers=anton).json()
     assert "прислала" in quiet.sent[1]
@@ -503,11 +516,19 @@ def test_seed_pictures(tmp_path, monkeypatch):
     monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
     c = TestClient(pause.app)
     h = init_data(1, "Антон")
-    jpg = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0" + b"0" * 100).decode()
+    import io
+    from PIL import Image
+    buf, exif = io.BytesIO(), Image.Exif()
+    exif[0x010F] = "Камера с местом съёмки"
+    Image.new("RGB", (40, 30), "green").save(buf, "JPEG", exif=exif)
+    jpg = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    fake = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0" + b"0" * 100).decode()
+    assert c.put("/nunu/api/seedpic/p1abcd", json={"data": fake}, headers=h).status_code == 422  # не картинка
     assert c.put("/nunu/api/seedpic/a.b-c", json={"data": jpg}, headers=h).status_code == 422
     assert c.put("/nunu/api/seedpic/p1abcd", json={"data": base64.b64encode(b"GIF89a").decode()}, headers=h).status_code == 422
     assert c.put("/nunu/api/seedpic/p1abcd", json={"data": jpg}, headers=h).json() == {"ok": True}
     assert nunu.seed_pic(1, "p1abcd") and nunu.seed_pic(1, "nope") is None
+    assert not Image.open(nunu.seed_pic(1, "p1abcd")).getexif()  # EXIF не сохраняется
     g = c.get("/nunu/api/seedpic/p1abcd", headers=h)  # фото в саду — только хозяину
     assert g.status_code == 200 and g.content.startswith(b"\xff\xd8")
     assert c.get("/nunu/api/seedpic/p1abcd", headers=init_data(2, "Боря")).status_code == 404
@@ -612,3 +633,47 @@ def test_story_pic(tmp_path, monkeypatch):
     assert c.post("/nunu/api/share", json={"text": "Построим мост?", "url": nunu.link("g1"), "pic": "0" * 16}, headers=h).status_code == 422
     assert c.post("/nunu/api/share", json={"text": "Построим мост?", "url": nunu.link("g1"), "pic": sid}, headers=h).json() == {"id": "pm2"}
     assert got["r"].photo_url.endswith(f"/nunu/api/story/{sid}.jpg") and got["r"].photo_height == 1920
+
+
+def test_spam_limits(tmp_path, monkeypatch):
+    """Повторный ответ и повторное «хочу мост» не шлют владельцу новых сообщений; партий — не больше GAMES_DAY в сутки."""
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    monkeypatch.setattr(nunu, "_DAY", {})
+    sent = []
+    monkeypatch.setattr(nunu, "_bg", lambda co: (co.close(), sent.append(1)))  # каждое фоновое сообщение
+    c, anton, olya = TestClient(pause.app), init_data(1, "Антон"), init_data(5, "Оля")
+    g = c.post("/nunu/api/game", json={"name": "Антон", "seed": 5, "mode": "hero", "s": [0] * 10, "bottle": True},
+               headers=anton).json()
+    for _ in range(3):
+        c.post(f"/nunu/api/game/{g['id']}/play", json={"name": "Оля", "g": [1] * 10}, headers=olya)
+    assert len(sent) == 1
+    for _ in range(3):
+        c.post(f"/nunu/api/bottle/{g['id']}/wish", json={"other": 1}, headers=olya)
+    assert len(sent) == 2
+    monkeypatch.setattr(nunu, "GAMES_DAY", 2)
+    new = lambda: c.post("/nunu/api/game", json={"name": "О", "seed": 5, "mode": "duo", "s": [0] * 10, "g": [1] * 10},  # noqa: E731
+                         headers=olya).status_code
+    assert (new(), new(), new()) == (200, 200, 429)
+
+
+def test_per_day(monkeypatch):
+    import pytest
+    from fastapi import HTTPException
+    monkeypatch.setattr(nunu, "_DAY", {})
+    for _ in range(3):
+        nunu._per_day("story", 1, 3)
+    with pytest.raises(HTTPException):
+        nunu._per_day("story", 1, 3)
+    nunu._per_day("story", 2, 3)  # счёт у каждого свой
+
+
+def test_tiles_cap(tmp_path, monkeypatch):
+    """Плитки сверх TILES_MAX отдаются, но на диск не ложатся."""
+    import asyncio
+    monkeypatch.setattr(nunu, "TILES", tmp_path / "tiles")
+    monkeypatch.setattr(nunu, "_TN", [])
+    monkeypatch.setattr(nunu, "TILES_MAX", 1)
+    monkeypatch.setattr(nunu, "_get", lambda url, t: (200, b"\xff\xd8tile"))
+    assert asyncio.run(nunu._fetch_tile(17, 1, 1)) == b"\xff\xd8tile"
+    assert asyncio.run(nunu._fetch_tile(17, 1, 2)) == b"\xff\xd8tile"
+    assert sum(1 for p in (tmp_path / "tiles").rglob("*") if p.is_file()) == 1

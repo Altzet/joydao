@@ -12,17 +12,19 @@ function pick(){
     var old=localStorage.getItem("nunu-prefs")||localStorage.getItem("nunu2")}catch(e){}
   var u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user,
     c=((u&&u.language_code)||navigator.language||"ru").toLowerCase(),
-    l=q||(old?"ru":/^uk/.test(c)?"uk":/^(ru|be|kk|ky|uz|tg|hy|az|ka|tt|ba)/.test(c)?"ru":"en");  /* уже играл по-русски — без сюрприза */
+    l=q||(old||/bot|crawl|spider|slurp|yandex/i.test(navigator.userAgent)?"ru":/^uk/.test(c)?"uk":/^(ru|be|kk|ky|uz|tg|hy|az|ka|tt|ba)/.test(c)?"ru":"en");  /* уже играл по-русски — без сюрприза */
   AUTO=!q;  /* язык угадан по устройству, а не выбран: игра заменит его сохранённым на сервере */
   try{localStorage.setItem("lang",l)}catch(e){}  /* выбор запоминается: дальше язык не прыгает */
   return l;
 }
 var AUTO=false,lang=pick(),D={},P=[],CYR=/[А-Яа-яЁё]/,done=new WeakMap();
+/* опросы: названия профессий сервер отдаёт на языке адреса — /opros без /en/, /uk/ при английском или украинском переводился бы наполовину */
+if(lang!=="ru"&&/^\/opros(\/[\w-]+)?\/?$/.test(location.pathname)&&!/[?&]lang=/.test(location.search))location.replace("/"+lang+location.pathname+location.search+location.hash);
 var I=window.I18N={lang:lang,auto:AUTO,names:NM,loc:{ru:"ru-RU",uk:"uk-UA",en:"en-GB"}[lang],
   set:function(l){var ok=true;try{localStorage.setItem("lang",l)}catch(e){ok=false}var u=location.href.replace(/([?&])lang=\w+&?/,"$1").replace(/[?&]$/,"");
     if(!ok)u+=(u.indexOf("?")<0?"?":"&")+"lang="+l;
     if(u===location.href)location.reload();else location.href=u},  /* тот же адрес с #… (Telegram) — присваивание не перезагружает, поэтому reload */  /* хранилище закрыто — язык едет в адресе */
-  t:function(s){var r=tr(String(s));return r==null?s:r},
+  t:function(s){if(lang==="ru")return s;var r=tr(String(s));return r==null?s:r},  /* русский — исходный: словаря и norm() нет */
   /* кнопки выбора языка: <span>RU · UK · EN</span>, нажатие — set() */
   menu:function(cls){return '<span class="'+(cls||"langs")+'" translate="no">'+L.map(function(l){return '<a href="?lang='+l+'" data-lang="'+l+'"'+(l===lang?' aria-current="true"':'')+' title="'+NM[l]+'">'+l.toUpperCase()+'</a>'}).join(" · ")+'</span>'}};
 document.documentElement.lang=lang;
@@ -45,7 +47,9 @@ function one(k){
   var v=D[k];if(v!=null)return v;
   var u=k.charAt(0).toUpperCase()+k.slice(1);if(u!==k&&(v=D[u])!=null)return v.charAt(0).toLowerCase()+v.slice(1);
   for(var i=0;i<P.length;i++){var p=P[i];if(k.indexOf(p.lit)<0)continue;var m=p.re.exec(k);
-    if(m){var j=1;return p.to.replace(/\{\}/g,function(){var g=norm(m[j++]||""),t=CYR.test(g)&&g.length<k.length?one(g):null;return t!=null?t:g})}}
+    if(m){var j=1,bad=false,r=p.to.replace(/\{\}/g,function(){var g=norm(m[j++]||""),t=CYR.test(g)&&g.length<k.length?one(g):null;
+      if(t==null&&CYR.test(g)&&/\s/.test(g))bad=true;return t!=null?t:g});  /* непереведённая фраза внутри — не смешиваем языки; одно слово (имя) — можно */
+      if(!bad)return r}}
   /* края без букв: «📍 Гараж», «18 ч назад», «так и сделал 84%», «План:» */
   var n=/^([^\p{L}«"]+)(\p{L}.*)$/u.exec(k),t;if(n&&(t=one(norm(n[2])))!=null)return n[1]+t;
   if((n=/^(.*?[\p{L}»"])([^\p{L}»"]+)$/u.exec(k))&&(t=one(norm(n[1])))!=null)return t+n[2];
