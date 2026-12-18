@@ -330,7 +330,7 @@ a.btn:active{{transform:scale(.97)}}
 <div class="ico">🚀</div>
 <h1>JoyDAO готовит <span>грандиозное обновление</span></h1>
 <p>Мы ненадолго поставили бот на паузу и перестраиваем всё вокруг главного — живой игры.</p>
-<p>Подпишитесь на канал — там первыми узнают о запуске 👇</p>
+<p>Подпишись на канал — там первыми узнают о запуске 👇</p>
 <a class="btn main" href="{html.escape(CHANNEL_URL)}">📢 Подписаться на канал</a>
 <a class="btn sec" href="{html.escape(CHAT_URL)}">💬 Общий чат</a>
 </div><script>

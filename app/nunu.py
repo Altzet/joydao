@@ -182,7 +182,7 @@ def _user(init_data: str | None):
     except Exception:
         u = None
     if not u:
-        raise HTTPException(401, "Войди через Telegram ещё раз" if site else "Откройте игру в Telegram")
+        raise HTTPException(401, "Войди через Telegram ещё раз" if site else "Открой JoyDAO в Telegram")
     with closing(_db()) as c:
         if _level(c, u.id) >= 3:
             raise HTTPException(403, "Доступ к JoyDAO закрыт по жалобам участников. Если это ошибка — напиши автору JoyDAO.")
