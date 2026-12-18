@@ -546,7 +546,7 @@ function world(){var M=$("#wmap");if(!M)return;var L=D.list||[],P=L.filter(funct
  M.addEventListener("mouseleave",function(){tp.hidden=true});
  cp.addEventListener("click",function(e){var bt=e.target.closest&&e.target.closest("button[data-v]");if(!bt)return;var s=bt.closest(".cr").dataset.s,v=+bt.dataset.v,tg="https://t.me/"+D.bot+"?start=op-"+s+"_"+v;
   if(!auth()){location.href=tg;return}var body={v:v};if(MY===null&&HOME)body.cc=HOME;  /* страну ещё не выбирал — ту, что подтвердил в «Твои ответы запишутся в страну» */
-  fetch("/opros/api/"+s+"/golos",{method:"POST",headers:{"X-Init-Data":auth(),"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw r;return r.json()}).then(function(d){
+  fetch("/opros/api/"+s+"/golos",{method:"POST",headers:{"X-Init-Data":auth(),"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw r;return r.json()}).then(function(d){try{gtag("event","poll_vote",{slug:s})}catch(e){}
    var x=L.filter(function(y){return y.slug==s})[0];x.v=d.v;x.n=d.n;x.cc={};for(var k in d.cc)if(k)x.cc[k]=d.cc[k];MY=d.me.cc;ME[s]=v;MINE[s]=v;paint();panel();cards();done()}).catch(function(){location.href=tg})});
  if(auth()&&P[0])fetch("/opros/api/"+P[0].slug,{headers:{"X-Init-Data":auth()}}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.me){MY=d.me.cc;if(MY)CC=MY;paint();panel()}});
  paint();panel()}
@@ -569,7 +569,7 @@ function tzc(){return{"Europe/Kiev":"UA","Europe/Kyiv":"UA","Europe/Uzhgorod":"U
 function guess(){var l=(navigator.languages||[navigator.language||""]).map(function(x){return(x.split("-")[1]||"").toUpperCase()}).filter(function(x){return D.names[x]})[0];
  if(l)return l;var tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||"");return{"Europe/Kiev":"UA","Europe/Kyiv":"UA","Europe/Uzhgorod":"UA","Europe/Moscow":"RU","Europe/Minsk":"BY","Asia/Almaty":"KZ","Europe/Berlin":"DE","Europe/Warsaw":"PL","Europe/Chisinau":"MD","Europe/Riga":"LV","Europe/Vilnius":"LT","Europe/Tallinn":"EE","Asia/Tbilisi":"GE","Europe/London":"GB","Europe/Prague":"CZ","Europe/Helsinki":"FI"}[tz]||""}
 function send(v,cc){var body={v:v};if(cc)body.cc=cc;
- return fetch("/opros/api/"+D.slug+"/golos",{method:"POST",headers:{"X-Init-Data":auth(),"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw r;return r.json()}).then(put)}
+ return fetch("/opros/api/"+D.slug+"/golos",{method:"POST",headers:{"X-Init-Data":auth(),"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw r;return r.json()}).then(function(d){try{gtag("event","poll_vote",{slug:D.slug})}catch(e){}return put(d)})}
 function ask(h){$("#ask").innerHTML=h;$("#ask").hidden=false}
 function askCc(v){var g=D.geo||guess(),o=Object.keys(D.names).map(function(k){return[k,nm(k)]}).sort(function(a,b){return a[1].localeCompare(b[1],LG)});
  ask('<p>'+t("cc")+'</p><select id="cc"><option value="">'+t("pick")+'</option>'+o.map(function(x){return'<option value="'+x[0]+'"'+(x[0]==g?" selected":"")+'>'+esc(x[1])+'</option>'}).join("")+'</select><div class="acts"><button class="pb" id="ccok">'+t("ok")+'</button><button class="pb g" id="ccno">'+t("no")+'</button></div>');
