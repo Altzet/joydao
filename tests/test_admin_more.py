@@ -39,8 +39,13 @@ def test_admin_more(tmp_path, monkeypatch):
     assert (o["id"], o["title"], o["how"], o["replies"]) == (oid0, "Тыквы", "swap", 1) and sent == []
 
     assert c.get("/nunu/admin/api/x/funnel").status_code == 401
+    gid = c.post("/nunu/api/game", json={"name": "Антон", "seed": 5, "mode": "duo", "s": [0] * 10, "g": [1] * 10},
+                 headers=a).json()["id"]  # партии пишутся с bottle NULL — в воронке они должны считаться
+    c.post(f"/nunu/api/game/{gid}/play", json={"name": "Боря", "s": [2] * 10, "g": [0] * 10}, headers=b)
+    sent.clear()
     f = c.get("/nunu/admin/api/x/funnel", headers=K).json()
     assert dict(f["steps"])["Есть мост с другом"] == 2 and f["goal"]["want"] == 20 and len(f["weeks"]) == 8
+    assert f["goal"]["have"] == 2 and f["weeks"][-1]["games"] == 1
 
     # обмен: выключили «Часами» и лимит 1 — форма и сервер слушаются сразу
     cfg = c.get("/nunu/admin/api/x/obmen", headers=K).json()["cfg"]
@@ -56,6 +61,7 @@ def test_admin_more(tmp_path, monkeypatch):
     # люди и сообщение
     p = c.get("/nunu/admin/api/x/people", headers=K).json()["people"]
     assert {x["uid"]: x["bridges"] for x in p} == {1: 1, 2: 1}
+    assert {x["uid"]: x["games"] for x in p} == {1: 1, 2: 0}
     assert c.post("/nunu/admin/api/x/people/2/msg", json={"text": "Привет"}, headers=K).json()["ok"] and sent == [2]
 
     # рассылка: пробное без ID — нельзя; с ID — одно сообщение

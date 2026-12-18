@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import json
 import os
+import time
 from urllib.parse import urlencode
 
 os.environ.setdefault("BOT_TOKEN", "1:test")
@@ -12,8 +13,8 @@ from fastapi.testclient import TestClient  # noqa: E402
 from app import config, nunu, pause  # noqa: E402
 
 
-def init_data(uid, name):
-    d = {"auth_date": "1700000000", "user": json.dumps({"id": uid, "first_name": name})}
+def init_data(uid, name, ago=0):
+    d = {"auth_date": str(int(time.time()) - ago), "user": json.dumps({"id": uid, "first_name": name})}
     dcs = "\n".join(f"{k}={v}" for k, v in sorted(d.items()))
     key = hmac.new(b"WebAppData", config.BOT_TOKEN.encode(), hashlib.sha256).digest()
     d["hash"] = hmac.new(key, dcs.encode(), hashlib.sha256).hexdigest()
@@ -29,6 +30,7 @@ def test_game_by_link(tmp_path, monkeypatch):
     c, anton, evgen = TestClient(pause.app), init_data(1, "Антон"), init_data(2, "Евген")
 
     assert c.get("/nunu/api/state").status_code == 401  # без Telegram не пускаем
+    assert c.get("/nunu/api/state", headers=init_data(1, "Антон", ago=8 * 86400)).status_code == 401  # подпись старше недели
     assert c.put("/nunu/api/state", json={"data": {"seeds": [1]}}, headers=anton).status_code == 200
     assert c.get("/nunu/api/state", headers=anton).json() == {"data": {"seeds": [1]}, "rev": 1, "name": "Антон", "inbox": []}
 
@@ -60,6 +62,12 @@ def test_world_map(tmp_path, monkeypatch):
     c, anton, evgen = TestClient(pause.app), init_data(1, "Антон"), init_data(2, "Евген")
     c.put("/nunu/api/state", json={"data": {"nunu-seeds": [{"z": 0, "life": {"same": True}}, {"z": 0}, {"z": 2},
                                                            {"z": 2, "life": {"same": False}}, {"z": -1}]}}, headers=evgen)
+    stranger = c.post("/nunu/api/game", json={"name": "Антон", "seed": 7, "mode": "duo", "s": [0] * 10, "g": [1] * 10,
+                                              "to": 2}, headers=anton).json()
+    assert not hasattr(quiet, "sent") and c.get("/nunu/api/world", headers=evgen).json()["friends"] == []  # не друг: to не действует
+    with nunu._db() as db:  # мост (приглашение) — теперь друзья
+        db.execute("DELETE FROM games WHERE id=?", (stranger["id"],))
+        db.execute("INSERT INTO friends(a, b) VALUES(1, 2)")
     g = c.post("/nunu/api/game", json={"name": "Антон", "seed": 7, "mode": "duo", "s": [0] * 10, "g": [1] * 10,
                                        "to": 2}, headers=anton).json()
     assert quiet.sent[0] == 2  # Евгену сразу сообщение
@@ -201,15 +209,18 @@ def test_joint_deed(tmp_path, monkeypatch):
         sent.append(a)
     monkeypatch.setattr(nunu, "_notify", quiet)
     c, anton, evgen, boris = TestClient(pause.app), init_data(1, "Антон"), init_data(2, "Евген"), init_data(3, "Боря")
-    c.post("/nunu/api/game", json={"name": "Антон", "seed": 3, "mode": "duo", "s": [0] * 10, "g": [0] * 10, "to": 2},
-           headers=anton)
-    plan = {"pid": "abc12345", "text": "Сходим в баню", "due": "2026-11-20", "wx": {"t": 5, "ll": "48.44, 22.72"}}
+    g = c.post("/nunu/api/game", json={"name": "Антон", "seed": 3, "mode": "duo", "s": [0] * 10, "g": [0] * 10, "to": 2},
+               headers=anton).json()
+    c.post("/nunu/api/game", json={"name": "Боря", "seed": 3, "mode": "duo", "s": [0] * 10, "g": [0] * 10, "to": 1},
+           headers=boris)  # партия без ответа — ещё не связь
+    c.post(f"/nunu/api/game/{g['id']}/play", json={"name": "Евген", "s": [2] * 10, "g": [0] * 10}, headers=evgen)
+    plan = {"pid": "abc12345", "text": "Сходим в баню", "due": "2026-11-20", "wx": {"t": 5, "ll": "48.44, 22.72", "pp": "<b>", "x": 1}}
     assert c.post("/nunu/api/friend/3/plan", json=plan, headers=anton).status_code == 404  # не друг
     assert c.post("/nunu/api/friend/2/plan", json=plan, headers=anton).json()["ok"]
     assert "общее дело" in sent[-1][1] and "Сходим в баню" in sent[-1][1]
     inbox = c.get("/nunu/api/state", headers=evgen).json()["inbox"]
     assert inbox[0]["pid"] == "abc12345" and inbox[0]["fid"] == 1 and inbox[0]["due"] == "2026-11-20"
-    assert inbox[0]["wx"]["t"] == 5  # общее дело — тот же заказ погоды и у друга
+    assert inbox[0]["wx"] == {"t": 5, "ll": "48.44, 22.72", "pp": None}  # тот же заказ погоды у друга, чужое — отброшено
     assert c.get("/nunu/api/state", headers=evgen).json()["inbox"] == []  # отдаётся один раз
     assert nunu.deed_answer("jd:y:abc12345", 3)[1] is None  # Боря не звали
     reply, note = nunu.deed_answer("jd:y:abc12345", 2)  # Евген нажал «Принимаю» — Антону весть
@@ -429,6 +440,8 @@ def test_gender_reaches_friend(tmp_path, monkeypatch):
     monkeypatch.setattr(nunu, "_notify", quiet)
     c, anton, evgen = TestClient(pause.app), init_data(1, "Аня"), init_data(2, "Евген")
     c.put("/nunu/api/state", json={"data": {"nunu-prefs": {"gn": "f"}}}, headers=anton)
+    with nunu._db() as db:
+        db.execute("INSERT INTO friends(a, b) VALUES(1, 2)")
     g = c.post("/nunu/api/game", json={"name": "Аня", "seed": 7, "mode": "duo", "s": [0] * 10, "g": [1] * 10,
                                        "to": 2}, headers=anton).json()
     assert "прислала" in quiet.sent[1]

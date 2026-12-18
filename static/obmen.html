@@ -242,7 +242,8 @@ h+=`</div><div class="sb"><h4>Что</h4>${[["all","Всё"],["give","Обмен
 if(Object.keys(HOWF).length>1)h+=`<div class="sb"><h4>Как обмен</h4>${opt("how","all","Любой")}${Object.entries(HOWF).map(([v,[l]])=>opt("how",v,l)).join("")}</div>`;
 return h+`<div class="sb"><h4>Чей круг</h4>${opt("circle","bridge","Мосты")}${opt("circle","fof","Друзья друзей")}${opt("circle","all","Все")}</div>`}
 const wire=root=>root.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>go(b.dataset.k,b.dataset.v));
-function list(){const home=F.type==="all"&&!F.cat&&!F.q&&F.kind==="all",title=F.cat?CAT[F.cat][1]:F.type!=="all"?GRP[F.type][0]:F.q?"Поиск: «"+F.q+"»":"Все предложения";
+const ttl=()=>F.cat?CAT[F.cat][1]:F.type!=="all"?GRP[F.type][0]:F.q?"Поиск: «"+F.q+"»":"Все предложения";
+function list(){const home=F.type==="all"&&!F.cat&&!F.q&&F.kind==="all",title=ttl();
 $("app").innerHTML=`<div class="topbar"><button class="btn o fbtn" id="flt">${svg("M4 6h16M7 12h10M10 18h4",18)}Каталог</button>
 <label class="search big">${svg(ICON.seek,20)}<span class="sr">Поиск</span><input id="q" type="search" placeholder="Кабачки, дрель, уроки гитары…" value="${esc(F.q)}"></label>
 <button class="btn" id="add">${svg("M12 5v14M5 12h14",18)}Предложить</button></div>
@@ -257,7 +258,7 @@ ${home?`<div class="promo"><div><h1>${esc(CFG.h1)}</h1><p>${esc(CFG.lead)}</p><p
 <div class="grid" id="grid"></div></section></div>`;
 wire($("app"));$("add").onclick=()=>D.me?form():login("Предложи своё");$("flt").onclick=()=>{sheet(`${close("Каталог и фильтры")}<div class="side-m">${aside()}</div>`);wire($("sheet"))};
 $("sort").onchange=e=>{F.sort=e.target.value;cards()};
-$("q").oninput=e=>{F.q=e.target.value;clearTimeout(list.t);list.t=setTimeout(()=>{cards();$("side").innerHTML=aside();wire($("side"))},180)};cards()}
+$("q").oninput=e=>{F.q=e.target.value;clearTimeout(list.t);list.t=setTimeout(()=>{$("count").previousSibling.data=ttl()+" ";cards();$("side").innerHTML=aside();wire($("side"))},180)};cards()}
 const pic=(o,big)=>o.photos&&o.photos.length?`<img src="/obmen/img/${o.photos[0]}.jpg" alt="" loading="lazy">`:`<span class="emo${big?" big":""}">${catIcon(o)}</span>`;
 function card(o,ex){return`<${ex?"div":"button"} class="pc${ex?" ex":""}" ${ex?"":`data-id="${o.id}"`}>
 <div class="ph ${o.type}">${pic(o)}<span class="tag ${o.kind}">${tagText(o)}</span>${ex?`<span class="exb">Пример</span>`:o.photos&&o.photos.length>1?`<span class="pn">${svg("M4 7h3l2-3h6l2 3h3v13H4zM12 10a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z",14)}${o.photos.length}</span>`:""}</div>
@@ -267,7 +268,7 @@ ${ex?"":`<div class="who"><span class="av">${esc(o.name[0])}</span><span>${esc(r
 function cards(){let xs=D.offers.filter(o=>pass(o));if(F.sort==="near")xs=[...xs].sort((a,b)=>R0[a.rel]-R0[b.rel]||b.id-a.id);
 $("count").textContent=xs.length?xs.length:"";
 $("grid").innerHTML=xs.length?xs.map(o=>card(o)).join(""):`<p class="empty" style="grid-column:1/-1">${D.offers.length?"Здесь пока пусто. Загляни в соседний раздел или предложи своё.":"Библиотека ждёт первых полок. Что у тебя в избытке?"}</p>`;
-const ex=D.offers.length<6?EX.filter(o=>(F.kind==="all"||o.kind===F.kind)&&(F.type==="all"||o.type===F.type)&&(!F.cat||o.cat===F.cat)):[];
+const ex=D.offers.length<6&&!F.q.trim()&&F.how==="all"&&F.circle==="all"?EX.filter(o=>(F.kind==="all"||o.kind===F.kind)&&(F.type==="all"||o.type===F.type)&&(!F.cat||o.cat===F.cat)):[];
 if(ex.length)$("grid").insertAdjacentHTML("beforeend",`<p class="count" style="grid-column:1/-1;margin:8px 0 0">Примеры — так выглядят предложения</p>`+ex.map(o=>card(o,1)).join(""));
 document.querySelectorAll("button.pc").forEach(b=>b.onclick=()=>item(D.offers.find(o=>o.id==b.dataset.id)))}
 
