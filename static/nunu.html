@@ -2900,7 +2900,7 @@ history.length>1?history.back():location.href="/"}  /* гость на перв�
 addEventListener("popstate",e=>{if(TG)return;if(e.state&&e.state.nunu){hArmed=true;return}hArmed=false;canBack()?goBack():history.back()});
 addEventListener("pagehide",()=>{try{sessionStorage.setItem("nunu-back",JSON.stringify({t:Date.now(),h:[...hist,hNow].filter(x=>x&&!x.root&&!x.a.some(v=>typeof v==="function"))}))}catch(e){}});
 function hRestore(){let r=null,same=false;try{r=JSON.parse(sessionStorage.getItem("nunu-back")||"null");sessionStorage.removeItem("nunu-back");same=new URL(document.referrer).origin===location.origin}catch(e){}
-if(!r||!r.h.length||Date.now()-r.t>36e5)return false;try{if(!same&&performance.getEntriesByType("navigation")[0].type!=="back_forward")return false}catch(e){return false}
+if(!r||!r.h.length||Date.now()-r.t>36e5)return false;try{if(!same&&!/^(back_forward|reload)$/.test(performance.getEntriesByType("navigation")[0].type))return false}catch(e){return false}
 const now=r.h.pop();hist=r.h.filter(x=>HSCR.has(x.n));hIn++;try{window[now.n](...now.a)}catch(e){hIn--;hist=[];return false}hIn--;hSync();return true}
 /* бутылка: случайная чужая, не друга, ещё не выловленная мной */
 function catchBottle(){busy("Закидываю сеть…");API("/bottle").then(r=>{if(r.gid)return join(r.gid).then(go);
