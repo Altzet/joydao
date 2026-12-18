@@ -20,7 +20,7 @@ SITE = re.sub(r"/nunu/?$", "", (config.WEBAPP_URL or "https://joydao.org").rstri
 I18N = '<script src="/i18n.js"></script>'
 LANGS = '<span class="langs" translate="no">' + " · ".join(
     f'<a href="?lang={l}" data-lang="{l}">{l.upper()}</a>' for l in ("ru", "uk", "en")) + "</span>"
-MENU = (("/", "Главная"), ("/obmen", "Обмен"), ("/uchastok", "Участок"), ("/esli-to", "План"), ("/opros", "Опросы"), ("/manifest", "Манифест"), ("/ot-avtora", "От автора"))
+MENU = (("/", "Главная"), ("/obmen", "Обмен"), ("/uchastok", "Участок"), ("/esli-to", "План"), ("/opros", "Мост доверия"), ("/manifest", "Манифест"), ("/ot-avtora", "От автора"))
 HEADER_CSS = """.site{position:sticky;top:0;z-index:9;background:var(--card,#FFFDF8);border-bottom:1px solid var(--line,#E8DEC8);font-family:inherit}
 .site .sw{margin:0 auto;padding:10px clamp(16px,3vw,48px);display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
 .site .logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink,#1F2A24);font:500 16px Unbounded,"Golos Text",sans-serif;white-space:nowrap}.site .logo span{color:var(--acc,#1D7A5C)}
@@ -174,7 +174,7 @@ def default() -> dict:
         "doors": {"title": "Попробуй сразу", "sub": "Выбери мост и начни сразу. Результат сохранишь потом, одним входом через Telegram.", "items": [
             MOST_DOVERIA,
             MOST_JOY,
-            {"t": "Взаимопонимание", "d": "Карточки с вопросами. Отвечаешь за себя и за друга. Чем лучше понимаете друг друга, тем крепче мост. Для компании и группового чата.", "img": "/img/dver-drug.webp", "u": "/ugadai"},
+            {"t": "Понимание", "d": "Карточки с вопросами. Отвечаешь за себя и за друга. Чем лучше понимаете друг друга, тем крепче мост. Для компании и группового чата.", "img": "/img/dver-drug.webp", "u": "/ugadai"},
             {"t": "Узнай ближе", "d": "Вопросы для двоих: о себе и о том, как ответит близкий человек. Сравните и поговорите.", "img": "/img/dver-para.webp", "u": "/blizhe"},
             {"t": "Сад намерений", "d": "Посади намерение на неделю и вырасти его делами, в своём темпе.", "img": "/img/dver-sad.webp", "u": "/sad"},
             {"t": "Обмен", "d": "Урожай, вещи и умения: поделись тем, что есть в избытке, и найди нужное у соседей и друзей.", "img": "/img/dver-obmen.webp", "u": "/obmen"},

@@ -996,7 +996,7 @@ if(new URLSearchParams(location.search).get("startapp")==="plot")return plotMap(
 const dr=doorNow();if(dr==="ugadai")return fresh("solo");if(dr==="blizhe")return fresh("duo",{lv:1});  /* двери: «Взаимопонимание» — сразу партия, «Узнай ближе» — о себе и о партнёре */
 if(/^\/(?:en\/|uk\/)?sad/.test(location.pathname))return seeds.some(inGarden)?garden():stepWeek("");  /* дверь «Сад намерений»: гость сразу сажает первое семя */
 if(st.started&&st.seed>=0&&st.g.length<GN())return go();  /* гость перезагрузил страницу посреди партии — продолжаем */
-app.innerHTML=`<h1>Взаимопонимание</h1><div class="card"><p style="margin:0">Игра о том, знаешь ли ты друга. И знает ли он тебя.</p>
+app.innerHTML=`<h1>Понимание</h1><div class="card"><p style="margin:0">Игра о том, знаешь ли ты друга. И знает ли он тебя.</p>
 <p style="margin:0">Начни с себя: семь карточек, ответ в один тап. Прямо здесь, без анкет и паролей.</p>
 <button class="main-btn" id="try">Попробовать сразу</button></div>
 <div class="card"><p style="margin:0">Уже с нами? Войди через Telegram — здесь будут твой остров, мосты к друзьям и сад.</p>
@@ -1105,7 +1105,7 @@ let h=B?`<h1>Твоя бутылка в море</h1><div class="card"><p style=
 <button class="n" id="rf" style="align-self:flex-start">Обновить</button></div>`;
 h+=`${storyHero(G)}<div class="card"><h2>Твой остров</h2>${island(st.s,st.s,ops)}<p class="note" style="margin:0">${G.length?"Чем ярче растение, тем больше друзей поняли этот ответ.":"Остров проявится, когда придут ответы друзей."}</p></div>
 <button class="n" id="nw" style="align-self:flex-start">Новая игра</button>`;
-app.innerHTML=h;$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};if(!B)wireLink("Пойми, как я поступлю, — игра «Взаимопонимание»");$("rf").onclick=go;
+app.innerHTML=h;$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};if(!B)wireLink("Пойми, как я поступлю, — игра «Понимание»");$("rf").onclick=go;
 wireWish(st.gid,w=>go());
 app.querySelectorAll("button[data-p]").forEach(b=>b.onclick=()=>{const f=G.find(x=>x.id===+b.dataset.p),m=+b.dataset.m;API("/game/"+st.gid+"/mark","POST",{player:f.id,mark:m}).then(()=>{f.mark=m;save();heroShare()},()=>oops(go))})}
 function guessResult(){
@@ -1122,7 +1122,7 @@ app.innerHTML=h;if(B){wireWish(st.join,w=>{st.wish=w;save();go()});wireReport(st
 /* только своя ситуация: без карточек и острова, одна история и ответы друзей */
 function onlyShare(G){app.innerHTML=`<h1>${esc(st.name)}: поймите мою ситуацию</h1>${st.to?`<div class="card"><p style="margin:0">Ушло: ${esc(st.toName)}. Бот уже прислал сообщение.</p></div>`:`<div class="card"><h2>Ссылка</h2>${linkBox("Кинь ссылку другу или в общий чат — каждый попробует понять тебя у себя в телефоне.")}</div>`}
 ${storyHero(G)||""}${G.length?"":`<p class="note">Здесь появятся ответы друзей.</p>`}<div class="row"><button class="n" id="rf">Обновить</button><button class="n" id="nw">Новая игра</button></div>`;
-if(!st.to)wireLink("Пойми, как я поступил, — игра «Взаимопонимание»");$("rf").onclick=go;$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};
+if(!st.to)wireLink("Пойми, как я поступил, — игра «Понимание»");$("rf").onclick=go;$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};
 app.querySelectorAll("button[data-p]").forEach(b=>b.onclick=()=>{const f=G.find(x=>x.id===+b.dataset.p),m=+b.dataset.m;API("/game/"+st.gid+"/mark","POST",{player:f.id,mark:m}).then(()=>{f.mark=m;save();heroShare()},()=>oops(go))})}
 /* мост вместо счёта: кооперация сближает, соревнование отдаляет. Доска = карточка, где вы поняли друг друга */
 function bridge(v,max){let g=`<svg viewBox="0 0 320 76" style="width:100%;max-width:520px;display:block;margin:0 auto" role="img" aria-label="Мост из ${v.filter(x=>x>0).length} досок">
@@ -2871,7 +2871,7 @@ const NAV=[["home","Главная","home",()=>{location.href="/"}],["obmen","О
 ["map","Карта","mosty",()=>API?world():home()],["garden","Сад","sad",()=>API||seeds.some(inGarden)?garden():stepWeek("")],
 ["more","Ещё","more",()=>$("navx").classList.toggle("on")]];
 const MORE=()=>[...(API?[["week",TX["nav.week"]||"Удиви себя",()=>{curFid=null;stepWeek()}],["settings",TX["nav.settings"]||"Настройки",()=>settings()]]:[]),
-["/uchastok","Участок"],["/esli-to","План"],["/opros","Опросы"],["/manifest","Манифест"],["/ot-avtora","От автора"]];
+["/uchastok","Участок"],["/esli-to","План"],["/opros","Мост доверия"],["/manifest","Манифест"],["/ot-avtora","От автора"]];
 NAV.forEach(n=>{if(n[0]==="garden"&&TX["nav.garden"])n[1]=TX["nav.garden"]});
 function navEl(s){let el=$("nav");
 if(!el){el=document.createElement("nav");el.id="nav";el.setAttribute("aria-label","Меню");document.body.appendChild(el);document.body.classList.add("has-nav");
