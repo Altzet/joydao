@@ -32,8 +32,17 @@ def _fit(d: ImageDraw.ImageDraw, t: str, name: str, size: int, w: str, maxw: int
     return _f(name, size, w)
 
 
+LIGHTS = ((214, 69, 54), (240, 176, 40), (46, 160, 90))  # светофор: красный → жёлтый → зелёный
+
+
+def _light(f: float) -> tuple:
+    """Цвет на шкале светофора, f от 0 до 1."""
+    a, b, k = (LIGHTS[0], LIGHTS[1], f * 2) if f < .5 else (LIGHTS[1], LIGHTS[2], f * 2 - 1)
+    return tuple(round(x + (y - x) * k) for x, y in zip(a, b))
+
+
 def draw(name: str, lang: str = "ru", step: str = "", done: int = 0, total: int = 0,
-         photo: bytes | None = None, plot: bool = False) -> bytes:
+         photo: bytes | None = None, plot: bool = False, lv: int = 0) -> bytes:
     """JPEG 1200×675. step — название ступени без значка («Мост»); пусто — строку доверия не рисуем."""
     t = TX.get(lang, TX["ru"])
     im = Image.open(ROOT / "img" / "priglashenie-ru.jpg").convert("RGB").resize((W, H))
@@ -82,9 +91,17 @@ def draw(name: str, lang: str = "ru", step: str = "", done: int = 0, total: int 
         pill = t[5].format(step, done, total)
         fp = _f("Golos.ttf", 28, b"Medium")
         pw = d.textlength(pill, font=fp)
-        d.rounded_rectangle((x0, y, x0 + pw + 40, y + 52), radius=26, fill=(255, 255, 255))
-        d.text((x0 + 20, y + 26), pill, font=fp, fill=INK, anchor="lm")
-        y += 76
+        # плашка + шкала светофора: градиент красный → зелёный, кружок — ступень (0…5)
+        x1 = x0 + int(max(pw + 40, 360))
+        d.rounded_rectangle((x0, y, x1, y + 80), radius=26, fill=(255, 255, 255))
+        d.text((x0 + 20, y + 28), pill, font=fp, fill=INK, anchor="lm")
+        tx0, tx1, ty = x0 + 20, x1 - 20, y + 60
+        for x in range(tx0, tx1):
+            d.line((x, ty - 4, x, ty + 4), fill=_light((x - tx0) / (tx1 - tx0)))
+        f = max(0, min(lv, 5)) / 5
+        cx = tx0 + 8 + f * (tx1 - tx0 - 16)
+        d.ellipse((cx - 11, ty - 11, cx + 11, ty + 11), fill=(255, 255, 255), outline=_light(f), width=6)
+        y += 104
     d.text((x0, y), t[3], font=_f("Golos.ttf", 28, b"Regular"), fill=MUTED)
     d.text((x0, H - 56), t[4], font=_f("Unbounded.ttf", 28, b"SemiBold"), fill=GREEN, anchor="ls")
     out = io.BytesIO()
@@ -93,8 +110,8 @@ def draw(name: str, lang: str = "ru", step: str = "", done: int = 0, total: int 
 
 
 if __name__ == "__main__":  # проверка: python3 -m app.invite_card → /tmp/inv-*.jpg
-    for i, kw in enumerate([dict(name="Антон", step="Мост", done=12, total=13), dict(name="Олександра-Марія Коваленко", lang="uk", plot=True),
-                            dict(name="Kate", lang="en", step="Тропинка", done=1, total=1)]):
+    for i, kw in enumerate([dict(name="Антон", step="Мост", done=12, total=13, lv=3), dict(name="Олександра-Марія Коваленко", lang="uk", plot=True),
+                            dict(name="Kate", lang="en", step="Footpath", done=1, total=1, lv=1)]):
         b = draw(**kw)
         assert b[:2] == b"\xff\xd8"
         Path(f"/tmp/inv-{i}.jpg").write_bytes(b)

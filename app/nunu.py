@@ -1356,7 +1356,7 @@ async def _card(bot, uid: int, first: str, lang: str, plot: bool) -> bytes:
             photo = buf.getvalue()
     except Exception as e:
         log.info("invite photo: %s", e)
-    return invite_card.draw(name, lang, step, t.get("done", 0), t.get("total", 0), photo, plot)
+    return invite_card.draw(name, lang, step, t.get("done", 0), t.get("total", 0), photo, plot, t.get("lv", 0))
 
 
 async def _invite_pic(bot, u, lang: str, plot: bool) -> str:
