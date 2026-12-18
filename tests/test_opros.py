@@ -68,3 +68,4 @@ def test_professions_rename_keeps_votes_and_ranking(tmp_path, monkeypatch):
     r = t.split('id="rate"')[1].split("</section>")[0]
     assert r.index("Врачи и медсёстры") < r.index("Полицейские") and "позор" in r and "Друзья" not in r and "Пока без ответов: Чиновники" in r
     assert "Professions ranked: from respect to shame" in cl.get("/en/opros").text
+    assert 'id="wmap"' in t and '"slug": "mediki"' in t and "Which professions are trusted where?" in cl.get("/en/opros").text
