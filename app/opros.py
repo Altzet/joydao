@@ -41,6 +41,18 @@ POLLS = {p["slug"]: p for p in json.loads((DATA / "opros.json").read_text(encodi
 SEED = [(k, *p["q"]) for k, p in POLLS.items()]
 EN_OLD = {"gosudarstvo": "Do you trust the state system?", "mediki": "Do you trust medical workers?",
           "hochu": "Would you like to trust people more than you manage to now?"}
+# 18.12 решение пользователя: спрашиваем о профессиях («доверяете ли полицейским, врачам…»). Опросы переименованы по адресу —
+# голоса сохраняются; старый вопрос в базе меняется на новый, правку из админки не трогаем.
+Q_OLD = {"gosudarstvo": "Доверяете ли вы государственной системе?", "policiya": "Доверяете ли вы полиции?", "sud": "Доверяете ли вы судам?",
+         "parlament": "Доверяете ли вы парламенту?", "armiya": "Доверяете ли вы армии?", "shkola": "Доверяете ли вы школе и учителям?",
+         "smi": "Доверяете ли вы новостям в СМИ?", "sotsseti": "Доверяете ли вы информации из соцсетей?", "biznes": "Доверяете ли вы крупным компаниям?",
+         "banki": "Доверяете ли вы банкам?", "volontery": "Доверяете ли вы волонтёрам и общественным организациям?",
+         "cerkov": "Доверяете ли вы церкви и религиозным организациям?"}
+# Группы профессий (поле g в opros.json), в этом порядке на странице и в боте; опросы без группы — в конце «Другие вопросы».
+GROUPS = {"gos": ("Государство", "Держава", "Government"), "med": ("Медицина", "Медицина", "Medicine"),
+          "obr": ("Образование и наука", "Освіта й наука", "Education and science"), "media": ("Медиа", "Медіа", "Media"),
+          "biz": ("Бизнес и деньги", "Бізнес і гроші", "Business and money"), "obsh": ("Общество", "Суспільство", "Community"),
+          "": ("Другие вопросы о доверии", "Інші питання про довіру", "More questions about trust")}
 _seeded: set = set()  # базы, где стартовые опросы уже проверены
 
 
@@ -62,6 +74,7 @@ CREATE TABLE IF NOT EXISTS opros_strana (uid INTEGER PRIMARY KEY, cc TEXT NOT NU
             c.executemany("INSERT OR IGNORE INTO opros(slug, q, q_uk, q_en) VALUES(?, ?, ?, ?)", SEED)
             # 17.12 вычитка EN: старый перевод в базе меняем на новый (правку из админки не трогаем)
             c.executemany("UPDATE opros SET q_en=? WHERE slug=? AND q_en=?", [(POLLS[k]["q"][2], k, o) for k, o in EN_OLD.items()])
+            c.executemany("UPDATE opros SET q=?, q_uk=?, q_en=? WHERE slug=? AND q=?", [(*POLLS[k]["q"], k, o) for k, o in Q_OLD.items()])
         _seeded.add(nunu.DB)
     return c
 
@@ -75,8 +88,18 @@ def qt(p: dict, lang: str = "ru") -> str:
     return (p.get(f"q_{lang}") if lang != "ru" else "") or p["q"]
 
 
+def group(p: dict) -> str:
+    return POLLS.get(p["slug"], {}).get("g", "")
+
+
+def _order(p: dict):
+    g, ks = group(p), list(POLLS)
+    return list(GROUPS).index(g), ks.index(p["slug"]) if p["slug"] in ks else len(ks), p["id"]
+
+
 def polls(c, all_: bool = False) -> list[dict]:
-    return [dict(r) for r in c.execute("SELECT * FROM opros" + ("" if all_ else " WHERE vkl=1") + " ORDER BY id")]
+    """По группам профессий, внутри — как в opros.json; добавленные в админке — в конце."""
+    return sorted((dict(r) for r in c.execute("SELECT * FROM opros" + ("" if all_ else " WHERE vkl=1"))), key=_order)
 
 
 def poll(c, slug: str) -> dict:
@@ -230,9 +253,31 @@ def _lang(req: Request) -> str:
 
 LEGEND = ('<div class="leg"><span><i class="z g"></i>Высокое доверие: от +30</span><span><i class="z y"></i>Среднее: от −30 до +30</span>'
           '<span><i class="z r"></i>Низкое: ниже −30</span><span><i class="z n"></i>Голосов пока нет</span></div>')
-WHY = ('<p class="lead">Сегодня людям трудно доверять друг другу. Мы хотим увидеть, где и кому доверяют люди: '
-       'полиции, врачам, государству, друзьям — в Украине, Финляндии, Америке и любой другой стране. '
-       'Ответь на вопрос, посмотри карту и спроси друзей: «А ты доверяешь?»</p>')
+WHY = ('<p class="lead">Полицейские, врачи, учителя, судьи, журналисты — какую профессию люди уважают, а какая становится позором? '
+       'Мы хотим увидеть это в Украине, Финляндии, Америке и любой другой стране. '
+       'Ответь на вопросы, посмотри рейтинг и карту и спроси друзей: «А ты доверяешь?»</p>')
+# Рейтинг профессий на /opros (18.12 просьба пользователя: «какая профессия становится позором, а какая вызывает уважение»).
+# Пишется сразу на языке страницы; зоны — те же, что у светофора (ZONES).
+RATE = {"ru": ("Рейтинг профессий: от уважения до позора", "Выше — те, кому доверяют больше. Пока ответов мало, места быстро меняются.",
+               ("уважение", "сомнение", "позор"), "ответов: {}", "Пока без ответов: {}.", "Рейтинг появится, как только люди ответят."),
+        "uk": ("Рейтинг професій: від поваги до ганьби", "Вище — ті, кому довіряють більше. Поки відповідей мало, місця швидко змінюються.",
+               ("повага", "сумнів", "ганьба"), "відповідей: {}", "Поки без відповідей: {}.", "Рейтинг з'явиться, щойно люди відповідять."),
+        "en": ("Professions ranked: from respect to shame", "Higher means more trusted. With few answers so far, places change quickly.",
+               ("respect", "doubt", "shame"), "answers: {}", "No answers yet: {}.", "The ranking appears as soon as people answer.")}
+ZC = {"🟢": "#2E9E5B", "🟡": "#D9A21B", "🔴": "#D64545"}
+
+
+def rating(c, ps: list[dict], lang: str) -> str:
+    """Профессии (опросы с группой) по уровню доверия: сверху уважение, снизу позор."""
+    t, li = RATE[lang], LANGS.index(lang)
+    rs = [(results(c, p["id"]), p) for p in ps if group(p)]
+    on = sorted(((lvl(r["v"]), r["n"], p) for r, p in rs if r["n"]), key=lambda x: (-x[0], -x[1]))
+    rows = "".join(f'<li><a href="/opros/{p["slug"]}"><span class="rn">{i + 1}</span><span class="rp"><b>{html.escape(POLLS[p["slug"]]["p"][li])}</b>'
+                   f'<s>{GROUPS[group(p)][li]} · {t[3].format(n)}</s></span><span class="rl" style="color:{ZC[zone(l)[0]]}">{sg(l)}'
+                   f'<em>{t[2][[z[1] for z in ZONES].index(zone(l)[0])]}</em></span></a></li>' for i, (l, n, p) in enumerate(on))
+    zero = ", ".join(POLLS[p["slug"]]["p"][li] for r, p in rs if not r["n"])
+    return (f'<section class="card rate" id="rate"><h2>{t[0]}</h2><p class="mut">{t[1] if on else t[5]}</p>'
+            + (f'<ol>{rows}</ol>' if on else "") + (f'<p class="mut">{html.escape(t[4].format(zero))}</p>' if zero else "") + '</section>')
 HOW = ('<details class="how"><summary>Как считаем уровень доверия</summary><p>«Да» = +100, «Скорее да» = +50, «Скорее нет» = −50, «Нет» = −100. '
        'Уровень — среднее всех ответов: от −100 (никто не доверяет) до +100 (доверяют все). '
        'Голосуют через Telegram: один аккаунт — один голос. Страну человек выбирает сам, номер телефона не нужен. '
@@ -299,13 +344,19 @@ def page_list(req: Request):
     with closing(_db()) as c:
         ps = polls(c)
         cards = [_card(c, p, i, lang) for i, p in enumerate(ps)]
+        rate = rating(c, ps, lang)
+    li, by = LANGS.index(lang), {}
+    for p, (h, _) in zip(ps, cards):
+        by.setdefault(group(p), []).append(h)
+    grouped = "".join(f'<h2 class="gh">{GROUPS[g][li]}</h2><div class="ocs">{"".join(by[g])}</div>' for g in GROUPS if g in by)
     ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": "Мост доверия", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": qt(p, lang), "url": f"{landing.SITE}/opros/{p['slug']}"} for i, p in enumerate(ps)]}]
-    return HTMLResponse(_head("Мост доверия — кому доверяют люди в разных странах · опросы JoyDAO",
-                              "Доверяете ли вы государству, полиции, медикам, друзьям? Ответь через Telegram и смотри на карте мира, где доверяют больше.", "/opros", ld)
-                        + f'<main class="r op"><section class="hero"><p class="lbl">🌉 Мост доверия</p><h1>Кому доверяют люди в разных странах?</h1>{WHY}'
+    return HTMLResponse(_head("Мост доверия — каким профессиям доверяют люди · рейтинг от уважения до позора · JoyDAO",
+                              "Доверяете ли вы полицейским, врачам, судьям, учителям, журналистам? Ответь через Telegram и смотри рейтинг профессий "
+                              "от уважения до позора и карту доверия по странам.", "/opros", ld)
+                        + f'<main class="r op"><section class="hero"><p class="lbl">🌉 Мост доверия</p><h1>Каким профессиям доверяют люди?</h1>{WHY}'
                         f'<p class="lead"><b>{uchastniki()}</b></p>'
-                        f'{LEGEND}</section><div class="ocs">{"".join(h for h, _ in cards)}</div>{HOW}</main>'
+                        f'{LEGEND}</section>{rate}{grouped}{HOW}</main>'
                         + _foot({"list": [d for _, d in cards]}))
 
 
@@ -372,6 +423,10 @@ main.r.op h1{font-size:clamp(1.7rem,5vw,2.8rem);margin:.1em 0 .3em}.op h2{margin
 #tops{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}#tops h3{margin:0 0 6px;font-size:1rem}@media(max-width:600px){#tops{grid-template-columns:1fr}}
 .row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #F0E9DB;font-size:15px}.row b{margin-left:auto;font-variant-numeric:tabular-nums}.row s{text-decoration:none;color:var(--muted,#5E655C);font-size:13px;white-space:nowrap}
 .shr{background:linear-gradient(135deg,#E3F1EA,#FFFDF8)}.share{display:flex;flex-wrap:wrap;gap:8px}
+.gh{margin:28px 0 0}.rate ol{list-style:none;margin:10px 0 0;padding:0}.rate li a{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #F0E9DB;text-decoration:none;color:inherit}
+.rate .rn{width:28px;text-align:right;font-weight:600;color:var(--muted,#5E655C);font-variant-numeric:tabular-nums}.rate .rp{display:flex;flex-direction:column;flex:1;min-width:0}
+.rate .rp s{text-decoration:none;font-size:13px;color:var(--muted,#5E655C)}.rate .rl{font:500 1.3rem/1 Unbounded,sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.rate .rl em{display:block;margin-top:4px;font-size:12px;font-style:normal}
 .how{margin:16px 0;padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px var(--line)}.how summary{cursor:pointer;font-weight:600;color:var(--acc)}.itog{margin:14px 0 0;line-height:1.55}.why p{line-height:1.6;max-width:760px}.why ul{margin:0;padding-left:20px}.why li{margin:4px 0}"""
 
 # Страницы считаются в браузере из одних данных: и при загрузке, и при живом обновлении раз в 20 с.
@@ -519,7 +574,8 @@ def _done(c, p: dict, uid: int, lang: str) -> tuple[str, InlineKeyboardMarkup]:
     url = _url(lang, f"/opros/{p['slug']}")
     rows = [[B(text=T["res"], web_app=WebAppInfo(url=url))],
             [B(text=T["share"], url=f"https://t.me/share/url?url={quote(url)}&text={quote(qt(p, lang) + T['sharet'])}")]]
-    nxt = c.execute("SELECT id FROM opros WHERE vkl=1 AND id NOT IN (SELECT opros FROM opros_golos WHERE uid=?) ORDER BY id LIMIT 1", (uid,)).fetchone()
+    done = {r[0] for r in c.execute("SELECT opros FROM opros_golos WHERE uid=?", (uid,))}
+    nxt = next((x for x in polls(c) if x["id"] not in done), None)  # следующий — в порядке страницы: сначала профессии
     if nxt:
         rows.append([B(text=T["next"], callback_data=f"on:{nxt['id']}")])
     rows.append([B(text=T["cc"].format(name(cc, lang) if cc else T["nocc"]), callback_data=f"oc:{p['id']}:!")])

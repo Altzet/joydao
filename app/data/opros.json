@@ -2,14 +2,14 @@
 {
 "slug": "gosudarstvo",
 "q": [
-"Доверяете ли вы государственной системе?",
-"Чи довіряєте ви державній системі?",
-"Do you trust the government?"
+"Доверяете ли вы чиновникам?",
+"Чи довіряєте ви чиновникам?",
+"Do you trust government officials?"
 ],
 "why": [
-"Когда люди доверяют государству, они охотнее платят налоги, соблюдают правила и поддерживают перемены. ОЭСР регулярно измеряет это доверие и называет его основой работы государственных институтов.",
-"Коли люди довіряють державі, вони охочіше сплачують податки, дотримуються правил і підтримують зміни. ОЕСР регулярно вимірює цю довіру й називає її основою роботи державних інституцій.",
-"When people trust the government, they are more willing to pay taxes, follow the rules and support change. The OECD measures this trust regularly and calls it the foundation of how public institutions work."
+"Чиновники каждый день решают, как работают законы, пособия, документы и дороги. Когда люди доверяют чиновникам, они охотнее платят налоги, соблюдают правила и поддерживают перемены. ОЭСР регулярно измеряет доверие к государственной службе и называет его основой работы государства.",
+"Чиновники щодня вирішують, як працюють закони, виплати, документи й дороги. Коли люди довіряють чиновникам, вони охочіше сплачують податки, дотримуються правил і підтримують зміни. ОЕСР регулярно вимірює довіру до державної служби й називає її основою роботи держави.",
+"Government officials decide every day how laws, benefits, paperwork and roads work. When people trust them, they are more willing to pay taxes, follow the rules and support change. The OECD measures trust in the civil service regularly and calls it the foundation of how government works."
 ],
 "src": [
 [
@@ -20,14 +20,20 @@
 "КМІС (Київський міжнародний інститут соціології)",
 "https://www.kiis.com.ua/"
 ]
+],
+"g": "gos",
+"p": [
+"Чиновники",
+"Чиновники",
+"Government officials"
 ]
 },
 {
 "slug": "policiya",
 "q": [
-"Доверяете ли вы полиции?",
-"Чи довіряєте ви поліції?",
-"Do you trust the police?"
+"Доверяете ли вы полицейским?",
+"Чи довіряєте ви поліцейським?",
+"Do you trust police officers?"
 ],
 "why": [
 "В Украине закон говорит прямо: уровень доверия населения к полиции — основной критерий оценки её работы (ст. 11 Закона «О Национальной полиции»). Где полиции доверяют, люди чаще сообщают о преступлениях и помогают их раскрыть.",
@@ -42,7 +48,112 @@
 [
 "Gallup: Confidence in Institutions",
 "https://news.gallup.com/poll/1597/confidence-institutions.aspx"
+],
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
 ]
+],
+"g": "gos",
+"p": [
+"Полицейские",
+"Поліцейські",
+"Police officers"
+]
+},
+{
+"slug": "sud",
+"q": [
+"Доверяете ли вы судьям?",
+"Чи довіряєте ви суддям?",
+"Do you trust judges?"
+],
+"why": [
+"В суд идут, когда не могут договориться сами. Если суду не доверяют, споры решают силой или не решают вовсе. Евросоюз каждый год сравнивает, как люди оценивают независимость судов.",
+"До суду йдуть, коли не можуть домовитися самі. Якщо суду не довіряють, спори вирішують силою або не вирішують зовсім. Євросоюз щороку порівнює, як люди оцінюють незалежність судів.",
+"People go to court when they cannot agree on their own. If courts are not trusted, disputes are settled by force or not at all. Every year the EU compares how people rate the independence of their courts."
+],
+"src": [
+[
+"EU Justice Scoreboard",
+"https://commission.europa.eu/strategy-and-policy/policies/justice-and-fundamental-rights/upholding-rule-law/eu-justice-scoreboard_en"
+],
+[
+"OECD Survey on Drivers of Trust in Public Institutions 2024",
+"https://www.oecd.org/en/publications/oecd-survey-on-drivers-of-trust-in-public-institutions-2024-results_9a20554b-en.html"
+],
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "gos",
+"p": [
+"Судьи",
+"Судді",
+"Judges"
+]
+},
+{
+"slug": "armiya",
+"q": [
+"Доверяете ли вы военным?",
+"Чи довіряєте ви військовим?",
+"Do you trust the military?"
+],
+"why": [
+"Военные защищают страну, и в трудные времена от доверия к ним зависит, пойдут ли люди служить и помогать. Социологи многих стран регулярно спрашивают об этом доверии.",
+"Військові захищають країну, і в скрутні часи від довіри до них залежить, чи підуть люди служити й допомагати. Соціологи багатьох країн регулярно запитують про цю довіру.",
+"Soldiers defend the country, and in hard times trust in them decides whether people join up and help. Sociologists in many countries ask about this trust regularly."
+],
+"src": [
+[
+"КМІС (Київський міжнародний інститут соціології)",
+"https://www.kiis.com.ua/"
+],
+[
+"Gallup: Confidence in Institutions",
+"https://news.gallup.com/poll/1597/confidence-institutions.aspx"
+],
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "gos",
+"p": [
+"Военные",
+"Військові",
+"The military"
+]
+},
+{
+"slug": "parlament",
+"q": [
+"Доверяете ли вы депутатам?",
+"Чи довіряєте ви депутатам?",
+"Do you trust members of parliament?"
+],
+"why": [
+"Депутаты принимают законы, по которым живут все. Когда им не доверяют, законы хуже исполняются, а люди реже ходят на выборы. В исследовании Ipsos политики — среди профессий, которым доверяют меньше всего.",
+"Депутати ухвалюють закони, за якими живуть усі. Коли їм не довіряють, закони гірше виконуються, а люди рідше ходять на вибори. У дослідженні Ipsos політики — серед професій, яким довіряють найменше.",
+"Members of parliament pass the laws everyone lives by. When people don't trust them, laws are followed less and fewer people vote. In Ipsos research, politicians are among the least trusted professions."
+],
+"src": [
+[
+"OECD Survey on Drivers of Trust in Public Institutions 2024",
+"https://www.oecd.org/en/publications/oecd-survey-on-drivers-of-trust-in-public-institutions-2024-results_9a20554b-en.html"
+],
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "gos",
+"p": [
+"Депутаты",
+"Депутати",
+"Members of parliament"
 ]
 },
 {
@@ -61,7 +172,257 @@
 [
 "Wellcome Global Monitor 2018",
 "https://wellcome.org/insights/reports/wellcome-global-monitor-2018"
+],
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
 ]
+],
+"g": "med",
+"p": [
+"Врачи и медсёстры",
+"Лікарі й медсестри",
+"Doctors and nurses"
+]
+},
+{
+"slug": "uchenye",
+"q": [
+"Доверяете ли вы учёным?",
+"Чи довіряєте ви науковцям?",
+"Do you trust scientists?"
+],
+"why": [
+"Доверие к науке помогает обществу принимать решения на основе фактов: о здоровье, климате, технологиях. JoyDAO решает вопросы научным подходом, поэтому этот опрос нам особенно важен.",
+"Довіра до науки допомагає суспільству ухвалювати рішення на основі фактів: про здоров'я, клімат, технології. JoyDAO вирішує питання науковим підходом, тому це опитування для нас особливо важливе.",
+"Trust in science helps society make decisions based on facts: about health, climate and technology. JoyDAO makes decisions with a scientific approach, so this poll matters to us a lot."
+],
+"src": [
+[
+"Wellcome Global Monitor 2018",
+"https://wellcome.org/insights/reports/wellcome-global-monitor-2018"
+],
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "obr",
+"p": [
+"Учёные",
+"Науковці",
+"Scientists"
+]
+},
+{
+"slug": "shkola",
+"q": [
+"Доверяете ли вы учителям?",
+"Чи довіряєте ви вчителям?",
+"Do you trust teachers?"
+],
+"why": [
+"Школе мы доверяем самое дорогое — детей. Когда родители доверяют учителям, семья и школа действуют заодно.",
+"Школі ми довіряємо найдорожче — дітей. Коли батьки довіряють учителям, родина й школа діють разом.",
+"We trust schools with what matters most: our children. When parents trust teachers, family and school act together."
+],
+"src": [
+[
+"Gallup: Confidence in Institutions",
+"https://news.gallup.com/poll/1597/confidence-institutions.aspx"
+],
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "obr",
+"p": [
+"Учителя",
+"Вчителі",
+"Teachers"
+]
+},
+{
+"slug": "smi",
+"q": [
+"Доверяете ли вы журналистам?",
+"Чи довіряєте ви журналістам?",
+"Do you trust journalists?"
+],
+"why": [
+"Журналисты складывают нашу картину мира. Reuters Institute каждый год спрашивает людей в десятках стран, доверяют ли они новостям, а Ipsos — доверяют ли журналистам.",
+"Журналісти складають нашу картину світу. Reuters Institute щороку запитує людей у десятках країн, чи довіряють вони новинам, а Ipsos — чи довіряють журналістам.",
+"Journalists shape our picture of the world. Every year the Reuters Institute asks people in dozens of countries whether they trust the news, and Ipsos asks whether they trust journalists."
+],
+"src": [
+[
+"Reuters Institute Digital News Report 2025",
+"https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025"
+],
+[
+"Edelman Trust Barometer 2025",
+"https://www.edelman.com/trust/2025/trust-barometer"
+],
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "media",
+"p": [
+"Журналисты",
+"Журналісти",
+"Journalists"
+]
+},
+{
+"slug": "sotsseti",
+"q": [
+"Доверяете ли вы блогерам?",
+"Чи довіряєте ви блогерам?",
+"Do you trust bloggers?"
+],
+"why": [
+"Всё больше людей узнают новости от блогеров. От доверия к ним зависит, как быстро расходятся и правда, и слухи. В исследовании Ipsos 2024 года блогерам и инфлюенсерам доверяют 15% людей — столько же, сколько политикам.",
+"Дедалі більше людей дізнаються новини від блогерів. Від довіри до них залежить, як швидко поширюються і правда, і чутки. У дослідженні Ipsos 2024 року блогерам та інфлюенсерам довіряють 15% людей — стільки ж, скільки політикам.",
+"More and more people get their news from bloggers. Trust in them decides how fast both truth and rumours spread. In the 2024 Ipsos study, 15% of people trust bloggers and influencers, the same share as politicians."
+],
+"src": [
+[
+"Reuters Institute Digital News Report 2025",
+"https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025"
+],
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "media",
+"p": [
+"Блогеры",
+"Блогери",
+"Bloggers"
+]
+},
+{
+"slug": "banki",
+"q": [
+"Доверяете ли вы банкирам?",
+"Чи довіряєте ви банкірам?",
+"Do you trust bankers?"
+],
+"why": [
+"Банкиры распоряжаются сбережениями людей. Когда доверие к ним падает, люди забирают деньги и держат их дома.",
+"Банкіри розпоряджаються заощадженнями людей. Коли довіра до них падає, люди забирають гроші й тримають їх удома.",
+"Bankers look after people's savings. When trust in them falls, people take their money out and keep it at home."
+],
+"src": [
+[
+"Edelman Trust Barometer 2025",
+"https://www.edelman.com/trust/2025/trust-barometer"
+],
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "biz",
+"p": [
+"Банкиры",
+"Банкіри",
+"Bankers"
+]
+},
+{
+"slug": "biznes",
+"q": [
+"Доверяете ли вы руководителям крупных компаний?",
+"Чи довіряєте ви керівникам великих компаній?",
+"Do you trust business leaders?"
+],
+"why": [
+"Руководители крупных компаний влияют на цены, работу и природу. Edelman Trust Barometer 25 лет сравнивает доверие к бизнесу, государству, СМИ и общественным организациям.",
+"Керівники великих компаній впливають на ціни, роботу й природу. Edelman Trust Barometer 25 років порівнює довіру до бізнесу, держави, ЗМІ та громадських організацій.",
+"Business leaders shape prices, jobs and nature. For 25 years the Edelman Trust Barometer has compared trust in business, government, media and NGOs."
+],
+"src": [
+[
+"Edelman Trust Barometer 2025",
+"https://www.edelman.com/trust/2025/trust-barometer"
+],
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "biz",
+"p": [
+"Руководители крупных компаний",
+"Керівники великих компаній",
+"Business leaders"
+]
+},
+{
+"slug": "volontery",
+"q": [
+"Доверяете ли вы волонтёрам?",
+"Чи довіряєте ви волонтерам?",
+"Do you trust volunteers?"
+],
+"why": [
+"Волонтёры и общественные организации часто приходят на помощь первыми. Доверие к ним решает, будут ли люди отдавать своё время и деньги на общее дело.",
+"Волонтери й громадські організації часто приходять на допомогу першими. Довіра до них вирішує, чи віддаватимуть люди свій час і гроші на спільну справу.",
+"Volunteers and civil society organisations are often the first to help. Trust in them determines whether people will give their time and money to a shared cause."
+],
+"src": [
+[
+"Edelman Trust Barometer 2025",
+"https://www.edelman.com/trust/2025/trust-barometer"
+],
+[
+"КМІС (Київський міжнародний інститут соціології)",
+"https://www.kiis.com.ua/"
+]
+],
+"g": "obsh",
+"p": [
+"Волонтёры",
+"Волонтери",
+"Volunteers"
+]
+},
+{
+"slug": "cerkov",
+"q": [
+"Доверяете ли вы священнослужителям?",
+"Чи довіряєте ви священнослужителям?",
+"Do you trust religious leaders?"
+],
+"why": [
+"Для многих людей священник — опора и тот, кому рассказывают самое важное. Gallup десятилетиями измеряет доверие к церкви, а Ipsos — к священнослужителям наравне с другими профессиями.",
+"Для багатьох людей священник — опора й той, кому розповідають найважливіше. Gallup десятиліттями вимірює довіру до церкви, а Ipsos — до священнослужителів нарівні з іншими професіями.",
+"For many people a priest is a source of support and someone to share what matters most. Gallup has measured confidence in the church for decades, and Ipsos measures trust in clergy alongside other professions."
+],
+"src": [
+[
+"Gallup: Confidence in Institutions",
+"https://news.gallup.com/poll/1597/confidence-institutions.aspx"
+],
+[
+"World Values Survey",
+"https://www.worldvaluessurvey.org/"
+],
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "obsh",
+"p": [
+"Священнослужители",
+"Священнослужителі",
+"Religious leaders"
 ]
 },
 {
@@ -183,235 +544,6 @@
 [
 "Our World in Data: Trust",
 "https://ourworldindata.org/trust"
-]
-]
-},
-{
-"slug": "sud",
-"q": [
-"Доверяете ли вы судам?",
-"Чи довіряєте ви судам?",
-"Do you trust the courts?"
-],
-"why": [
-"В суд идут, когда не могут договориться сами. Если суду не доверяют, споры решают силой или не решают вовсе. Евросоюз каждый год сравнивает, как люди оценивают независимость судов.",
-"До суду йдуть, коли не можуть домовитися самі. Якщо суду не довіряють, спори вирішують силою або не вирішують зовсім. Євросоюз щороку порівнює, як люди оцінюють незалежність судів.",
-"People go to court when they cannot agree on their own. If courts are not trusted, disputes are settled by force or not at all. Every year the EU compares how people rate the independence of their courts."
-],
-"src": [
-[
-"EU Justice Scoreboard",
-"https://commission.europa.eu/strategy-and-policy/policies/justice-and-fundamental-rights/upholding-rule-law/eu-justice-scoreboard_en"
-],
-[
-"OECD Survey on Drivers of Trust in Public Institutions 2024",
-"https://www.oecd.org/en/publications/oecd-survey-on-drivers-of-trust-in-public-institutions-2024-results_9a20554b-en.html"
-]
-]
-},
-{
-"slug": "armiya",
-"q": [
-"Доверяете ли вы армии?",
-"Чи довіряєте ви армії?",
-"Do you trust the army?"
-],
-"why": [
-"Армия защищает страну, и в трудные времена от доверия к ней зависит, пойдут ли люди служить и помогать. Социологи многих стран регулярно спрашивают об этом доверии.",
-"Армія захищає країну, і в складні часи від довіри до неї залежить, чи підуть люди служити й допомагати. Соціологи багатьох країн регулярно запитують про цю довіру.",
-"The army defends the country, and in hard times trust in it determines whether people will serve and help. Sociologists in many countries ask about this trust regularly."
-],
-"src": [
-[
-"КМІС (Київський міжнародний інститут соціології)",
-"https://www.kiis.com.ua/"
-],
-[
-"Gallup: Confidence in Institutions",
-"https://news.gallup.com/poll/1597/confidence-institutions.aspx"
-]
-]
-},
-{
-"slug": "parlament",
-"q": [
-"Доверяете ли вы парламенту?",
-"Чи довіряєте ви парламенту?",
-"Do you trust parliament?"
-],
-"why": [
-"Парламент принимает законы, по которым живут все. Когда ему не доверяют, законы хуже исполняются, а люди реже ходят на выборы.",
-"Парламент ухвалює закони, за якими живуть усі. Коли йому не довіряють, закони гірше виконуються, а люди рідше ходять на вибори.",
-"Parliament passes the laws everyone lives by. When it is not trusted, laws are followed less and fewer people vote."
-],
-"src": [
-[
-"OECD Survey on Drivers of Trust in Public Institutions 2024",
-"https://www.oecd.org/en/publications/oecd-survey-on-drivers-of-trust-in-public-institutions-2024-results_9a20554b-en.html"
-]
-]
-},
-{
-"slug": "uchenye",
-"q": [
-"Доверяете ли вы учёным?",
-"Чи довіряєте ви науковцям?",
-"Do you trust scientists?"
-],
-"why": [
-"Доверие к науке помогает обществу принимать решения на основе фактов: о здоровье, климате, технологиях. JoyDAO решает вопросы научным подходом, поэтому этот опрос нам особенно важен.",
-"Довіра до науки допомагає суспільству ухвалювати рішення на основі фактів: про здоров'я, клімат, технології. JoyDAO вирішує питання науковим підходом, тому це опитування для нас особливо важливе.",
-"Trust in science helps society make decisions based on facts: about health, climate and technology. JoyDAO makes decisions with a scientific approach, so this poll matters to us a lot."
-],
-"src": [
-[
-"Wellcome Global Monitor 2018",
-"https://wellcome.org/insights/reports/wellcome-global-monitor-2018"
-]
-]
-},
-{
-"slug": "shkola",
-"q": [
-"Доверяете ли вы школе и учителям?",
-"Чи довіряєте ви школі та вчителям?",
-"Do you trust schools and teachers?"
-],
-"why": [
-"Школе мы доверяем самое дорогое — детей. Когда родители доверяют учителям, семья и школа действуют заодно.",
-"Школі ми довіряємо найдорожче — дітей. Коли батьки довіряють учителям, родина й школа діють разом.",
-"We trust schools with what matters most: our children. When parents trust teachers, family and school act together."
-],
-"src": [
-[
-"Gallup: Confidence in Institutions",
-"https://news.gallup.com/poll/1597/confidence-institutions.aspx"
-]
-]
-},
-{
-"slug": "smi",
-"q": [
-"Доверяете ли вы новостям в СМИ?",
-"Чи довіряєте ви новинам у ЗМІ?",
-"Do you trust the news media?"
-],
-"why": [
-"Новости складывают нашу картину мира. Reuters Institute каждый год спрашивает людей в десятках стран, доверяют ли они новостям, и следит, как это доверие меняется.",
-"Новини складають нашу картину світу. Reuters Institute щороку запитує людей у десятках країн, чи довіряють вони новинам, і стежить, як ця довіра змінюється.",
-"The news shapes our picture of the world. The Reuters Institute asks people in dozens of countries every year whether they trust the news and tracks how that trust changes."
-],
-"src": [
-[
-"Reuters Institute Digital News Report 2025",
-"https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025"
-],
-[
-"Edelman Trust Barometer 2025",
-"https://www.edelman.com/trust/2025/trust-barometer"
-]
-]
-},
-{
-"slug": "sotsseti",
-"q": [
-"Доверяете ли вы информации из соцсетей?",
-"Чи довіряєте ви інформації із соцмереж?",
-"Do you trust information on social media?"
-],
-"why": [
-"Всё больше людей узнают новости из соцсетей. От доверия к ним зависит, как быстро расходятся и правда, и слухи.",
-"Дедалі більше людей дізнаються новини із соцмереж. Від довіри до них залежить, як швидко поширюються і правда, і чутки.",
-"More and more people get their news from social media. Trust in it determines how fast both facts and rumours spread."
-],
-"src": [
-[
-"Reuters Institute Digital News Report 2025",
-"https://reutersinstitute.politics.ox.ac.uk/digital-news-report/2025"
-]
-]
-},
-{
-"slug": "volontery",
-"q": [
-"Доверяете ли вы волонтёрам и общественным организациям?",
-"Чи довіряєте ви волонтерам і громадським організаціям?",
-"Do you trust volunteers and civil society organisations?"
-],
-"why": [
-"Волонтёры и общественные организации часто приходят на помощь первыми. Доверие к ним решает, будут ли люди отдавать своё время и деньги на общее дело.",
-"Волонтери й громадські організації часто приходять на допомогу першими. Довіра до них вирішує, чи віддаватимуть люди свій час і гроші на спільну справу.",
-"Volunteers and civil society organisations are often the first to help. Trust in them determines whether people will give their time and money to a shared cause."
-],
-"src": [
-[
-"Edelman Trust Barometer 2025",
-"https://www.edelman.com/trust/2025/trust-barometer"
-],
-[
-"КМІС (Київський міжнародний інститут соціології)",
-"https://www.kiis.com.ua/"
-]
-]
-},
-{
-"slug": "banki",
-"q": [
-"Доверяете ли вы банкам?",
-"Чи довіряєте ви банкам?",
-"Do you trust banks?"
-],
-"why": [
-"Банки хранят сбережения людей. Когда доверие к ним падает, люди забирают деньги и держат их дома.",
-"Банки зберігають заощадження людей. Коли довіра до них падає, люди забирають гроші й тримають їх удома.",
-"Banks keep people's savings. When trust in them falls, people withdraw their money and keep it at home."
-],
-"src": [
-[
-"Edelman Trust Barometer 2025",
-"https://www.edelman.com/trust/2025/trust-barometer"
-]
-]
-},
-{
-"slug": "biznes",
-"q": [
-"Доверяете ли вы крупным компаниям?",
-"Чи довіряєте ви великим компаніям?",
-"Do you trust large companies?"
-],
-"why": [
-"Крупные компании влияют на цены, работу и природу. Edelman Trust Barometer 25 лет сравнивает доверие к бизнесу, государству, СМИ и общественным организациям.",
-"Великі компанії впливають на ціни, роботу й природу. Edelman Trust Barometer 25 років порівнює довіру до бізнесу, держави, ЗМІ та громадських організацій.",
-"Large companies shape prices, jobs and the environment. The Edelman Trust Barometer has compared trust in business, government, media and NGOs for 25 years."
-],
-"src": [
-[
-"Edelman Trust Barometer 2025",
-"https://www.edelman.com/trust/2025/trust-barometer"
-]
-]
-},
-{
-"slug": "cerkov",
-"q": [
-"Доверяете ли вы церкви и религиозным организациям?",
-"Чи довіряєте ви церкві та релігійним організаціям?",
-"Do you trust the church and religious organisations?"
-],
-"why": [
-"Для многих людей религиозная община — опора и круг доверия. Gallup десятилетиями измеряет доверие к церкви наравне с другими институтами.",
-"Для багатьох людей релігійна громада — опора й коло довіри. Gallup десятиліттями вимірює довіру до церкви поряд з іншими інституціями.",
-"For many people a religious community is a source of support and a circle of trust. Gallup has measured confidence in the church alongside other institutions for decades."
-],
-"src": [
-[
-"Gallup: Confidence in Institutions",
-"https://news.gallup.com/poll/1597/confidence-institutions.aspx"
-],
-[
-"World Values Survey",
-"https://www.worldvaluessurvey.org/"
 ]
 ]
 },
