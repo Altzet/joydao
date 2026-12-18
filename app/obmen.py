@@ -181,7 +181,7 @@ def offers(x_init_data: str | None = Header(default=None),
             rel = _rel(o["owner"], u.id, fr, fof)
             if _visible(o, rel):
                 if o["owner"] not in tr:
-                    tr[o["owner"]] = doverie.trust(c, o["owner"], tk)
+                    tr[o["owner"]] = doverie.public(doverie.trust(c, o["owner"], tk))
                 out.append({k: o[k] for k in ("id", "kind", "type", "cat", "title", "text", "place", "how", "how_note",
                                               "circle", "username", "name", "created_at")}
                            | {"share": _share(o, rel)}
