@@ -23,7 +23,7 @@ def test_rules(tmp_path, monkeypatch):
     assert r.status_code == 200 and "<h1>Свод правил JoyDAO</h1>" in r.text and "Жалобы и нарушения" in r.text and 'id="r4"' in r.text
     assert 'href="/manifest"' in r.text and 'rel="canonical" href="https://' in r.text and r.text.count("<h1>") == 1
     p = c.get("/manifest")
-    assert "Мы за честную меру ценности" in p.text and 'href="/rules"' in p.text and "Жалобы и нарушения" not in p.text
+    assert "путь от дефицита к изобилию" in p.text and 'class="r mf"' in p.text and 'href="/rules"' in p.text and "Жалобы и нарушения" not in p.text
     assert 'location.replace("/rules?m=1"' in p.text  # старые ссылки уводят на /rules, мимо запомненного браузером 301
     assert c.get("/rules?m=1").status_code == 200
     assert "window.NUNU_RULES=" in c.get("/nunu").text
@@ -71,7 +71,7 @@ def test_seo_pages(tmp_path, monkeypatch):
         assert f"/{slug}</loc>" in c.get("/sitemap.xml").text
     assert c.get("/img/uchastok-3d.webp").status_code == 200 and c.get("/img/../app/config.py").status_code == 404
     assert 'href="/uchastok"' in c.get("/").text and 'href="/manifest"' in c.get("/").text
-    assert "Мы за честную меру ценности" in c.get("/manifest").text
+    assert "Манифест JoyDAO — мосты доверия" in c.get("/manifest").text
 
 
 def test_head():
