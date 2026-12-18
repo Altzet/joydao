@@ -381,8 +381,8 @@ def page_list(req: Request):
     grouped = "".join(f'<h2 class="gh">{GROUPS[g][li]}</h2><div class="ocs">{"".join(by[g])}</div>' for g in GROUPS if g in by)
     ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": "Мост доверия", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": qt(p, lang), "url": f"{landing.SITE}/opros/{p['slug']}"} for i, p in enumerate(ps)]}]
-    return HTMLResponse(_head("Мост доверия — каким профессиям доверяют люди · рейтинг от уважения до позора · JoyDAO",
-                              "Доверяете ли вы полицейским, врачам, судьям, учителям, журналистам? Ответь через Telegram и смотри рейтинг профессий "
+    return HTMLResponse(_head("Рейтинг доверия к профессиям по странам — каким профессиям доверяют люди · Мост доверия JoyDAO",
+                              "Уровень доверия к полицейским, врачам, судьям, учителям, журналистам в разных странах. Ответь на опрос через Telegram и смотри рейтинг доверия профессиям "
                               "от уважения до позора и карту доверия по странам.", "/opros", ld)
                         + f'<main class="r op"><section class="hero"><p class="lbl">🌉 Мост доверия</p><h1>Где каким профессиям доверяют?</h1>'
                         '<p class="lead">Нажми на свою страну: увидишь, каким профессиям там доверяют, и ответишь сам.</p></section>'

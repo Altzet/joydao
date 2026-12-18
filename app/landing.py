@@ -145,8 +145,8 @@ def default() -> dict:
     ch = config.CHANNEL_ID.lstrip("@") if config.CHANNEL_ID.startswith("@") else "joydao"
     return {
         "brand": "JoyDAO",
-        "seo": {"title": "JoyDAO — мосты взаимопонимания: обмен без денег, сад намерений, вопросы для друзей и пар",
-                "desc": "Площадка JoyDAO: как понять друга, узнать ближе любимого человека, вырастить сад намерений и добрых дел, поделиться урожаем, вещами и умениями с друзьями. Мосты JoyDAO."},
+        "seo": {"title": "JoyDAO — мосты взаимопонимания: тест на дружбу, вопросы для пары, трекер привычек, обмен вещами",
+                "desc": "JoyDAO — площадка взаимопонимания и доверия: тест на дружбу и вопросы для друзей, вопросы для пары, сад намерений (трекер привычек и план «если — то»), обмен вещами с соседями, планировщик участка в 3D и рейтинг доверия к профессиям."},
         "links": {"play": f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", "channel": f"https://t.me/{ch}",
                   "chat": config.COMMUNITY_CHAT_URL},
         "v": LP_V,
@@ -545,13 +545,15 @@ def render(lp: dict) -> str:
     if seo.get("title") in OLD_SEO:  # ponytail: старый заголовок из админки → новый под поиск, без ручной правки; своё из админки — как есть
         seo = {**seo, **default()["seo"]}
     title, desc, img = seo["title"] or lp["brand"], seo["desc"], absu(seo.get("img") or "/img/og-joydao.jpg")
-    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": lp["brand"], "url": SITE + "/", "inLanguage": "ru"},
-          {"@context": "https://schema.org", "@type": "Organization", "name": lp["brand"], "description": desc, "url": SITE + "/",
-           "logo": SITE + "/favicon.svg", "sameAs": [L[k] for k in ("channel", "chat") if L.get(k)]}]
+    # ponytail: имя сайта для поиска — всегда «JoyDAO» (бренд, не текст админки: поле «Название в шапке» там было «сообщество»)
+    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "JoyDAO", "alternateName": "joydao.org", "url": SITE + "/", "inLanguage": "ru"},
+          {"@context": "https://schema.org", "@type": "Organization", "name": "JoyDAO", "slogan": "Мосты взаимопонимания", "description": desc,
+           "url": SITE + "/", "logo": SITE + "/img/joydao-logo-512.png",
+           "sameAs": [L[k] for k in ("channel", "chat") if L.get(k)] + ["https://t.me/" + config.BOT_USERNAME, "https://github.com/Altzet/joydao"]}]
     if "faq" not in off and lp["faq"].get("items"):
         ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": x["q"], "acceptedAnswer": {"@type": "Answer", "text": x["a"]}} for x in lp["faq"]["items"]]})
-    head = (f'<link rel="canonical" href="{SITE}/"><meta property="og:url" content="{SITE}/"><meta property="og:site_name" content="{E(lp["brand"])}">'
+    head = (f'<link rel="canonical" href="{SITE}/"><meta property="og:url" content="{SITE}/"><meta property="og:site_name" content="JoyDAO">'
             f'<meta property="og:locale" content="ru_RU"><meta name="twitter:card" content="{"summary_large_image" if img else "summary"}">'
             + (f'<meta property="og:image" content="{E(img)}">' if img else "")
             + (f'<meta name="google-site-verification" content="{E(seo["gsc"])}">' if seo.get("gsc") else "")
