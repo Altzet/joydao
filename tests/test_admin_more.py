@@ -116,3 +116,13 @@ def test_pages_menu_and_doors(tmp_path, monkeypatch):
     it[0]["t"] = "Мой мост"  # правка из админки больше не перебивается кодом
     h = landing.render(landing.norm({**old, "doors": {**old["doors"], "items": it}, "v": 2}))
     assert "Мой мост" in h and ">Свет<" not in h
+
+
+def test_i18n_check(tmp_path, monkeypatch):
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    monkeypatch.setattr(config, "NUNU_ADMIN_KEY", "k" * 20)
+    c = TestClient(pause.app)
+    assert c.post("/nunu/admin/api/x/i18n-check", json={"texts": ["Обмен"]}).status_code == 401
+    r = c.post("/nunu/admin/api/x/i18n-check", headers=K,
+               json={"texts": ["Обмен", "Зюзюка бемоль квакает", "Обмен\n\nЗюзюка бемоль", "JoyDAO"]}).json()
+    assert r["en"] == [True, False, False, True] and r["uk"] == [True, False, False, True]

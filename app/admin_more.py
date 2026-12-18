@@ -65,6 +65,27 @@ def _a(req: Request, key: str | None) -> None:
     nunu_admin._auth(req, key)
 
 
+# ---------- есть ли перевод текста из админки (метки EN/UK у полей) ----------
+@admin.post("/i18n-check")
+async def i18n_check(req: Request, x_admin_key: str | None = Header(default=None)):
+    """{"texts":[…]} → {"en":[bool…], "uk":[bool…]}: переведёт ли сайт каждую строку текста теми же словарями.
+    Словари читаются раз за жизнь процесса: новый перевод в static/i18n виден после перезапуска."""
+    _a(req, x_admin_key)
+    from . import i18n_web as T
+    texts = [str(t)[:4000] for t in ((await req.json()).get("texts") or [])[:300]]
+
+    def ok(s: str, lang: str) -> bool:
+        d, pats = T._load(lang)
+        for line in s.split("\n"):
+            k = " ".join(line.split())
+            if k and T.CYR.search(k):
+                t = T._one(k, d, pats)
+                if t is None or lang == "en" and T.CYR.search(t):
+                    return False
+        return True
+    return {lang: [ok(t, lang) for t in texts] for lang in ("en", "uk")}
+
+
 # ---------- последние ошибки сервиса: в памяти, без чтения journald ----------
 class _Tail(logging.Handler):
     def __init__(self):
