@@ -387,15 +387,18 @@ def page_list(req: Request):
     li, by = LANGS.index(lang), {}
     for p, (h, _) in zip(ps, cards):
         by.setdefault(group(p), []).append(h)
-    grouped = "".join(f'<h2 class="gh">{GROUPS[g][li]}</h2><div class="ocs">{"".join(by[g])}</div>' for g in GROUPS if g in by)
+    grouped = "".join(f'<details class="gd"><summary class="gh">{GROUPS[g][li]} <span class="mut">{len(by[g])}</span></summary><div class="ocs">{"".join(by[g])}</div></details>'
+                      for g in GROUPS if g in by)  # группы свёрнуты: просьба пользователя «категории по умолчанию скрыты»
     ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": "Мост доверия", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": qt(p, lang), "url": f"{landing.SITE}/opros/{p['slug']}"} for i, p in enumerate(ps)]}]
     return HTMLResponse(_head("Рейтинг доверия к профессиям по странам — каким профессиям доверяют люди · Мост доверия JoyDAO",
                               "Уровень доверия к полицейским, врачам, судьям, учителям, журналистам в разных странах. Ответь на опрос через Telegram и смотри рейтинг доверия профессиям "
                               "от уважения до позора и карту доверия по странам.", "/opros", ld)
-                        + f'<main class="r op"><section class="hero"><p class="lbl">🌉 Мост доверия</p><h1>Где каким профессиям доверяют?</h1>'
+                        # 18.12 просьба пользователя: на широком экране три колонки — категории слева (свёрнуты), посередине заголовок и карта, справа рейтинг
+                        + f'<main class="r op ls"><div class="mid"><section class="hero"><p class="lbl">🌉 Мост доверия</p><h1>Доверие к профессиям по странам</h1>'
                         '<p class="lead">Нажми на свою страну: увидишь, каким профессиям там доверяют, и ответишь сам.</p></section>'
-                        + WORLD + f'<section class="hero">{WHY}{LEAD.format(uchastniki()) if uchastniki() else ""}</section>{rate}{grouped}{HOW}</main>'
+                        + WORLD + f'<section class="hero">{WHY}{LEAD.format(uchastniki()) if uchastniki() else ""}</section>{HOW}</div>{rate}'
+                        f'<section class="card cats"><h2>Категории опросов</h2>{grouped}</section></main>'
                         + _foot({"list": [d for _, d in cards], "bot": config.BOT_USERNAME, "malo": MALO, "names": {k: v[0] for k, v in STRANY.items()},
                                  "geo": _geo(req)}))
 
@@ -431,7 +434,7 @@ def page_poll(slug: str, req: Request):
                                              "url": landing.SITE + i18n_web.url(lang, path), "malo": MALO, "geo": _geo(req), "list": [x for _, x in others]}))
 
 
-CSS = """body{background:#FBF3E6}main.op{max-width:1040px;margin:0 auto;padding:28px clamp(16px,4vw,48px) 80px}.op .lbl{margin:0 0 6px;color:var(--acc);font-weight:600}.op .lbl a{color:inherit;text-decoration:none}
+CSS = """body{background:#FBF3E6}.gd summary{cursor:pointer;list-style:none;text-align:left;justify-content:flex-start;gap:8px;font-weight:600;font-size:1.1rem;padding:10px 0;border-bottom:1px solid #F0E9DB;margin:0}.gd summary::-webkit-details-marker{display:none}@media(min-width:1100px){main.op.ls{max-width:1480px;display:grid;grid-template-columns:270px minmax(0,1fr) 330px;gap:24px;align-items:start}.ls .mid{grid-column:2;grid-row:1}.ls .cats{grid-column:1;grid-row:1}.ls .rate{grid-column:3;grid-row:1}.ls .cats,.ls .rate{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;margin:8px 0;padding:16px}.ls .cats h2{font-size:1.15rem}.ls .cats .gh{font-size:.98rem}.ls .cats .gauge{display:none}.ls .cats .ocs{grid-template-columns:1fr;gap:8px;margin:8px 0 14px}.ls .cats .mini,.ls .cats .go{display:none}.ls .cats .ob{padding:10px 12px;gap:4px}.ls .cats .oq{font-size:.95rem}.ls .cats .gauge .l{font-size:1.2rem}.ls .cats .oc{border-radius:14px;box-shadow:inset 0 0 0 1px #F0E9DB}.ls .rate h2{font-size:1.15rem}.ls .rate li a{padding:7px 0;gap:8px}.ls .rate .rn{width:20px}.ls .rate .rl{font-size:1.05rem}.ls .rate .rp b{font-size:.95rem}}main.op{max-width:1040px;margin:0 auto;padding:28px clamp(16px,4vw,48px) 80px}.op .lbl{margin:0 0 6px;color:var(--acc);font-weight:600}.op .lbl a{color:inherit;text-decoration:none}
 main.r.op h1{font-size:clamp(1.7rem,5vw,2.8rem);margin:.1em 0 .3em}.op h2{margin:0 0 10px}.mut{color:var(--muted,#5E655C);font-size:14px}
 .hero{padding:8px 0 4px}.op .lead{font-size:1.15rem;line-height:1.55;max-width:720px}
 .leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:12px 0}.leg span{display:flex;align-items:center;gap:7px}
