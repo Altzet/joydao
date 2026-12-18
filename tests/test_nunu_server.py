@@ -665,3 +665,15 @@ def test_per_day(monkeypatch):
     with pytest.raises(HTTPException):
         nunu._per_day("story", 1, 3)
     nunu._per_day("story", 2, 3)  # счёт у каждого свой
+
+
+def test_tiles_cap(tmp_path, monkeypatch):
+    """Плитки сверх TILES_MAX отдаются, но на диск не ложатся."""
+    import asyncio
+    monkeypatch.setattr(nunu, "TILES", tmp_path / "tiles")
+    monkeypatch.setattr(nunu, "_TN", [])
+    monkeypatch.setattr(nunu, "TILES_MAX", 1)
+    monkeypatch.setattr(nunu, "_get", lambda url, t: (200, b"\xff\xd8tile"))
+    assert asyncio.run(nunu._fetch_tile(17, 1, 1)) == b"\xff\xd8tile"
+    assert asyncio.run(nunu._fetch_tile(17, 1, 2)) == b"\xff\xd8tile"
+    assert sum(1 for p in (tmp_path / "tiles").rglob("*") if p.is_file()) == 1

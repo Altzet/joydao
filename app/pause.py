@@ -443,7 +443,10 @@ async def page_poselenie():
 async def page_mir():
     """Карта мира с поселениями JoyDAO (static/mir.html, app/mir.py)."""
     f = Path(__file__).resolve().parent.parent / "static" / "mir.html"
-    return HTMLResponse(f.read_text(encoding="utf-8").replace("%BOT%", config.BOT_TOKEN.split(":")[0]).replace("</body>", landing.tg_js() + "</body>"))
+    h1 = ('<h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">'
+          'Мир JoyDAO — карта поселений</h1>')  # на странице только карта: заголовок для поиска и экранного диктора
+    return HTMLResponse(f.read_text(encoding="utf-8").replace("%BOT%", config.BOT_TOKEN.split(":")[0]).replace("<body>", "<body>" + h1, 1)
+                        .replace("</body>", landing.tg_js() + "</body>"))
 
 
 @app.get("/esli-to")
@@ -516,10 +519,14 @@ async def sitemap():
 
 
 @app.get("/{path:path}")
-async def page(path: str = ""):
+async def page(request: Request, path: str = ""):
     """Сайт: лендинг из админки (раздел «Лендинг»). Остальные адреса — честная 404, а не копия главной (дубли вредят поиску)."""
     if path.strip("/") in ("", "index.html"):
         return nunu_admin.landing_page()
+    t = "/" + path.strip("/")
+    if path.endswith("/") and re.fullmatch(r"(/[\w.-]+)+", t):  # /obmen/ → /obmen (корень, /en/, /uk/ сюда не доходят)
+        q = request.url.query
+        return RedirectResponse(t + ("?" + q if q else ""), 301)
     return HTMLResponse(f'<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">'
                         f'<meta name="robots" content="noindex"><title>Страница не найдена · JoyDAO</title>{landing.ICON}<style>{landing.CSS}</style></head>'
                         f'<body><main class="w" style="padding:80px 20px"><h1>Такой страницы нет</h1><p><a href="/">На главную →</a></p></main></body></html>', 404)

@@ -107,3 +107,17 @@ def test_blizhe_door_for_couples():
     """Дверь «Узнай ближе»: гость отвечает о себе и о близком, ссылку шлёт после входа."""
     r = TestClient(pause.app).get("/blizhe")
     assert r.status_code == 200 and "duoGuest" in r.text
+
+
+def test_trailing_slash_redirects():
+    """/obmen/ → 301 /obmen (и на /en/, /uk/); корень и /en/ — как были."""
+    c = TestClient(pause.app)
+    for a, b in (("/obmen/", "/obmen"), ("/svet/", "/svet"), ("/en/uchastok/", "/en/uchastok"), ("/obmen/?x=1", "/obmen?x=1")):
+        r = c.get(a, follow_redirects=False)
+        assert r.status_code == 301 and r.headers["location"] == b
+    assert c.get("/", follow_redirects=False).status_code == c.get("/en/", follow_redirects=False).status_code == 200
+    assert c.get("/a\\b/", follow_redirects=False).status_code == 404  # странные адреса не перенаправляем
+
+
+def test_mir_has_h1():
+    assert "<h1" in TestClient(pause.app).get("/mir").text
