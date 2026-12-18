@@ -443,13 +443,35 @@ def test_share_prepared(tmp_path, monkeypatch):
 
     async def fake(self, **kw):
         assert kw["result"].reply_markup.inline_keyboard[0][0].url.startswith("https://t.me/")
-        assert kw["result"].photo_url.endswith("/img/priglashenie-ru.jpg")  # карточка «Построим мост?» на языке игрока
+        r = kw["result"]  # 18.12 личная карточка: фото/имя/доверие того, кто зовёт; ссылка только в кнопке
+        assert "/nunu/api/story/" in r.photo_url and r.caption == "Сыграй"
+        assert r.reply_markup.inline_keyboard[0][0].text == "🤝 Принять приглашение"
         return M()
+
+    async def nophoto(self, *a, **kw):
+        raise RuntimeError("нет сети")
     monkeypatch.setattr(Bot, "save_prepared_inline_message", fake)
+    monkeypatch.setattr(Bot, "get_user_profile_photos", nophoto)
     c = TestClient(pause.app)
     h = init_data(1, "Антон")
     assert c.post("/nunu/api/share", json={"text": "Сыграй", "url": "https://evil.example/x"}, headers=h).status_code == 422
     assert c.post("/nunu/api/share", json={"text": "Сыграй", "url": nunu.link("g1")}, headers=h).json() == {"id": "pm1"}
+    sid = next(nunu._story_dir().glob("*.jpg")).stem
+    assert c.get(f"/nunu/api/story/{sid}.jpg").content[:2] == b"\xff\xd8"
+
+
+def test_invite_consent(tmp_path, monkeypatch):
+    """18.12: по ссылке-приглашению сначала видно, кто зовёт; мост — только после «Принять»."""
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    c = TestClient(pause.app)
+    a, b = init_data(1, "Антон"), init_data(2, "Боря")
+    iid = c.post("/nunu/api/invite?plot=1", headers=a).json()["id"]
+    v = c.get(f"/nunu/api/invite/{iid}", headers=b).json()
+    assert v["name"] == "Антон" and v["plot"] and not v["known"] and v["trust"]
+    assert c.get(f"/nunu/api/invite/{iid}", headers=a).json()["known"]  # своё приглашение
+    assert c.get("/nunu/api/invite/inope", headers=b).status_code == 404
+    c.post(f"/nunu/api/invite/{iid}/accept", headers=b)
+    assert c.get(f"/nunu/api/invite/{iid}", headers=b).json()["known"]
 
 
 def test_seed_pictures(tmp_path, monkeypatch):

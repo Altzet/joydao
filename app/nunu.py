@@ -679,6 +679,21 @@ def invite(plot: int = 0, x_init_data: str | None = Header(default=None)):
     return {"id": iid, "link": link(iid)}
 
 
+@router.get("/invite/{iid}")
+def invite_info(iid: str, x_init_data: str | None = Header(default=None)):
+    """18.12 Кто зовёт — для экрана согласия перед мостом: имя, ступень доверия, уже ли мост."""
+    from . import doverie
+    u = _user(x_init_data)
+    with closing(_db()) as c:
+        r = c.execute("SELECT i.owner, u.name FROM invites i LEFT JOIN users u ON u.tg_id=i.owner WHERE i.id=?", (iid,)).fetchone()
+        if not r:
+            raise HTTPException(404, "Приглашение не найдено")
+        a, b = sorted((u.id, r["owner"]))
+        known = r["owner"] == u.id or bool(c.execute("SELECT 1 FROM friends WHERE a=? AND b=?", (a, b)).fetchone())
+        return {"name": r["name"] or "Друг", "gn": _gn(c, r["owner"]), "trust": doverie.line(doverie.trust(c, r["owner"])),
+                "known": known, "plot": iid.endswith("p")}
+
+
 @router.post("/invite/{iid}/accept")
 async def accept(iid: str, x_init_data: str | None = Header(default=None)):
     """Друг открыл приглашение: между островами канатный мост, позвавшему — сообщение.
@@ -1293,24 +1308,60 @@ async def share(body: ShareIn, x_init_data: str | None = Header(default=None)):
         lang = "ru"
     # карточка-приглашение «Построим мост?» (04.12): большая картинка на языке отправителя, текст и кнопка под ней
     pic, w, h = f"{config.WEBAPP_URL or 'https://joydao.org'}/img/priglashenie-{lang}.jpg", 1200, 675
+    bot = Bot(token=config.BOT_TOKEN)
+    btn, cap = i18n.tr("Открыть JoyDAO", lang), f"{body.text[:900]}\n{body.url}"
     if body.pic:
         if not STORY_ID.fullmatch(body.pic) or not (_story_dir() / f"{body.pic}.jpg").is_file():
             raise HTTPException(422, "Картинки уже нет")
         pic, w, h = f"{config.WEBAPP_URL or 'https://joydao.org'}/nunu/api/story/{body.pic}.jpg", 1080, 1920
-    bot = Bot(token=config.BOT_TOKEN)
+    else:  # 18.12 личное приглашение: фото, имя и ступень доверия того, кто зовёт; ссылка — в кнопке, без голого адреса
+        try:
+            sid = await _invite_pic(bot, u, lang, "startapp=i" in body.url and body.url.endswith("p"))
+            pic = f"{config.WEBAPP_URL or 'https://joydao.org'}/nunu/api/story/{sid}.jpg"
+            btn, cap = "🤝 " + i18n.tr("Принять приглашение", lang), body.text[:900]
+        except Exception as e:  # не нарисовалось — общая картинка, как раньше
+            log.info("invite card: %s", e)
     try:
         m = await bot.save_prepared_inline_message(
             user_id=u.id, allow_user_chats=True, allow_group_chats=True, allow_channel_chats=True,
             result=InlineQueryResultPhoto(
                 id=secrets.token_hex(8), photo_url=pic, thumbnail_url=pic, photo_width=w, photo_height=h,
-                title="JoyDAO", description=body.text[:120], caption=f"{body.text[:900]}\n{body.url}",
-                reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=i18n.tr("Открыть JoyDAO", lang), url=body.url)]])))
+                title="JoyDAO", description=body.text[:120], caption=cap,
+                reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=btn, url=body.url)]])))
     except Exception as e:  # старый Telegram у бота/библиотеки — клиент откроет t.me/share как раньше
         log.info("shareMessage: %s", e)
         raise HTTPException(503, "Не получилось подготовить")
     finally:
         await bot.session.close()
     return {"id": m.id}
+
+
+async def _invite_pic(bot, u, lang: str, plot: bool) -> str:
+    """Рисует личную карточку-приглашение (app/invite_card.py) в папку картинок итога (живёт сутки, Telegram берёт копию себе)."""
+    import asyncio
+    import io
+    from . import doverie, invite_card
+    from . import i18n_web as i18n
+    with closing(_db()) as c:
+        r = c.execute("SELECT name FROM users WHERE tg_id=?", (u.id,)).fetchone()
+        t = doverie.trust(c, u.id)
+    name = (r["name"] if r and r["name"] else u.first_name) or ""
+    step = "" if t.get("hold") else i18n.tr(t["name"].split(" ", 1)[-1], lang)
+    photo = None
+    try:  # фото профиля, если человек открыл его боту; нет — первая буква имени
+        ph = await asyncio.wait_for(bot.get_user_profile_photos(u.id, limit=1), 4)
+        if ph.total_count:
+            buf = io.BytesIO()
+            await asyncio.wait_for(bot.download(ph.photos[0][-1].file_id, destination=buf), 6)
+            photo = buf.getvalue()
+    except Exception as e:
+        log.info("invite photo: %s", e)
+    jpg = invite_card.draw(name, lang, step, t.get("done", 0), t.get("total", 0), photo, plot)
+    d = _story_dir()
+    d.mkdir(parents=True, exist_ok=True)
+    sid = secrets.token_hex(8)
+    (d / f"{sid}.jpg").write_bytes(jpg)
+    return sid
 
 
 # ---------- картинки к сообщениям бота (25.11) ----------
