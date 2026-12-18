@@ -24,11 +24,11 @@ from . import admin_more, config, db, doverie, i18n_web, landing, mir, nunu, nun
 from .nunu import remind_loop  # имя nunu ниже занято маршрутом /nunu
 mimetypes.add_type("image/webp", ".webp")  # в Python 3.10 .webp не знает: FileResponse отдавал octet-stream
 
-TEXT = (  # 18.12: под слоган «мосты доверия» — что здесь, зачем и с чего начать сегодня
+TEXT = (  # 18.12: под слоган «мосты доверия»; живой стиль «Друг в чате» (скил zhivoi-tekst)
     "🏝 <b>JoyDAO — мосты доверия</b>\n\n"
-    "Здесь доверие видно по делам. Каждое общее дело с другом — новые доски в мосту между вашими островами.\n\n"
-    "🤝 <b>Понимание</b> — узнай, насколько вы с другом понимаете друг друга\n"
-    "🌱 <b>Сад намерений</b> — поставь цель и вырасти её шаг за шагом\n"
+    "Привет! Здесь мы с друзьями лучше понимаем друг друга и делаем дела вместе. Чем больше общих дел, тем крепче мост между вами.\n\n"
+    "🤝 <b>Понимание</b> — ответь на вопросы о себе и узнай, насколько друг тебя понимает\n"
+    "🌱 <b>Сад намерений</b> — поставь цель на неделю и отмечай, что получилось\n"
     "🔄 <b>Обмен</b> — делись урожаем, вещами и умениями с теми, кому доверяешь\n\n"
     "Начни с простого: позови друга — это пара минут.\n\n"
     "Жми «Открыть JoyDAO» 👇"
@@ -40,16 +40,16 @@ CHANNEL_URL = f"https://t.me/{config.CHANNEL_ID.lstrip('@')}" if config.CHANNEL_
 TEXTS = {
     "ru": TEXT,
     "uk": ("🏝 <b>JoyDAO — мости довіри</b>\n\n"
-           "Тут довіру видно за справами. Кожна спільна справа з другом — нові дошки в мосту між вашими островами.\n\n"
-           "🤝 <b>Взаєморозуміння</b> — дізнайся, наскільки ви з другом розумієте одне одного\n"
-           "🌱 <b>Сад намірів</b> — постав ціль і виростай її крок за кроком\n"
+           "Привіт! Тут ми з друзями краще розуміємо одне одного й робимо справи разом. Що більше спільних справ, то міцніший міст між вами.\n\n"
+           "🤝 <b>Взаєморозуміння</b> — дай відповіді про себе й дізнайся, наскільки друг тебе розуміє\n"
+           "🌱 <b>Сад намірів</b> — постав ціль на тиждень і відзначай, що вийшло\n"
            "🔄 <b>Обмін</b> — ділися врожаєм, речами й уміннями з тими, кому довіряєш\n\n"
            "Почни з простого: поклич друга — це пара хвилин.\n\n"
            "Тисни «Відкрити JoyDAO» 👇"),
     "en": ("🏝 <b>JoyDAO — bridges of trust</b>\n\n"
-           "Here trust shows in deeds. Every deed you do together with a friend adds planks to the bridge between your islands.\n\n"
-           "🤝 <b>Mutual understanding</b>: see how well you and a friend understand each other\n"
-           "🌱 <b>Garden of intentions</b>: set a goal and grow it step by step\n"
+           "Hi! Here friends get to understand each other better and do things together. The more you do together, the stronger the bridge between you.\n\n"
+           "🤝 <b>Mutual understanding</b>: answer a few questions about yourself and see how well a friend understands you\n"
+           "🌱 <b>Garden of intentions</b>: set a goal for the week and mark what worked out\n"
            "🔄 <b>Exchange</b>: share harvest, things and skills with people you trust\n\n"
            "Start simple: invite a friend, it takes a couple of minutes.\n\n"
            "Tap “Open JoyDAO” 👇"),
