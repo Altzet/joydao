@@ -48,7 +48,11 @@ padding:4px 2px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px -
 .tabbar .tb-m{color:var(--acc,#1F7A5C);font-weight:600}
 .tb-sheet.on{display:block;position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:21;background:var(--card,#FFFAF1);
 border:1px solid var(--line,#EEDDC2);border-radius:18px;padding:8px;box-shadow:0 18px 40px -16px rgba(60,40,10,.45)}
-.tb-sheet a{display:block;padding:13px 14px;border-radius:12px;text-decoration:none;color:var(--ink,#2B231B);font-size:16px}.tb-sheet a[aria-current=page]{color:var(--acc,#1F7A5C);background:var(--acc-soft,#E6F2EA);font-weight:600}}"""
+.tb-sheet a{display:block;padding:13px 14px;border-radius:12px;text-decoration:none;color:var(--ink,#2B231B);font-size:16px}.tb-sheet a[aria-current=page]{color:var(--acc,#1F7A5C);background:var(--acc-soft,#E6F2EA);font-weight:600}}
+.up{position:fixed;right:16px;bottom:24px;z-index:19;width:46px;height:46px;border-radius:50%;border:1px solid var(--line,#EEDDC2);background:var(--card,#FFFAF1);color:var(--acc,#1F7A5C);
+display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 22px -10px rgba(60,40,10,.5);opacity:0;visibility:hidden;transform:translateY(12px);transition:.25s ease}
+.up.on{opacity:1;visibility:visible;transform:none}.up svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){.up{bottom:calc(78px + env(safe-area-inset-bottom))}}"""
 # нижнее меню телефона: 4 раздела + «Ещё» (остальные пункты MENU); иконки — линии, как в приложениях
 IC = {"home": '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
       "obmen": '<path d="M4 8h13l-3.5-3.5"/><path d="M20 16H7l3.5 3.5"/>',
@@ -71,6 +75,11 @@ addEventListener("load",function(){setTimeout(function(){if(!window.Telegram||!T
 b.onclick=function(){function go(){Telegram.Login.auth({bot_id:"%(bot)s",request_access:"write"},function(v){if(!v)return;
 try{localStorage.setItem("obmen-login",encodeURIComponent(JSON.stringify(v)))}catch(e){}location.reload()})}
 window.Telegram&&Telegram.Login?go():ld(go)}})()</script>"""
+# кнопка «Наверх»: видна, когда человек ушёл дальше экрана вниз и потянул страницу вверх (хочет вернуться);
+# при прокрутке вниз и у верха прячется — читать не мешает. Копия в static/nunu.html (#up).
+UP = ('<button class="up" type="button" aria-label="Наверх" title="Наверх"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>'
+      '<script>(function(){var b=document.querySelector(".up"),y=scrollY;b.onclick=function(){scrollTo({top:0,behavior:"smooth"})};'
+      'addEventListener("scroll",function(){var n=scrollY;if(Math.abs(n-y)<8&&n>innerHeight)return;b.classList.toggle("on",n<y&&n>innerHeight);y=n},{passive:true})})()</script>')
 TAB_JS = """<script>(function(){var t=document.querySelector(".tabbar"),m=document.querySelector(".tb-sheet"),y=scrollY;
 addEventListener("scroll",function(){var n=scrollY;if(Math.abs(n-y)<8)return;var h=n>y&&n>80;t.classList.toggle("hid",h);if(h)m.classList.remove("on");y=n},{passive:true});
 t.querySelector(".tb-more").onclick=function(e){e.preventDefault();m.classList.toggle("on")};
@@ -108,7 +117,7 @@ def header(cur: str, brand: str = "JoyDAO") -> str:
     nav = "".join(f'<a href="{E(u)}"{" aria-current=page" if u == cur else ""}>{E(t)}</a>' for u, t in menu())
     return (f'<header class="site"><div class="sw"><a class="logo" href="/">{LOGO}{_brand(brand)}</a>'
             f'<nav aria-label="Разделы сайта">{nav}</nav>{LANGS}<button class="me out" type="button" hidden>Войти</button><a class="play" href="/nunu?to=map">Карта</a></div></header>'
-            + tabbar(cur) + ME_JS % {"bot": config.BOT_TOKEN.split(":")[0]})
+            + tabbar(cur) + UP + ME_JS % {"bot": config.BOT_TOKEN.split(":")[0]})
 
 
 def tabbar(cur: str) -> str:

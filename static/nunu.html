@@ -26,6 +26,8 @@ body.has-nav{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 #nav button{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 4px;min-width:0;flex:1;text-align:center;line-height:1.2;white-space:nowrap}
 #nav button[aria-current="page"]{color:var(--acc);font-weight:600}
 #nav{transition:transform .25s ease;box-shadow:0 -6px 20px -14px rgba(60,40,10,.35)}#nav.hid{transform:translateY(110%)}
+#up{position:fixed;right:16px;bottom:24px;z-index:9;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--acc);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 22px -10px rgba(60,40,10,.5);opacity:0;visibility:hidden;transform:translateY(12px);transition:.25s ease}
+#up.on{opacity:1;visibility:visible;transform:none}#up svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}body.has-nav #up{bottom:calc(92px + env(safe-area-inset-bottom,0px))}body.full #up{display:none}
 #nav svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#nav button[aria-current="page"] svg{stroke-width:2.2}
 #nav button{font-size:11.5px;-webkit-tap-highlight-color:transparent}#nav .nm{color:var(--acc);font-weight:600}
 #nav .nm svg{width:40px;height:40px;margin-top:-16px;padding:8px;border-radius:50%;background:var(--acc);color:var(--acc-fg,#fff);box-shadow:0 6px 16px -6px rgba(31,122,92,.8)}
@@ -3154,4 +3156,8 @@ cv.innerHTML='<p style="font-size:1.125rem;margin:0;max-width:22rem">JoyDAO уж
 cv.querySelector("button").onclick=()=>location.reload();document.body.appendChild(cv)};
 bc.postMessage(me);addEventListener("pageshow",e=>{if(e.persisted)bc.postMessage(me)})})();
 </script>
+<!-- кнопка «Наверх», как на сайте (landing.UP): видна, когда ушёл дальше экрана вниз и тянешь вверх -->
+<button id="up" type="button" aria-label="Наверх" title="Наверх"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>
+<script>(function(){const b=document.getElementById("up");let y=scrollY;b.onclick=()=>scrollTo({top:0,behavior:"smooth"});
+addEventListener("scroll",()=>{const n=scrollY;if(Math.abs(n-y)<8&&n>innerHeight)return;b.classList.toggle("on",n<y&&n>innerHeight);y=n},{passive:true})})()</script>
 </body></html>
