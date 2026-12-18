@@ -110,7 +110,8 @@ def obmen_list(req: Request, x_admin_key: str | None = Header(default=None)):
             """SELECT r.offer, r.text, r.created_at, COALESCE(u.name, '?') AS name, o.title
                FROM offer_replies r JOIN offers o ON o.id=r.offer LEFT JOIN users u ON u.tg_id=r.by
                ORDER BY r.created_at DESC LIMIT 50""")]
-    return {"cfg": get("obmen"), "offers": rows, "replies": replies}
+    return {"cfg": get("obmen"), "offers": rows, "replies": replies,
+            "base": {k: DEFAULTS["obmen"][k] for k in ("h1", "lead")}}  # для кнопки «По умолчанию» в админке
 
 
 @admin.post("/obmen/{oid}/{act}")
@@ -388,7 +389,8 @@ def pages_get(req: Request, x_admin_key: str | None = Header(default=None)):
     over = get("pages")
     slugs = [*pages.BASE, *("pro-" + k for k in pages.INTRO)]
     return {"pages": {s: {f: (over.get(s) or {}).get(f) or v for f, v in _base(s).items()} for s in slugs},
-            "changed": list(over), "menu": landing.menu(), "menu_own": bool(get("menu")["items"])}
+            "changed": list(over), "menu": landing.menu(), "menu_own": bool(get("menu")["items"]),
+            "base": {s: _base(s) for s in slugs}, "menu_base": list(landing.MENU)}  # тексты из кода — для «По умолчанию»
 
 
 @admin.put("/pages/{slug}")
