@@ -567,9 +567,9 @@ function askCc(v){var g=D.geo||guess(),o=Object.keys(D.names).map(function(k){re
 document.querySelectorAll(".btns button").forEach(function(b){b.onclick=function(){var v=+b.dataset.v;
  if(!auth())return ask('<p>'+t("tg",{a:t("ans")[v-1]})+'</p><div class="acts"><a class="pb" href="'+tgLink+'_'+v+'">'+t("tgb")+'</a></div><p class="mut">'+t("login")+'</p>');
  send(v).then(function(d){d.me&&d.me.cc===null?askCc(v):ask("<p>"+t("done2")+"</p>")}).catch(function(){ask('<p>'+t("err")+' <a href="'+tgLink+'_'+v+'">'+t("err2")+'</a></p>')})}});
-var u=encodeURIComponent(D.url),tx=encodeURIComponent(D.q+" "+t("sh"));
-$("#share").innerHTML='<a target="_blank" rel="noopener" href="https://t.me/share/url?url='+u+'&text='+tx+'">✈️ Telegram</a><a target="_blank" rel="noopener" href="https://wa.me/?text='+tx+'%20'+u+'">WhatsApp</a><a target="_blank" rel="noopener" href="https://vk.com/share.php?url='+u+'">VK</a><a target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u='+u+'">Facebook</a><a target="_blank" rel="noopener" href="https://x.com/intent/post?url='+u+'&text='+tx+'">X</a><button type="button" id="cp">'+t("cp")+'</button>';
-$("#cp").onclick=function(){(navigator.share?navigator.share({title:D.q,url:D.url}):navigator.clipboard.writeText(D.url)).then(function(){$("#cp").textContent=t("cpd")}).catch(function(){})};
+/* 18.12 решение пользователя: делиться — только «Скопировать ссылку» */
+$("#share").innerHTML='<button type="button" id="cp">'+t("cp")+'</button>';
+$("#cp").onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(D.url):Promise.reject()).catch(function(){return navigator.share?navigator.share({title:D.q,url:D.url}):Promise.reject()}).then(function(){$("#cp").textContent=t("cpd")}).catch(function(){$("#share").innerHTML='<input readonly style="font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);width:100%" value="'+esc(D.url)+'">';$("#share input").select()})};  /* скопировать не дали — показываем ссылку выделенной */
 sum();if(auth())load();setInterval(function(){if(!document.hidden)load()},20000)})()"""
 
 
