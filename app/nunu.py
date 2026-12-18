@@ -166,12 +166,19 @@ def _site_login(tg_login: str):
     return None
 
 
+INIT_DAYS = 7
+
+
 def _user(init_data: str | None):
     """Кто играет: в Telegram — подпись initData, на сайте — подпись виджета входа. Без них — 401."""
     from aiogram.utils.web_app import safe_parse_webapp_init_data
     site = (init_data or "").startswith(SITE)
     try:
-        u = _site_login(init_data[len(SITE):]) if site else safe_parse_webapp_init_data(config.BOT_TOKEN, init_data or "").user
+        if site:
+            u = _site_login(init_data[len(SITE):])
+        else:  # подпись Telegram не стареет сама: старше недели — не принимаем (мини-приложение держат открытым днями)
+            w = safe_parse_webapp_init_data(config.BOT_TOKEN, init_data or "")
+            u = w.user if time.time() - w.auth_date.timestamp() < INIT_DAYS * 86400 else None
     except Exception:
         u = None
     if not u:
@@ -317,7 +324,8 @@ FORGET = ("DELETE FROM state WHERE tg_id=:u", "DELETE FROM users WHERE tg_id=:u"
           "DELETE FROM invited WHERE guest=:u OR inviter=:u",
           "DELETE FROM offer_replies WHERE by=:u OR offer IN (SELECT id FROM offers WHERE owner=:u)",
           "DELETE FROM offers WHERE owner=:u", "DELETE FROM mood_ask WHERE tg_id=:u", "DELETE FROM mood_no WHERE tg_id=:u",
-          "DELETE FROM subs WHERE uid=:u", "DELETE FROM opros_golos WHERE uid=:u", "DELETE FROM opros_strana WHERE uid=:u")
+          "DELETE FROM subs WHERE uid=:u", "DELETE FROM opros_golos WHERE uid=:u", "DELETE FROM opros_strana WHERE uid=:u",
+          "DELETE FROM visit_days WHERE tg_id=:u", "DELETE FROM sources WHERE tg_id=:u")
 
 
 async def forget(uid: int) -> None:
@@ -402,6 +410,8 @@ async def new_game(body: GameIn, x_init_data: str | None = Header(default=None))
         story = json.dumps({"q": body.story.q.strip()[:400], "a": a, "real": body.story.real, "o": o,
                             "only": body.story.only}, ensure_ascii=False)
     with closing(_db()) as c, c:
+        if body.to and (body.to == u.id or not _related(c, u.id, body.to)):
+            body.to = None  # партию «кому-то» — только другу с карты; ссылкой делиться можно с кем угодно
         c.execute("INSERT INTO games(id, owner, name, seed, mode, s, g, to_id, story, bottle, lv) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                   (gid, u.id, name, body.seed, body.mode, s, g, body.to, story, 1 if body.bottle else None, body.lv))
         _seen(c, u)
@@ -564,12 +574,29 @@ class PlanIn(BaseModel):
     wx: dict | None = None  # заказ погоды к делу (app/nunu_wx.py): бот напишет и другу
 
 
+WX_BOOL, WX_NUM, WX_STR = ("dry", "sun", "calm", "adv", "wet", "windy"), ("t", "tx", "pp", "wmax", "need", "tn", "hot"), {"ll": 60, "what": 80, "where": 60}
+
+
+def _wx_clean(wx: dict) -> dict:
+    """Погода к общему делу уходит в сад друга: только известные ключи (как шлёт wxOut в nunu.html)."""
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool) and abs(v) < 1e4
+    out = {k: bool(wx[k]) for k in WX_BOOL if k in wx}
+    out |= {k: wx[k] if num(wx[k]) else None for k in WX_NUM if k in wx}
+    out |= {k: str(wx[k])[:n] for k, n in WX_STR.items() if isinstance(wx.get(k), str)}
+    h, dw = wx.get("h"), wx.get("dw")
+    if isinstance(h, list) and len(h) == 2 and all(isinstance(x, int) and 0 <= x <= 24 for x in h):
+        out["h"] = h
+    if isinstance(dw, list) and all(isinstance(x, int) and 0 <= x <= 6 for x in dw):
+        out["dw"] = dw[:7] or None
+    return out
+
+
 def _related(c: sqlite3.Connection, a: int, b: int) -> bool:
-    """Друзья — те, кто на карте друг у друга: приглашение или хоть одна партия (не бутылка)."""
+    """Друзья — мост (приглашение) или хоть одна партия (не бутылка), на которую другой ответил.
+    Партия с to_id без ответа связью не считается: иначе любой открыл бы себе чужой участок, прислав партию."""
     return _friends(c, a, b) or c.execute(
-        "SELECT 1 FROM games g LEFT JOIN plays p ON p.game_id=g.id WHERE g.bottle IS NULL AND "
-        "((g.owner=? AND (g.to_id=? OR p.player=?)) OR (g.owner=? AND (g.to_id=? OR p.player=?))) LIMIT 1",
-        (a, b, b, b, a, a)).fetchone() is not None
+        "SELECT 1 FROM games g JOIN plays p ON p.game_id=g.id WHERE g.bottle IS NULL AND "
+        "((g.owner=? AND p.player=?) OR (g.owner=? AND p.player=?)) LIMIT 1", (a, b, b, a)).fetchone() is not None
 
 
 @router.post("/friend/{fid}/deed")
@@ -605,8 +632,8 @@ async def plan_deed(fid: int, body: PlanIn, x_init_data: str | None = Header(def
         here = _plot_obj(c, fid, body.obj) if body.obj and not (_owner_state(c, fid).get("nunu-prefs") or {}).get("visitClosed") else None
         seed = deed_seed(text, body.pid.strip()[:16], u.id, u.id, u.first_name) | {
             "due": due, "at": (body.at or "")[:5] or None, "tz": body.tz}
-        if body.wx and len(json.dumps(body.wx)) < 2000:  # общее дело — общая погода
-            seed["wx"] = body.wx
+        if body.wx:  # общее дело — общая погода
+            seed["wx"] = _wx_clean(body.wx)
         if here and "x" in here:  # семя встанет у этого объекта на участке друга
             seed["loc"] = {"x": here["x"] + (here.get("w") or 0) / 2, "y": here["y"] + (here.get("h") or 0) / 2,
                            "o": here["id"], "dx": 0, "dy": 0}
@@ -1261,7 +1288,8 @@ def story_page(sid: str, l: str = "ru"):
     from fastapi.responses import HTMLResponse
     if not STORY_ID.fullmatch(sid) or not (_story_dir() / f"{sid}.jpg").is_file():
         raise HTTPException(404)
-    sh, sv, tx, title = STORY_PAGE.get(l, STORY_PAGE["ru"])
+    l = l if l in STORY_PAGE else "ru"  # l идёт в <html lang> — только известные языки
+    sh, sv, tx, title = STORY_PAGE[l]
     link = f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}?startapp=d-ugadai-storis"
     img = f"{config.WEBAPP_URL or 'https://joydao.org'}/nunu/api/story/{sid}.jpg"  # превью ссылки в чате — сама картинка
     return HTMLResponse(f"""<!doctype html><html lang="{l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">

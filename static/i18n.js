@@ -12,7 +12,7 @@ function pick(){
     var old=localStorage.getItem("nunu-prefs")||localStorage.getItem("nunu2")}catch(e){}
   var u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user,
     c=((u&&u.language_code)||navigator.language||"ru").toLowerCase(),
-    l=q||(old?"ru":/^uk/.test(c)?"uk":/^(ru|be|kk|ky|uz|tg|hy|az|ka|tt|ba)/.test(c)?"ru":"en");  /* уже играл по-русски — без сюрприза */
+    l=q||(old||/bot|crawl|spider|slurp|yandex/i.test(navigator.userAgent)?"ru":/^uk/.test(c)?"uk":/^(ru|be|kk|ky|uz|tg|hy|az|ka|tt|ba)/.test(c)?"ru":"en");  /* уже играл по-русски — без сюрприза */
   AUTO=!q;  /* язык угадан по устройству, а не выбран: игра заменит его сохранённым на сервере */
   try{localStorage.setItem("lang",l)}catch(e){}  /* выбор запоминается: дальше язык не прыгает */
   return l;
@@ -45,7 +45,9 @@ function one(k){
   var v=D[k];if(v!=null)return v;
   var u=k.charAt(0).toUpperCase()+k.slice(1);if(u!==k&&(v=D[u])!=null)return v.charAt(0).toLowerCase()+v.slice(1);
   for(var i=0;i<P.length;i++){var p=P[i];if(k.indexOf(p.lit)<0)continue;var m=p.re.exec(k);
-    if(m){var j=1;return p.to.replace(/\{\}/g,function(){var g=norm(m[j++]||""),t=CYR.test(g)&&g.length<k.length?one(g):null;return t!=null?t:g})}}
+    if(m){var j=1,bad=false,r=p.to.replace(/\{\}/g,function(){var g=norm(m[j++]||""),t=CYR.test(g)&&g.length<k.length?one(g):null;
+      if(t==null&&CYR.test(g)&&/\s/.test(g))bad=true;return t!=null?t:g});  /* непереведённая фраза внутри — не смешиваем языки; одно слово (имя) — можно */
+      if(!bad)return r}}
   /* края без букв: «📍 Гараж», «18 ч назад», «так и сделал 84%», «План:» */
   var n=/^([^\p{L}«"]+)(\p{L}.*)$/u.exec(k),t;if(n&&(t=one(norm(n[2])))!=null)return n[1]+t;
   if((n=/^(.*?[\p{L}»"])([^\p{L}»"]+)$/u.exec(k))&&(t=one(norm(n[1])))!=null)return t+n[2];
