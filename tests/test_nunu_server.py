@@ -474,6 +474,24 @@ def test_invite_consent(tmp_path, monkeypatch):
     assert c.get(f"/nunu/api/invite/{iid}", headers=b).json()["known"]
 
 
+def test_invite_page(tmp_path, monkeypatch):
+    """18.12: скопированная ссылка joydao.org/i/<id> — превью с личной карточкой и переход в Telegram."""
+    from aiogram import Bot
+
+    async def nophoto(self, *a, **kw):
+        raise RuntimeError("нет сети")
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    monkeypatch.setattr(Bot, "get_user_profile_photos", nophoto)
+    c = TestClient(pause.app)
+    a = init_data(1, "Антон")
+    c.post("/nunu/api/state", json={"data": {}}, headers=a)
+    iid = c.post("/nunu/api/invite", headers=a).json()["id"]
+    p = c.get(f"/i/{iid}").text
+    assert "зовёт тебя на мост доверия" in p and f"/i/{iid}.jpg" in p and nunu.link(iid) in p
+    assert c.get(f"/i/{iid}.jpg").content[:2] == b"\xff\xd8"
+    assert c.get("/i/i00000000").status_code == 404 and c.get("/i/zzz").status_code == 404
+
+
 def test_seed_pictures(tmp_path, monkeypatch):
     """Картинки бота: своё фото к делу (JPEG), напоминание берёт его, без фото — картинка по умолчанию; уборка через месяц."""
     import base64
