@@ -133,10 +133,12 @@ def absu(u: str) -> str:
     return SITE + u if u.startswith("/") else u
 
 
-LP_V = 2  # 18.12: всё на главной — из админки; norm() один раз переносит в неё прежние подмены из кода
+LP_V = 3  # 18.12: всё на главной — из админки; norm() один раз переносит в неё прежние подмены из кода; v3 — мост JOY
 HERO_TITLE = "Доверие начинается\nс честного ответа"
 MOST_DOVERIA = {"t": "Мост доверия", "d": "Каким профессиям доверяют люди? Ответь и посмотри рейтинг: от уважения до позора.",
                 "img": "/img/dver-doverie2.webp", "u": "/opros"}
+MOST_JOY = {"t": "JOY — мера доверия", "d": "Как мы меряем доверие: JOY растёт от дел, которые подтвердил другой человек. Купить или потратить его нельзя.",
+            "img": "/img/dver-joy.webp", "u": "/nunu?to=trust"}  # 18.12: мост-рассказ о концепции JOY (pages.INTRO["joy"])
 BLOCKS = {"hero": "Первый экран", "doors": "Мосты", "start": "Как начать", "how": "Ценности", "author": "От автора", "features": "Инструменты",
           "science": "Куда мы идём", "cta": "Призыв", "faq": "Вопросы"}
 
@@ -157,6 +159,7 @@ def default() -> dict:
                  "cta": "Ступить на первый мост", "cta2": "Во что мы верим", "img": ""},
         "doors": {"title": "Попробуй сразу", "sub": "Выбери мост и начни сразу. Результат сохранишь потом, одним входом через Telegram.", "items": [
             MOST_DOVERIA,
+            MOST_JOY,
             {"t": "Взаимопонимание", "d": "Карточки с вопросами. Отвечаешь за себя и за друга. Чем лучше понимаете друг друга, тем крепче мост. Для компании и группового чата.", "img": "/img/dver-drug.webp", "u": "/ugadai"},
             {"t": "Узнай ближе", "d": "Вопросы для двоих: о себе и о том, как ответит близкий человек. Сравните и поговорите.", "img": "/img/dver-para.webp", "u": "/blizhe"},
             {"t": "Сад намерений", "d": "Посади намерение на неделю и вырасти его делами, в своём темпе.", "img": "/img/dver-sad.webp", "u": "/sad"},
@@ -218,6 +221,12 @@ def norm(lp) -> dict:
         it.sort(key=lambda x: not (isinstance(x, dict) and x.get("u") == "/opros"))
         lp["doors"] = {**lp["doors"], "items": it}
         lp["v"] = 2
+    if lp.get("v", 0) < 3 and isinstance(lp.get("doors"), dict) and isinstance(lp["doors"].get("items"), list):
+        it = list(lp["doors"]["items"])  # мост JOY встаёт вторым, после «Моста доверия»; убрать или скрыть — в админке
+        if not any(isinstance(x, dict) and x.get("u") == MOST_JOY["u"] for x in it):
+            it.insert(1 if it and isinstance(it[0], dict) and it[0].get("u") == "/opros" else 0, dict(MOST_JOY))
+        lp["doors"] = {**lp["doors"], "items": it}
+        lp["v"] = 3
     return lp
 
 

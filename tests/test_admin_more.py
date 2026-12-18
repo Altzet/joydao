@@ -106,7 +106,7 @@ def test_pages_menu_and_doors(tmp_path, monkeypatch):
     old["doors"]["items"] = [{"t": "Обмен", "d": "", "img": "", "u": "/obmen"}, {"t": "Мир", "d": "", "img": "", "u": "/mir"},
                              {"t": "Свет", "d": "", "img": "", "u": "/svet"}]
     it = landing.norm(old)["doors"]["items"]
-    assert [(x["u"], bool(x.get("off"))) for x in it] == [("/opros", False), ("/obmen", False), ("/svet", True)]
+    assert [(x["u"], bool(x.get("off"))) for x in it] == [("/opros", False), ("/nunu?to=trust", False), ("/obmen", False), ("/svet", True)]
     it[0]["t"] = "Мой мост"  # правка из админки больше не перебивается кодом
     h = landing.render(landing.norm({**old, "doors": {**old["doors"], "items": it}, "v": 2}))
     assert "Мой мост" in h and ">Свет<" not in h
