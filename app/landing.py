@@ -545,13 +545,15 @@ def render(lp: dict) -> str:
     if seo.get("title") in OLD_SEO:  # ponytail: старый заголовок из админки → новый под поиск, без ручной правки; своё из админки — как есть
         seo = {**seo, **default()["seo"]}
     title, desc, img = seo["title"] or lp["brand"], seo["desc"], absu(seo.get("img") or "/img/og-joydao.jpg")
-    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": lp["brand"], "url": SITE + "/", "inLanguage": "ru"},
-          {"@context": "https://schema.org", "@type": "Organization", "name": lp["brand"], "description": desc, "url": SITE + "/",
-           "logo": SITE + "/favicon.svg", "sameAs": [L[k] for k in ("channel", "chat") if L.get(k)]}]
+    # ponytail: имя сайта для поиска — всегда «JoyDAO» (бренд, не текст админки: поле «Название в шапке» там было «сообщество»)
+    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "JoyDAO", "alternateName": "joydao.org", "url": SITE + "/", "inLanguage": "ru"},
+          {"@context": "https://schema.org", "@type": "Organization", "name": "JoyDAO", "slogan": "Мосты взаимопонимания", "description": desc,
+           "url": SITE + "/", "logo": SITE + "/img/joydao-logo-512.png",
+           "sameAs": [L[k] for k in ("channel", "chat") if L.get(k)] + ["https://t.me/" + config.BOT_USERNAME, "https://github.com/Altzet/joydao"]}]
     if "faq" not in off and lp["faq"].get("items"):
         ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": x["q"], "acceptedAnswer": {"@type": "Answer", "text": x["a"]}} for x in lp["faq"]["items"]]})
-    head = (f'<link rel="canonical" href="{SITE}/"><meta property="og:url" content="{SITE}/"><meta property="og:site_name" content="{E(lp["brand"])}">'
+    head = (f'<link rel="canonical" href="{SITE}/"><meta property="og:url" content="{SITE}/"><meta property="og:site_name" content="JoyDAO">'
             f'<meta property="og:locale" content="ru_RU"><meta name="twitter:card" content="{"summary_large_image" if img else "summary"}">'
             + (f'<meta property="og:image" content="{E(img)}">' if img else "")
             + (f'<meta name="google-site-verification" content="{E(seo["gsc"])}">' if seo.get("gsc") else "")

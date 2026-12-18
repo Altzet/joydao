@@ -1,42 +1,33 @@
-<p align="center"><img src="docs/cover.png" alt="JoyDAO · Ну-ну — острова и мосты" width="720"></p>
+<p align="center"><img src="docs/cover.jpg" alt="JoyDAO — мосты взаимопонимания" width="720"></p>
 
-# JoyDAO · «Ну-ну»
+# JoyDAO — мосты взаимопонимания
 
-**Пусть ваш сад цветёт.**
+**Сайт: [joydao.org](https://joydao.org)** · Telegram: [@JOYDAO_bot](https://t.me/JOYDAO_bot) · канал [@joydao](https://t.me/joydao) · чат [@joydao_club](https://t.me/joydao_club)
 
-JoyDAO — приложение для друзей в Telegram: отвечайте на вопросы друг друга, стройте мосты, сажайте семена намерений — пусть ваш сад цветёт и радует вас и ваше окружение.
+JoyDAO — площадка в Telegram и на сайте [joydao.org](https://joydao.org), где люди лучше понимают друг друга, сажают сад намерений и делятся достатком без денег. Путь JoyDAO — от дефицита к изобилию: понимаем друг друга, делимся достатком, строим жизнь на ресурсах.
 
-🔄 **К чему мы идём — обмен изобилием.** То, что у тебя в избытке — урожай, заготовки, вещи, умения, — кому-то рядом как раз нужно. В JoyDAO этим делятся **без денег**: дарят, меняют или помогают «часами» (банк времени: час за час). Сначала с друзьями по мостам, потом с их друзьями, потом со всеми участниками. Игра «Ну-ну» нужна для этого: мосты — это доверие, а делиться легче с теми, кого знаешь.
+Это репозиторий с открытым кодом сайта и бота JoyDAO.
 
-«Ну-ну» — игра о том, насколько хорошо вы с друзьями знаете друг друга. У каждого свой остров, между друзьями растут мосты, а маленькие дела ты ставишь себе хоть каждый день — бот напомнит в нужный час. Это и игра, и заметки, и дневник.
+## Мосты JoyDAO
 
-🌱 **Главный образ — сад.** Каждое дело — семя: ты сажаешь его на своём острове, и оно ждёт в земле. Сделал в жизни — семя распускается; вышло по-другому — прорастает иначе. Игра не сделает дело за тебя: она помогает посадить намерение и не забыть о нём, а растёт оно в реальной жизни.
+- 🤝 **Взаимопонимание с другом.** Отвечаешь о себе, друг пробует понять тебя, и наоборот. Поняли друг друга — мост крепнет: канатный → подвесной → дощатый → каменный.
+- 💞 **Узнай ближе.** Вопросы для пары: от лёгких к личным.
+- 🌱 **Сад намерений.** Маленькое дело в формате «если…, то…» — бот напомнит в нужный день и час, сделанное распускается в саду. [Как составить план](https://joydao.org/esli-to).
+- 🔄 **Обмен.** Урожай, вещи, умения: дарю, меняю или «часами» (банк времени). Сначала с друзьями по мостам, потом со всеми. [joydao.org/obmen](https://joydao.org/obmen).
+- 🏡 **Участок мечты.** Чертёж участка в метрах со спутником, солнцем и тенями, прогулка в 3D. [joydao.org/uchastok](https://joydao.org/uchastok).
+- 🗺 **Мост доверия.** Опрос о доверии к профессиям с картой стран. [joydao.org/opros](https://joydao.org/opros).
 
-▶ **Играть:** [t.me/JOYDAO_bot/nunu](https://t.me/JOYDAO_bot/nunu) · **обмен:** [joydao.org/obmen](https://joydao.org/obmen) · сайт [joydao.org](https://joydao.org) · канал [@joydao](https://t.me/joydao) · общий чат [@joydao_club](https://t.me/joydao_club)
+Ещё: погодное семя, большая цель, компания по одной ссылке, «Бутылка в море» (мост с незнакомцем, только если хотят оба). Ценности и правила — в [манифесте](https://joydao.org/manifest) и [своде правил](https://joydao.org/rules).
+
+Вход — через Telegram: ни паролей, ни кодов. Многое открыто и гостю на сайте.
 
 *English below.*
 
-## Как это работает
-
-- 🔄 **Делимся изобилием.** «Отдам», «Ищу», «Умею» — продукты, вещи и услуги. Без денег: «Дарю», «Меняю на…» или «Часами». Сам выбираешь, кто видит: друзья по мостам, друзья друзей или все. Откликнулся — бот пишет автору, дальше договариваетесь в Telegram. Вкладка «Обмен» в игре и сайт [joydao.org/obmen](https://joydao.org/obmen).
-- 🏝 **Твой остров.** Отвечаешь на карточки-сцены, и остров растёт из ответов: цветы — когда идёшь к людям, деревья — когда уходишь в себя, камни — когда стоишь за себя. Это состояния, а не оценки.
-- 🌉 **Мосты.** Отвечаешь о себе и угадываешь друга. Поняли друг друга — мост крепнет: канатный → подвесной → дощатый → каменный. Чем крепче мост, тем ближе остров друга на карте.
-- 🌱 **«Чем удивишь себя?»** Маленькое дело в формате «если…, то…» — хоть каждый день, одному или вместе с другом. Бот напомнит в выбранный день и час, а сделанное распускается на острове. Сад хранит все дела — это и заметки, и дневник.
-- 🌳 **Большая цель.** То, к чему идёшь месяцами; дела — маленькие шаги к ней, и дерево цели растёт от каждого сделанного шага.
-- ☀️ **Погодное семя.** Дело с местом и нужной погодой: бот напомнит, когда прогноз подходит, — или предупредит о морозе, жаре и ветре.
-- 🏡 **Мой участок.** Карта-чертёж своего участка в метрах со спутником, солнцем и тенями по сезону; семена сажаются прямо на карте; 3D-прогулка и паспорт построек. Друзья по мосту могут зайти в гости.
-- 👥 **Компания.** Одна ссылка или QR-код на всех: «угадайте меня».
-- ✍️ **Своя ситуация.** Расскажи случай из жизни, а друг угадает, как ты поступил.
-- 🍾 **Бутылка в море.** Партия с незнакомцем. Мост появляется, только если этого хотят оба.
-- 💡 **Ситуации участников.** Прошёл все сцены — предложи свою: её проверяет ИИ, игроки голосуют в канале, принятая попадает в игру.
-
-Вход — через Telegram: ни паролей, ни кодов.
-
 ## На чём стоит
 
-Каждое решение в игре опирается на исследование. Где опоры нет, мы так и пишем: гипотеза.
+Каждое решение в JoyDAO опирается на исследование. Где опоры нет, мы так и пишем: гипотеза.
 
-| Что в игре | Опора |
+| Что в JoyDAO | Опора |
 |---|---|
 | Вопросы от лёгких к личным | Aron et al., 1997 — близость растёт от постепенной взаимной откровенности |
 | «Кто я, по-твоему?» | Carlson (мета-восприятие); Boothby et al., 2018 — мы плохо угадываем, как нас видят другие |
@@ -47,7 +38,7 @@ JoyDAO — приложение для друзей в Telegram: отвечай�
 | Обмен сначала по мостам, правила общие и открытые | Ostrom, 1990 — общими ресурсами устойчиво управляют сообщества с понятными границами и своими правилами |
 | «Часами» — час за час | банки времени (Cahn, 2000); ⚠ гипотеза, что приживётся у нас |
 
-Игра — компас, а не рентген: она показывает, куда ты смотришь, и не ставит диагнозов.
+JoyDAO — компас, а не рентген: она показывает, куда ты смотришь, и не ставит диагнозов.
 
 ## Почему код открыт
 
@@ -77,7 +68,7 @@ static/obmen.html  страница обмена (на сайте и вклад�
 app/nunu_reports.py жалобы ⚑
 app/nunu_admin.py  админка /nunu/admin: ситуации, карточки, дела, лендинг, версии
 app/landing.py, app/pages.py, app/rules.py   сайт: лендинг, SEO-страницы, правила
-app/pause.py       бот «Ну-ну»: профиль, кнопка «Играть», запуск фоновых задач
+app/pause.py       бот JoyDAO: профиль, кнопка приложения, запуск фоновых задач
 app/main.py        точка входа
 tests/             pytest
 ```
@@ -88,27 +79,20 @@ tests/             pytest
 
 ## English
 
-**Let your garden bloom.**
+**JoyDAO — bridges of understanding.** Website: [joydao.org](https://joydao.org) · Telegram: [@JOYDAO_bot](https://t.me/JOYDAO_bot)
 
-🔄 **Where we're heading — sharing what you have too much of.** Harvest, preserves, things, skills: someone nearby needs exactly that. In JoyDAO people share it **without money** — as a gift, a swap, or in "hours" (a time bank: an hour for an hour). First with friends you've built bridges with, then their friends, then everyone. The game exists for this: bridges are trust, and sharing is easier with people you know. [joydao.org/obmen](https://joydao.org/obmen)
+JoyDAO is a platform in Telegram and at [joydao.org](https://joydao.org) where people understand each other better, grow a garden of intentions and share what they have without money. Our path is from scarcity to abundance.
 
-*Nu-nu* is a Telegram game about how well you and your friends really know each other. Everyone has an island; bridges grow between friends; and you set yourself small things to do — every day if you like — and the bot reminds you at the hour you pick. A game, a notebook and a diary in one.
-
-🌱 **The core image is a garden.** Every plan is a seed you plant on your island. Do it in real life and it blooms; do it differently and it sprouts another way. The game can't do it for you — it helps you plant the intention and remember it; the growing happens in real life.
-
-- 🏝 **Your island** grows from your answers: flowers when you move toward people, trees when you step back, rocks when you stand your ground. States, not grades.
-- 🌉 **Bridges.** Answer about yourself and guess your friend. Understand each other and the bridge gets stronger: rope → suspension → planks → stone.
-- 🌱 **"How will you surprise yourself?"** Small *if–then* plans, as often as every day, alone or with a friend. The bot reminds you on the day and at the hour you choose; what you did blooms on your island.
-- 🔄 **Sharing abundance:** give, seek or offer a skill — food, things, services; no money; you choose who sees it.
-- 🌳 **Big goal:** something you work toward for months; small steps grow its tree.
-- ☀️ **Weather seeds:** a deed tied to a place and the weather it needs; the bot reminds you when the forecast fits.
-- 🏡 **My plot:** a to-scale map of your land with satellite view, sun and shadows; plant seeds right on the map; walk it in 3D. Friends can visit.
-- 👥 **Party mode:** one link or QR code — everyone guesses you.
-- 🍾 **Message in a bottle:** play with a stranger; a bridge appears only if both want it.
+- 🤝 **Understanding a friend:** answer about yourself, your friend tries to understand you, and back. Understand each other and the bridge gets stronger: rope → suspension → planks → stone.
+- 💞 **Closer:** questions for couples, from light to personal.
+- 🌱 **Garden of intentions:** small *if–then* plans; the bot reminds you at the hour you pick; what you did blooms in your garden.
+- 🔄 **Sharing:** harvest, things, skills — as a gift, a swap, or in "hours" (a time bank). First with friends, then everyone.
+- 🏡 **Dream plot:** a to-scale map of your land with satellite view, sun and shadows; walk it in 3D.
+- 🗺 **Bridge of trust:** a survey on trust in professions, with a world map.
 
 Every design decision is backed by research (Aron 1997, Gollwitzer & Sheeran 2006, Hall 2018, and others); anything without support is labelled a hypothesis.
 
-▶ [Play in Telegram](https://t.me/JOYDAO_bot/nunu) · [Sharing](https://joydao.org/obmen) · [Website](https://joydao.org) · The interface is in Russian for now.
+▶ [Open in Telegram](https://t.me/JOYDAO_bot/mosty) · [Website](https://joydao.org) · [Sharing](https://joydao.org/obmen) · Interface in Russian, Ukrainian and English.
 
 Stack: Python, aiogram 3, FastAPI, SQLite, and a single-file vanilla JS Mini App with hand-drawn SVG.
 
