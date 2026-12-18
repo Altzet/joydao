@@ -2922,10 +2922,10 @@ function wireReport(gid){const b=$("rp");if(!b)return;b.onclick=()=>{if(b.datase
 API("/bottle/"+gid+"/report","POST").then(()=>card(`<h2>Спасибо</h2><p style="margin:0">Бутылка больше не ловится, мы её посмотрим.</p><button class="main-btn" id="mp">На карту</button>`)||($("mp").onclick=world),()=>oops(go))}}
 /* позвать: ссылка сразу в выбор чата Telegram, карточки — потом, когда друг на карте */
 /* 13.12 «Позвать в гости»: ссылка-приглашение с хвостом «p» — открывший получает мост и сразу видит этот участок */
-function pInvite(){if(prefs.visitClosed){delete prefs.visitClosed;ls.set("nunu-prefs",prefs)}busy("Готовлю приглашение…");API("/invite?plot=1","POST").then(r=>{const msg="Заходи в гости — посмотри мой участок 🏡";
+function pInvite(){if(prefs.visitClosed){delete prefs.visitClosed;ls.set("nunu-prefs",prefs)}busy("Готовлю приглашение…");API("/invite?plot=1","POST").then(r=>{const msg="Заходи в гости — посмотри мой участок 🏡 Пара минут, вход через Telegram.";
 card(`<span class="who">Приглашение</span><h2>Позови в гости</h2>${linkBox("Друг откроет ссылку — между вашими островами появится мост, и он сразу окажется у тебя на участке: посмотрит план, 3D и оставит заметки. Ссылка подходит для многих.",r.link)}
 <button class="n" id="mp" style="align-self:flex-start">← К участку</button>`);wireLink(msg,r.link);$("mp").onclick=()=>plotMap()},()=>oops(pInvite))}
-function invite(){busy("Готовлю приглашение…");API("/invite","POST").then(r=>{const msg="Проверим, насколько хорошо мы знаем друг друга 😉";
+function invite(){busy("Готовлю приглашение…");API("/invite","POST").then(r=>{const msg="Ответь на несколько карточек обо мне — и посмотрим, насколько мы понимаем друг друга. Пара минут, вход через Telegram.";
 card(`<span class="who">Приглашение</span><h2>Позови друга</h2>${linkBox("Когда друг откроет ссылку, его остров появится рядом с твоим, а бот пришлёт тебе сообщение. Тогда и сыграете. Ссылка подходит для многих: можно кинуть в общий чат.",r.link)}
 <button class="n" id="mp" style="align-self:flex-start">На карту</button>`);wireLink(msg,r.link);$("mp").onclick=world},()=>oops(invite))}
 const P10=()=>Array(3).fill(PASS),onlyStory=(o={})=>fresh("hero",{only:1,s:P10(),g:P10(),...o});
@@ -3051,7 +3051,7 @@ if(window.qrcode)return draw();box.innerHTML=`<p class="note" style="margin:0">�
 const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";s.onload=()=>{box.innerHTML="";draw()};s.onerror=()=>box.innerHTML=`<p class="err" style="margin:0">QR-код не загрузился. Проверь интернет.</p>`;document.head.appendChild(s)}
 /* «Отправить в Telegram» (25.11): сначала shareMessage (Bot API 8.0 — окно выбора чата везде, и на компьютере),
    не вышло — старый t.me/share; совсем никак — подсказка скопировать ссылку */
-function sendTG(msg,l){const old=()=>{const u="https://t.me/share/url?url="+encodeURIComponent(l)+"&text="+encodeURIComponent(msg);try{TG?TG.openTelegramLink(u):open(u,"_blank")}catch(e){}
+function sendTG(msg,l){if(window.I18N&&I18N.lang!=="ru")msg=I18N.t(msg);const old=()=>{const u="https://t.me/share/url?url="+encodeURIComponent(l)+"&text="+encodeURIComponent(msg);try{TG?TG.openTelegramLink(u):open(u,"_blank")}catch(e){}
 if($("cpn"))$("cpn").textContent="Если окно выбора чата не открылось — нажми «Скопировать» и вставь ссылку другу."};
 if(!(API&&TG&&TG.shareMessage&&TG.isVersionAtLeast&&TG.isVersionAtLeast("8.0")))return old();
 API("/share","POST",{text:msg,url:l}).then(r=>{try{TG.shareMessage(r.id)}catch(e){old()}},old)}
@@ -3068,7 +3068,7 @@ card(`<span class="who">Готово</span><h2>Позови друга</h2><p st
 ${linkBox("Когда друг ответит, бот пришлёт тебе сообщение.")}
 <div class="zone">Уже ответили</div>${P.length?`<div class="row">${P.map((p,k)=>`<button class="t" data-k="${k}">${esc(p.name)}</button>`).join("")}</div>`:`<p class="note" style="margin:0">Пока никто.</p>`}
 <div class="row"><button class="n" id="rf">Обновить</button><button class="n" id="rs">Начать заново</button></div>`);
-wireLink("Сыграй со мной в JoyDAO");$("rf").onclick=go;$("rs").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};
+wireLink("Ответь на несколько карточек обо мне — и посмотрим, насколько мы понимаем друг друга. Пара минут, вход через Telegram.");$("rf").onclick=go;$("rs").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};
 app.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{st.friend=fp(P[+b.dataset.k],st.seed);save();go()});tail(M)},()=>oops(go))}
 /* друг пришёл по ссылке: его ответы уходят на сервер, в ответ приходят ответы хозяина */
 function sendPlay(){busy("Отправляю ответы…");API("/game/"+st.join+"/play","POST",{name:st.name,s:st.mode==="guess"?[]:st.s,g:st.g,guess:st.sg||null})
@@ -3126,7 +3126,12 @@ if(sp&&sp[0]==="m")return meetGo(sp);
 /* знакомство без ссылки (открыли игру из меню) — спрашиваем при входе, пока не примет */
 if(!sp&&r.meets&&r.meets.length){const m=r.meets[0];card(`<h2>Тебя знакомят 🏝</h2><p style="margin:0">${esc(m.by)} зовёт вас друг к другу: ты и ${esc(m.other)}. Примете оба — между островами появится мост.</p>
 <button class="main-btn" id="ma">Принять</button><button class="n" id="ml">Позже</button>`);$("ma").onclick=()=>meetGo(m.id).catch(()=>oops(world));$("ml").onclick=world;return}
-if(sp&&sp[0]==="i"){const r=await API("/invite/"+sp+"/accept","POST");if(r.friend&&/p$/.test(sp))return guestGo(r.friend);if(r.friend)focus=r.friend.id;return world()}
+if(sp&&sp[0]==="i"){const acc=async()=>{const r=await API("/invite/"+sp+"/accept","POST");if(r.friend&&/p$/.test(sp))return guestGo(r.friend);if(r.friend)focus=r.friend.id;return world()};
+/* 18.12 экран согласия: сначала видно, кто зовёт и его доверие; мост — только после «Принять» */
+const v=await API("/invite/"+sp).catch(()=>null);if(!v||v.known)return acc();
+card(`<span class="who">Приглашение</span><h2>${esc(v.name)} ${v.plot?"зовёт тебя в гости на участок":"зовёт тебя на мост доверия"}</h2><p class="note" style="margin:0">Доверие: ${esc(v.trust)}</p>
+<p style="margin:0">${v.plot?"Примешь — между вашими островами появится мост, и ты сразу окажешься на участке: план, 3D, заметки.":"Примешь — между вашими островами появится мост. Потом ответите на несколько карточек друг о друге и увидите, насколько вы понимаете друг друга. Пара минут."}</p>
+<button class="main-btn" id="ia">🤝 Принять</button><button class="n" id="il">Не сейчас</button>`);$("ia").onclick=()=>{busy("Строю мост…");acc().catch(()=>oops(world))};$("il").onclick=world;return}
 /* открыли по ссылке на партию — сразу в неё (даже если это текущая); иначе дом — карта,
 а недоигранная партия продолжается с того же места */
 /* 26.11: бот пишет хозяину ссылку «партия_игрок» — сразу открываем мост с тем, кто ответил (старые ссылки — с последним ответившим) */
