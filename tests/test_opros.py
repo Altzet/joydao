@@ -74,7 +74,7 @@ def test_professions_rename_keeps_votes_and_ranking(tmp_path, monkeypatch):
         assert q["sud"]["q"] == "Свой вопрос из админки"  # правку из админки не трогаем
         assert [opros.group(p) for p in opros.polls(c)][0] == "gos" and opros.group(opros.polls(c)[-1]) == ""
     t = cl.get("/opros").text
-    assert "Рейтинг профессий: от уважения до позора" in t and "<h2 class=\"gh\">Государство</h2>" in t
+    assert "Рейтинг профессий: от уважения до позора" in t and '<summary class="gh">Государство <span class="mut">' in t
     r = t.split('id="rate"')[1].split("</section>")[0]
     assert r.index("Врачи и медсёстры") < r.index("Полицейские") and "Друзья" not in r and "Пока без ответов: Чиновники" in r
     assert "−100" not in r and "мало ответов" in r  # пока ответов меньше MALO — без балла
