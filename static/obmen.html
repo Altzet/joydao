@@ -108,7 +108,7 @@ aside{position:sticky;top:84px;display:flex;flex-direction:column;gap:12px;max-h
 .sel select{min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:inherit}
 .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 .pc{display:flex;flex-direction:column;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;cursor:pointer;transition:box-shadow .15s,transform .15s}
-.pc:hover{box-shadow:0 10px 28px rgba(31,42,36,.12);transform:translateY(-2px)}.pc.ex{border-style:dashed;cursor:default;opacity:.9}.pc.ex:hover{box-shadow:none;transform:none}
+.pc:hover{box-shadow:0 10px 28px rgba(31,42,36,.12);transform:translateY(-2px)}.pc.ex{border-style:dashed;cursor:default;opacity:.75}.pc.ex:hover{box-shadow:none;transform:none}
 .ph{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover}.emo{font-size:64px;filter:saturate(.9)}.emo.big{font-size:80px}
 .ph .tag{position:absolute;left:10px;top:10px}.ph .exb,.ph .pn{position:absolute;right:10px;top:10px}
@@ -132,7 +132,8 @@ footer .w{padding:18px 16px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #tgw iframe{color-scheme:light dark}  /* иначе в тёмной теме системы браузер заливает углы кнопки Telegram чёрным */
 {{HEADER_CSS}}
-::placeholder{color:var(--muted);opacity:.6}</style>
+::placeholder{color:var(--muted);opacity:.6}
+:focus-visible{outline:3px solid #17120E;outline-offset:2px}[data-theme=dark] :focus-visible{outline-color:#FBF3E6}</style>
 </head>
 <body data-back="own">
 {{HEADER}}
@@ -145,10 +146,12 @@ const PLAY="{{PLAY}}";
 const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
 /* метка источника (01.12): ?src=метка или startapp=src_метка. Первая метка живёт на устройстве и уходит на сервер при входе;
    открытие двери — счётчик по дням, без людей (app/nunu.py hit) */
+/* 18.12 события Google Analytics (gtag вставляет сервер): без tg_id и имён */
+const ev=(n,p)=>{try{gtag("event",n,p||{})}catch(e){}};
 const SRC=(door=>{let v="";try{const q=new URLSearchParams(location.search),sp=(TG&&(TG.initDataUnsafe||{}).start_param)||"",
 s=(q.get("src")||(sp.indexOf("src_")===0?sp.slice(4):"")).toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,32)||"direct";
 v=localStorage.getItem("jd-src")||"";if(!v){v=s+":"+door;localStorage.setItem("jd-src",v)}
-if(!sessionStorage.getItem("jd-hit-"+door)){sessionStorage.setItem("jd-hit-"+door,1);fetch("/nunu/api/hit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({src:s,door})}).catch(()=>{})}}catch(e){}return v})("obmen");
+if(!sessionStorage.getItem("jd-hit-"+door)){sessionStorage.setItem("jd-hit-"+door,1);fetch("/nunu/api/hit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({src:s,door})}).catch(()=>{});ev("door_open",{door})}}catch(e){}return v})("obmen");
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* тема, цвет и размер текста — те же, что выбраны в настройках игры (localStorage "nunu-prefs", один сайт) */
 const ACC={teal:["#1D7A5C","#fff","#5DCAA5","#04342C"],coral:["#B5482A","#fff","#F0997B","#4A1B0C"],blue:["#1F6FB8","#fff","#85B7EB","#042C53"],
@@ -208,7 +211,8 @@ const openShared=()=>{if(want){want=false;item(D.offers.find(x=>x.id===OPEN.id)|
 function logout(){try{localStorage.removeItem("obmen-login")}catch(e){}load()}
 
 function load(){API("/list").then(r=>{D=r;if(r.prefs&&r.prefs.theme)theme(r.prefs);
-if(!r.me){$("me").innerHTML=`<a href="#" id="in">Войти</a>`;$("in").onclick=e=>{e.preventDefault();login("Войди, чтобы обмениваться")};list();return openShared()}
+if(!r.me){if(TG){$("me").innerHTML=`<a href="#" id="in">Войти</a>`;$("in").onclick=e=>{e.preventDefault();login("Войди, чтобы обмениваться")}}list();return openShared()}  /* на сайте «Войти» уже в шапке — второй не нужен */
+try{if(!sessionStorage.getItem("jd-ev-login")){sessionStorage.setItem("jd-ev-login",1);ev("login",{method:TG?"telegram_app":"telegram_site"})}}catch(e){}
 $("me").innerHTML=esc(r.me.name+" · мостов: "+r.me.bridges)+(TG?"":` · <a href="#" id="out">Выйти</a>`);if(!TG)$("out").onclick=e=>{e.preventDefault();logout()};list();openShared()},e=>{if(!TG&&!LOGIN())return;$("app").innerHTML=`<p class="empty">${esc(e)}</p>`})}
 
 /* Библиотека (29.11): обмен в виде каталога, как у больших маркетплейсов — разделы слева, поиск сверху, карточки с фото.
@@ -277,7 +281,7 @@ $("sh").onclick=e=>{if(e.target.id==="sh")closeSheet()};document.querySelectorAl
 function closeSheet(){$("sheet").innerHTML=""}
 const close=t=>`<div class="top"><span class="sub">${t}</span><button class="x" data-close aria-label="Закрыть">${svg("M6 6l12 12M18 6L6 18",20)}</button></div>`;
 
-function item(o){const mine=o.rel==="me";
+function item(o,re){const mine=o.rel==="me";if(!re)ev("offer_open",{kind:o.kind,type:o.type});
 sheet(`${close("Предложение")}${o.photos&&o.photos.length?`<div class="gal">${o.photos.map(p=>`<img src="/obmen/img/${p}.jpg" alt="">`).join("")}</div>`:`<div class="ph ${o.type}" style="height:160px;border-radius:14px">${pic(o,1)}</div>`}
 <div><span class="tag ${o.kind}">${tagText(o)}</span> <span class="sub">${GRP[o.type][0]} › ${esc(catName(o))}</span></div>
 <h2>${esc(o.title)}</h2>${o.text?`<p style="margin:0;color:var(--muted)">${esc(o.text)}</p>`:""}
@@ -297,7 +301,7 @@ if(!mine)$("rpb").onclick=()=>{$("rep").innerHTML=`<p class="sub" style="margin:
 if(mine)$("ed").onclick=()=>form(o);
 if(mine)$("cl").onclick=()=>API("/offer/"+o.id+"/close","POST").then(()=>{closeSheet();load()},e=>alertMsg(e));
 else if(!o.replied)$("rp").onclick=()=>{$("rp").disabled=true;API("/offer/"+o.id+"/reply","POST",{text:$("rt").value,link:o.share||""})
- .then(()=>{o.replied=true;item(o)},e=>{$("rp").disabled=false;$("er").textContent=e})}}
+ .then(()=>{o.replied=true;ev("offer_reply");item(o,1)},e=>{$("rp").disabled=false;$("er").textContent=e})}}
 /* фото: сжимаем на телефоне (до 1280 px, чтобы пролезло в лимит nginx 1 МБ), сервер пересохранит ещё раз и уберёт метаданные */
 function shrink(f){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement("canvas");
 c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no("Не получилось прочитать фото"),"image/jpeg",.85)};
@@ -344,7 +348,7 @@ if(o){$("ti").value=o.title;$("tx").value=o.text||"";$("pl").value=o.place||"";$
 $("pub").onclick=()=>{const t=$("ti").value.trim();if(t.length<2){$("er").textContent="Напиши название";return}$("pub").disabled=true;
  if(PH.some(p=>!p.id)){$("er").textContent="Дождись, пока загрузятся фото";$("pub").disabled=false;return}
  API(o?"/offer/"+o.id+"/edit":"/offer","POST",{...v,cat:$("ct").value,photos:PH.map(p=>p.id),title:t,text:$("tx").value,place:$("pl").value,how_note:$("hn").value})
- .then(()=>{closeSheet();F.kind="mine";load()},e=>{$("pub").disabled=false;$("er").textContent=e})}}
+ .then(()=>{if(!o)ev("offer_create",{kind:v.kind,type:v.type});closeSheet();F.kind="mine";load()},e=>{$("pub").disabled=false;$("er").textContent=e})}}
 
 load();
 </script>
