@@ -378,7 +378,7 @@ async def robots():
 @app.get("/og.png")
 async def og_image():
     """Старый адрес превью: теперь отдаёт новую картинку JoyDAO (04.12, без «Ну-ну») — для сохранённых в админке ссылок."""
-    return FileResponse(Path(__file__).resolve().parent.parent / "static" / "img" / "og-joydao.jpg", media_type="image/jpeg",
+    return FileResponse(Path(__file__).resolve().parent.parent / "static" / "img" / "og-joydao2.jpg", media_type="image/jpeg",
                         headers={"Cache-Control": "public, max-age=86400"})
 
 
@@ -516,16 +516,16 @@ log = logging.getLogger("joydao")
 # (раньше код при каждом перезапуске возвращал старый текст поверх правки в BotFather).
 # Профиль на других языках: Telegram показывает его людям с этим языком приложения.
 PROFILE = {
-    "uk": ("JoyDAO", "JoyDAO — мости взаєморозуміння. Пізнай друзів ближче, саджай наміри, ділися достатком.",
-           "JoyDAO — простір, де люди будують мости взаєморозуміння.\n\n"
+    "uk": ("JoyDAO", "JoyDAO — мости довіри. Пізнай друзів ближче, саджай наміри, ділися достатком.",
+           "JoyDAO — простір, де люди будують мости довіри.\n\n"
            "🤝 Взаєморозуміння: відповідай на запитання й подивись, наскільки друзі розуміють тебе.\n"
            "💞 Пізнай ближче: запитання для пари.\n"
            "🌱 Сад намірів: план «якщо — то» на тиждень.\n"
            "🔄 Обмін: ділися врожаєм, речами й уміннями з сусідами.\n"
            "🏡 Ділянка мрії: намалюй свій маєток у 3D.\n\n"
            "Без анкет, почати можна одразу."),
-    "en": ("JoyDAO", "JoyDAO — bridges of mutual understanding. Know your friends better, plant intentions, share your abundance.",
-           "JoyDAO is a place where people build bridges of mutual understanding.\n\n"
+    "en": ("JoyDAO", "JoyDAO — bridges of trust. Know your friends better, plant intentions, share your abundance.",
+           "JoyDAO is a place where people build bridges of trust.\n\n"
            "🤝 Mutual understanding: answer questions and see how well your friends understand you.\n"
            "💞 Get closer: questions for couples.\n"
            "🌱 Garden of intentions: an “if — then” plan for the week.\n"

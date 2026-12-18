@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/cover.jpg" alt="JoyDAO — мосты взаимопонимания" width="720"></p>
+<p align="center"><img src="docs/cover.jpg" alt="JoyDAO — мосты доверия" width="720"></p>
 
-# JoyDAO — мосты взаимопонимания
+# JoyDAO — мосты доверия
 
 **Сайт: [joydao.org](https://joydao.org)** · Telegram: [@JOYDAO_bot](https://t.me/JOYDAO_bot) · канал [@joydao](https://t.me/joydao) · чат [@joydao_club](https://t.me/joydao_club)
 
@@ -79,7 +79,7 @@ tests/             pytest
 
 ## English
 
-**JoyDAO — bridges of understanding.** Website: [joydao.org](https://joydao.org) · Telegram: [@JOYDAO_bot](https://t.me/JOYDAO_bot)
+**JoyDAO — bridges of trust.** Website: [joydao.org](https://joydao.org) · Telegram: [@JOYDAO_bot](https://t.me/JOYDAO_bot)
 
 JoyDAO is a platform in Telegram and at [joydao.org](https://joydao.org) where people understand each other better, grow a garden of intentions and share what they have without money. Our path is from scarcity to abundance.
 

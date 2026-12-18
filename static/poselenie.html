@@ -4,7 +4,7 @@
 <meta name="description" content="Прогулка по 3D-макету поселения JoyDAO на 300 человек и 30 га, три вида по местности: общий дом, склад изобилия, солнечное поле, теплицы, пищевой лес, поместья. Экскурсия о том, как устроена ресурсо-ориентированная экономика (РОЭ).">
 <link rel="canonical" href="https://joydao.org/poselenie">
 <meta property="og:title" content="Поселение JoyDAO в 3D"><meta property="og:description" content="Погуляй по поселению, где живут по правилам ресурсо-ориентированной экономики: энергия, вода и еда считаются, изобилием делятся, решения принимают по данным.">
-<meta property="og:image" content="https://joydao.org/img/og-joydao.jpg"><meta property="og:url" content="https://joydao.org/poselenie">
+<meta property="og:image" content="https://joydao.org/img/og-joydao2.jpg"><meta property="og:url" content="https://joydao.org/poselenie">
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -80,7 +80,7 @@ const POI = [
   u:[["/nunu?startapp=plot","Нарисовать своё поместье"]]},
  {id:"bus",ic:"🚐",t:"Транспорт по вызову",roe:"Общее удобнее личного",p:[70,1.5,0],v:[30,22,45],
   tx:["Маленькие электромобили ездят по кольцу и приходят по вызову.","Личная машина стоит 23 часа в сутки, поэтому общий транспорт выгоднее для всех: одна машина заменяет десяток личных, а земля под гаражами уходит под сады."]},
- {id:"most",ic:"🌉",t:"Мост взаимопонимания",roe:"Доверие — главный ресурс",p:[250,3,0],v:[-30,22,48],
+ {id:"most",ic:"🌉",t:"Мост доверия",roe:"Доверие — главный ресурс",p:[250,3,0],v:[-30,22,48],
   tx:["Мост через ручей ведёт к теплицам.","В JoyDAO мост — это мера понимания между людьми. Чем лучше вы знаете друг друга, тем легче вместе решать задачи и делиться. Каждое общее дело и каждый обмен добавляют мосту доски."],
   u:[["/ugadai","Взаимопонимание с другом"]]},
  {id:"teplica",ic:"🥬",t:"Теплицы",roe:"Еда круглый год",p:[325,3,0],v:[60,45,-60],
@@ -110,7 +110,7 @@ const VIDY = {
  holmy:{ic:"⛰",t:"Холмы",plan:"Кластерно-модульный",
   tx:["Для пересечённой местности. Пять соседских общин по 5 поместий, у каждой своя маленькая площадь.","Общины связаны кольцевой дорогой и общим центром, между ними ручьи и зелёные коридоры. Такое поселение удобно строить по очереди, общину за общиной."]},
  reka:{ic:"🏞",t:"Река",plan:"Линейно-ландшафтный",
-  tx:["Для долины реки и склонов. Поместья террасами вдоль воды, по обе стороны реки.","Каскад прудов держит воду, мост взаимопонимания соединяет берега, ветряки стоят на высотах."]},
+  tx:["Для долины реки и склонов. Поместья террасами вдоль воды, по обе стороны реки.","Каскад прудов держит воду, мост доверия соединяет берега, ветряки стоят на высотах."]},
 };
 // ---------- настоящее поселение с карты мира (?p=id): поместья, жители, мосты ----------
 const BOT = "%BOT%", QS = new URLSearchParams(location.search), esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -670,7 +670,7 @@ if (PD) {
   const free = PD.total - PD.plots.length, w = document.querySelector("#intro .w");
   w.querySelector("h1").textContent = PD.name;
   w.querySelectorAll("p")[0].textContent = `Поселение JoyDAO, местность: ${VIDY[VID].t.toLowerCase()}. Занято ${PD.plots.length} из ${PD.total} поместий, свободно ${free}.`;
-  w.querySelectorAll("p")[1].textContent = "Свободные поместья светятся — нажми, чтобы занять для себя и своих. Между соседями видны их мосты взаимопонимания.";
+  w.querySelectorAll("p")[1].textContent = "Свободные поместья светятся — нажми, чтобы занять для себя и своих. Между соседями видны их мосты доверия.";
   if (+QS.get("n")) { document.getElementById("intro").remove(); plotCard(+QS.get("n")); }
   else if (QS.has("tablo")) { document.getElementById("intro").remove(); tabloOpen(); }
 }

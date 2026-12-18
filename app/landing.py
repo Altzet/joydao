@@ -145,14 +145,14 @@ def default() -> dict:
     ch = config.CHANNEL_ID.lstrip("@") if config.CHANNEL_ID.startswith("@") else "joydao"
     return {
         "brand": "JoyDAO",
-        "seo": {"title": "JoyDAO — мосты взаимопонимания: тест на дружбу, вопросы для пары, трекер привычек, обмен вещами",
+        "seo": {"title": "JoyDAO — мосты доверия: тест на дружбу, вопросы для пары, трекер привычек, обмен вещами",
                 "desc": "JoyDAO — площадка взаимопонимания и доверия: тест на дружбу и вопросы для друзей, вопросы для пары, сад намерений (трекер привычек и план «если — то»), обмен вещами по уровню доверия, планировщик участка в 3D и рейтинг доверия к профессиям."},
         "links": {"play": f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", "channel": f"https://t.me/{ch}",
                   "chat": config.COMMUNITY_CHAT_URL},
         "v": LP_V,
         "order": ["hero", "doors", "start", "how", "features", "author", "science", "faq", "cta"],
         "off": [],
-        "hero": {"kicker": "Площадка JoyDAO", "title": "JoyDAO — мосты\nвзаимопонимания",
+        "hero": {"kicker": "Площадка JoyDAO", "title": "JoyDAO — мосты\nдоверия",
                  "sub": "",
                  "cta": "Ступить на первый мост", "cta2": "Во что мы верим", "img": ""},
         "doors": {"title": "Попробуй сразу", "sub": "Выбери мост и начни сразу. Результат сохранишь потом, одним входом через Telegram.", "items": [
@@ -544,10 +544,10 @@ def render(lp: dict) -> str:
     seo = lp["seo"]
     if seo.get("title") in OLD_SEO:  # ponytail: старый заголовок из админки → новый под поиск, без ручной правки; своё из админки — как есть
         seo = {**seo, **default()["seo"]}
-    title, desc, img = seo["title"] or lp["brand"], seo["desc"], absu(seo.get("img") or "/img/og-joydao.jpg")
+    title, desc, img = seo["title"] or lp["brand"], seo["desc"], absu(seo.get("img") or "/img/og-joydao2.jpg")
     # ponytail: имя сайта для поиска — всегда «JoyDAO» (бренд, не текст админки: поле «Название в шапке» там было «сообщество»)
     ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "JoyDAO", "alternateName": "joydao.org", "url": SITE + "/", "inLanguage": "ru"},
-          {"@context": "https://schema.org", "@type": "Organization", "name": "JoyDAO", "slogan": "Мосты взаимопонимания", "description": desc,
+          {"@context": "https://schema.org", "@type": "Organization", "name": "JoyDAO", "slogan": "Мосты доверия", "description": desc,
            "url": SITE + "/", "logo": SITE + "/img/joydao-logo-512.png",
            "sameAs": [L[k] for k in ("channel", "chat") if L.get(k)] + ["https://t.me/" + config.BOT_USERNAME, "https://github.com/Altzet/joydao"]}]
     if "faq" not in off and lp["faq"].get("items"):
