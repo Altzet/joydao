@@ -50,7 +50,7 @@ def test_professions_rename_keeps_votes_and_ranking(tmp_path, monkeypatch):
     """18.12: опросы о профессиях — старый вопрос в базе переименовывается (голоса те же), рейтинг от уважения до позора."""
     monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
     with opros.closing(opros._db()) as c, c:
-        c.execute("UPDATE opros SET q='Доверяете ли вы полиции?', q_en='Do you trust the police?' WHERE slug='policiya'")
+        c.execute("UPDATE opros SET q='Доверяете ли вы полиции?', q_uk='Свій переклад', q_en='Do you trust the police?' WHERE slug='policiya'")
         c.execute("UPDATE opros SET q='Свой вопрос из админки' WHERE slug='sud'")
     opros._seeded.clear()
     cl = TestClient(pause.app)
@@ -60,7 +60,7 @@ def test_professions_rename_keeps_votes_and_ranking(tmp_path, monkeypatch):
     cl.post("/opros/api/mediki/golos", json={"v": 2}, headers=B)
     with opros.closing(opros._db()) as c:
         q = {p["slug"]: p for p in opros.polls(c)}
-        assert q["policiya"]["q"] == "Доверяете ли вы полицейским?" and q["policiya"]["q_en"] == "Do you trust police officers?"
+        assert q["policiya"]["q"] == "Доверяете ли вы полицейским?" and q["policiya"]["q_en"] == "Do you trust police officers?" and q["policiya"]["q_uk"] == "Свій переклад"
         assert q["sud"]["q"] == "Свой вопрос из админки"  # правку из админки не трогаем
         assert [opros.group(p) for p in opros.polls(c)][0] == "gos" and opros.group(opros.polls(c)[-1]) == ""
     t = cl.get("/opros").text

@@ -42,12 +42,19 @@ SEED = [(k, *p["q"]) for k, p in POLLS.items()]
 EN_OLD = {"gosudarstvo": "Do you trust the state system?", "mediki": "Do you trust medical workers?",
           "hochu": "Would you like to trust people more than you manage to now?"}
 # 18.12 решение пользователя: спрашиваем о профессиях («доверяете ли полицейским, врачам…»). Опросы переименованы по адресу —
-# голоса сохраняются; старый вопрос в базе меняется на новый, правку из админки не трогаем.
-Q_OLD = {"gosudarstvo": "Доверяете ли вы государственной системе?", "policiya": "Доверяете ли вы полиции?", "sud": "Доверяете ли вы судам?",
-         "parlament": "Доверяете ли вы парламенту?", "armiya": "Доверяете ли вы армии?", "shkola": "Доверяете ли вы школе и учителям?",
-         "smi": "Доверяете ли вы новостям в СМИ?", "sotsseti": "Доверяете ли вы информации из соцсетей?", "biznes": "Доверяете ли вы крупным компаниям?",
-         "banki": "Доверяете ли вы банкам?", "volontery": "Доверяете ли вы волонтёрам и общественным организациям?",
-         "cerkov": "Доверяете ли вы церкви и религиозным организациям?"}
+# голоса сохраняются; старый вопрос в базе меняется на новый — каждый язык отдельно, правку из админки не трогаем.
+Q_OLD = {"gosudarstvo": ["Доверяете ли вы государственной системе?", "Чи довіряєте ви державній системі?", "Do you trust the government?"],
+         "policiya": ["Доверяете ли вы полиции?", "Чи довіряєте ви поліції?", "Do you trust the police?"],
+         "sud": ["Доверяете ли вы судам?", "Чи довіряєте ви судам?", "Do you trust the courts?"],
+         "parlament": ["Доверяете ли вы парламенту?", "Чи довіряєте ви парламенту?", "Do you trust parliament?"],
+         "armiya": ["Доверяете ли вы армии?", "Чи довіряєте ви армії?", "Do you trust the army?"],
+         "shkola": ["Доверяете ли вы школе и учителям?", "Чи довіряєте ви школі та вчителям?", "Do you trust schools and teachers?"],
+         "smi": ["Доверяете ли вы новостям в СМИ?", "Чи довіряєте ви новинам у ЗМІ?", "Do you trust the news media?"],
+         "sotsseti": ["Доверяете ли вы информации из соцсетей?", "Чи довіряєте ви інформації із соцмереж?", "Do you trust information on social media?"],
+         "biznes": ["Доверяете ли вы крупным компаниям?", "Чи довіряєте ви великим компаніям?", "Do you trust large companies?"],
+         "banki": ["Доверяете ли вы банкам?", "Чи довіряєте ви банкам?", "Do you trust banks?"],
+         "volontery": ["Доверяете ли вы волонтёрам и общественным организациям?", "Чи довіряєте ви волонтерам і громадським організаціям?", "Do you trust volunteers and civil society organisations?"],
+         "cerkov": ["Доверяете ли вы церкви и религиозным организациям?", "Чи довіряєте ви церкві та релігійним організаціям?", "Do you trust the church and religious organisations?"]}  # ru, uk, en
 # Группы профессий (поле g в opros.json), в этом порядке на странице и в боте; опросы без группы — в конце «Другие вопросы».
 GROUPS = {"gos": ("Государство", "Держава", "Government"), "med": ("Медицина", "Медицина", "Medicine"),
           "obr": ("Образование и наука", "Освіта й наука", "Education and science"), "media": ("Медиа", "Медіа", "Media"),
@@ -74,7 +81,8 @@ CREATE TABLE IF NOT EXISTS opros_strana (uid INTEGER PRIMARY KEY, cc TEXT NOT NU
             c.executemany("INSERT OR IGNORE INTO opros(slug, q, q_uk, q_en) VALUES(?, ?, ?, ?)", SEED)
             # 17.12 вычитка EN: старый перевод в базе меняем на новый (правку из админки не трогаем)
             c.executemany("UPDATE opros SET q_en=? WHERE slug=? AND q_en=?", [(POLLS[k]["q"][2], k, o) for k, o in EN_OLD.items()])
-            c.executemany("UPDATE opros SET q=?, q_uk=?, q_en=? WHERE slug=? AND q=?", [(*POLLS[k]["q"], k, o) for k, o in Q_OLD.items()])
+            for i, col in enumerate(("q", "q_uk", "q_en")):
+                c.executemany(f"UPDATE opros SET {col}=? WHERE slug=? AND {col}=?", [(POLLS[k]["q"][i], k, o[i]) for k, o in Q_OLD.items()])
         _seeded.add(nunu.DB)
     return c
 
