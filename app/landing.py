@@ -97,9 +97,15 @@ def _brand(b: str) -> str:
     return html.escape(a) + (f"<span> · {html.escape(c)}</span>" if sep else "")
 
 
+def menu() -> list:
+    """Меню сайта: из админки («Страницы сайта» → «Меню»), пусто там — MENU из кода."""
+    from . import admin_more
+    return [tuple(x) for x in admin_more.get("menu")["items"]] or list(MENU)
+
+
 def header(cur: str, brand: str = "JoyDAO") -> str:
     """Шапка с меню: одна на весь сайт, текущая страница отмечена."""
-    nav = "".join(f'<a href="{u}"{" aria-current=page" if u == cur else ""}>{t}</a>' for u, t in MENU)
+    nav = "".join(f'<a href="{E(u)}"{" aria-current=page" if u == cur else ""}>{E(t)}</a>' for u, t in menu())
     return (f'<header class="site"><div class="sw"><a class="logo" href="/">{LOGO}{_brand(brand)}</a>'
             f'<nav aria-label="Разделы сайта">{nav}</nav>{LANGS}<button class="me out" type="button" hidden>Войти</button><a class="play" href="/nunu?to=map">Карта</a></div></header>'
             + tabbar(cur) + ME_JS % {"bot": config.BOT_TOKEN.split(":")[0]})
@@ -109,13 +115,13 @@ def tabbar(cur: str) -> str:
     """Нижнее меню телефона: при прокрутке вниз прячется, при прокрутке вверх появляется."""
     ic = lambda k: f'<svg viewBox="0 0 24 24" aria-hidden="true">{IC[k]}</svg>'
     main = {u for u, _, _ in TABS}
-    rest = [(u, t) for u, t in MENU if u not in main]
+    rest = [(u, t) for u, t in menu() if u not in main]
     tabs = "".join(f'<a href="{u}"{" class=tb-m" if k == "mosty" else ""}{" aria-current=page" if u == cur else ""}>{ic(k)}{t}</a>'
                    for u, t, k in TABS)
     more = any(u == cur for u, _ in rest)
     return (f'<nav class="tabbar" aria-label="Меню">{tabs}<a href="#" class="tb-more"{" aria-current=page" if more else ""}>{ic("more")}Ещё</a></nav>'
             '<nav class="tb-sheet" aria-label="Ещё">' + "".join(
-                f'<a href="{u}"{" aria-current=page" if u == cur else ""}>{t}</a>' for u, t in rest) + "</nav>" + TAB_JS)
+                f'<a href="{E(u)}"{" aria-current=page" if u == cur else ""}>{E(t)}</a>' for u, t in rest) + "</nav>" + TAB_JS)
 
 
 def tg_js() -> str:
@@ -127,6 +133,7 @@ def absu(u: str) -> str:
     return SITE + u if u.startswith("/") else u
 
 
+LP_V = 2  # 18.12: всё на главной — из админки; norm() один раз переносит в неё прежние подмены из кода
 HERO_TITLE = "Доверие начинается\nс честного ответа"
 MOST_DOVERIA = {"t": "Мост доверия", "d": "Каким профессиям доверяют люди? Ответь и посмотри рейтинг: от уважения до позора.",
                 "img": "/img/dver-doverie2.webp", "u": "/opros"}
@@ -142,6 +149,7 @@ def default() -> dict:
                 "desc": "Площадка JoyDAO: как понять друга, узнать ближе любимого человека, вырастить сад намерений и добрых дел, поделиться урожаем, вещами и умениями с друзьями. Мосты JoyDAO."},
         "links": {"play": f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", "channel": f"https://t.me/{ch}",
                   "chat": config.COMMUNITY_CHAT_URL},
+        "v": LP_V,
         "order": ["hero", "doors", "start", "how", "features", "author", "science", "faq", "cta"],
         "off": [],
         "hero": {"kicker": "Площадка JoyDAO", "title": "JoyDAO — мосты\nвзаимопонимания",
@@ -154,7 +162,7 @@ def default() -> dict:
             {"t": "Сад намерений", "d": "Посади намерение на неделю и вырасти его делами, в своём темпе.", "img": "/img/dver-sad.webp", "u": "/sad"},
             {"t": "Обмен", "d": "Урожай, вещи и умения: поделись тем, что есть в избытке, и найди нужное у соседей и друзей.", "img": "/img/dver-obmen.webp", "u": "/obmen"},
             {"t": "Участок мечты", "d": "Нарисуй дом и сад своей мечты поверх снимка со спутника и пройдись по ним в 3D.", "img": "/img/dver-uchastok.webp", "u": "/nunu?startapp=plot"},
-            {"t": "Полезные технологии", "d": "Инструменты, которые берегут время и технику. Бот предупредит об отключении света за 30 минут.", "img": "/img/dver-tech2.webp", "u": "/svet"}]},  # на главной скрыт (17.12, _islands)
+            {"t": "Полезные технологии", "d": "Инструменты, которые берегут время и технику. Бот предупредит об отключении света за 30 минут.", "img": "/img/dver-tech2.webp", "u": "/svet", "off": True}]},  # off — скрыт на главной, галочка в админке
         "start": {"title": "Как начать за 30 секунд", "items": [
             {"t": "Выбери мост", "d": "Нажми на любой остров выше. Регистрация и анкета подождут: сначала попробуй."},
             {"t": "Сделай первый шаг", "d": "Ответь на пару вопросов, посади намерение на неделю или выложи то, чем готов поделиться."},
@@ -200,6 +208,16 @@ def norm(lp) -> dict:
             if k not in o:  # новый блок встаёт туда, где он стоит по умолчанию
                 o.insert(d["order"].index(k), k)
         lp["order"] = o
+    if lp.get("v", 0) < 2 and isinstance(lp.get("doors"), dict) and isinstance(lp["doors"].get("items"), list):
+        # до 18.12 код сам подменял на главной: заголовок, «Мир» → «Мост доверия» первым, «Полезные технологии» скрыты.
+        # Теперь это обычные правки в админке; старую опубликованную версию переводим так, чтобы главная не изменилась.
+        if isinstance(lp.get("hero"), dict) and " ".join(str(lp["hero"].get("title", "")).split()) == "Ценность создают люди":
+            lp["hero"] = {**lp["hero"], "title": HERO_TITLE}
+        it = [dict(MOST_DOVERIA) if isinstance(x, dict) and x.get("u") in ("/mir", "/poselenie") else x for x in lp["doors"]["items"]]
+        it = [{**x, "off": True} if isinstance(x, dict) and x.get("u") in ("/svet", "/pro-tech") else x for x in it]
+        it.sort(key=lambda x: not (isinstance(x, dict) and x.get("u") == "/opros"))
+        lp["doors"] = {**lp["doors"], "items": it}
+        lp["v"] = 2
     return lp
 
 
@@ -314,13 +332,9 @@ ISL_N: dict = {}  # номер моста на главной по ключу с
 
 def _islands(b: dict, play: str, eager: bool = False) -> str:
     from .pages import INTRO, INTRO_BY_URL, tg_link  # страничка «что это и зачем» перед дверью
-    # 17.12 решение пользователя: «Мир JoyDAO» пока ждёт сообщества — его место на главной занимает «Мост доверия».
-    # Подмена здесь, чтобы не править опубликованную главную в админке; сам /mir работает по прямой ссылке.
-    # «Полезные технологии» (/svet) тоже ждут сообщества: на главной скрыты, страница /svet и бот работают.
-    items = [MOST_DOVERIA if x.get("u") in ("/mir", "/poselenie") else x for x in b["items"] if x.get("u") not in ("/svet", "/pro-tech")][:8]
+    items = [x for x in b["items"] if not x.get("off")]  # порядок, тексты и показ — из админки (Лендинг → Мосты)
     from .opros import uchastniki  # пока нас меньше 100 — «Стань одним из первых», потом сколько нас
     items = [{**x, "d": f'{x["d"]} {uchastniki()}'} if x.get("u") == "/opros" else x for x in items]
-    items.sort(key=lambda x: x.get("u") != "/opros")  # 17.12 решение пользователя: «Мост доверия» — первый мост («здравствуй»)
     ISL_N.update({INTRO_BY_URL[x["u"]]: i + 1 for i, x in enumerate(items) if x.get("u") in INTRO_BY_URL})  # «Мост N» на /pro-…
     n, isl = len(items), []
     lazy = "" if eager else ' loading="lazy"'  # первый экран грузим сразу — его ждёт заставка
@@ -471,8 +485,6 @@ def render(lp: dict) -> str:
         if k in off:
             continue
         b = lp[k]
-        if k == "hero" and " ".join(b.get("title", "").split()) == "Ценность создают люди":  # 17.12 выбор пользователя; в админке — старый текст
-            b = {**b, "title": HERO_TITLE}
         if k == "hero" and "doors" not in off and lp["doors"].get("items"):
             # первый экран = слоган + острова-двери с мостами; блок «Двери» уже здесь
             kick = '<span class="kick">%s</span>' % E(b["kicker"]) if b.get("kicker") else ""
@@ -528,7 +540,7 @@ def render(lp: dict) -> str:
                          + "".join(f'<details class="rv"><summary>{E(x["q"])}</summary><p>{_p(x["a"])}</p></details>' for x in b["items"])
                          + "</div></section>")
     foot = "".join(f'<a href="{E(L[k])}">{t}</a>' for k, t in (("channel", "Канал"), ("chat", "Чат")) if L.get(k)) + \
-        ''.join(f'<a href="{u}">{t}</a>' for u, t in MENU[1:])
+        ''.join(f'<a href="{E(u)}">{E(t)}</a>' for u, t in menu() if u != "/")
     seo = lp["seo"]
     if seo.get("title") in OLD_SEO:  # ponytail: старый заголовок из админки → новый под поиск, без ручной правки; своё из админки — как есть
         seo = {**seo, **default()["seo"]}

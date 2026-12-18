@@ -466,11 +466,16 @@ main.dv input{width:20px;height:20px;accent-color:var(--acc)}main.dv .slo{grid-c
 @media(max-width:760px){main.dv{grid-template-columns:1fr;gap:20px;padding-top:16px}main.dv h1{font-size:1.8rem}}"""
 
 
-def intro(k: str) -> HTMLResponse:
+def intro(k: str, draft: dict | None = None) -> HTMLResponse:
+    """draft — черновик из админки для превью; без него — сохранённые правки из админки («Страницы сайта» → /pro-…)."""
     if k not in INTRO:
         raise HTTPException(404)
+    from . import admin_more
     from .landing import _src
-    p, E = INTRO[k], html.escape
+    over = dict(admin_more.get("pages").get("pro-" + k, {}) if draft is None else draft)
+    if "pts" in over:
+        over["pts"] = [x.strip() for x in over["pts"].splitlines() if x.strip()]
+    p, E = {**INTRO[k], **over}, html.escape
     url = f"{landing.SITE}/pro-{k}"
     n = landing.ISL_N.get(k) or list(INTRO).index(k) + 2  # как на главной; до её первого показа — по порядку INTRO после «Моста доверия»
     more = f'<a class="more" href="{p["more"][0]}">{E(p["more"][1])} →</a>' if p.get("more") else ""

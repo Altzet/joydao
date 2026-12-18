@@ -33,7 +33,8 @@ DEFAULTS = {
               "lead": "То, что у тебя в избытке — урожай, вещи, умения, — кому-то рядом как раз нужно. "
                       "Сначала видят друзья по мостам, потом их друзья, потом все."},
     "remind": {"hour": 8, "garden_every": 7, "on": True},  # hour — по Киеву
-    "pages": {},  # slug → {title, desc, h1, body}; пусто — текст из кода
+    "pages": {},  # slug → {title, desc, h1, body}, «pro-…» → {t, lead, pts, go, img}; пусто — текст из кода
+    "menu": {"items": []},  # [[адрес, название], …] — меню сайта; пусто — landing.MENU
     "me": {"uid": 0},  # куда слать пробную рассылку
     "trust": {"steps": [1, 3, 7, 15, 30], "new": 1.0, "again": 0.25, "again_max": 4, "me": 1.0, "you": 3.0,
               "wait_ok": 14, "wait_blame": 7},  # уровень доверия (app/doverie.py)
@@ -348,42 +349,81 @@ async def trust_put(req: Request, x_admin_key: str | None = Header(default=None)
     return _put("trust", v)
 
 
-# ---------- 6. Страницы сайта ----------
-def _page_over(slug: str, b: dict) -> dict:
+# ---------- 6. Страницы сайта: статьи (pages.PAGES), странички мостов /pro-… (pages.INTRO), меню ----------
+def _base(slug: str) -> dict:
     from . import pages
-    return {f: str(b.get(f) or "")[:20000 if f == "body" else 300] for f in ("title", "desc", "h1", "body")
-            if str(b.get(f) or "").strip() and str(b.get(f)) != pages.BASE[slug][f]}
+    if slug in pages.BASE:
+        return {f: pages.BASE[slug][f] for f in ("title", "desc", "h1", "body")}
+    i = pages.INTRO.get(slug[4:]) if slug.startswith("pro-") else None
+    if not i:
+        raise HTTPException(404)
+    return {"t": i["t"], "lead": i["lead"], "pts": "\n".join(i["pts"]), "go": i["go"], "img": i["img"]}
+
+
+def _page_over(slug: str, b: dict) -> dict:
+    from . import landing
+    over = {f: str(b.get(f) or "")[:20000 if f == "body" else 2000 if f in ("pts", "lead") else 300] for f, v in _base(slug).items()
+            if str(b.get(f) or "").strip() and str(b.get(f)) != v}
+    if "img" in over and not landing._url(over["img"]):
+        raise HTTPException(422, "Картинка — адрес на сайте (/img/…) или https://")
+    return over
+
+
+def _render(slug: str, over: dict | None = None):
+    from . import pages
+    return pages.intro(slug[4:], over) if slug.startswith("pro-") else pages.render(slug, over)
 
 
 @admin.post("/pages/{slug}/preview")
 async def pages_preview(slug: str, req: Request, x_admin_key: str | None = Header(default=None)):
     """Превью страницы с черновиком полей — до сохранения. Пустое поле — текст из кода."""
     _a(req, x_admin_key)
-    from . import pages
-    if slug not in pages.BASE:
-        raise HTTPException(404)
-    return pages.render(slug, _page_over(slug, await req.json()))
+    return _render(slug, _page_over(slug, await req.json()))
+
+
 @admin.get("/pages")
 def pages_get(req: Request, x_admin_key: str | None = Header(default=None)):
     _a(req, x_admin_key)
-    from . import pages
+    from . import landing, pages
     over = get("pages")
-    return {"pages": {k: {f: (over.get(k) or {}).get(f) or v[f] for f in ("title", "desc", "h1", "body")}
-                      for k, v in pages.BASE.items()}, "changed": list(over)}
+    slugs = [*pages.BASE, *("pro-" + k for k in pages.INTRO)]
+    return {"pages": {s: {f: (over.get(s) or {}).get(f) or v for f, v in _base(s).items()} for s in slugs},
+            "changed": list(over), "menu": landing.menu(), "menu_own": bool(get("menu")["items"])}
 
 
 @admin.put("/pages/{slug}")
 async def pages_put(slug: str, req: Request, x_admin_key: str | None = Header(default=None)):
     """Пустое поле — вернуть текст из кода. body — HTML статьи (как в коде)."""
     _a(req, x_admin_key)
-    from . import pages
-    if slug not in pages.BASE:
-        raise HTTPException(404)
     b, over = await req.json(), get("pages")
     over[slug] = _page_over(slug, b)
     if not over[slug]:
         over.pop(slug)
     _put("pages", over)
+    return {"ok": True}
+
+
+def menu_parse(text: str) -> list:
+    """Строки «/адрес Название» → [[адрес, название]]; пустой текст — меню из кода."""
+    from . import landing
+    out = []
+    for n, ln in enumerate(str(text).splitlines(), 1):
+        if not ln.strip():
+            continue
+        u, _, t = ln.strip().partition(" ")
+        if not u or not landing._url(u) or not t.strip() or len(t.strip()) > 40:
+            raise HTTPException(422, f"Меню, строка {n}: нужно «/адрес Название» (название до 40 знаков)")
+        out.append([u, t.strip()])
+    if len(out) > 12:
+        raise HTTPException(422, "Меню: до 12 пунктов")
+    return out
+
+
+@admin.put("/menu")
+async def menu_put(req: Request, x_admin_key: str | None = Header(default=None)):
+    _a(req, x_admin_key)
+    _put("menu", {"items": menu_parse((await req.json()).get("text", ""))})
+    nunu_admin._cache.pop("lp", None)  # главная собрана заранее — с новым меню
     return {"ok": True}
 
 
