@@ -25,6 +25,7 @@ def test_opros_flow(tmp_path, monkeypatch):
     assert opros.lvl(d["v"]) == -25 and opros.pct(d["v"]) == 50 and opros.zone(-25)[1] == "среднее"
     assert cl.post("/opros/api/policiya/golos", json={"v": 1, "cc": "ZZ"}, headers=B).status_code == 422
     assert cl.get("/opros/karta.json").json()["UA"].startswith("M")
+    assert cl.get("/opros/api/_mine", headers=A).json() == {"policiya": 4} and cl.get("/opros/api/_mine").json() == {}  # отвеченные — вниз
 
 
 def test_find_country():
