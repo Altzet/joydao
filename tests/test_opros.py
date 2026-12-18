@@ -36,11 +36,35 @@ def test_opros_languages_and_seo(tmp_path, monkeypatch):
     monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
     cl = TestClient(pause.app)
     en = cl.get("/en/opros/policiya").text
-    assert "<h1>Do you trust the police?</h1>" in en and "Why it matters" in en and "zakon.rada.gov.ua/laws/show/580-19" in en
+    assert "<h1>Do you trust police officers?</h1>" in en and "Why it matters" in en and "zakon.rada.gov.ua/laws/show/580-19" in en
     assert 'hreflang="uk" href="https://joydao.org/uk/opros/policiya"' in en and '<html lang="en">' in en
-    assert "Чи довіряєте ви судам?" in cl.get("/uk/opros").text
+    assert "Чи довіряєте ви суддям?" in cl.get("/uk/opros").text
     sm = cl.get("/sitemap.xml").text
     assert all(f"/{l}opros/hochu<" in sm for l in ("", "uk/", "en/"))
     assert len(opros.POLLS) >= 20 and all(len(p["q"]) == len(p["why"]) == 3 and p["src"] for p in opros.POLLS.values())
     assert all(opros.BT[l].keys() == opros.BT["ru"].keys() for l in opros.LANGS)
     assert opros.name("UA", "en") == "Ukraine" and opros.name("UA", "uk") == "Україна"
+
+
+def test_professions_rename_keeps_votes_and_ranking(tmp_path, monkeypatch):
+    """18.12: опросы о профессиях — старый вопрос в базе переименовывается (голоса те же), рейтинг от уважения до позора."""
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    with opros.closing(opros._db()) as c, c:
+        c.execute("UPDATE opros SET q='Доверяете ли вы полиции?', q_uk='Свій переклад', q_en='Do you trust the police?' WHERE slug='policiya'")
+        c.execute("UPDATE opros SET q='Свой вопрос из админки' WHERE slug='sud'")
+    opros._seeded.clear()
+    cl = TestClient(pause.app)
+    A, B = init_data(1, "Аня"), init_data(2, "Олег")
+    cl.post("/opros/api/policiya/golos", json={"v": 4, "cc": "UA"}, headers=A)
+    cl.post("/opros/api/mediki/golos", json={"v": 1}, headers=A)
+    cl.post("/opros/api/mediki/golos", json={"v": 2}, headers=B)
+    with opros.closing(opros._db()) as c:
+        q = {p["slug"]: p for p in opros.polls(c)}
+        assert q["policiya"]["q"] == "Доверяете ли вы полицейским?" and q["policiya"]["q_en"] == "Do you trust police officers?" and q["policiya"]["q_uk"] == "Свій переклад"
+        assert q["sud"]["q"] == "Свой вопрос из админки"  # правку из админки не трогаем
+        assert [opros.group(p) for p in opros.polls(c)][0] == "gos" and opros.group(opros.polls(c)[-1]) == ""
+    t = cl.get("/opros").text
+    assert "Рейтинг профессий: от уважения до позора" in t and "<h2 class=\"gh\">Государство</h2>" in t
+    r = t.split('id="rate"')[1].split("</section>")[0]
+    assert r.index("Врачи и медсёстры") < r.index("Полицейские") and "позор" in r and "Друзья" not in r and "Пока без ответов: Чиновники" in r
+    assert "Professions ranked: from respect to shame" in cl.get("/en/opros").text

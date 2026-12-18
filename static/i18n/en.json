@@ -693,7 +693,6 @@
 "Если — то": "If — then",
 "Манифест": "Manifesto",
 "Мост доверия": "Bridge of trust",
-"Кому доверяют люди в разных странах? Ответь на вопрос и посмотри карту мира.": "Who do people trust around the world? Answer the question and see the map.",
 "Опросы": "Polls",
 "Если — то.": "If — then.",
 "Если…": "If…",
@@ -4072,8 +4071,6 @@
 "Как считаем уровень доверия": "How we calculate the trust level",
 "Карта доверия": "Trust map",
 "Карта доверия по странам": "Trust map by country",
-"Кому доверяют люди в разных странах?": "Who do people trust around the world?",
-"Мост доверия — кому доверяют люди в разных странах · опросы JoyDAO": "Bridge of trust — who people trust around the world · JoyDAO polls",
 "Наведи или нажми на страну. Бледная — меньше 3 голосов.": "Hover over or tap a country. Pale countries have fewer than 3 votes.",
 "Низкое: ниже −30": "Low: below −30",
 "Ответить и смотреть карту →": "Answer and see the map →",
@@ -4082,7 +4079,6 @@
 "Отправь опрос — посмотрим, совпадёте ли вы.": "Send the poll and see whether your answers match.",
 "Почему это важно": "Why it matters",
 "Источники": "Sources",
-"Сегодня людям трудно доверять друг другу. Мы хотим увидеть, где и кому доверяют люди: полиции, врачам, государству, друзьям — в Украине, Финляндии, Америке и любой другой стране. Ответь на вопрос, посмотри карту и спроси друзей: «А ты доверяешь?»": "These days it is hard for people to trust each other. We want to see whom people trust, and where: the police, doctors, the government, friends — in Ukraine, Finland, the US or any other country. Answer the question, look at the map and ask your friends: “What about you?”",
 "Среднее: от −30 до +30": "Medium: from −30 to +30",
 "Твой ответ — одна точка на карте мира. Один аккаунт Telegram — один голос, передумаешь — нажми другой.": "Your answer is one point on the world map. One Telegram account, one vote. Changed your mind? Just tap another answer.",
 "← 🌉 Мост доверия": "← 🌉 Bridge of trust",
@@ -4144,5 +4140,10 @@
 "Стань одним из первых.": "Be one of the first.",
 "Уже ответили больше {} человек.": "More than {} people have already answered.",
 "Ответов пока нет: стань одним из первых.": "No answers yet: be one of the first.",
-"Кому доверяют люди в разных странах? Ответь на вопрос и посмотри карту мира. Стань одним из первых.": "Who do people trust around the world? Answer the question and see the map. Be one of the first."
+"Каким профессиям доверяют люди? Ответь и посмотри рейтинг: от уважения до позора.": "Which professions do people trust? Answer and see the ranking, from respect to shame.",
+"Каким профессиям доверяют люди? Ответь и посмотри рейтинг: от уважения до позора. Стань одним из первых.": "Which professions do people trust? Answer and see the ranking, from respect to shame. Be one of the first.",
+"Каким профессиям доверяют люди?": "Which professions do people trust?",
+"Мост доверия — каким профессиям доверяют люди · рейтинг от уважения до позора · JoyDAO": "Bridge of trust — which professions people trust · ranked from respect to shame · JoyDAO",
+"Доверяете ли вы полицейским, врачам, судьям, учителям, журналистам? Ответь через Telegram и смотри рейтинг профессий от уважения до позора и карту доверия по странам.": "Do you trust police officers, doctors, judges, teachers, journalists? Answer in Telegram and see professions ranked from respect to shame, plus a trust map by country.",
+"Полицейские, врачи, учителя, судьи, журналисты — какую профессию люди уважают, а какая становится позором? Мы хотим увидеть это в Украине, Финляндии, Америке и любой другой стране. Ответь на вопросы, посмотри рейтинг и карту и спроси друзей: «А ты доверяешь?»": "Police officers, doctors, teachers, judges, journalists: which professions do people respect, and which have become a disgrace? We want to see it in Ukraine, Finland, America and every other country. Answer the questions, look at the ranking and the map, and ask your friends: “Do you trust them?”"
 }
