@@ -4279,5 +4279,12 @@
 "Научный подход": "A scientific approach",
 "Решения опираются на проверку: исследования, данные, опыт. Когда опоры мало, называем мысль гипотезой и проверяем её.": "Decisions rest on testing: research, data, experience. When there is little to go on, we call the idea a hypothesis and test it.",
 "Сообщество единомышленников, объединённое доверием, честным трудом и любовью к тому, что создано своими руками. В нашем ДАО все решения на виду: правила открыты, прозрачны и равны для каждого.": "A community of like-minded people held together by trust, honest work and love for what is made by hand. In our DAO every decision is in plain sight: the rules are open, transparent and the same for everyone.",
-"Делись избытком в удобном формате: дари безвозмездно, меняй вещь на вещь или рассчитывайся временем. Сеть строится на доверии: от ближайших друзей по мостам к их знакомым и дальше ко всем участникам. Цену определяют только двое — те, кто договорился об обмене.": "Share what you have in plenty, in the way that suits you: give it as a gift, swap item for item, or settle in time. The network rests on trust: from your closest friends across the bridges to their friends, and on to everyone. The value is set by just two people: the ones who agreed on the swap."
+"Делись избытком в удобном формате: дари безвозмездно, меняй вещь на вещь или рассчитывайся временем. Сеть строится на доверии: от ближайших друзей по мостам к их знакомым и дальше ко всем участникам. Цену определяют только двое — те, кто договорился об обмене.": "Share what you have in plenty, in the way that suits you: give it as a gift, swap item for item, or settle in time. The network rests on trust: from your closest friends across the bridges to their friends, and on to everyone. The value is set by just two people: the ones who agreed on the swap.",
+"Планировщик участка: чертёж и 3D": "Plot planner: a plan and 3D",
+"Дачный участок в метрах и прогулка по нему в 3D — онлайн, прямо в Telegram.": "Your garden plot in metres and a walk around it in 3D: online, right in Telegram.",
+"Цель: {}.": "Goal: {}.",
+"Если {}, то: {}.": "If {}, then: {}.",
+"Не удалось загрузить вход Telegram. Проверь соединение или": "Couldn’t load the Telegram sign-in. Check your connection or",
+"Открыть JoyDAO в Telegram": "Open JoyDAO in Telegram",
+"Сторона — от 1 до 2000 м": "A side is 1 to 2000 m"
 }

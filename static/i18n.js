@@ -18,11 +18,13 @@ function pick(){
   return l;
 }
 var AUTO=false,lang=pick(),D={},P=[],CYR=/[А-Яа-яЁё]/,done=new WeakMap();
+/* опросы: названия профессий сервер отдаёт на языке адреса — /opros без /en/, /uk/ при английском или украинском переводился бы наполовину */
+if(lang!=="ru"&&/^\/opros(\/[\w-]+)?\/?$/.test(location.pathname)&&!/[?&]lang=/.test(location.search))location.replace("/"+lang+location.pathname+location.search+location.hash);
 var I=window.I18N={lang:lang,auto:AUTO,names:NM,loc:{ru:"ru-RU",uk:"uk-UA",en:"en-GB"}[lang],
   set:function(l){var ok=true;try{localStorage.setItem("lang",l)}catch(e){ok=false}var u=location.href.replace(/([?&])lang=\w+&?/,"$1").replace(/[?&]$/,"");
     if(!ok)u+=(u.indexOf("?")<0?"?":"&")+"lang="+l;
     if(u===location.href)location.reload();else location.href=u},  /* тот же адрес с #… (Telegram) — присваивание не перезагружает, поэтому reload */  /* хранилище закрыто — язык едет в адресе */
-  t:function(s){var r=tr(String(s));return r==null?s:r},
+  t:function(s){if(lang==="ru")return s;var r=tr(String(s));return r==null?s:r},  /* русский — исходный: словаря и norm() нет */
   /* кнопки выбора языка: <span>RU · UK · EN</span>, нажатие — set() */
   menu:function(cls){return '<span class="'+(cls||"langs")+'" translate="no">'+L.map(function(l){return '<a href="?lang='+l+'" data-lang="'+l+'"'+(l===lang?' aria-current="true"':'')+' title="'+NM[l]+'">'+l.toUpperCase()+'</a>'}).join(" · ")+'</span>'}};
 document.documentElement.lang=lang;

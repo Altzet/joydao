@@ -22,12 +22,13 @@ main.r figure{margin:1.6em 0}main.r figure img{width:100%;height:auto;border-rad
 main.r figcaption{color:var(--muted);font-size:14px;margin-top:6px}main.r .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media(max-width:640px){main.r .two{grid-template-columns:1fr}}main.r table{border-collapse:collapse;width:100%;font-size:15px}
 main.r td,main.r th{border-bottom:1px solid var(--line);padding:8px 10px 8px 0;text-align:left;vertical-align:top}
-main.r .go{display:inline-block;margin:1.4em 0 .4em}main.r .demo3d img{display:block;width:100%;max-width:760px;height:auto;margin:0 auto}main.r .src{color:var(--muted);font-size:14px}main.r .src li{font-size:14px}"""
+main.r .go{display:inline-block;margin:1.4em 0 .4em}main.r .demo3d img{display:block;width:100%;max-width:760px;height:auto;margin:0 auto}main.r.u3 .hd{max-width:760px;margin:0 auto;text-align:center}main.r.u3 .hd .lead{margin:0 auto 4px;max-width:600px}main.r .d3{justify-content:center;margin:18px 0}main.r .src{color:var(--muted);font-size:14px}main.r .src li{font-size:14px}"""
 
 # пример участка в 3D (01.12): снимок макета ведёт в /nunu?demo — крутить, приближать, менять время года, без входа.
 # Стоит вне body, чтобы правки текста в админке его не убирали.
-DEMO3D = """<a class="demo3d" href="/nunu?demo"><img src="/img/uchastok-maket.webp" alt="Пример участка в 3D: дом, дорожки из плитки, пруд в камнях, грядки, теплицы, клумбы и деревья" width="1260" height="1120"></a>
-<p style="text-align:center"><span style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:10px"><a class="btn" href="/nunu?demo">Открыть пример в 3D</a><a class="btn" href="/nunu?startapp=plot">Нарисовать свой участок</a></span><span class="src">Пример можно покрутить, приблизить, выбрать время года и пройтись по дорожкам. Свой участок рисуется сразу, без входа; чтобы сохранить его, войдите через Telegram.</span></p>"""
+DEMO3D = """<p class="acts d3"><a class="btn" href="/nunu?demo">Открыть пример в 3D</a><a class="btn" href="/nunu?startapp=plot">Нарисовать свой участок</a></p>
+<a class="demo3d" href="/nunu?demo"><img src="/img/uchastok-maket.webp" alt="Пример участка в 3D: дом, дорожки из плитки, пруд в камнях, грядки, теплицы, клумбы и деревья" width="1260" height="1120"></a>
+<p class="src" style="text-align:center">Пример можно покрутить, приблизить, выбрать время года и пройтись по дорожкам. Свой участок рисуется сразу, без входа; чтобы сохранить его, войдите через Telegram.</p>"""
 
 # гость (02.12): свой план «если — то» составляется сразу, без входа — дверь «Сад намерений» (/sad), семя хранится в браузере
 PLAN = """<section class="gen" id="plan" aria-labelledby="genh"><h2 id="genh">Составь свой план за минуту</h2>
@@ -40,8 +41,9 @@ PLAN = """<section class="gen" id="plan" aria-labelledby="genh"><h2 id="genh">С
 <p class="src">Первый план сажается сразу, без входа. Чтобы сохранить его и получать напоминания, войдите через Telegram.</p></section>
 <script>(function(){var $=function(i){return document.getElementById(i)},chips=["Устану","Забуду","Испортится погода","Мало времени","Захочется отложить"];$("g-chips").innerHTML=chips.map(function(c){return '<button type="button">'+c+'</button>'}).join("");
  $("g-chips").onclick=function(e){var b=e.target.closest("button");if(!b)return;$("g-obs").value=b.textContent;upd()};
- var lc=function(x){return x?x[0].toLowerCase()+x.slice(1):x},v=function(i){return $(i).value.trim().replace(/[.!]$/,"")};
- function text(){var w=v("g-what"),t=v("g-when"),o=v("g-obs"),a=v("g-act"),L=[];if(w)L.push("Цель: "+w+".");if(w&&t)L.push("Если "+lc(t)+", то: "+lc(w)+".");if(o&&a)L.push("Если "+lc(o)+", то: "+lc(a)+".");return L}
+ var lc=function(x){return x&&!/^I\\b/.test(x)?x[0].toLowerCase()+x.slice(1):x},v=function(i){return $(i).value.trim().replace(/[.!]$/,"")};
+ var T=function(k){var a=[].slice.call(arguments,1),t=window.I18N?I18N.t(k):k;return t.replace(/\\{\\}/g,function(){return a.shift()})};  /* /en/, /uk/ — шаблон из словаря */
+ function text(){var w=v("g-what"),t=v("g-when"),o=v("g-obs"),a=v("g-act"),L=[];if(w)L.push(T("Цель: {}.",w));if(w&&t)L.push(T("Если {}, то: {}.",lc(t),lc(w)));if(o&&a)L.push(T("Если {}, то: {}.",lc(o),lc(a)));return L}
  function upd(){var L=text();$("g-out").innerHTML=L.length?L.map(function(x){return "<p>"+x.replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})+"</p>"}).join(""):"<p class='src'>Здесь появится твой план</p>";
   var w=v("g-what"),t=v("g-when"),q=new URLSearchParams({to:"week"});if(w)q.set("what",t?w+", когда "+lc(t):w);if(v("g-obs"))q.set("obs",v("g-obs"));if(v("g-act"))q.set("act",v("g-act"));$("g-go").href="/nunu?"+q}
  document.querySelectorAll(".gen input").forEach(function(i){i.oninput=upd});
@@ -90,6 +92,8 @@ PAGES = {
         "title": "Планировщик дачного участка онлайн — чертёж и 3D в Telegram · JoyDAO",
         "desc": "Нарисуйте схему дачного участка в метрах, расставьте дом, грядки, теплицу и деревья, посмотрите тени по часам и пройдитесь по участку в 3D. Прямо в Telegram, без установки.",
         "h1": "Планировщик дачного участка онлайн: чертёж в метрах и прогулка в 3D",
+        # 18.12: на телефоне полный H1 занимал 6 строк и прятал кнопки — на странице короткий, полный остаётся в og:title и разметке
+        "h1s": "Планировщик участка: чертёж и 3D", "sub": "Дачный участок в метрах и прогулка по нему в 3D — онлайн, прямо в Telegram.",
         "img": "/img/uchastok-3d2.webp",
         "body": """<p class="lead">«Мой участок» — планировщик дачного участка внутри Telegram. Ничего не нужно устанавливать: открываете бота, задаёте размеры участка и расставляете постройки, грядки и деревья. Потом можно пройтись по участку в 3D и посмотреть, где будет тень в разное время дня.</p>
 <div class="two"><figure><img src="/img/uchastok-plan2.webp" alt="Схема дачного участка в метрах: дом, огород, грядки, теплицы, пруд, дорожки, деревья" width="750" height="885" loading="lazy"><figcaption>Чертёж участка в метрах</figcaption></figure>
@@ -367,6 +371,8 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
           {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
               {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in p["faq"]]}][:2 if p["faq"] else 1]
     ldj = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
+    short = slug in PAGES and PAGES[slug].get("h1s") if p["h1"] == PAGES.get(slug, {}).get("h1") else None  # своё H1 из админки — как есть
+    h1 = f'<div class="hd"><h1>{E(short)}</h1><p class="lead">{E(PAGES[slug]["sub"])}</p></div>' if short else f'<h1>{E(p["h1"])}</h1>'
     other = "".join(f'<a href="/{k}">{E(v["h1"])}</a><br>' for k, v in PAGES.items() if k != slug)
     page = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(p["title"])}</title><meta name="description" content="{E(p["desc"])}"><link rel="canonical" href="{url}">
@@ -375,7 +381,7 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
 <script type="application/ld+json">{ldj}</script>
 {landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{CSS}{rules.CSS if slug == "rules" else ""}{SV_CSS if slug == "svet" else ""}{MF_CSS if slug == "manifest" else ""}</style></head><body>
 {landing.header("/" + slug)}
-<main class="r{" mf" if slug == "manifest" else ""}"><h1>{E(p["h1"])}</h1>{DEMO3D if slug == "uchastok" else PLAN if slug == "esli-to" else CHECK + SV_LINKS() if slug == "svet" else ""}{p["body"]}{MANIFEST_END if slug == "manifest" else '<p><a class="btn go" href="/#doors">Открыть JoyDAO</a></p>'}
+<main class="r{" mf" if slug == "manifest" else " u3" if short else ""}">{h1}{DEMO3D if slug == "uchastok" else PLAN if slug == "esli-to" else CHECK + SV_LINKS() if slug == "svet" else ""}{p["body"]}{MANIFEST_END if slug == "manifest" else '<p><a class="btn go" href="/#doors">Открыть JoyDAO</a></p>'}
 {faq}<h2>Ещё</h2><p>{other}</p></main>
 <footer><div class="w"><span>JoyDAO</span><a class="sp" href="{play}">На карту →</a></div></footer>{landing.tg_js()}</body></html>"""
     if slug == "svet":
@@ -559,7 +565,10 @@ def intro(k: str, draft: dict | None = None) -> HTMLResponse:
         over["pts"] = [x.strip() for x in over["pts"].splitlines() if x.strip()]
     p, E = {**INTRO[k], **over}, html.escape
     url = f"{landing.SITE}/pro-{k}"
-    n = landing.ISL_N.get(k) or list(INTRO).index(k) + 2  # как на главной; до её первого показа — по порядку INTRO после «Моста доверия»
+    if not landing.ISL_N:  # номера считает сборка главной; после перезапуска её ещё не открывали — собрать
+        from . import nunu_admin
+        nunu_admin.landing_page()
+    n = landing.ISL_N.get(k)  # как на главной; моста нет среди островов главной — без номера (18.12: были повторы «Мост 7»)
     more = f'<a class="more" href="{p["more"][0]}">{E(p["more"][1])} →</a>' if p.get("more") else ""
     desc = p.get("sd") or p["lead"]  # для поиска — описание с запросами людей (18.12), иначе вступление
     web, tg = p.get("to", p["u"]), tg_link(k)
@@ -572,7 +581,7 @@ def intro(k: str, draft: dict | None = None) -> HTMLResponse:
 {landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{INTRO_CSS}</style></head><body>
 {landing.header("/pro-" + k)}
 <main class="dv"><img {_src(p["img"], "(max-width:760px) 92vw, 460px")} alt="" width="840" height="560" fetchpriority="high">
-<div><span class="kick">Мост {n}</span><h1>{E(p["t"])}</h1><p class="lead">{E(p["lead"])}</p>
+<div>{f'<span class="kick">Мост {n}</span>' if n else ""}<h1>{E(p["t"])}</h1><p class="lead">{E(p["lead"])}</p>
 <ul>{"".join(f"<li>{E(x)}</li>" for x in p["pts"])}</ul>
 <div class="acts"><a class="btn" {go}>{E(p["go"])} →</a><a class="btn g" href="/#doors">← Ко всем мостам</a></div>{web}{more}
 <label><input type="checkbox" id="skip"> Сразу открывать этот мост</label></div>
