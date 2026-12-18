@@ -1062,9 +1062,22 @@ async def _fetch_tile(z: int, x: int, y: int) -> bytes:
         raise HTTPException(502, "Снимок сейчас недоступен")
     if not raw.startswith((b"\xff\xd8", b"\x89PNG")):
         raise HTTPException(502, "Снимок сейчас недоступен")
-    f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_bytes(raw)
+    if _tiles_n() < TILES_MAX:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(raw)
+        _TN[0] += 1
     return raw
+
+
+# ponytail: потолок по числу файлов (~25 КБ плитка → ~2,5 ГБ). Сверх него плитки отдаются, но не сохраняются.
+TILES_MAX = int(os.environ.get("TILES_MAX", "100000"))
+_TN: list = []
+
+
+def _tiles_n() -> int:
+    if not _TN:
+        _TN.append(sum(1 for p in TILES.rglob("*") if p.is_file()) if TILES.exists() else 0)
+    return _TN[0]
 
 
 async def _is_blank(z: int, x: int, y: int, raw: bytes) -> bool:

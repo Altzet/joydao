@@ -3,6 +3,7 @@ ponytail: пока макет — отметки примерные (одна, �
 через Overpass; сервер ничего не хранит. Рабочая версия: таблица отметок + сверка с svet.schedule."""
 import json
 import logging
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -15,6 +16,8 @@ log = logging.getLogger("joydao")
 OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter",
             "https://maps.mail.ru/osm/tools/overpass/api/interpreter")
 CACHE: dict = {}  # ponytail: в памяти на сутки; ЛЭП меняются редко
+CACHE_MAX = 2000  # точек; сверх — выбрасываем самую старую
+BUSY = threading.BoundedSemaphore(2)  # не больше двух запросов к Overpass сразу
 
 
 def lines(lat: float, lon: float) -> dict:
@@ -23,6 +26,20 @@ def lines(lat: float, lon: float) -> dict:
     hit = CACHE.get((lat, lon))
     if hit and time.time() - hit[0] < 86400:
         return hit[1]
+    if not (44 <= lat <= 53 and 22 <= lon <= 41):  # только Украина
+        return {"elements": []}
+    if not BUSY.acquire(blocking=False):
+        if hit:
+            return hit[1]
+        from fastapi import HTTPException
+        raise HTTPException(503, "Карта линий сейчас занята. Попробуй через минуту.")
+    try:
+        return _load(lat, lon, hit)
+    finally:
+        BUSY.release()
+
+
+def _load(lat: float, lon: float, hit) -> dict:
     b = f"{lat - .05},{lon - .07},{lat + .05},{lon + .07}"
     q = (f'[out:json][timeout:40];(way["power"~"^(line|minor_line|cable)$"]({b});way["power"="substation"]({b});'
          f'way["highway"]["name"~"Щепкіна|Щепкина"]({b});way["highway"][~"^old_name"~"Щепкіна|Щепкина"]({b}););out geom;')
@@ -30,6 +47,9 @@ def lines(lat: float, lon: float) -> dict:
     if els is None:
         return hit[1] if hit else {"elements": []}
     j = {"elements": [e for e in els if e.get("geometry")]}
+    CACHE.pop((lat, lon), None)
+    if len(CACHE) >= CACHE_MAX:
+        CACHE.pop(next(iter(CACHE)))
     CACHE[(lat, lon)] = (time.time(), j)
     return j
 
