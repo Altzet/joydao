@@ -256,10 +256,12 @@ def test_meet_friends(tmp_path, monkeypatch):
     for h in (evgen, olya):
         c.post(f"/nunu/api/invite/{i}/accept", headers=h)
     sent.clear()
+    assert c.get("/nunu/api/world", headers=anton).json()["paired"] == []  # «Общие связи»: пару ещё можно предложить
     assert c.post("/nunu/api/friend/2/meet", json={"other": 4}, headers=anton).status_code == 404  # Макс не друг
     assert c.post("/nunu/api/friend/2/meet", json={"other": 3}, headers=anton).json() == {"ok": True}
     assert sorted(a[0] for a in sent) == [2, 3] and "ты и Оля" in [a[1] for a in sent if a[0] == 2][0]
     mid = sent[0][2].split("startapp=")[1]
+    assert c.get("/nunu/api/world", headers=anton).json()["paired"] == [[2, 3]]  # уже звал — больше не предлагаем
     assert c.post("/nunu/api/friend/3/meet", json={"other": 2}, headers=anton).json() == {"ok": True}
     assert len(sent) == 2  # повтор никому не пишет
     assert c.get("/nunu/api/state", headers=olya).json()["meets"] == [{"id": mid, "by": "Антон", "other": "Евген"}]  # открыла игру из меню — спросим

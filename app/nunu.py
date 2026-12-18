@@ -1151,8 +1151,17 @@ def world(x_init_data: str | None = Header(default=None)):
         links = [[r["a"], r["b"]] for r in c.execute(
             """SELECT DISTINCT m.a, m.b FROM meets m JOIN friends f ON f.a = m.a AND f.b = m.b WHERE m.by = ?""", (u.id,))
             if r["a"] in fr and r["b"] in fr]
+        # «Общие связи» (18.12, решение пользователя): предлагать только пары моих друзей, между которыми моста ещё нет
+        # и которых я ещё не звал. ponytail: раскрывает, кто из моих друзей уже связан, — так просил пользователь
+        ids = list(fr)
+        q = ",".join("?" * len(ids))
+        paired = [[r["a"], r["b"]] for r in c.execute(
+            f"""SELECT a, b FROM friends WHERE a IN ({q}) AND b IN ({q})
+                UNION SELECT a, b FROM meets WHERE by = ? AND a IN ({q}) AND b IN ({q})""",
+            (*ids, *ids, u.id, *ids, *ids))] if len(ids) > 1 else []
         return {"me": {"id": u.id, "name": u.first_name, **_island(c, u.id), "trust": doverie.trust(c, u.id, tk)},
-                "friends": sorted(fr.values(), key=lambda f: -f["boards"]), "fog": max(0, fog), "links": links}
+                "friends": sorted(fr.values(), key=lambda f: -f["boards"]), "fog": max(0, fog), "links": links,
+                "paired": paired}
 
 
 class PicIn(BaseModel):
