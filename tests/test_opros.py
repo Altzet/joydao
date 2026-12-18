@@ -70,3 +70,14 @@ def test_professions_rename_keeps_votes_and_ranking(tmp_path, monkeypatch):
     assert r.index("Врачи и медсёстры") < r.index("Полицейские") and "позор" in r and "Друзья" not in r and "Пока без ответов: Чиновники" in r
     assert "Professions ranked: from respect to shame" in cl.get("/en/opros").text
     assert 'id="wmap"' in t and '"slug": "mediki"' in t and "Which professions are trusted where?" in cl.get("/en/opros").text
+
+
+def test_geo_country(tmp_path, monkeypatch):
+    """18.12: страна по IP — подсказка для карты и выбора страны."""
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    from app import geo
+    assert geo.country("8.8.8.8") == "US" and geo.country("193.166.3.1") == "FI" and geo.country("::ffff:8.8.8.8") == "US"
+    assert geo.country("127.0.0.1") == geo.country("10.0.0.1") == geo.country("") == geo.country("bad") == ""
+    cl = TestClient(pause.app)
+    assert '"geo": "FI"' in cl.get("/opros", headers={"X-Real-IP": "193.166.3.1"}).text
+    assert '"geo": ""' in cl.get("/opros/policiya").text
