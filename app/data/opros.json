@@ -157,6 +157,131 @@
 ]
 },
 {
+"slug": "ministry",
+"q": [
+"Доверяете ли вы министрам?",
+"Чи довіряєте ви міністрам?",
+"Do you trust government ministers?"
+],
+"why": [
+"Министры руководят здравоохранением, образованием, финансами и другими сферами. Ipsos спрашивает о доверии к ним наравне с другими профессиями.",
+"Міністри керують охороною здоров'я, освітою, фінансами та іншими сферами. Ipsos питає про довіру до них нарівні з іншими професіями.",
+"Ministers run health, education, finance and other areas. Ipsos asks about trust in them alongside other professions."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "gos",
+"p": [
+"Министры",
+"Міністри",
+"Government ministers"
+]
+},
+{
+"slug": "prokurory",
+"q": [
+"Доверяете ли вы прокурорам?",
+"Чи довіряєте ви прокурорам?",
+"Do you trust prosecutors?"
+],
+"why": [
+"Прокурор решает, дойдёт ли дело до суда. Если прокурорам доверяют, люди охотнее сообщают о преступлениях.",
+"Прокурор вирішує, чи дійде справа до суду. Якщо прокурорам довіряють, люди охочіше повідомляють про злочини.",
+"A prosecutor decides whether a case goes to court. When people trust prosecutors, they are more willing to report crimes."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "gos",
+"p": [
+"Прокуроры",
+"Прокурори",
+"Prosecutors"
+]
+},
+{
+"slug": "tamozhenniki",
+"q": [
+"Доверяете ли вы таможенникам?",
+"Чи довіряєте ви митникам?",
+"Do you trust customs officers?"
+],
+"why": [
+"Таможня встречает каждого, кто пересекает границу, и каждый товар из-за рубежа. От доверия к ней зависит, как люди и бизнес относятся к правилам.",
+"Митниця зустрічає кожного, хто перетинає кордон, і кожен товар з-за кордону. Від довіри до неї залежить, як люди й бізнес ставляться до правил.",
+"Customs officers meet everyone who crosses the border and every product from abroad. Trust in them shapes how people and businesses treat the rules."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "gos",
+"p": [
+"Таможенники",
+"Митники",
+"Customs officers"
+]
+},
+{
+"slug": "nalogoviki",
+"q": [
+"Доверяете ли вы налоговым инспекторам?",
+"Чи довіряєте ви податковим інспекторам?",
+"Do you trust tax inspectors?"
+],
+"why": [
+"Налоговая собирает деньги, на которые живут школы, больницы и дороги. Когда налоговой доверяют, люди охотнее платят честно.",
+"Податкова збирає гроші, на які живуть школи, лікарні й дороги. Коли податковій довіряють, люди охочіше платять чесно.",
+"Tax inspectors collect the money that pays for schools, hospitals and roads. When people trust them, they are more willing to pay honestly."
+],
+"src": [
+[
+"OECD Survey on Drivers of Trust in Public Institutions 2024",
+"https://www.oecd.org/en/publications/oecd-survey-on-drivers-of-trust-in-public-institutions-2024-results_9a20554b-en.html"
+]
+],
+"g": "gos",
+"p": [
+"Налоговые инспекторы",
+"Податкові інспектори",
+"Tax inspectors"
+]
+},
+{
+"slug": "spasateli",
+"q": [
+"Доверяете ли вы спасателям и пожарным?",
+"Чи довіряєте ви рятувальникам і пожежникам?",
+"Do you trust firefighters and rescuers?"
+],
+"why": [
+"Спасатели и пожарные приходят на помощь при пожаре, аварии и обстреле. Доверие к ним решает, выполнят ли люди их указания в опасную минуту.",
+"Рятувальники й пожежники приходять на допомогу під час пожежі, аварії й обстрілу. Довіра до них вирішує, чи виконають люди їхні вказівки в небезпечну хвилину.",
+"Firefighters and rescuers come when there is a fire, an accident or shelling. Trust in them decides whether people follow their instructions when it is dangerous."
+],
+"src": [
+[
+"КМІС (Київський міжнародний інститут соціології)",
+"https://www.kiis.com.ua/"
+]
+],
+"g": "gos",
+"p": [
+"Спасатели и пожарные",
+"Рятувальники й пожежники",
+"Firefighters and rescuers"
+]
+},
+{
 "slug": "mediki",
 "q": [
 "Доверяете ли вы медикам?",
@@ -183,6 +308,256 @@
 "Врачи и медсёстры",
 "Лікарі й медсестри",
 "Doctors and nurses"
+]
+},
+{
+"slug": "hirurgi",
+"q": [
+"Доверяете ли вы хирургам?",
+"Чи довіряєте ви хірургам?",
+"Do you trust surgeons?"
+],
+"why": [
+"Хирургу человек доверяет свою жизнь буквально: под наркозом он ничего не контролирует. Опросы обычно спрашивают о врачах в целом, а мы хотим увидеть, как люди оценивают каждую специальность.",
+"Хірургові людина довіряє своє життя буквально: під наркозом вона нічого не контролює. Опитування зазвичай питають про лікарів загалом, а ми хочемо побачити, як люди оцінюють кожну спеціальність.",
+"We trust surgeons with our lives quite literally: under anaesthesia we control nothing. Surveys usually ask about doctors in general; we want to see how people rate each specialty."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "med",
+"p": [
+"Хирурги",
+"Хірурги",
+"Surgeons"
+]
+},
+{
+"slug": "travmatologi",
+"q": [
+"Доверяете ли вы травматологам?",
+"Чи довіряєте ви травматологам?",
+"Do you trust trauma doctors?"
+],
+"why": [
+"К травматологу идут с переломом или травмой, часто срочно и без выбора врача. От доверия зависит, придёт ли человек сразу или будет терпеть боль дома.",
+"До травматолога йдуть із переломом чи травмою, часто терміново й без вибору лікаря. Від довіри залежить, чи прийде людина одразу, чи терпітиме біль удома.",
+"People see a trauma doctor with a fracture or injury, often urgently and without choosing who treats them. Trust decides whether they come straight away or put up with the pain at home."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "med",
+"p": [
+"Травматологи",
+"Травматологи",
+"Trauma doctors"
+]
+},
+{
+"slug": "terapevty",
+"q": [
+"Доверяете ли вы терапевтам и семейным врачам?",
+"Чи довіряєте ви терапевтам і сімейним лікарям?",
+"Do you trust GPs and family doctors?"
+],
+"why": [
+"Терапевт или семейный врач — первый, к кому идут с жалобой. Если ему доверяют, человек приходит вовремя и рассказывает о себе честно.",
+"Терапевт або сімейний лікар — перший, до кого йдуть зі скаргою. Якщо йому довіряють, людина приходить вчасно й розповідає про себе чесно.",
+"A GP or family doctor is the first person we go to with a complaint. When people trust them, they come in on time and speak honestly about their health."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "med",
+"p": [
+"Терапевты и семейные врачи",
+"Терапевти й сімейні лікарі",
+"GPs and family doctors"
+]
+},
+{
+"slug": "skoraya",
+"q": [
+"Доверяете ли вы врачам скорой помощи?",
+"Чи довіряєте ви лікарям швидкої допомоги?",
+"Do you trust ambulance crews?"
+],
+"why": [
+"Скорая приезжает в самые трудные минуты, и решения там принимают за секунды. Доверие к ней решает, позвонят ли люди вовремя.",
+"Швидка приїжджає в найважчі хвилини, і рішення там ухвалюють за секунди. Довіра до неї вирішує, чи зателефонують люди вчасно.",
+"Ambulance crews arrive at the hardest moments and make decisions in seconds. Trust in them decides whether people call in time."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "med",
+"p": [
+"Врачи скорой помощи",
+"Лікарі швидкої допомоги",
+"Ambulance crews"
+]
+},
+{
+"slug": "pediatry",
+"q": [
+"Доверяете ли вы педиатрам?",
+"Чи довіряєте ви педіатрам?",
+"Do you trust paediatricians?"
+],
+"why": [
+"Педиатру родители доверяют здоровье детей. Когда доверие есть, семья и врач вместе решают, как лечить ребёнка.",
+"Педіатрові батьки довіряють здоров'я дітей. Коли довіра є, родина й лікар разом вирішують, як лікувати дитину.",
+"Parents trust paediatricians with their children's health. With trust, the family and the doctor decide together how to treat the child."
+],
+"src": [
+[
+"Wellcome Global Monitor 2018",
+"https://wellcome.org/insights/reports/wellcome-global-monitor-2018"
+]
+],
+"g": "med",
+"p": [
+"Педиатры",
+"Педіатри",
+"Paediatricians"
+]
+},
+{
+"slug": "stomatologi",
+"q": [
+"Доверяете ли вы стоматологам?",
+"Чи довіряєте ви стоматологам?",
+"Do you trust dentists?"
+],
+"why": [
+"Стоматология чаще всего платная, и человек сам решает, какое лечение ему нужно. Доверие к стоматологу помогает понять, где совет, а где продажа.",
+"Стоматологія найчастіше платна, і людина сама вирішує, яке лікування їй потрібне. Довіра до стоматолога допомагає зрозуміти, де порада, а де продаж.",
+"Dental care is often paid for privately, so people decide for themselves what treatment they need. Trust in a dentist helps tell advice from a sales pitch."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "med",
+"p": [
+"Стоматологи",
+"Стоматологи",
+"Dentists"
+]
+},
+{
+"slug": "medsestry",
+"q": [
+"Доверяете ли вы медсёстрам?",
+"Чи довіряєте ви медсестрам?",
+"Do you trust nurses?"
+],
+"why": [
+"Медсёстры проводят с пациентом больше всего времени: делают уколы, перевязки, следят за состоянием. От них во многом зависит, как человек переносит лечение.",
+"Медсестри проводять із пацієнтом найбільше часу: роблять уколи, перев'язки, стежать за станом. Від них багато в чому залежить, як людина переносить лікування.",
+"Nurses spend the most time with patients: injections, dressings, keeping watch. How a person copes with treatment depends a lot on them."
+],
+"src": [
+[
+"Wellcome Global Monitor 2018",
+"https://wellcome.org/insights/reports/wellcome-global-monitor-2018"
+]
+],
+"g": "med",
+"p": [
+"Медсёстры",
+"Медсестри",
+"Nurses"
+]
+},
+{
+"slug": "farmacevty",
+"q": [
+"Доверяете ли вы фармацевтам в аптеках?",
+"Чи довіряєте ви фармацевтам в аптеках?",
+"Do you trust pharmacists?"
+],
+"why": [
+"Многие сначала идут не к врачу, а в аптеку и спрашивают совета там. Фармацевт может и помочь, и продать лишнее, поэтому доверие к нему важно.",
+"Багато хто спершу йде не до лікаря, а в аптеку й питає поради там. Фармацевт може і допомогти, і продати зайве, тому довіра до нього важлива.",
+"Many people go to a pharmacy before a doctor and ask for advice there. A pharmacist can help or sell more than you need, so trust matters."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "med",
+"p": [
+"Фармацевты",
+"Фармацевти",
+"Pharmacists"
+]
+},
+{
+"slug": "psihologi",
+"q": [
+"Доверяете ли вы психологам и психотерапевтам?",
+"Чи довіряєте ви психологам і психотерапевтам?",
+"Do you trust psychologists and therapists?"
+],
+"why": [
+"Психологу рассказывают то, что не говорят даже близким. Без доверия такая помощь невозможна.",
+"Психологові розповідають те, чого не кажуть навіть близьким. Без довіри така допомога неможлива.",
+"People tell psychologists things they don't tell even those closest to them. This kind of help is impossible without trust."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "med",
+"p": [
+"Психологи и психотерапевты",
+"Психологи й психотерапевти",
+"Psychologists and therapists"
+]
+},
+{
+"slug": "epidemiologi",
+"q": [
+"Доверяете ли вы эпидемиологам?",
+"Чи довіряєте ви епідеміологам?",
+"Do you trust epidemiologists?"
+],
+"why": [
+"Эпидемиологи изучают, как распространяются болезни, и советуют, что делать при эпидемиях. После пандемии COVID-19 доверие к ним стало темой споров во многих странах.",
+"Епідеміологи вивчають, як поширюються хвороби, і радять, що робити під час епідемій. Після пандемії COVID-19 довіра до них стала темою суперечок у багатьох країнах.",
+"Epidemiologists study how diseases spread and advise what to do in an epidemic. Since the COVID-19 pandemic, trust in them has been debated in many countries."
+],
+"src": [
+[
+"Wellcome Global Monitor 2018",
+"https://wellcome.org/insights/reports/wellcome-global-monitor-2018"
+]
+],
+"g": "med",
+"p": [
+"Эпидемиологи",
+"Епідеміологи",
+"Epidemiologists"
 ]
 },
 {
@@ -241,6 +616,56 @@
 "Учителя",
 "Вчителі",
 "Teachers"
+]
+},
+{
+"slug": "vospitateli",
+"q": [
+"Доверяете ли вы воспитателям детских садов?",
+"Чи довіряєте ви вихователям дитячих садків?",
+"Do you trust nursery and kindergarten teachers?"
+],
+"why": [
+"Воспитателю родители оставляют самых маленьких на целый день. Когда доверие есть, ребёнку спокойно, а родители спокойно работают.",
+"Вихователеві батьки залишають наймолодших на цілий день. Коли довіра є, дитині спокійно, а батьки спокійно працюють.",
+"Parents leave their youngest children with nursery teachers for the whole day. With trust, the child feels safe and the parents can work in peace."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "obr",
+"p": [
+"Воспитатели детских садов",
+"Вихователі дитячих садків",
+"Nursery teachers"
+]
+},
+{
+"slug": "prepodavateli",
+"q": [
+"Доверяете ли вы преподавателям вузов?",
+"Чи довіряєте ви викладачам вишів?",
+"Do you trust university lecturers?"
+],
+"why": [
+"Преподаватели готовят врачей, инженеров и учителей будущего. Доверие к ним говорит, верят ли люди, что диплом означает настоящие знания.",
+"Викладачі готують лікарів, інженерів і вчителів майбутнього. Довіра до них показує, чи вірять люди, що диплом означає справжні знання.",
+"Lecturers train tomorrow's doctors, engineers and teachers. Trust in them shows whether people believe a degree means real knowledge."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "obr",
+"p": [
+"Преподаватели вузов",
+"Викладачі вишів",
+"University lecturers"
 ]
 },
 {
@@ -306,6 +731,56 @@
 ]
 },
 {
+"slug": "reklama",
+"q": [
+"Доверяете ли вы рекламщикам и маркетологам?",
+"Чи довіряєте ви рекламникам і маркетологам?",
+"Do you trust advertising and marketing people?"
+],
+"why": [
+"Реклама каждый день подсказывает, что купить и чему верить. Ipsos спрашивает о доверии к рекламщикам наравне с другими профессиями.",
+"Реклама щодня підказує, що купити й чому вірити. Ipsos питає про довіру до рекламників нарівні з іншими професіями.",
+"Advertising tells us every day what to buy and what to believe. Ipsos asks about trust in advertising executives alongside other professions."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "media",
+"p": [
+"Рекламщики и маркетологи",
+"Рекламники й маркетологи",
+"Advertising and marketing people"
+]
+},
+{
+"slug": "sotsiologi",
+"q": [
+"Доверяете ли вы социологам, которые проводят опросы?",
+"Чи довіряєте ви соціологам, які проводять опитування?",
+"Do you trust pollsters?"
+],
+"why": [
+"По опросам судят, чего хочет общество, и этот опрос — тоже такой. Ipsos спрашивает о доверии к социологам наравне с другими профессиями.",
+"За опитуваннями судять, чого хоче суспільство, і це опитування — теж таке. Ipsos питає про довіру до соціологів нарівні з іншими професіями.",
+"Polls are how we judge what society wants, and this is a poll too. Ipsos asks about trust in pollsters alongside other professions."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "media",
+"p": [
+"Социологи",
+"Соціологи",
+"Pollsters"
+]
+},
+{
 "slug": "banki",
 "q": [
 "Доверяете ли вы банкирам?",
@@ -361,6 +836,81 @@
 "Руководители крупных компаний",
 "Керівники великих компаній",
 "Business leaders"
+]
+},
+{
+"slug": "predprinimateli",
+"q": [
+"Доверяете ли вы владельцам малого бизнеса?",
+"Чи довіряєте ви власникам малого бізнесу?",
+"Do you trust small business owners?"
+],
+"why": [
+"Малый бизнес — это магазин у дома, мастерская, кафе на углу. Здесь доверие личное: хозяина знают в лицо.",
+"Малий бізнес — це магазин біля дому, майстерня, кав'ярня на розі. Тут довіра особиста: господаря знають в обличчя.",
+"Small business means the shop next door, the workshop, the café on the corner. Here trust is personal: people know the owner by sight."
+],
+"src": [
+[
+"Edelman Trust Barometer 2025",
+"https://www.edelman.com/trust/2025/trust-barometer"
+]
+],
+"g": "biz",
+"p": [
+"Владельцы малого бизнеса",
+"Власники малого бізнесу",
+"Small business owners"
+]
+},
+{
+"slug": "rieltory",
+"q": [
+"Доверяете ли вы риелторам?",
+"Чи довіряєте ви рієлторам?",
+"Do you trust estate agents?"
+],
+"why": [
+"Через риелторов проходят самые крупные покупки в жизни — квартиры и дома. Доверие к ним решает, обратятся ли люди за помощью или будут искать сами.",
+"Через рієлторів проходять найбільші покупки в житті — квартири й будинки. Довіра до них вирішує, чи звернуться люди по допомогу, чи шукатимуть самі.",
+"Estate agents handle the biggest purchases of our lives: flats and houses. Trust in them decides whether people ask for their help or search alone."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "biz",
+"p": [
+"Риелторы",
+"Рієлтори",
+"Estate agents"
+]
+},
+{
+"slug": "strahovshchiki",
+"q": [
+"Доверяете ли вы страховым агентам?",
+"Чи довіряєте ви страховим агентам?",
+"Do you trust insurance agents?"
+],
+"why": [
+"Страховка нужна тогда, когда случилась беда. Доверие к страховщикам решает, будут ли люди страховать дом, машину и здоровье.",
+"Страховка потрібна тоді, коли сталася біда. Довіра до страховиків вирішує, чи страхуватимуть люди дім, авто й здоров'я.",
+"Insurance matters when something goes wrong. Trust in insurers decides whether people insure their home, car and health."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "biz",
+"p": [
+"Страховые агенты",
+"Страхові агенти",
+"Insurance agents"
 ]
 },
 {
@@ -423,6 +973,81 @@
 "Священнослужители",
 "Священнослужителі",
 "Religious leaders"
+]
+},
+{
+"slug": "yuristy",
+"q": [
+"Доверяете ли вы юристам и адвокатам?",
+"Чи довіряєте ви юристам і адвокатам?",
+"Do you trust lawyers?"
+],
+"why": [
+"К юристу идут, когда нужно защитить свои права. Ipsos спрашивает о доверии к юристам наравне с другими профессиями.",
+"До юриста йдуть, коли треба захистити свої права. Ipsos питає про довіру до юристів нарівні з іншими професіями.",
+"People go to a lawyer when they need to defend their rights. Ipsos asks about trust in lawyers alongside other professions."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "obsh",
+"p": [
+"Юристы и адвокаты",
+"Юристи й адвокати",
+"Lawyers"
+]
+},
+{
+"slug": "taksisty",
+"q": [
+"Доверяете ли вы таксистам?",
+"Чи довіряєте ви таксистам?",
+"Do you trust taxi drivers?"
+],
+"why": [
+"Садясь в такси, человек доверяет незнакомцу свою дорогу и безопасность. В исследовании Ipsos 2024 года мнения о таксистах разделились поровну.",
+"Сідаючи в таксі, людина довіряє незнайомцю свою дорогу й безпеку. У дослідженні Ipsos 2024 року думки про таксистів розділилися порівну.",
+"Getting into a taxi means trusting a stranger with your route and your safety. In the 2024 Ipsos study, opinions on taxi drivers were split evenly."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "obsh",
+"p": [
+"Таксисты",
+"Таксисти",
+"Taxi drivers"
+]
+},
+{
+"slug": "mastera",
+"q": [
+"Доверяете ли вы строителям и мастерам по ремонту?",
+"Чи довіряєте ви будівельникам і майстрам з ремонту?",
+"Do you trust builders and repair workers?"
+],
+"why": [
+"Мастера приходят в наш дом и работают с тем, в чём мы сами часто не разбираемся. Доверие к ним — основа соседского обмена умениями.",
+"Майстри приходять у наш дім і працюють із тим, у чому ми самі часто не розбираємося. Довіра до них — основа сусідського обміну вміннями.",
+"Builders and repair workers come into our homes and work on things we often don't understand ourselves. Trust in them is the basis of sharing skills between neighbours."
+],
+"src": [
+[
+"Ipsos Global Trustworthiness Index 2024",
+"https://www.ipsos.com/en/trust/trustworthiness"
+]
+],
+"g": "obsh",
+"p": [
+"Строители и мастера",
+"Будівельники й майстри",
+"Builders and repair workers"
 ]
 },
 {
