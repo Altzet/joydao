@@ -278,6 +278,7 @@ async def secure_headers(request: Request, call_next):
 
 app.add_middleware(HeadAsGet)  # снаружи site_langs: тот видит HEAD как GET
 app.include_router(nunu.router)  # до catch-all внизу
+app.include_router(nunu.pages)  # /i/<id> — личная карточка-приглашение для скопированной ссылки
 app.include_router(nunu_admin.router)  # комната администратора /nunu/admin
 app.include_router(nunu_subs.router)  # ситуации участников
 app.include_router(nunu_reports.router)  # жалобы участников

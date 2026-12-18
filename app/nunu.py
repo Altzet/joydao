@@ -1336,32 +1336,100 @@ async def share(body: ShareIn, x_init_data: str | None = Header(default=None)):
     return {"id": m.id}
 
 
-async def _invite_pic(bot, u, lang: str, plot: bool) -> str:
-    """Рисует личную карточку-приглашение (app/invite_card.py) в папку картинок итога (живёт сутки, Telegram берёт копию себе)."""
+async def _card(bot, uid: int, first: str, lang: str, plot: bool) -> bytes:
+    """Личная карточка-приглашение (app/invite_card.py): фото, имя и ступень доверия того, кто зовёт."""
     import asyncio
     import io
     from . import doverie, invite_card
     from . import i18n_web as i18n
     with closing(_db()) as c:
-        r = c.execute("SELECT name FROM users WHERE tg_id=?", (u.id,)).fetchone()
-        t = doverie.trust(c, u.id)
-    name = (r["name"] if r and r["name"] else u.first_name) or ""
+        r = c.execute("SELECT name FROM users WHERE tg_id=?", (uid,)).fetchone()
+        t = doverie.trust(c, uid)
+    name = (r["name"] if r and r["name"] else first) or ""
     step = "" if t.get("hold") else i18n.tr(t["name"].split(" ", 1)[-1], lang)
     photo = None
     try:  # фото профиля, если человек открыл его боту; нет — первая буква имени
-        ph = await asyncio.wait_for(bot.get_user_profile_photos(u.id, limit=1), 4)
+        ph = await asyncio.wait_for(bot.get_user_profile_photos(uid, limit=1), 4)
         if ph.total_count:
             buf = io.BytesIO()
             await asyncio.wait_for(bot.download(ph.photos[0][-1].file_id, destination=buf), 6)
             photo = buf.getvalue()
     except Exception as e:
         log.info("invite photo: %s", e)
-    jpg = invite_card.draw(name, lang, step, t.get("done", 0), t.get("total", 0), photo, plot)
+    return invite_card.draw(name, lang, step, t.get("done", 0), t.get("total", 0), photo, plot)
+
+
+async def _invite_pic(bot, u, lang: str, plot: bool) -> str:
+    """Карточка для shareMessage — в папку картинок итога (живёт сутки, Telegram берёт копию себе)."""
+    jpg = await _card(bot, u.id, u.first_name, lang, plot)
     d = _story_dir()
     d.mkdir(parents=True, exist_ok=True)
     sid = secrets.token_hex(8)
     (d / f"{sid}.jpg").write_bytes(jpg)
     return sid
+
+
+# 18.12 «личная карточка для всех»: скопированная ссылка — joydao.org/i/<id>. В чате Telegram её превью — та же личная
+# карточка (og:image), а открывшего страница сразу отправляет в приложение t.me/<бот>/<app>?startapp=<id>.
+pages = APIRouter()
+INV_ID = re.compile(r"i[0-9a-f]{8}p?|[0-9a-f]{8}")  # приглашение на карту/в гости или партия
+INV_PAGE = {
+    "ru": ("{} зовёт тебя на мост доверия", "{} зовёт тебя в гости на участок", "Пара минут · вход через Telegram", "Открыть в Telegram"),
+    "uk": ("{} кличе тебе на міст довіри", "{} кличе тебе в гості на ділянку", "Пара хвилин · вхід через Telegram", "Відкрити в Telegram"),
+    "en": ("{} invites you to a bridge of trust", "{} invites you to visit their plot", "A couple of minutes · sign in with Telegram", "Open in Telegram"),
+}
+
+
+def _inviter(iid: str):
+    """(id, имя, язык) того, чья это ссылка, или 404."""
+    from . import i18n_web as i18n
+    if not INV_ID.fullmatch(iid):
+        raise HTTPException(404)
+    with closing(_db()) as c:
+        r = c.execute(f"SELECT x.owner, u.name FROM {'invites' if iid[0] == 'i' else 'games'} x LEFT JOIN users u ON u.tg_id=x.owner WHERE x.id=?",
+                      (iid,)).fetchone()
+        if not r:
+            raise HTTPException(404)
+        try:
+            lang = i18n.lang_of(_owner_state(c, r["owner"]))
+        except Exception:
+            lang = "ru"
+    return r["owner"], r["name"] or "", lang
+
+
+@pages.get("/i/{iid}.jpg")
+async def invite_jpg(iid: str):
+    """Личная карточка для превью ссылки; рисуется раз в сутки (доверие растёт — картинка догоняет)."""
+    from aiogram import Bot
+    owner, name, lang = _inviter(iid)
+    f = Path(DB).parent / "media" / "invite" / f"{iid}.jpg"
+    if not f.is_file() or f.stat().st_mtime < time.time() - 86400:
+        bot = Bot(token=config.BOT_TOKEN)
+        try:
+            jpg = await _card(bot, owner, name, lang, iid.endswith("p"))
+        finally:
+            await bot.session.close()
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(jpg)
+    return FileResponse(f, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=3600"})
+
+
+@pages.get("/i/{iid}")
+def invite_page(iid: str):
+    from fastapi.responses import HTMLResponse
+    from html import escape as E
+    owner, name, lang = _inviter(iid)
+    t = INV_PAGE.get(lang, INV_PAGE["ru"])
+    title = E(t[1 if iid.endswith("p") else 0].format(name or "JoyDAO"))
+    go = link(iid)
+    base = config.WEBAPP_URL or "https://joydao.org"
+    return HTMLResponse(f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><meta property="og:type" content="website"><meta property="og:site_name" content="JoyDAO"><meta property="og:title" content="{title}"><meta property="og:description" content="{E(t[2])}">
+<meta property="og:url" content="{base}/i/{iid}"><meta property="og:image" content="{base}/i/{iid}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex">
+<style>body{{margin:0;background:#FBF3E6;color:#2A1F17;font:16px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px}}img{{max-width:100%;width:720px;border-radius:14px;box-shadow:0 4px 18px #0002}}
+a{{font:600 18px system-ui;padding:14px 24px;border-radius:12px;background:#1F7A5C;color:#fff;text-decoration:none}}</style></head><body>
+<img src="/i/{iid}.jpg" alt="{title}"><a href="{go}">🤝 {E(t[3])}</a>
+<script>location.replace({json.dumps(go)})</script></body></html>""")
 
 
 # ---------- картинки к сообщениям бота (25.11) ----------

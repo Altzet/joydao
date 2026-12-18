@@ -3044,7 +3044,9 @@ return`<div class="card"><h2>Своя ситуация</h2><div class="q">${esc(
 function busy(t){card(`<p style="margin:0">${t}</p>`)}
 function oops(f){card(`<p style="margin:0">Не получилось связаться с сервером. Проверь интернет.</p><button class="main-btn" id="rt">Ещё раз</button>`);$("rt").onclick=f}
 /* ссылка: в чат Telegram, скопировать или QR-код — когда все рядом (режим компании) */
-const linkBox=(t,l=st.glink)=>`<div style="font:500 0.9375rem var(--disp);word-break:break-all;background:var(--sand);color:var(--sand-fg);padding:12px;border-radius:10px;user-select:all" id="cd">${esc(l)}</div>
+/* 18.12 скопированная ссылка — joydao.org/i/<id>: в чате её превью — личная карточка, открывшего страница сразу ведёт в Telegram. QR — прямо в Telegram */
+const pgL=l=>{const m=/[?&]startapp=(i[0-9a-f]{8}p?|[0-9a-f]{8})$/.exec(l||"");return m?"https://joydao.org/i/"+m[1]:l};
+const linkBox=(t,l=st.glink)=>`<div style="font:500 0.9375rem var(--disp);word-break:break-all;background:var(--sand);color:var(--sand-fg);padding:12px;border-radius:10px;user-select:all" id="cd">${esc(pgL(l))}</div>
 <div class="row"><button class="main-btn" id="snd">Отправить в Telegram</button><button class="n" id="qr">QR-код</button><button class="n" id="cp">Скопировать</button></div><div id="qrb" style="display:flex;flex-direction:column;gap:8px"></div><p class="note" style="margin:0" id="cpn">${t}</p>`;
 function qrShow(l){const box=$("qrb");if(box.innerHTML){box.innerHTML="";return}
 const draw=()=>{const q=qrcode(0,"M");q.addData(l);q.make();box.innerHTML=`<div style="background:#fff;padding:8px;border-radius:12px;align-self:center;width:min(100%,280px)">${q.createSvgTag({cellSize:6,margin:3,scalable:true})}</div><p class="note" style="margin:0;text-align:center">Наведи камеру телефона — откроется JoyDAO в Telegram</p>`};
@@ -3052,12 +3054,12 @@ if(window.qrcode)return draw();box.innerHTML=`<p class="note" style="margin:0">�
 const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";s.onload=()=>{box.innerHTML="";draw()};s.onerror=()=>box.innerHTML=`<p class="err" style="margin:0">QR-код не загрузился. Проверь интернет.</p>`;document.head.appendChild(s)}
 /* «Отправить в Telegram» (25.11): сначала shareMessage (Bot API 8.0 — окно выбора чата везде, и на компьютере),
    не вышло — старый t.me/share; совсем никак — подсказка скопировать ссылку */
-function sendTG(msg,l){if(window.I18N&&I18N.lang!=="ru")msg=I18N.t(msg);const old=()=>{const u="https://t.me/share/url?url="+encodeURIComponent(l)+"&text="+encodeURIComponent(msg);try{TG?TG.openTelegramLink(u):open(u,"_blank")}catch(e){}
+function sendTG(msg,l){if(window.I18N&&I18N.lang!=="ru")msg=I18N.t(msg);const old=()=>{const u="https://t.me/share/url?url="+encodeURIComponent(pgL(l))+"&text="+encodeURIComponent(msg);try{TG?TG.openTelegramLink(u):open(u,"_blank")}catch(e){}
 if($("cpn"))$("cpn").textContent="Если окно выбора чата не открылось — нажми «Скопировать» и вставь ссылку другу."};
 if(!(API&&TG&&TG.shareMessage&&TG.isVersionAtLeast&&TG.isVersionAtLeast("8.0")))return old();
 API("/share","POST",{text:msg,url:l}).then(r=>{try{TG.shareMessage(r.id)}catch(e){old()}},old)}
 function wireLink(msg,l=st.glink){$("snd").onclick=()=>sendTG(msg,l);$("qr").onclick=()=>qrShow(l);
-$("cp").onclick=()=>navigator.clipboard.writeText(l).then(()=>$("cpn").textContent="Ссылка скопирована.",()=>{getSelection().selectAllChildren($("cd"));$("cpn").textContent="Выделил ссылку, скопируй вручную."})}
+$("cp").onclick=()=>navigator.clipboard.writeText(pgL(l)).then(()=>$("cpn").textContent="Ссылка скопирована.",()=>{getSelection().selectAllChildren($("cd"));$("cpn").textContent="Выделил ссылку, скопируй вручную."})}
 /* хозяин: игра ложится на сервер один раз, дальше только ссылка; кто ответил — видно здесь */
 function shareTG(M){if(!st.gid&&!st.storyAsk)return storyWrite(M);busy("Готовлю ссылку…");
 (st.gid?Promise.resolve():API("/game","POST",{name:st.name,seed:st.seed,mode:M,s:st.s,g:M==="hero"?[]:st.g,to:st.to||null,story:st.story||null,bottle:!!st.bottle,lv:st.lv==null?null:st.lv}).then(r=>{st.gid=r.id;st.glink=r.link;save()}))
