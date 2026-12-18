@@ -348,7 +348,7 @@ if(tg){{tg.ready();tg.expand();try{{tg.setHeaderColor("#FFF7FA");tg.setBackgroun
 async def nunu(request: Request):
     """Игра «Взаимопонимание» работает и на паузе. Файл перечитывается, если изменился: обновлять без перезапуска.
     Правки из админки подставляются в страницу."""
-    return nunu_admin.page(request.url.path)
+    return nunu_admin.page(request.url.path, request.scope.get("jd_lang", "ru"))
 
 
 @app.get("/rules")
@@ -508,7 +508,7 @@ async def page_manifest():
 @app.get("/sitemap.xml")
 async def sitemap():
     pro = tuple((f"/pro-{k}", "0.6") for k in pages.INTRO)  # все странички мостов; /uk/, /en/ — только у переведённых (i18n_web.LOC)
-    u = "".join(f"<url><loc>{landing.SITE}{i18n_web.url(l, p)}</loc><priority>{w}</priority></url>" for l in i18n_web.OG for p, w in (("/", "1.0"), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/svet", "0.9"), *pro, ("/manifest", "0.6"), ("/ugadai", "0.8"), ("/sad", "0.8"), ("/blizhe", "0.8"), ("/rules", "0.5"), ("/ot-avtora", "0.5"))
+    u = "".join(f"<url><loc>{landing.SITE}{i18n_web.url(l, p)}</loc><priority>{w}</priority></url>" for l in i18n_web.OG for p, w in (("/", "1.0"), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/svet", "0.9"), *pro, ("/manifest", "0.6"), ("/rules", "0.5"), ("/ot-avtora", "0.5"))
                 if l == "ru" or i18n_web.localized(p)) + opros.sitemap() + f"<url><loc>{landing.SITE}/poselenie</loc><priority>0.8</priority></url><url><loc>{landing.SITE}/mir</loc><priority>0.7</priority></url>" \
         + "".join(f"<url><loc>{landing.SITE}/svet/{k}</loc><priority>0.7</priority></url>" for k in svet.REG)  # очереди — ссылками со страниц областей  # макет пока только на русском
     return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'

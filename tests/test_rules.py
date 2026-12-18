@@ -93,6 +93,8 @@ def test_ugadai_door_opens_game_for_guest():
     """Дверь «Взаимопонимание»: та же игра, гость начинает без входа."""
     r = TestClient(pause.app).get("/ugadai")
     assert r.status_code == 200 and "Попробовать сразу" in r.text and "guestSave" in r.text
+    assert 'rel="canonical" href="https://joydao.org/pro-ugadai"' in r.text  # в поиске — статья про игру
+    assert 'rel="canonical" href="https://joydao.org/en/pro-ugadai"' in TestClient(pause.app).get("/en/ugadai").text
 
 
 def test_sad_door_opens_garden_for_guest():
