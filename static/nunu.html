@@ -41,6 +41,25 @@ body.full #navx{display:none}
 body.on-map{padding-top:calc(8px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
 body.full #mapw{position:fixed;left:0;right:0;bottom:0;top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));height:auto!important;border-radius:0;z-index:40;margin:0}
 body.full #nav{display:none}
+/* сайт на компьютере (19.12): вне Telegram от 1000 px сверху шапка сайта (как app/landing.py header) вместо нижнего меню;
+   окно сузили — снова нижнее меню. Шапка fixed, её высота --hdr: на неё сдвинуты body и карта */
+#hdr{display:none}
+@media(min-width:1000px){html.web{--hdr:61px}
+html.web #hdr{display:flex;position:fixed;top:0;left:0;right:0;z-index:35;height:var(--hdr);box-sizing:border-box;align-items:center;gap:16px;padding:0 clamp(16px,3vw,48px);background:var(--card);border-bottom:1px solid var(--line)}
+html.web #nav,html.web #navx{display:none!important}html.web body.full #hdr{display:none}
+html.web body{padding-top:calc(24px + var(--hdr))}html.web body.on-map{padding-top:calc(8px + var(--hdr))}html.web body.has-nav{padding-bottom:24px}html.web body.has-nav #up{bottom:24px}}
+#hdr .logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--fg);font:500 16px var(--disp);white-space:nowrap}
+#hdr .hm{display:flex;gap:2px;margin-left:auto;position:relative}
+#hdr .hm>button{border:0;background:none;padding:8px 11px;border-radius:10px;color:var(--muted);font:inherit;font-size:15px;white-space:nowrap;cursor:pointer}
+#hdr .hm>button:hover{color:var(--fg)}#hdr .hm>button[aria-current="page"]{color:var(--acc);background:var(--acc-soft,rgba(31,122,92,.1));font-weight:600}
+#hdx{display:none}#hdx.on{display:block;position:absolute;right:0;top:calc(100% + 8px);min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 18px 40px -16px rgba(60,40,10,.45)}
+#hdx button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;color:var(--fg);font:inherit;font-size:15px;cursor:pointer}
+#hdx button:hover{background:var(--sand)}#hdx button[aria-current="page"]{color:var(--acc);background:var(--acc-soft,rgba(31,122,92,.1));font-weight:600}
+#hdr .langs{font-size:13px;color:var(--muted);white-space:nowrap}#hdr .langs a{color:inherit;text-decoration:none;padding:4px 2px}#hdr .langs a:hover,#hdr .langs a[aria-current]{color:var(--fg)}#hdr .langs a[aria-current]{font-weight:600}
+#hdr .me{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 10px 0 4px;border-radius:99px;color:var(--fg);font:inherit;font-size:14px;font-weight:600;white-space:nowrap;background:none;border:1px solid var(--line);cursor:pointer}
+#hdr .me i{width:28px;height:28px;border-radius:50%;background:var(--acc-soft,#E6F2EA) center/cover;color:var(--acc);display:flex;align-items:center;justify-content:center;font-style:normal}
+#hdr .me b{max-width:140px;overflow:hidden;text-overflow:ellipsis}#hdr .me.out{padding:0 14px;color:var(--acc)}
+#hdw{display:none}#hdw.on{display:flex;position:absolute;right:clamp(16px,3vw,48px);top:calc(100% + 8px);width:340px;margin:0}
 #mapw{position:relative;border-radius:16px;overflow:hidden;background:#6DB2C9;touch-action:none;user-select:none;-webkit-user-select:none;min-height:320px}
 #mapw>svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .mctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}
@@ -293,6 +312,8 @@ CFG=window.NUNU_CFG||{},TX=CFG.T||{};for(const[k,a]of[["S",S],["C0",C0],["C1",C1
 const DECKS={1:DECK1,...(CFG.decks||{})},DLAST=Math.max(...Object.keys(DECKS).map(Number));
 const N=10,$=id=>document.getElementById(id),app=$("app");
 const TG=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;if(TG){TG.ready();TG.expand();try{if(TG.isVersionAtLeast("7.7"))TG.disableVerticalSwipes()}catch(e){}}
+/* вне Telegram — режим сайта (шапка на компьютере, см. #hdr). Скрипт Telegram не загрузился, а адрес из Telegram — всё равно Telegram */
+if(!TG&&!(()=>{try{return /tgWebAppData/.test(location.hash)||JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){return 0}})())document.documentElement.classList.add("web");
 /* метка источника (01.12): ?src=метка или startapp=src_метка. Первая метка живёт на устройстве и уходит на сервер при входе;
    открытие двери — счётчик по дням, без людей (app/nunu.py hit) */
 /* 15.12 все выкладываемые ссылки ведут в Telegram (в браузере человек не вошёл): t.me/JOYDAO_bot/mosty?startapp=d-<мост>-<метка>
@@ -2873,18 +2894,30 @@ const NAV=[["home","Главная","home",()=>{location.href="/"}],["obmen","О
 const MORE=()=>[...(API?[["week",TX["nav.week"]||"Удиви себя",()=>{curFid=null;stepWeek()}],["settings",TX["nav.settings"]||"Настройки",()=>settings()]]:[]),
 ["/uchastok","Участок"],["/esli-to","План"],["/opros","Мост доверия"],["/manifest","Манифест"],["/ot-avtora","От автора"]];
 NAV.forEach(n=>{if(n[0]==="garden"&&TX["nav.garden"])n[1]=TX["nav.garden"]});
+/* шапка сайта на компьютере (19.12): те же пункты, что в нижнем меню, «Ещё» — выпадающий список; языки и вход — как в шапке сайта.
+   «Войти» — тот же виджет Telegram, что у «Сохранить» гостя (tgWidget → onTgAuth) */
+function hdrEl(pick){const h=document.createElement("header");h.id="hdr";let u=null;try{u=SITE&&JSON.parse(decodeURIComponent(SITE))}catch(e){}
+h.innerHTML=`<a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#86C3D4"/><ellipse cx="12" cy="20" rx="8" ry="4" fill="#F3E8CF"/><ellipse cx="12" cy="18.5" rx="6" ry="2.8" fill="#A9D872"/><path d="M12 18v-5M12 14c-2 0-3-1-3-2.5 2 0 3 1 3 2.5zM12 14c2 0 3-1 3-2.5-2 0-3 1-3 2.5z" stroke="#2E7D5B" stroke-width="1.2" fill="none"/><path d="M18.5 18.5q3.5-2.5 6.5-1" stroke="#BA7517" stroke-width="1.6" fill="none"/><ellipse cx="26" cy="19.5" rx="3" ry="1.6" fill="#F3E8CF"/></svg><span translate="no">JoyDAO</span></a>
+<nav class="hm" aria-label="Разделы сайта">${NAV.map(([k,l])=>`<button data-n="${k}"${k==="more"?' aria-haspopup="true"':""}>${l}${k==="more"?' <span aria-hidden="true">▾</span>':""}</button>`).join("")}<div id="hdx"></div></nav>
+${window.I18N?I18N.menu():""}${u?`<button class="me" data-n="map" title="Мой остров"><i></i><b></b></button>`:`<button class="me out" id="hdin">Войти</button>`}
+<div class="card" id="hdw"><p style="margin:0">Войди через Telegram: всё останется с тобой на любом устройстве, бот напомнит о деле, а друга можно будет позвать на мост.</p><div id="hdtg"></div></div>`;
+if(u){const i=h.querySelector(".me i");u.photo_url?i.style.backgroundImage="url("+JSON.stringify(String(u.photo_url))+")":i.textContent=(u.first_name||"?")[0];h.querySelector(".me b").textContent=u.first_name||""}
+document.body.prepend(h);$("hdx").onclick=pick;
+h.onclick=e=>{const b=e.target.closest("[data-n],#hdin");if(!b)return;if(b.id==="hdin"){$("hdx").classList.remove("on");if($("hdw").classList.toggle("on")&&!$("hdtg").firstChild)tgWidget("hdtg");return}
+$("hdw").classList.remove("on");$("hdx").classList.toggle("on",b.dataset.n==="more"&&!$("hdx").classList.contains("on"));if(b.dataset.n!=="more")NAV.find(v=>v[0]===b.dataset.n)[3]()}}
 function navEl(s){let el=$("nav");
 if(!el){el=document.createElement("nav");el.id="nav";el.setAttribute("aria-label","Меню");document.body.appendChild(el);document.body.classList.add("has-nav");
 const x=document.createElement("div");x.id="navx";document.body.appendChild(x);
 el.innerHTML=`<div>${NAV.map(([k,l,ic])=>`<button data-n="${k}"${k==="map"?' class="nm"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${NI[ic]}</svg>${l}</button>`).join("")}</div>`;
 el.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.n!=="more")x.classList.remove("on");NAV.find(v=>v[0]===b.dataset.n)[3]()};
-x.onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;x.classList.remove("on");const m=MORE().find(v=>v[0]===b.dataset.m);m[2]?m[2]():location.href=m[0]};
-document.addEventListener("click",e=>{if(!e.target.closest("#nav,#navx"))x.classList.remove("on")});
+x.onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;x.classList.remove("on");$("hdx")&&$("hdx").classList.remove("on");const m=MORE().find(v=>v[0]===b.dataset.m);m[2]?m[2]():location.href=m[0]};
+if(document.documentElement.classList.contains("web"))hdrEl(x.onclick);
+document.addEventListener("click",e=>{if(!e.target.closest("#nav,#navx"))x.classList.remove("on");if($("hdr")&&!e.target.closest("#hdr"))$("hdr").querySelectorAll("#hdx,#hdw").forEach(v=>v.classList.remove("on"))});
 let y=scrollY;addEventListener("scroll",()=>{const n=scrollY;if(Math.abs(n-y)<8)return;const h=n>y&&n>80;el.classList.toggle("hid",h);if(h)x.classList.remove("on");y=n},{passive:true});
 try{TG.BackButton.onClick(goBack)}catch(e){}}
-const mo=MORE();$("navx").innerHTML=mo.map(([k,l])=>`<button data-m="${k}"${k===s?' aria-current="page"':""}>${l}</button>`).join("");
+const mo=MORE(),mi=mo.map(([k,l])=>`<button data-m="${k}"${k===s?' aria-current="page"':""}>${l}</button>`).join("");$("navx").innerHTML=mi;if($("hdx"))$("hdx").innerHTML=mi;
 const cur=mo.some(v=>v[0]===s)?"more":s;el.classList.remove("hid");
-el.querySelectorAll("button").forEach(b=>b.dataset.n===cur?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
+document.querySelectorAll("#nav button,#hdr .hm>button").forEach(b=>b.dataset.n===cur?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
 const nav={cur:undefined};
 function setNav(s){nav.back=null;document.body.dataset.scr=s||"";if(s!=="plot"&&typeof PS==="object"&&PS.guest)guestExit();if(typeof p3Stop==="function")p3Stop();if(s!=="plot"&&document.body.classList.contains("full"))setFull(false);if(!API)return navEl(s);if(s!=="map"&&s!=="bottle")document.body.classList.remove("on-map");if(s!==nav.cur||s===null)scrollTo(0,0);nav.cur=s;navEl(s);
 hSync()}
