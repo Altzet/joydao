@@ -9,6 +9,7 @@ import asyncio
 import collections
 import html
 import json
+import re
 import logging
 import sqlite3
 import tempfile
@@ -76,8 +77,8 @@ async def i18n_check(req: Request, x_admin_key: str | None = Header(default=None
 
     def ok(s: str, lang: str) -> bool:
         d, pats = T._load(lang)
-        for line in s.split("\n"):
-            k = " ".join(line.split())
+        for line in re.split(r"<[^<>]*>|\n", s):  # HTML статьи: сайт переводит текст между тегами по отдельности
+            k = " ".join(html.unescape(line).split())
             if k and T.CYR.search(k):
                 t = T._one(k, d, pats)
                 if t is None or lang == "en" and T.CYR.search(t):
