@@ -126,3 +126,7 @@ def test_i18n_check(tmp_path, monkeypatch):
     r = c.post("/nunu/admin/api/x/i18n-check", headers=K,
                json={"texts": ["Обмен", "Зюзюка бемоль квакает", "Обмен\n\nЗюзюка бемоль", "JoyDAO"]}).json()
     assert r["en"] == [True, False, False, True] and r["uk"] == [True, False, False, True]
+    # статья в HTML: проверяется текст между тегами, как его переводит сайт
+    r = c.post("/nunu/admin/api/x/i18n-check", headers=K,
+               json={"texts": ['<p>Спасибо, что заглянули сюда.</p>\n<p class="src">С теплом,<br>Автор JoyDAO</p>', "<p><b>Зюзюка бемоль</b></p>"]}).json()
+    assert r["en"] == [True, False] and r["uk"] == [True, False]
