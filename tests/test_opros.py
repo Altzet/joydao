@@ -48,7 +48,7 @@ def test_opros_languages_and_seo(tmp_path, monkeypatch):
         cl.post("/opros/api/hochu/golos", json={"v": 1}, headers=init_data(i, "Аня"))
     assert all(f"/{l}opros/hochu<" in cl.get("/sitemap.xml").text for l in ("", "uk/", "en/"))
     t = cl.get("/opros/hochu").text
-    assert "noindex" not in t and "ответов: 3." in t
+    assert "noindex" not in t and "ответов: 3." not in t  # 19.12: уровень в описании — только когда ответов больше 100
     with nunu._db() as c:  # голос — это и визит
         assert c.execute("SELECT COUNT(*) FROM visit_days").fetchone()[0] == 3
     assert len(opros.POLLS) >= 20 and all(len(p["q"]) == len(p["why"]) == 3 and p["src"] for p in opros.POLLS.values())
@@ -59,6 +59,8 @@ def test_opros_languages_and_seo(tmp_path, monkeypatch):
 def test_professions_rename_keeps_votes_and_ranking(tmp_path, monkeypatch):
     """18.12: опросы о профессиях — старый вопрос в базе переименовывается (голоса те же), рейтинг от уважения до позора."""
     monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    assert opros.MALO == 101  # 19.12: балл и место — только когда ответов больше 100
+    monkeypatch.setattr(opros, "MALO", 3)  # в тесте порог маленький, чтобы не голосовать 101 раз
     with opros.closing(opros._db()) as c, c:
         c.execute("UPDATE opros SET q='Доверяете ли вы полиции?', q_uk='Свій переклад', q_en='Do you trust the police?' WHERE slug='policiya'")
         c.execute("UPDATE opros SET q='Свой вопрос из админки' WHERE slug='sud'")

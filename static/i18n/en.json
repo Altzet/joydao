@@ -4081,7 +4081,6 @@
 "Скопировать не получилось, нажми «Скачать»": "Couldn't copy, tap “Download”",
 "Сторис": "Story",
 "{} — карта доверия по странам · JoyDAO": "{} — trust map by country · JoyDAO",
-"«Да» = +100, «Скорее да» = +50, «Скорее нет» = −50, «Нет» = −100. Уровень — среднее всех ответов: от −100 (никто не доверяет) до +100 (доверяют все). Голосуют через Telegram: один аккаунт — один голос. Страну человек выбирает сам, номер телефона не нужен. Страна, где меньше 3 голосов, на карте бледная: рано делать выводы.": "“Yes” = +100, “Mostly yes” = +50, “Mostly no” = −50, “No” = −100. The level is the average of all answers, from −100 (nobody trusts) to +100 (everyone trusts). Voting happens in Telegram: one account, one vote. You choose your country yourself; no phone number needed. Countries with fewer than 3 votes are shown pale: it is too early to draw conclusions.",
 "А твои друзья доверяют?": "What about your friends?",
 "Все опросы →": "All polls →",
 "Высокое доверие: от +30": "High trust: from +30",
@@ -4092,7 +4091,6 @@
 "Как считаем уровень доверия": "How we calculate the trust level",
 "Карта доверия": "Trust map",
 "Карта доверия по странам": "Trust map by country",
-"Наведи или нажми на страну. Бледная — меньше 3 голосов.": "Hover over or tap a country. Pale countries have fewer than 3 votes.",
 "Низкое: ниже −30": "Low: below −30",
 "Ответить и смотреть карту →": "Answer and see the map →",
 "Ответь через Telegram и посмотри на карте мира, где доверяют больше.": "Answer in Telegram and see on the world map where trust is higher.",
@@ -4336,5 +4334,7 @@
 "JoyDAO — это эксперимент, который развивается вместе с людьми. Здесь не нужно быть идеальным или кому-то что-то доказывать. Можно пробовать, ошибаться, начинать заново и радоваться даже небольшим результатам.": "JoyDAO is an experiment that grows together with people. You don't have to be perfect or prove anything to anyone. You can try, make mistakes, start over and enjoy even small results.",
 "Я верю, что технологии могут помогать нам в жизни: сблизиться с другом, поделиться урожаем с соседом, довести задуманное до конца.": "I believe technology can help us in everyday life: get closer to a friend, share the harvest with a neighbour, see a plan through to the end.",
 "Местом, где виртуальное помогает настоящему. Где знакомство перерастает в дружбу, а намерение в поступок, а маленькое действие — в большое изменение.": "A place where the virtual helps the real. Where an acquaintance grows into friendship, an intention into action, and a small step into a big change.",
-"Местом, где виртуальное помогает настоящему. Где знакомство перерастает в дружбу, намерение — в поступок, а маленькое действие — в большое изменение.": "A place where the virtual helps the real. Where an acquaintance grows into friendship, an intention into action, and a small step into a big change."
+"Местом, где виртуальное помогает настоящему. Где знакомство перерастает в дружбу, намерение — в поступок, а маленькое действие — в большое изменение.": "A place where the virtual helps the real. Where an acquaintance grows into friendship, an intention into action, and a small step into a big change.",
+"«Да» = +100, «Скорее да» = +50, «Скорее нет» = −50, «Нет» = −100. Уровень — среднее всех ответов: от −100 (никто не доверяет) до +100 (доверяют все). Голосуют через Telegram: один аккаунт — один голос. Страну человек выбирает сам, номер телефона не нужен. Балл и место в рейтинге показываем, когда ответов больше 100: раньше делать выводы рано. Пока их меньше, страна на карте бледная.": "“Yes” = +100, “Mostly yes” = +50, “Mostly no” = −50, “No” = −100. The level is the average of all answers, from −100 (nobody trusts) to +100 (everyone trusts). Voting happens in Telegram: one account, one vote. You choose your country yourself; no phone number needed. We show a score and a place in the ranking once there are more than 100 answers: before that it is too early to draw conclusions. Until then the country is shown pale on the map.",
+"Наведи или нажми на страну. Бледная — пока ответов 100 или меньше.": "Hover over or tap a country. Pale: 100 answers or fewer so far."
 }

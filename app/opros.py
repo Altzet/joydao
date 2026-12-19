@@ -32,7 +32,8 @@ DATA = Path(__file__).parent / "data"
 STRANY: dict[str, list[str]] = json.loads((DATA / "strany.json").read_text(encoding="utf-8"))
 KARTA = (DATA / "karta-mira.json").read_bytes()
 OTVETY = ("Да", "Скорее да", "Скорее нет", "Нет")  # голос 1..4
-MALO = 3  # ponytail: меньше голосов — страна на карте бледная («мало голосов»); подстроить по данным
+MALO = 101  # 19.12 правило пользователя: балл и место (страна, профессия) — только когда ответов больше 100; меньше — «мало ответов», страна бледная
+INDEX = 3  # ponytail: страницу опроса отдаём поисковикам с 3 ответов (раньше пустая)
 SLUG = re.compile(r"^[a-z0-9-]{2,40}$")
 LANGS = ("ru", "uk", "en")
 # Стартовые опросы с переводами и блоком «Почему это важно» (ссылки проверены 17.12.2026). Новые из файла
@@ -285,11 +286,11 @@ WHY = ('<p class="lead">Полицейские, врачи, учителя, су
        'Ответь на вопросы, посмотри рейтинг и карту и спроси друзей: «А ты доверяешь?»</p>')
 # Рейтинг профессий на /opros (18.12 просьба пользователя: «какая профессия становится позором, а какая вызывает уважение»).
 # Пишется сразу на языке страницы; зоны — те же, что у светофора (ZONES).
-RATE = {"ru": ("Рейтинг профессий: от уважения до позора", "Выше — те, кому доверяют больше. Пока ответов мало, места быстро меняются.",
+RATE = {"ru": ("Рейтинг профессий: от уважения до позора", "Выше — те, кому доверяют больше. Место и балл появляются, когда ответов больше 100.",
                ("уважение", "сомнение", "позор"), "ответов: {}", "Пока без ответов: {}.", "Рейтинг появится, как только люди ответят.", "мало ответов"),
-        "uk": ("Рейтинг професій: від поваги до ганьби", "Вище — ті, кому довіряють більше. Поки відповідей мало, місця швидко змінюються.",
+        "uk": ("Рейтинг професій: від поваги до ганьби", "Вище — ті, кому довіряють більше. Місце й бал з'являються, коли відповідей більше 100.",
                ("повага", "сумнів", "ганьба"), "відповідей: {}", "Поки без відповідей: {}.", "Рейтинг з'явиться, щойно люди відповідять.", "мало відповідей"),
-        "en": ("Professions ranked: from respect to shame", "Higher means more trusted. With few answers so far, places change quickly.",
+        "en": ("Professions ranked: from respect to shame", "Higher means more trusted. A place and score appear once there are more than 100 answers.",
                ("respect", "doubt", "shame"), "answers: {}", "No answers yet: {}.", "The ranking appears as soon as people answer.", "few answers")}
 # Описание и хвост заголовка страницы опроса — сразу на языке страницы (словарь static/i18n не переводит склеенные фразы).
 DESC = {"ru": ("Уровень доверия {}, ответов: {}.", "Ответь через Telegram и посмотри на карте мира, где доверяют больше.", " — карта доверия по странам"),
@@ -319,7 +320,7 @@ WORLD = ('<section class="card wm"><div class="wf"><label>Цвет страны:
 HOW = ('<details class="how"><summary>Как считаем уровень доверия</summary><p>«Да» = +100, «Скорее да» = +50, «Скорее нет» = −50, «Нет» = −100. '
        'Уровень — среднее всех ответов: от −100 (никто не доверяет) до +100 (доверяют все). '
        'Голосуют через Telegram: один аккаунт — один голос. Страну человек выбирает сам, номер телефона не нужен. '
-       'Страна, где меньше 3 голосов, на карте бледная: рано делать выводы.</p></details>')
+       'Балл и место в рейтинге показываем, когда ответов больше 100: раньше делать выводы рано. Пока их меньше, страна на карте бледная.</p></details>')
 # Видимый итог словами — для людей и поисковиков (карту и шкалы рисует браузер). Пишется сразу на языке страницы.
 ITOG = {"ru": ("Ответов: {n}, стран: {m}. Уровень доверия {l} ({z}), «да» или «скорее да» ответили {p}%.", "Больше всего доверяют: {}.",
                "Меньше всего: {}.", ("высокий", "средний", "низкий"), "Ответов пока нет: стань одним из первых."),
@@ -354,7 +355,7 @@ def _card(c, p: dict, i: int, lang: str) -> tuple[str, dict]:
 def sitemap() -> str:
     """Опросы для sitemap.xml: список и каждый опрос на трёх языках."""
     with closing(_db()) as c:
-        ps = ["/opros"] + [f"/opros/{p['slug']}" for p in polls(c) if results(c, p["id"])["n"] >= MALO]  # остальные пока noindex
+        ps = ["/opros"] + [f"/opros/{p['slug']}" for p in polls(c) if results(c, p["id"])["n"] >= INDEX]  # остальные пока noindex
     return "".join(f"<url><loc>{landing.SITE}{i18n_web.url(l, u)}</loc><priority>{0.8 if u == '/opros' else 0.7}</priority></url>"
                    for l in LANGS for u in ps)
 
@@ -419,14 +420,14 @@ def page_poll(slug: str, req: Request):
            "isPartOf": {"@type": "WebSite", "name": "JoyDAO", "url": landing.SITE + "/"}},
           _crumbs(("JoyDAO", "/"), ("Мост доверия", "/opros"), (q, path))]
     btns = "".join(f'<button type="button" data-v="{i + 1}" class="a{i}"><span>{ICONS[i]}</span>{o}</button>' for i, o in enumerate(OTVETY))
-    return HTMLResponse(_head(title, desc, path, ld, noindex=d["n"] < MALO)
+    return HTMLResponse(_head(title, desc, path, ld, noindex=d["n"] < INDEX)
                         + f'<main class="r op"><p class="lbl"><a href="/opros">← 🌉 Мост доверия</a></p>'
                         f'<section class="card q"><h1>{html.escape(q)}</h1><p class="mut">Твой ответ — одна точка на карте мира. Один аккаунт Telegram — один голос, передумаешь — нажми другой.</p>'
                         f'<div class="btns">{btns}</div><div id="ask" hidden></div></section>'
                         '<section class="card sum" id="sum"></section>'
                         '<section class="card"><h2>Карта доверия</h2>' + LEGEND
                         + '<div class="map"><svg id="map" viewBox="0 0 1000 500" role="img" aria-label="Карта доверия по странам"></svg><div id="tip" hidden></div></div>'
-                        f'<p class="mut">Наведи или нажми на страну. Бледная — меньше 3 голосов.</p><div id="tops"></div><p class="itog">{html.escape(itog(d, lang))}</p></section>'
+                        f'<p class="mut">Наведи или нажми на страну. Бледная — пока ответов 100 или меньше.</p><div id="tops"></div><p class="itog">{html.escape(itog(d, lang))}</p></section>'
                         + _why(slug, lang)
                         + '<section class="card shr"><h2>А твои друзья доверяют?</h2><p>Отправь опрос — посмотрим, совпадёте ли вы.</p><div class="share" id="share"></div></section>'
                         + HOW + (f'<h2>Другие опросы</h2><div class="ocs">{"".join(h for h, _ in others)}</div>' if others else "")
@@ -488,13 +489,13 @@ LG=(window.I18N&&I18N.lang)||document.documentElement.lang||"ru",COL=["#2E9E5B",
 /* строки, которые рисует браузер; постоянный текст страницы переводят словари static/i18n */
 var S={ru:{ans:["Да","Скорее да","Скорее нет","Нет"],z:["высокое доверие","среднее доверие","низкое доверие"],n:["ответ","ответа","ответов"],tr:"доверяют {p}%",none:"ответов пока нет — стань одним из первых",lvl:"Уровень доверия · стран: {m}",wait:"Как только люди ответят, здесь появится итог, а страны на карте окрасятся.",
  hi:"🟢 Где доверяют больше",lo:"🔴 Где доверяют меньше",tip:"уровень {l}, доверяют {p}%",tip0:"ответов пока нет",cc:"<b>Голос учтён ✓</b> Из какой ты страны? Тогда твой ответ появится на карте. Спросим один раз, номер телефона не нужен.",pick:"— выбери страну —",ok:"Готово",no:"Не указывать",thx:"Спасибо! Твоя страна на карте 🌍 Теперь спроси друзей 👇",
- done:"Голос учтён ✓",done2:"Голос учтён ✓ Спроси друзей 👇",tg:"Отвечают через Telegram: так один человек — один голос. Бот запомнит твой ответ «{a}» и спросит страну.",tgb:"Ответить в Telegram",login:"Уже входил на сайт через Telegram? Нажми «Войти» вверху и отвечай прямо здесь.",err:"Не получилось.",err2:"Ответь в Telegram",cp:"🔗 Скопировать ссылку",cpd:"Готово ✓",sh:"Ответь и посмотри карту доверия:",allp:"общий уровень доверия (все ответы)",tap:"Нажми на страну на карте или выбери её в списке.",cpl:"Каким профессиям здесь доверяют. Ответь сам: ✅ да · 🙂 скорее да · 🤔 скорее нет · ❌ нет.",none2:"ответов пока нет",tgn:"Отвечают через Telegram: кнопка откроет бота, он запомнит ответ. Уже входил на сайт? Нажми «Войти» вверху и отвечай прямо здесь.",yours:"Твои ответы учитываются в стране: {c}.",pickc:"— выбери страну —",world:"весь мир",home:"Твои ответы запишутся в страну:",more:"Ещё {n}: ответов пока нет — ответь первым"},
+ done:"Голос учтён ✓",done2:"Голос учтён ✓ Спроси друзей 👇",tg:"Отвечают через Telegram: так один человек — один голос. Бот запомнит твой ответ «{a}» и спросит страну.",tgb:"Ответить в Telegram",login:"Уже входил на сайт через Telegram? Нажми «Войти» вверху и отвечай прямо здесь.",err:"Не получилось.",err2:"Ответь в Telegram",cp:"🔗 Скопировать ссылку",cpd:"Готово ✓",sh:"Ответь и посмотри карту доверия:",allp:"общий уровень доверия (все ответы)",tap:"Нажми на страну на карте или выбери её в списке.",cpl:"Каким профессиям здесь доверяют. Ответь сам: ✅ да · 🙂 скорее да · 🤔 скорее нет · ❌ нет.",none2:"ответов пока нет",few:"мало ответов для балла: нужно больше 100",tgn:"Отвечают через Telegram: кнопка откроет бота, он запомнит ответ. Уже входил на сайт? Нажми «Войти» вверху и отвечай прямо здесь.",yours:"Твои ответы учитываются в стране: {c}.",pickc:"— выбери страну —",world:"весь мир",home:"Твои ответы запишутся в страну:",more:"Ещё {n}: ответов пока нет — ответь первым"},
 uk:{ans:["Так","Радше так","Радше ні","Ні"],z:["високий рівень довіри","середній рівень довіри","низький рівень довіри"],n:["відповідь","відповіді","відповідей"],tr:"довіряють {p}%",none:"відповідей ще немає — стань одним із перших",lvl:"Рівень довіри · країн: {m}",wait:"Щойно люди відповідять, тут з'явиться підсумок, а країни на карті розфарбуються.",
  hi:"🟢 Де довіряють більше",lo:"🔴 Де довіряють менше",tip:"рівень {l}, довіряють {p}%",tip0:"відповідей ще немає",cc:"<b>Голос враховано ✓</b> З якої ти країни? Тоді твоя відповідь з'явиться на карті. Запитаємо один раз, номер телефону не потрібен.",pick:"— обери країну —",ok:"Готово",no:"Не вказувати",thx:"Дякуємо! Твоя країна на карті 🌍 Тепер запитай друзів 👇",
- done:"Голос враховано ✓",done2:"Голос враховано ✓ Запитай друзів 👇",tg:"Відповідають через Telegram: так одна людина — один голос. Бот запам'ятає твою відповідь «{a}» і запитає країну.",tgb:"Відповісти в Telegram",login:"Уже входив на сайт через Telegram? Натисни «Увійти» вгорі й відповідай просто тут.",err:"Не вийшло.",err2:"Відповідай у Telegram",cp:"🔗 Скопіювати посилання",cpd:"Готово ✓",sh:"Відповідай і подивись карту довіри:",allp:"загальний рівень довіри (усі відповіді)",tap:"Натисни на країну на карті або обери її у списку.",cpl:"Яким професіям тут довіряють. Відповідай сам: ✅ так · 🙂 радше так · 🤔 радше ні · ❌ ні.",none2:"відповідей ще немає",tgn:"Відповідають через Telegram: кнопка відкриє бота, він запам'ятає відповідь. Уже входив на сайт? Натисни «Увійти» вгорі й відповідай просто тут.",yours:"Твої відповіді враховуються в країні: {c}.",pickc:"— обери країну —",world:"увесь світ",home:"Твої відповіді запишуться в країну:",more:"Ще {n}: відповідей ще немає — відповідай першим"},
+ done:"Голос враховано ✓",done2:"Голос враховано ✓ Запитай друзів 👇",tg:"Відповідають через Telegram: так одна людина — один голос. Бот запам'ятає твою відповідь «{a}» і запитає країну.",tgb:"Відповісти в Telegram",login:"Уже входив на сайт через Telegram? Натисни «Увійти» вгорі й відповідай просто тут.",err:"Не вийшло.",err2:"Відповідай у Telegram",cp:"🔗 Скопіювати посилання",cpd:"Готово ✓",sh:"Відповідай і подивись карту довіри:",allp:"загальний рівень довіри (усі відповіді)",tap:"Натисни на країну на карті або обери її у списку.",cpl:"Яким професіям тут довіряють. Відповідай сам: ✅ так · 🙂 радше так · 🤔 радше ні · ❌ ні.",none2:"відповідей ще немає",few:"мало відповідей для бала: потрібно більше 100",tgn:"Відповідають через Telegram: кнопка відкриє бота, він запам'ятає відповідь. Уже входив на сайт? Натисни «Увійти» вгорі й відповідай просто тут.",yours:"Твої відповіді враховуються в країні: {c}.",pickc:"— обери країну —",world:"увесь світ",home:"Твої відповіді запишуться в країну:",more:"Ще {n}: відповідей ще немає — відповідай першим"},
 en:{ans:["Yes","Mostly yes","Mostly no","No"],z:["high trust","medium trust","low trust"],n:["answer","answers","answers"],tr:"{p}% trust",none:"no answers yet — be one of the first",lvl:"Trust level · countries: {m}",wait:"Once people answer, the result appears here and the countries on the map get their colours.",
  hi:"🟢 Highest trust",lo:"🔴 Lowest trust",tip:"level {l}, {p}% trust",tip0:"no answers yet",cc:"<b>Vote counted ✓</b> Which country are you from? Then your answer appears on the map. We ask once, no phone number needed.",pick:"— choose your country —",ok:"Done",no:"Skip",thx:"Thank you! Your country is on the map 🌍 Now ask your friends 👇",
- done:"Vote counted ✓",done2:"Vote counted ✓ Ask your friends 👇",tg:"Answers go through Telegram: one person, one vote. The bot remembers your answer “{a}” and asks your country.",tgb:"Answer in Telegram",login:"Signed in on the site with Telegram before? Tap “Sign in” at the top and answer right here.",err:"Something went wrong.",err2:"Answer in Telegram",cp:"🔗 Copy link",cpd:"Done ✓",sh:"Answer and see the trust map:",allp:"overall trust level (all answers)",tap:"Tap a country on the map or choose it from the list.",cpl:"Which professions people trust here. Answer yourself: ✅ yes · 🙂 mostly yes · 🤔 mostly no · ❌ no.",none2:"no answers yet",tgn:"Answers go through Telegram: the button opens the bot, which remembers your answer. Signed in on the site before? Tap “Sign in” at the top and answer right here.",yours:"Your answers count for: {c}.",pickc:"— choose a country —",world:"the whole world",home:"Your answers will count for:",more:"{n} more with no answers yet — be the first"}};S=S[LG]||S.ru;
+ done:"Vote counted ✓",done2:"Vote counted ✓ Ask your friends 👇",tg:"Answers go through Telegram: one person, one vote. The bot remembers your answer “{a}” and asks your country.",tgb:"Answer in Telegram",login:"Signed in on the site with Telegram before? Tap “Sign in” at the top and answer right here.",err:"Something went wrong.",err2:"Answer in Telegram",cp:"🔗 Copy link",cpd:"Done ✓",sh:"Answer and see the trust map:",allp:"overall trust level (all answers)",tap:"Tap a country on the map or choose it from the list.",cpl:"Which professions people trust here. Answer yourself: ✅ yes · 🙂 mostly yes · 🤔 mostly no · ❌ no.",none2:"no answers yet",few:"too few answers for a score: needs more than 100",tgn:"Answers go through Telegram: the button opens the bot, which remembers your answer. Signed in on the site before? Tap “Sign in” at the top and answer right here.",yours:"Your answers count for: {c}.",pickc:"— choose a country —",world:"the whole world",home:"Your answers will count for:",more:"{n} more with no answers yet — be the first"}};S=S[LG]||S.ru;
 function t(k,o){var s=S[k];for(var x in o||{})s=s.replace("{"+x+"}",o[x]);return s}
 function N(v){return v[0]+v[1]+v[2]+v[3]}
 function lvl(v){var n=N(v);return n?Math.round((100*v[0]+50*v[1]-50*v[2]-100*v[3])/n):null}
@@ -533,11 +534,11 @@ function world(){var M=$("#wmap");if(!M)return;var L=D.list||[],P=L.filter(funct
  function agg(){var r={};(cur?L.filter(function(x){return x.slug==cur}):L).forEach(function(x){for(var k in x.cc){var a=r[k]||(r[k]=[0,0,0,0]);for(var j=0;j<4;j++)a[j]+=x.cc[k][j]}});return r}
  function paint(){if(!K)return;if(!M.firstChild)draw(M,"w");fill(M,agg());M.querySelectorAll(".sel").forEach(function(e){e.classList.remove("sel")});var e=CC&&document.getElementById("w-"+CC);if(e)e.classList.add("sel")}
  function panel(){wcc.value=CC;if(!CC){cp.innerHTML='<p class="mut">'+t("tap")+'</p>';return}
-  var rows=P.map(function(x){var c=x.cc[CC];return[x,c?lvl(c):null,c?N(c):0]}).sort(function(a,b){return(b[1]===null?-999:b[1])-(a[1]===null?-999:a[1])});
-  var all=(function(){var a=[0,0,0,0];L.forEach(function(x){var c=x.cc[CC];if(c)for(var j=0;j<4;j++)a[j]+=c[j]});return a})(),az=N(all)?zn(lvl(all)):null;
-  cp.innerHTML='<h2>'+esc(nm(CC))+(az?' <span style="color:'+az[0]+'">'+sg(lvl(all))+'</span>':"")+'</h2>'+(az?'<p><b style="color:'+az[0]+'">'+az[1]+'</b> · '+w(N(all))+'</p>':"")+'<p class="mut">'+t("cpl")+'</p>'+(!auth()?'<p class="mut">'+t("tgn")+'</p>':MY===null?'<p class="home">'+t("home")+' <select id="home"><option value="">'+t("pickc")+'</option>'+OPTS.replace('value="'+HOME+'"','value="'+HOME+'" selected')+'</select></p>':MY&&MY!=CC?'<p class="mut">'+t("yours",{c:esc(nm(MY))})+'</p>':"")
-   +'<div class="cpl">'+rows.filter(function(r){return r[1]!==null}).map(row).join("")+'</div>'
-   +(function(z){return z.length?'<details class="cmore"><summary>'+t("more",{n:z.length})+'</summary>'+z.map(row).join("")+'</details>':""})(rows.filter(function(r){return r[1]===null}))}
+  var rows=P.map(function(x){var c=x.cc[CC],n=c?N(c):0;return[x,n>=D.malo?lvl(c):null,n]}).sort(function(a,b){return(b[1]===null?-999:b[1])-(a[1]===null?-999:a[1])||b[2]-a[2]});  /* 100 ответов и меньше — без балла и места, ниже по числу ответов */
+  var all=(function(){var a=[0,0,0,0];L.forEach(function(x){var c=x.cc[CC];if(c)for(var j=0;j<4;j++)a[j]+=c[j]});return a})(),az=N(all)>=D.malo?zn(lvl(all)):null;
+  cp.innerHTML='<h2>'+esc(nm(CC))+(az?' <span style="color:'+az[0]+'">'+sg(lvl(all))+'</span>':"")+'</h2>'+(az?'<p><b style="color:'+az[0]+'">'+az[1]+'</b> · '+w(N(all))+'</p>':N(all)?'<p class="mut">'+w(N(all))+' · '+t("few")+'</p>':"")+'<p class="mut">'+t("cpl")+'</p>'+(!auth()?'<p class="mut">'+t("tgn")+'</p>':MY===null?'<p class="home">'+t("home")+' <select id="home"><option value="">'+t("pickc")+'</option>'+OPTS.replace('value="'+HOME+'"','value="'+HOME+'" selected')+'</select></p>':MY&&MY!=CC?'<p class="mut">'+t("yours",{c:esc(nm(MY))})+'</p>':"")
+   +'<div class="cpl">'+rows.filter(function(r){return r[2]}).map(row).join("")+'</div>'
+   +(function(z){return z.length?'<details class="cmore"><summary>'+t("more",{n:z.length})+'</summary>'+z.map(row).join("")+'</details>':""})(rows.filter(function(r){return!r[2]}))}
  function row(r,i){var x=r[0],z=r[1]===null?null:zn(r[1]);return'<div class="cr" data-s="'+x.slug+'"><span class="rn">'+(r[1]===null?"":i+1)+'</span><a href="/opros/'+x.slug+'"><b>'+esc(x.p)+'</b><s>'+(r[2]?w(r[2]):t("none2"))+'</s></a><span class="cl" style="color:'+(z?z[0]:"#9A917F")+'">'+(z?sg(r[1]):"—")+'</span><span class="qv">'
    +[1,2,3,4].map(function(v){return'<button type="button" data-v="'+v+'" aria-label="'+t("ans")[v-1]+'"'+(ME[x.slug]==v?' class="on"':"")+'>'+ICN[v-1]+'<small>'+t("ans")[v-1]+'</small></button>'}).join("")+'</span></div>'}
  function pick(c){CC=c;paint();panel()}
@@ -545,7 +546,7 @@ function world(){var M=$("#wmap");if(!M)return;var L=D.list||[],P=L.filter(funct
  WP=paint;sel.onchange=function(){cur=sel.value;paint()};wcc.onchange=function(){pick(wcc.value)};
  M.addEventListener("click",function(e){var p=e.target.closest&&e.target.closest("path");if(p){pick(p.id.slice(2));cp.scrollIntoView({behavior:"smooth",block:"nearest"})}});
  M.addEventListener("mousemove",function(e){var p=e.target.closest&&e.target.closest("path");if(!p){tp.hidden=true;return}var k=p.id.slice(2),c=agg()[k],n=c?N(c):0,b=box.getBoundingClientRect();
-  tp.innerHTML="<b>"+esc(nm(k))+"</b><br>"+(n?t("tip",{l:sg(lvl(c)),p:pct(c)})+" · "+w(n):t("tip0"));tp.hidden=false;tp.style.left=Math.min(Math.max(e.clientX-b.left,100),b.width-100)+"px";tp.style.top=(e.clientY-b.top)+"px"});
+  tp.innerHTML="<b>"+esc(nm(k))+"</b><br>"+(n>=D.malo?t("tip",{l:sg(lvl(c)),p:pct(c)})+" · "+w(n):n?w(n)+" · "+t("few"):t("tip0"));tp.hidden=false;tp.style.left=Math.min(Math.max(e.clientX-b.left,100),b.width-100)+"px";tp.style.top=(e.clientY-b.top)+"px"});
  M.addEventListener("mouseleave",function(){tp.hidden=true});
  cp.addEventListener("click",function(e){var bt=e.target.closest&&e.target.closest("button[data-v]");if(!bt)return;var s=bt.closest(".cr").dataset.s,v=+bt.dataset.v,tg="https://t.me/"+D.bot+"?start=op-"+s+"_"+v;
   if(!auth()){location.href=tg;return}var body={v:v};if(MY===null&&HOME)body.cc=HOME;  /* страну ещё не выбирал — ту, что подтвердил в «Твои ответы запишутся в страну» */
@@ -561,7 +562,7 @@ function sum(){var v=D.v,n=D.n,cc=Object.keys(D.cc).filter(function(k){return k}
  if(K)fill($("#map"),D.cc);if(D.me&&D.me.v)document.querySelectorAll(".btns button").forEach(function(b){b.classList.toggle("on",+b.dataset.v===D.me.v)})}
 var tip=$("#tip"),box=$(".map");
 function show(e){var p=e.target.closest&&e.target.closest("path");if(!p||p.id.charAt(2)=="_"){tip.hidden=true;return}var k=p.id.slice(2),c=D.cc[k],n=c?N(c):0,b=box.getBoundingClientRect(),x=(e.touches?e.touches[0]:e).clientX,y=(e.touches?e.touches[0]:e).clientY;
- tip.innerHTML="<b>"+esc(nm(k))+"</b><br>"+(n?t("tip",{l:sg(lvl(c)),p:pct(c)})+" · "+w(n):t("tip0"));tip.hidden=false;
+ tip.innerHTML="<b>"+esc(nm(k))+"</b><br>"+(n>=D.malo?t("tip",{l:sg(lvl(c)),p:pct(c)})+" · "+w(n):n?w(n)+" · "+t("few"):t("tip0"));tip.hidden=false;
  tip.style.left=Math.min(Math.max(x-b.left,100),b.width-100)+"px";tip.style.top=(y-b.top)+"px"}
 box.addEventListener("mousemove",show);box.addEventListener("click",show);box.addEventListener("mouseleave",function(){tip.hidden=true});
 function auth(){if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData)return Telegram.WebApp.initData;try{var s=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData;if(s)return s}catch(e){}try{var l=localStorage.getItem("obmen-login");return l?"tglogin:"+l:""}catch(e){return""}}
