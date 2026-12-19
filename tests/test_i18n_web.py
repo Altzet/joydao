@@ -146,3 +146,22 @@ def test_site_in_other_languages():
     assert "Розуміння" in c.get("/uk/ugadai").text and "<title>Understanding" in c.get("/en/ugadai").text
     assert 'hreflang="en"' in c.get("/").text and "/en/pro-sad" in c.get("/sitemap.xml").text
     assert c.get("/en/nunu").status_code == 404
+
+
+def test_stati_i_svet_uk(monkeypatch):
+    """19.12: статьи «100 вопросов для пары», «Банк времени»; графики света на /uk/svet/<место>/<очередь>."""
+    from datetime import datetime, timedelta
+    from fastapi.testclient import TestClient
+    from app import pause, svet
+    now = datetime.now(svet.KYIV)
+    monkeypatch.setattr(svet, "schedule", lambda reg: ({"1.1": [(now, now + timedelta(hours=2))]}, {"1.1": {now.date()}}))
+    cl = TestClient(pause.app)
+    v = cl.get("/voprosy-dlya-pary").text
+    assert v.count("<li>") >= 100 and 'translate="no"' in v and "бесплатн" not in v
+    assert "Банк времени" in cl.get("/bank-vremeni").text
+    u = cl.get("/uk/svet/kyiv/1.1").text
+    assert "Графік відключень світла: черга 1.1, Київ" in u and 'hreflang="uk"' in u and 'href="/uk/svet/kyiv/1.1"' in u
+    assert "Черга 1.1 — графік відключень світла, Київ" in u
+    assert cl.get("/uk/svet/nema").status_code == 404
+    sm = cl.get("/sitemap.xml").text
+    assert all(x in sm for x in ("/voprosy-dlya-pary<", "/bank-vremeni<", "/uk/svet/kyiv<")) and "/uk/bank-vremeni" not in sm
