@@ -21,7 +21,7 @@ I18N = '<script src="/i18n.js"></script>'
 LANGS = '<span class="langs" translate="no">' + " · ".join(
     f'<a href="?lang={l}" data-lang="{l}">{l.upper()}</a>' for l in ("ru", "uk", "en")) + "</span>"
 MENU = (("/", "Главная"), ("/uchastok", "Участок"), ("/esli-to", "План"), ("/opros", "Мост доверия"), ("/manifest", "Манифест"), ("/ot-avtora", "От автора"))
-HEADER_CSS = """.site{position:sticky;top:0;z-index:9;background:var(--card,#FFFDF8);border-bottom:1px solid var(--line,#E8DEC8);font-family:inherit}
+HEADER_CSS = """.site{position:sticky;top:0;padding-top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));z-index:9;background:var(--card,#FFFDF8);border-bottom:1px solid var(--line,#E8DEC8);font-family:inherit}
 .site .sw{margin:0 auto;padding:10px clamp(16px,3vw,48px);display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
 .site .logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink,#1F2A24);font:500 16px Unbounded,"Golos Text",sans-serif;white-space:nowrap}.site .logo span{color:var(--acc,#1D7A5C)}
 header.site nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}

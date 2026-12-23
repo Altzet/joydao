@@ -61,7 +61,7 @@ h1{font:500 clamp(26px,4vw,38px)/1.2 Unbounded,sans-serif;margin:0}
 .empty{padding:40px 16px;text-align:center;color:var(--muted)}
 /* лист поверх ленты: карточка и форма */
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
-.sheet>div{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.sheet>div{width:100%;max-width:520px;max-height:min(92vh,calc(100vh - 12px - var(--tg-safe-area-inset-top,0px) - var(--tg-content-safe-area-inset-top,0px)));overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
 @media(min-width:700px){.sheet{align-items:center}.sheet>div{border-radius:20px}}
 .sheet h2{font:500 1.3125rem/1.25 Unbounded,sans-serif;margin:0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -73,7 +73,7 @@ h1{font:500 clamp(26px,4vw,38px)/1.2 Unbounded,sans-serif;margin:0}
 .bar{height:8px;border-radius:99px;background:var(--bg);overflow:hidden}.bar i{display:block;height:100%;background:var(--bridge);border-radius:99px}
 label.f{display:flex;flex-direction:column;gap:6px;font-size:0.875rem;font-weight:500}
 label.f input,label.f textarea{min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:400;resize:none}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg .chip{flex:1 1 0;min-width:max-content}  /* крупный текст: кнопка переходит на новую строку, а не за край */
 .seg .chip{border-radius:12px;background:var(--card)}.seg .chip[aria-pressed=true]{background:var(--acc);color:var(--acc-fg)}
 .opt{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--card);border:2px solid var(--line);cursor:pointer}
 .opt:has(input:checked){border-color:var(--acc)}.opt input{margin:4px 0 0;width:18px;height:18px;accent-color:var(--acc)}
@@ -104,7 +104,7 @@ aside{position:sticky;top:84px;display:flex;flex-direction:column;gap:12px;max-h
 .promo p{margin:8px 0 0;color:var(--muted)}.promo .pr2{color:var(--ink);font-weight:500}.promo img{width:100%;height:auto;border-radius:14px}
 .tb{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .tb h2{margin:0;font:500 1.375rem/1.3 Unbounded,sans-serif}
-.seg2{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}.seg2 .chip{min-height:34px;border-radius:9px;background:none}.seg2 .chip[aria-pressed=true]{background:var(--acc);color:var(--acc-fg)}
+.seg2{display:flex;flex-wrap:wrap;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}.seg2 .chip{min-height:34px;border-radius:9px;background:none}.seg2 .chip[aria-pressed=true]{background:var(--acc);color:var(--acc-fg)}
 .sel select{min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:inherit}
 .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 .pc{display:flex;flex-direction:column;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;cursor:pointer;transition:box-shadow .15s,transform .15s}
@@ -114,6 +114,7 @@ aside{position:sticky;top:84px;display:flex;flex-direction:column;gap:12px;max-h
 .ph .tag{position:absolute;left:10px;top:10px}.ph .exb,.ph .pn{position:absolute;right:10px;top:10px}
 .pn{display:flex;align-items:center;gap:4px;font-size:.75rem;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:2px 8px}
 .pb{display:flex;flex-direction:column;gap:5px;padding:12px 14px 14px;flex:1}
+.two .btn{flex:1 1 0;min-width:max-content}.pc h3,.sheet h2,.info span{overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:14 5 5}.info span:first-child{flex:none}.info span:last-child{min-width:0}.sheet .ph{flex:none}.price,.pl{overflow-wrap:anywhere}
 .pc h3{margin:0;font-size:1rem;line-height:1.3;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
 .price{font-size:1.125rem;font-weight:700;color:var(--acc)}
 .pl{display:flex;align-items:center;gap:4px}
@@ -125,7 +126,7 @@ aside{position:sticky;top:84px;display:flex;flex-direction:column;gap:12px;max-h
 label.f select{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:400}
 .f{display:flex;flex-direction:column;gap:6px;font-size:.875rem;font-weight:500}
 .side-m{display:flex;flex-direction:column;gap:12px}
-@media(max-width:900px){.lib{grid-template-columns:1fr}aside{display:none}.fbtn{display:inline-flex;padding:0 14px}.promo{grid-template-columns:1fr;padding:14px 16px}.promo img{order:-1;max-height:180px;object-fit:cover}.promo p:not(.pr2){display:none}.promo h1{font-size:22px}
+@media(max-width:900px){.lib{grid-template-columns:minmax(0,1fr)}.topbar{position:static}aside{display:none}.fbtn{display:inline-flex;padding:0 14px}.promo{grid-template-columns:minmax(0,1fr);padding:14px 16px}.promo img{order:-1;max-height:180px;object-fit:cover}.promo p:not(.pr2){display:none}.promo h1{font-size:22px}
  .topbar{flex-wrap:wrap}.topbar .search{order:3;flex-basis:100%}.topbar #add{margin-left:auto}.strip{display:flex!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.emo{font-size:48px}.pb{padding:10px}.price{font-size:1rem}.tb h2{font-size:1.125rem}}
 footer{position:sticky;top:100vh;border-top:1px solid var(--line);background:var(--card);font-size:0.875rem;color:var(--muted)}
 footer .w{padding:18px 16px}
@@ -288,7 +289,7 @@ sheet(`${close("Предложение")}${o.photos&&o.photos.length?`<div class
 <div class="info">${o.place?`<div><span>Где и когда</span><span>${esc(o.place)}</span></div>`:""}<div><span>Как</span><span><b>${esc(howText(o))}</b></span></div>
 ${mine?`<div><span>Видят</span><span>${CIRC[o.circle]}</span></div><div><span>Откликов</span><span>${o.replies}</span></div>`:""}</div>
 ${o.share?`<button class="btn o" id="shr">${svg("M4 12v7h16v-7M12 3v13M7 8l5-5 5 5",18)}Поделиться</button>`:""}
-${!D.me?`<button class="btn" id="gin">Откликнуться</button><p class="sub" style="margin:0">Имя автора и отклик — после входа через Telegram.</p>`:mine?`<div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" id="ed">Редактировать</button><button class="btn o" id="cl">Закрыть предложение</button></div>`
+${!D.me?`<button class="btn" id="gin">Откликнуться</button><p class="sub" style="margin:0">Имя автора и отклик — после входа через Telegram.</p>`:mine?`<div class="row two"><button class="btn" id="ed">Редактировать</button><button class="btn o" id="cl">Закрыть предложение</button></div>`
 :`<div class="person"><span class="av" style="width:40px;height:40px">${esc(o.name[0])}</span>
 <span><b>${esc(o.name)}</b><span class="sub">${esc(relText(o))}${o.username?" · @"+esc(o.username):""}${trustT(o,1)?`<br>${trustIco(o)}${esc(trustT(o,1))}`:""}</span></span></div>
 ${o.replied?`<div class="ok">Ты уже откликнулся — ${esc(o.name)} получил сообщение от бота. Это ваше общее дело: оно в твоём саду, сделаете — отметьте, мост +3 доски.</div>`
