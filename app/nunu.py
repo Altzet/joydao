@@ -1094,16 +1094,22 @@ def _island(c: sqlite3.Connection, uid: int) -> dict:
             if isinstance(s.get("life"), dict) and s["life"].get("same"):
                 b[s["z"]] += 1
     out = {"island": z, "bloom": b, "gn": g if (g := (d.get("nunu-prefs") or {}).get("gn")) in ("m", "f", "n") else ""}
-    if isinstance(d.get("nunu-prefs"), dict) and d["nunu-prefs"].get("moodShare"):
-        out |= _mood(d)  # цвет вокруг острова — только если сам разрешил друзьям
+    share = p.get("moodShare") if isinstance(p := d.get("nunu-prefs"), dict) else None
+    if share or share is None:  # цвет вокруг острова друзья видят по умолчанию (23.12); False — «только мне»
+        m = _mood(d, told_only=share is None)
+        if m["mood"]:
+            out |= m
     return out
 
 
-def _mood(d: dict) -> dict:
+def _mood(d: dict, told_only: bool = False) -> dict:
     """Отметки «Как ты сейчас?» за 3 дня (состояние, возраст в часах) и дела: распустилось за 14 дней, посажено за 7.
-    Цвет считает страница (та же формула, что у своего острова)."""
+    Цвет считает страница (та же формула, что у своего острова).
+    told_only — лишь отметки с v: их ставили, когда рядом было написано, что цвет видят друзья."""
     now, mood = datetime.now(timezone.utc), []
     for m in d.get("nunu-mood") or []:
+        if told_only and not (isinstance(m, dict) and m.get("v")):
+            continue
         try:
             age = (now - datetime.fromisoformat(str(m["t"]).replace("Z", "+00:00"))).total_seconds() / 3600
         except (KeyError, TypeError, ValueError):
