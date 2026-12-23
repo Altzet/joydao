@@ -20,7 +20,7 @@ log = logging.getLogger(__name__)
 router = APIRouter(prefix="/nunu/api/report")
 admin = APIRouter(prefix="/nunu/admin/api/reports")
 DEF = {"min": 2, "aud": 5, "p1": 20, "p2": 40, "p3": 60, "days": 180}
-KINDS = ("comment", "story", "guess", "bottle", "sub", "plan", "offer", "swap", "real")
+KINDS = ("comment", "story", "guess", "bottle", "sub", "plan", "offer", "swap", "real", "portrait")
 LEVEL = {1: "убраны нарушения", 2: "нельзя предлагать ситуации и комментировать", 3: "доступ закрыт"}
 
 
@@ -71,6 +71,13 @@ def _target(c, uid: int, kind: str, ref: str) -> tuple[int, str]:
             t = json.loads(r[w + "mark"] or "{}").get(k, {}).get("t")
             if t:
                 return (r["owner"] if w == "o" else r["player"]), t
+    elif kind == "portrait":  # свои слова в портрете друга: «друг:карточка»
+        fid, _, k = ref.partition(":")
+        fid = int(fid) if fid.isdigit() else -1
+        if fid != uid and nunu._related(c, uid, fid):
+            t = nunu._portrait(c, fid).get(k, {}).get("t")
+            if t:
+                return fid, t
     elif kind == "guess":
         gid, _, pid = ref.partition(":")
         r = c.execute("SELECT p.player, p.guess FROM plays p JOIN games g ON g.id=p.game_id "

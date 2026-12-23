@@ -467,7 +467,7 @@ def _fit(answers: list, swaps: dict, adds: dict, adds2: dict) -> None:
 @router.post("/game")
 async def new_game(body: GameIn, x_init_data: str | None = Header(default=None)):
     u = _user(x_init_data)
-    if body.mode not in ("pair", "duo", "hero") or not 0 <= body.seed < 2 * 36 ** 4 or (body.bottle and body.mode != "hero"):
+    if body.mode not in ("pair", "duo", "hero") or not 0 <= body.seed < 2000 * 36 ** 4 or (body.bottle and body.mode != "hero"):
         raise HTTPException(422, "Неизвестная игра")
     if body.lv is not None and body.lv not in (0, 1, 2, 3, 9):
         raise HTTPException(422, "Неизвестная ступень")
@@ -1863,6 +1863,43 @@ def gw(g: str, m: str, f: str, n: str | None = None) -> str:
 def _owner_state(c: sqlite3.Connection, uid: int) -> dict:
     r = c.execute("SELECT data FROM state WHERE tg_id=?", (uid,)).fetchone()
     return json.loads(r["data"]) if r else {}
+
+
+def _portrait(c: sqlite3.Connection, uid: int) -> dict:
+    """Портрет «Как меня понять» для друзей: без скрытых строк, без слов, убранных по жалобам, и без имён тех, кто что понял."""
+    p = _owner_state(c, uid).get("nunu-prefs")
+    p = p if isinstance(p, dict) else {}
+    pt, hid = (p.get(k) if isinstance(p.get(k), dict) else {} for k in ("pt", "ph"))
+    gone = {r["text"] for r in c.execute("SELECT text FROM reports WHERE uid=? AND kind='portrait' AND status='removed'", (uid,))}
+    mute, out = _level(c, uid) >= 2, {}
+    for k, e in pt.items():
+        m = re.fullmatch(r"([twacs])(\d{1,4})", k)
+        if not m or not isinstance(e, dict):
+            continue
+        th = int(m[2]) // 4 if m[1] == "t" else 5  # темы по четыре вопроса, как TH и CT в nunu.html; 5 — свои слова из прочих карточек
+        t, r = e.get("t"), e.get("r")
+        if hid.get(str(th)):
+            continue
+        at = e.get("at") if type(e.get("at")) in (int, float) else 0
+        w = e.get("w") if isinstance(e.get("w"), list) else []
+        if isinstance(t, str) and t.strip():
+            t = t.strip()[:120]
+            if not mute and t not in gone:
+                out[k] = {"t": t, "at": at, "w": w}
+        elif m[1] == "t" and type(r) is int and 0 <= r < 4:
+            out[k] = {"r": r, "at": at, "w": w}
+    return out
+
+
+@router.get("/portrait/{fid}")
+def portrait(fid: int, x_init_data: str | None = Header(default=None)):
+    """Портрет друга. О том, кто ещё его понял, не говорим: чужие связи скрыты, человек узнаёт только про себя."""
+    u = _user(x_init_data)
+    with closing(_db()) as c:
+        if fid == u.id or not _related(c, u.id, fid):
+            raise HTTPException(404, "Друг не найден")
+        return {"lines": {k: {x: e[x] for x in ("r", "t", "at") if x in e} | {"me": u.id in e["w"]}
+                          for k, e in _portrait(c, fid).items()}}
 
 
 def _plot_obj(c: sqlite3.Connection, uid: int, oid: str) -> dict | None:
