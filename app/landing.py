@@ -41,10 +41,11 @@ text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
 .tabbar,.tb-sheet{display:none}
 @media(max-width:760px){.site .sw{padding:8px 16px;flex-wrap:nowrap}header.site nav,.site .play{display:none}.site .langs{margin-left:auto}.site .me b{max-width:88px;overflow:hidden;text-overflow:ellipsis}
 body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
-.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card,#FFFAF1);border-top:1px solid var(--line,#EEDDC2);
+.tabbar{display:grid;grid-template-columns:15.5fr 25.5fr 18fr 25.5fr 15.5fr;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card,#FFFAF1);border-top:1px solid var(--line,#EEDDC2);
 padding:4px 2px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px -14px rgba(60,40,10,.35);transition:transform .25s ease}
 .tabbar.hid{transform:translateY(110%)}
-.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 3px;text-decoration:none;color:var(--muted,#6B5F51);font-size:11.5px;line-height:1.2;-webkit-tap-highlight-color:transparent}
+.tabbar a{min-width:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 3px;text-decoration:none;color:var(--muted,#6B5F51);font-size:11.2px;line-height:1.2;-webkit-tap-highlight-color:transparent}
+.tabbar a:nth-child(2){letter-spacing:-.03em}
 .tabbar svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar a[aria-current=page]{color:var(--acc,#1F7A5C);font-weight:600}.tabbar a[aria-current=page] svg{stroke-width:2.2}
 .tabbar .tb-m svg{width:40px;height:40px;margin-top:-16px;padding:8px;border-radius:50%;background:var(--acc,#1F7A5C);color:var(--acc-fg,#fff);box-shadow:0 6px 16px -6px rgba(31,122,92,.8)}
@@ -59,11 +60,13 @@ display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow
 @media(max-width:350px){.site .sw{column-gap:8px}.site .me,.site .me.out{padding:0 8px}}"""
 # обмен с 23.12 живёт в паспорте друга (карта → остров); общая страница /obmen открывается по ссылкам, в меню её нет
 # нижнее меню телефона: 3 раздела + «Ещё» (остальные пункты MENU); иконки — линии, как в приложениях
-IC = {"home": '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
-      "mosty": '<path d="M3 15c3-5 15-5 18 0"/><path d="M3 15v4M21 15v4M7.5 11.6V19M12 10.6V19M16.5 11.6V19M3 19h18"/>',
+IC = {"mosty": '<path d="M3 15c3-5 15-5 18 0"/><path d="M3 15v4M21 15v4M7.5 11.6V19M12 10.6V19M16.5 11.6V19M3 19h18"/>',
       "sad": '<path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6z"/><path d="M12 14c0-3.5 2.5-5.5 7-5.5 0 3.5-2.5 5.5-7 5.5z"/>',
+      "week": '<path d="M11 4.5 13 10l5.5 2-5.5 2-2 5.5L9 14l-5.5-2L9 10z"/><path d="M19 3.5v4M17 5.5h4"/>',
+      "plot": '<rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M3.5 12.5h7v7M10.5 4.5V8"/><circle cx="16" cy="11" r="2.2"/><path d="M16 13.2V16"/>',
       "more": '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'}
-TABS = (("/", "Главная", "home"), ("/nunu?to=map", "Карта", "mosty"), ("/sad", "Сад", "sad"))
+# меню приложения (23.12), то же в static/nunu.html (NAV/NI): «Карта» по центру, страницы сайта — в «Ещё»
+TABS = (("/sad", "Сад", "sad"), ("/nunu?to=week", "Удиви себя", "week"), ("/nunu?to=map", "Карта", "mosty"), ("/nunu?startapp=plot", "Участок", "plot"))
 # профиль в шапке: вход общий для всего сайта (localStorage "obmen-login", его же читают /obmen и /nunu, живёт 30 дней).
 # Вошёл — аватар и имя ведут на свой остров; нет — «Войти» в один тап: окно Telegram (кто уже входил в этом
 # браузере, только подтверждает). Внутри Telegram вход и так автоматический — кнопка не нужна.
@@ -130,7 +133,7 @@ def tabbar(cur: str) -> str:
     """Нижнее меню телефона: при прокрутке вниз прячется, при прокрутке вверх появляется."""
     ic = lambda k: f'<svg viewBox="0 0 24 24" aria-hidden="true">{IC[k]}</svg>'
     main = {u for u, _, _ in TABS}
-    rest = [(u, t) for u, t in menu() if u not in main]
+    rest = [(u, {"/": "Сайт JoyDAO", "/uchastok": "Про участок"}.get(u, t)) for u, t in menu() if u not in main]
     tabs = "".join(f'<a href="{u}"{" class=tb-m" if k == "mosty" else ""}{" aria-current=page" if u == cur else ""}>{ic(k)}{t}</a>'
                    for u, t, k in TABS)
     more = any(u == cur for u, _ in rest)
