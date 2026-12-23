@@ -560,7 +560,7 @@ PROFILE = {
            "💞 Get closer: questions for couples.\n"
            "🌱 Garden of intentions: an “if — then” plan for the week.\n"
            "🔄 Exchange: share harvest, things and skills with your neighbours.\n"
-           "🏡 Dream plot: draw your estate in 3D.\n\n"
+           "🏡 Dream home: draw your house and garden in 3D.\n\n"
            "No forms to fill in — start right away."),
 }
 
