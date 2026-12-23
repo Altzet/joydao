@@ -146,9 +146,9 @@ body.guest #pmode,body.guest #pu,body.guest #pvw,body.guest .pslope{display:none
 .mrow{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 14px;border:2px solid var(--mc,var(--acc));border-radius:16px;background:var(--card);font-size:1.0625rem;line-height:1.35}.mrow .mfig{width:64px;height:62px;flex:none;background:color-mix(in srgb,var(--mc) 22%,transparent);border-radius:50%}.mscreen .note{font-size:min(1rem,4.6vw);line-height:1.45}.mscreen #mback{justify-content:center}
 .mq{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:600 1.75rem var(--disp);color:var(--acc);background:var(--acc-soft,#E3F1EA)}
 /* 23.12: колонки равные при любой длине слов, размер текста и человечков ограничен экраном — всё видно без прокрутки и при тексте 140% */
-.mscreen{display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - 108px)}.mscreen h1{font-size:min(1.625rem,7.2vw);line-height:1.25;margin:0}.mscreen .mgrid{flex:1;grid-auto-rows:1fr}
+.mscreen{display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - 108px)}.mscreen h1{font-size:min(1.625rem,7.2vw);line-height:1.25;margin:0}#mwho{flex-wrap:nowrap;align-items:center;gap:8px}#mwho .note{flex:1;margin:0}#mwho button{min-height:40px;padding:6px min(14px,3vw);font-size:min(1rem,4.2vw);white-space:nowrap}.mscreen .mgrid{flex:1;grid-auto-rows:1fr}
 .mscreen .mgrid button{justify-content:center;font-size:min(1.25rem,4.6vw);line-height:1.2;gap:4px;padding:8px 4px;border-width:3px;border-radius:22px;text-wrap:balance}.mscreen .mgrid button span{min-height:2.4em;max-width:8.2em;display:flex;align-items:center;justify-content:center}
-.mscreen .mfig{width:min(34vw,150px,max(72px,calc((100dvh - 506px)/2)));height:auto;aspect-ratio:1}.mscreen #mback{min-height:46px;font-size:min(1.0625rem,4.8vw)}
+.mscreen .mfig{width:min(34vw,150px,max(72px,calc((100dvh - 564px)/2)));height:auto;aspect-ratio:1}.mscreen #mback{min-height:46px;font-size:min(1.0625rem,4.8vw)}
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:2px solid var(--line);border-radius:16px;background:var(--card);font-weight:600;font-size:1rem;line-height:1.25;text-align:center}
 .mgrid button[aria-pressed=true]{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 18%,var(--card))}.mgrid .mfig{background:color-mix(in srgb,var(--mc) 22%,transparent);border-radius:50%}
 .mfig g{transform-box:fill-box;transform-origin:50% 100%}.mf0{animation:mfJump 1s ease-in-out infinite}.mf1{animation:mfBreath 4s ease-in-out infinite}
@@ -397,7 +397,8 @@ ${window.I18N?`<div class="card"><h2>Язык</h2><div class="row" translate="no
 <b style="font-weight:500;min-width:64px;text-align:center">${Math.round(prefs.fs*100)}%</b><button class="n" id="fs+" aria-label="Крупнее" ${i>=FS.length-1?"disabled":""}>А+</button></div>
 <p style="margin:0">Так будет выглядеть текст в приложении: карточки, ответы и сад.</p><p class="note" style="margin:0">Подписи на карте приближаются жестами: щипком или кнопкой «+».</p></div>
 <div class="card"><h2>Цвет вокруг острова</h2><p style="margin:0">Аура вокруг твоего острова окрашивается цветом того, как ты себя чувствуешь (ты ${gMe("отметил","отметила","отмечаешь")} на карте, под своим островом), и становится ярче от сделанных дел.</p>
-<div class="zone">Показывать друзьям</div><div class="row">${b("ms-off","Нет, только мне",!prefs.moodShare)}${b("ms-on","Да",!!prefs.moodShare)}</div>
+<div class="zone">Показывать друзьям</div><div class="row">${b("ms-on","Да",moodOpen())}${b("ms-off","Нет, только мне",!moodOpen())}</div>
+<p class="note" style="margin:0">Друзья — те, с кем у тебя есть мост. Больше цвет никто не видит.</p>
 <div class="zone">Спрашивать в Telegram</div><div class="row">${b("ma-on","Да",prefs.moodAsk!==false)}${b("ma-off","Не надо",prefs.moodAsk===false)}</div>
 <p class="note" style="margin:0">Идёт проверка: с 23 ноября четыре недели бот через неделю в 19:00 спрашивает «Как ты себя чувствуешь?». Так мы узнаем, помогает ли вопрос или мешает.</p></div>
 <div class="card"><h2>Напоминания</h2><div class="row">${b("rm-on","Присылать",prefs.remind!==false)}${b("rm-off","Не надо",prefs.remind===false)}</div>
@@ -415,7 +416,7 @@ const save2=()=>{ls.set("nunu-prefs",prefs);applyPrefs();settings()};
 ["auto","light","dark"].forEach(k=>$("th-"+k).onclick=()=>{prefs.theme=k;save2()});GNK.forEach(([k])=>$("gn-"+k).onclick=()=>{prefs.gn=k;save2()});
 [["go","visitClosed"],["gv","visitOff"],["gc","commOff"]].forEach(([id,k])=>{if(!$(id+"-on"))return;$(id+"-on").onclick=()=>{delete prefs[k];save2()};$(id+"-off").onclick=()=>{prefs[k]=1;save2()}});
 app.querySelectorAll("[data-a]").forEach(x=>x.onclick=()=>{prefs.acc=x.dataset.a;save2()});app.querySelectorAll("[data-gs]").forEach(x=>x.onclick=()=>{prefs.gs=x.dataset.gs;save2()});
-$("ms-on").onclick=()=>{prefs.moodShare=1;save2()};$("ma-on").onclick=()=>{delete prefs.moodAsk;save2()};$("ma-off").onclick=()=>{prefs.moodAsk=false;save2()};$("ms-off").onclick=()=>{delete prefs.moodShare;save2()};
+$("ms-on").onclick=()=>{prefs.moodShare=1;save2()};$("ma-on").onclick=()=>{delete prefs.moodAsk;save2()};$("ma-off").onclick=()=>{prefs.moodAsk=false;save2()};$("ms-off").onclick=()=>{prefs.moodShare=false;save2()};
 $("rm-on").onclick=()=>{prefs.remind=true;save2()};$("rm-off").onclick=()=>{prefs.remind=false;save2()};
 $("fs-").onclick=()=>{prefs.fs=FS[Math.max(0,i-1)];save2()};$("fs+").onclick=()=>{prefs.fs=FS[Math.min(FS.length-1,i+1)];save2()}}
 const r_dark=()=>document.documentElement.dataset.theme==="dark";
@@ -633,7 +634,10 @@ function aura(mood,act){const m=(mood||[]).filter(([q,a])=>MOOD[q]&&a>=0&&a<72).
 const e=Math.min(1,.35+.15*(act[0]||0)+.07*(act[1]||0));return{c:MOOD[m[0]][1],o:+(Math.exp(-m[1]/36)*(.3+.45*e)).toFixed(2)}}
 const myMood=()=>moods.map(m=>[m.q,(Date.now()-Date.parse(m.t))/36e5]),
 myAct=()=>{const d=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);return[seeds.filter(x=>x.life&&x.life.same&&(x.life.d||"")>=d(14)).length,seeds.filter(x=>(x.d||"")>=d(7)).length]};
-function markMood(q){moods=[...moods.filter(m=>Date.now()-Date.parse(m.t)<14*864e5),{id:"m"+Date.now(),t:new Date().toISOString(),q,src:"app"}].slice(-60);ls.set("nunu-mood",moods)}
+/* 23.12: друзья видят цвет по умолчанию; false — «только мне». Старые отметки сделаны под словами «видишь только ты»,
+поэтому по умолчанию видны лишь новые, с пометкой v (сервер: nunu._mood); явное «Да» (1) открывает все */
+const moodOpen=()=>prefs.moodShare!==false&&prefs.moodShare!==0;
+function markMood(q){moods=[...moods.filter(m=>Date.now()-Date.parse(m.t)<14*864e5),{id:"m"+Date.now(),t:new Date().toISOString(),q,src:"app",...(moodOpen()?{v:1}:{})}].slice(-60);ls.set("nunu-mood",moods)}
 function moodPick(){const m=moods[moods.length-1],cur=m&&(Date.now()-Date.parse(m.t))/36e5<72?m.q:-1;
 return`<div class="mgrid" id="md">${MOOD.map(([l,c],q)=>`<button class="n" data-q="${q}"${q===cur?' aria-pressed="true"':""} style="--mc:${c}">${mfig(q)}<span>${l}</span></button>`).join("")}</div>`}
 /* Сад: полоска долей + столбики по неделям (23.11). Видимый прогресс помогает дойти до цели (Harkin и др. 2016, метаанализ 138 исследований);
@@ -658,9 +662,9 @@ return h}
 function moodCur(){const m=moods[moods.length-1];return m&&(Date.now()-Date.parse(m.t))/36e5<72?m.q:-1}
 /* на карте — одна крупная кнопка; сам выбор — на весь экран, чтобы всё внимание было на нём */
 function moodRow(){const q=moodCur();return`<button class="mrow" id="mopen"${q>=0?` style="--mc:${MOOD[q][1]}"`:""}>${q>=0?mfig(q):`<span class="mq" aria-hidden="true">?</span>`}<span><b>Как ты себя чувствуешь?</b><br><span class="note">${q>=0?MOOD[q][0]+" · нажми, чтобы изменить":"Нажми и выбери"}</span></span></button>`}
-function moodScreen(){document.body.classList.remove("on-map");app.innerHTML=`<div class="mscreen"><h1>Как ты себя чувствуешь?</h1><p class="note" style="margin:0">Нажми на того, кто похож на тебя сейчас. Аура вокруг твоего острова станет его цвета.</p>${moodPick()}<button class="n" id="mback">← На карту</button></div>`;
-$("md").onclick=e=>{const b=e.target.closest("button[data-q]");if(!b)return;markMood(+b.dataset.q);drawW(0,"0")};$("mback").onclick=()=>drawW(0,"0");scrollTo(0,0)}
-function moodNote(){const m=moods[moods.length-1],h=m?(Date.now()-Date.parse(m.t))/36e5:99,who=prefs.moodShare?"Цвет видят друзья.":"Цвет видишь только ты.";
+function moodScreen(){document.body.classList.remove("on-map");app.innerHTML=`<div class="mscreen"><h1>Как ты себя чувствуешь?</h1><p class="note" style="margin:0">Нажми на того, кто похож на тебя сейчас. Аура вокруг твоего острова станет его цвета.</p><div class="row" id="mwho" role="group" aria-label="Кто видит цвет"><span class="note">Кто видит цвет</span>${[[1,"Друзья"],[0,"Только я"]].map(([k,l])=>`<button class="${moodOpen()==!!k?"t":"n"}" data-w="${k}" aria-pressed="${moodOpen()==!!k}">${l}</button>`).join("")}</div>${moodPick()}<button class="n" id="mback">← На карту</button></div>`;
+$("md").onclick=e=>{const b=e.target.closest("button[data-q]");if(!b)return;markMood(+b.dataset.q);drawW(0,"0")};$("mwho").onclick=e=>{const b=e.target.closest("button[data-w]");if(!b)return;const on=b.dataset.w==="1";if(on===moodOpen())return;prefs.moodShare=on?1:false;ls.set("nunu-prefs",prefs);moodScreen()};$("mback").onclick=()=>drawW(0,"0");scrollTo(0,0)}
+function moodNote(){const m=moods[moods.length-1],h=m?(Date.now()-Date.parse(m.t))/36e5:99,who=moodOpen()&&(prefs.moodShare||h>=72||m.v)?"Цвет видят друзья.":"Цвет видишь только ты.";
 if(h>=72)return`Нажми на человечка — и аура вокруг твоего острова станет его цвета. Так видно, как ты. ${who} Изменить — в настройках.`;
 return`Отмечено: ${MOOD[m.q][0].toLowerCase()}, ${h<1?"только что":h<24?Math.round(h)+" ч назад":"вчера или раньше"}. Это цвет ауры вокруг твоего острова: он тает за три дня, а сделанные дела делают его ярче. ${who}`}
 let auraPrev=null;
