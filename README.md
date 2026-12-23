@@ -15,7 +15,7 @@ JoyDAO — площадка в Telegram и на сайте [joydao.org](https://
 - 🌱 **Сад намерений.** Маленькое дело в формате «если…, то…» — бот напомнит в нужный день и час, сделанное распускается в саду. [Как составить план](https://joydao.org/esli-to).
 - 🔄 **Обмен.** Урожай, вещи, умения: дарю, меняю или «часами» (банк времени). Сначала с друзьями по мостам, потом со всеми. [joydao.org/obmen](https://joydao.org/obmen).
 - 🏡 **Участок мечты.** Чертёж участка в метрах со спутником, солнцем и тенями, прогулка в 3D. [joydao.org/uchastok](https://joydao.org/uchastok).
-- 🗺 **Мост доверия.** Опрос о доверии к профессиям с картой стран. [joydao.org/opros](https://joydao.org/opros).
+- 🗺 **Опрос доверия.** Каким профессиям доверяют люди, с картой стран. [joydao.org/opros](https://joydao.org/opros).
 
 Ещё: погодное семя, большая цель, компания по одной ссылке, «Бутылка в море» (мост с незнакомцем, только если хотят оба). Ценности и правила — в [манифесте](https://joydao.org/manifest) и [своде правил](https://joydao.org/rules).
 
@@ -88,7 +88,7 @@ JoyDAO is a platform in Telegram and at [joydao.org](https://joydao.org) where p
 - 🌱 **Garden of intentions:** small *if–then* plans; the bot reminds you at the hour you pick; what you did blooms in your garden.
 - 🔄 **Sharing:** harvest, things, skills — as a gift, a swap, or in "hours" (a time bank). First with friends, then everyone.
 - 🏡 **Dream plot:** a to-scale map of your land with satellite view, sun and shadows; walk it in 3D.
-- 🗺 **Bridge of trust:** a survey on trust in professions, with a world map.
+- 🗺 **Trust survey:** which professions people trust, with a world map.
 
 Every design decision is backed by research (Aron 1997, Gollwitzer & Sheeran 2006, Hall 2018, and others); anything without support is labelled a hypothesis.
 

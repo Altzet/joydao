@@ -1,4 +1,4 @@
-"""Мост доверия (17.12.2026): опросы «Доверяете ли вы …?» с картой стран — /opros, /opros/<адрес>.
+"""Опрос доверия (17.12.2026, до 23.12 — «Мост доверия»): опросы «Доверяете ли вы …?» с картой стран — /opros, /opros/<адрес>.
 
 - Голос — только с аккаунтом Telegram: в боте (ссылка t.me/JOYDAO_bot?start=op-<адрес>[_<голос>]), внутри приложения
   или на сайте после входа виджетом Telegram. Один аккаунт — один голос на опрос, передумал — голос меняется.
@@ -265,7 +265,7 @@ def _head(title: str, desc: str, path: str, ld: list | None = None, noindex: boo
 def _foot(d: dict) -> str:
     data = json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
     return (f'<script id="od" type="application/json">{data}</script><script>{JS}</script>'
-            f'<footer><div class="w"><span>JoyDAO · Мост доверия</span><a class="sp" href="/opros">Все опросы →</a></div></footer>{landing.tg_js()}</body></html>')
+            f'<footer><div class="w"><span>JoyDAO · Опрос доверия</span><a class="sp" href="/opros">Все опросы →</a></div></footer>{landing.tg_js()}</body></html>')
 
 
 def _geo(req: Request) -> str:
@@ -394,13 +394,13 @@ def page_list(req: Request):
         by.setdefault(group(p), []).append(h)
     grouped = "".join(f'<details class="gd"><summary class="gh">{GROUPS[g][li]} <span class="mut">{len(by[g])}</span></summary><div class="ocs">{"".join(by[g])}</div></details>'
                       for g in GROUPS if g in by)  # группы свёрнуты: просьба пользователя «категории по умолчанию скрыты»
-    ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": "Мост доверия", "itemListElement": [
+    ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": "Опрос доверия", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": qt(p, lang), "url": f"{landing.SITE}/opros/{p['slug']}"} for i, p in enumerate(ps)]}]
-    return HTMLResponse(_head("Рейтинг доверия к профессиям по странам — каким профессиям доверяют люди · Мост доверия JoyDAO",
+    return HTMLResponse(_head("Рейтинг доверия к профессиям по странам — каким профессиям доверяют люди · Опрос доверия JoyDAO",
                               "Уровень доверия к полицейским, врачам, судьям, учителям, журналистам в разных странах. Ответь на опрос через Telegram и смотри рейтинг доверия профессиям "
                               "от уважения до позора и карту доверия по странам.", "/opros", ld)
                         # 18.12 просьба пользователя: на широком экране три колонки — категории слева (свёрнуты), посередине заголовок и карта, справа рейтинг
-                        + f'<main class="r op ls"><div class="mid"><section class="hero"><p class="lbl">🌉 Мост доверия</p><h1>Доверие к профессиям по странам</h1>'
+                        + f'<main class="r op ls"><div class="mid"><section class="hero"><p class="lbl">🌉 Опрос доверия</p><h1>Доверие к профессиям по странам</h1>'
                         '<p class="lead">Нажми на свою страну: увидишь, каким профессиям там доверяют, и ответишь сам.</p></section>'
                         + WORLD + f'<section class="hero">{WHY}{LEAD.format(uchastniki()) if uchastniki() else ""}</section>{HOW}</div>{rate}'
                         f'<section class="card cats"><h2>Категории опросов</h2>{grouped}</section></main><div class="relw">{pages.rel("opros")}</div>'
@@ -422,10 +422,10 @@ def page_poll(slug: str, req: Request):
         title = f"{q} · JoyDAO"
     ld = [{"@context": "https://schema.org", "@type": "WebPage", "name": q, "description": itog(d, lang), "url": landing.SITE + path,
            "isPartOf": {"@type": "WebSite", "name": "JoyDAO", "url": landing.SITE + "/"}},
-          _crumbs(("JoyDAO", "/"), ("Мост доверия", "/opros"), (q, path))]
+          _crumbs(("JoyDAO", "/"), ("Опрос доверия", "/opros"), (q, path))]
     btns = "".join(f'<button type="button" data-v="{i + 1}" class="a{i}"><span>{ICONS[i]}</span>{o}</button>' for i, o in enumerate(OTVETY))
     return HTMLResponse(_head(title, desc, path, ld, noindex=d["n"] < INDEX)
-                        + f'<main class="r op"><p class="lbl"><a href="/opros">← 🌉 Мост доверия</a></p>'
+                        + f'<main class="r op"><p class="lbl"><a href="/opros">← 🌉 Опрос доверия</a></p>'
                         f'<section class="card q"><h1>{html.escape(q)}</h1><p class="mut">Твой ответ — одна точка на карте мира. Один аккаунт Telegram — один голос, передумаешь — нажми другой.</p>'
                         f'<div class="btns">{btns}</div><div id="ask" hidden></div></section>'
                         '<section class="card sum" id="sum"></section>'
@@ -601,7 +601,7 @@ GUESS = {"ru": ("UA", "RU", "BY", "KZ"), "uk": ("UA", "PL", "DE", "CZ"), "be": (
          "hy": ("AM",), "az": ("AZ",), "cs": ("CZ",), "sk": ("SK",), "bg": ("BG",), "sr": ("RS",), "hu": ("HU",), "nl": ("NL", "BE")}
 LINK = re.compile(r"^/start op-([a-z0-9-]{2,40})(?:_([1-4]))?$")
 # Тексты бота на языке Telegram человека (как приветствие в app/pause.py).
-BT = {"ru": {"ans": OTVETY, "title": "Мост доверия", "now": "Твой ответ: {}. Передумаешь — нажми другой.", "one": "Один аккаунт — один голос.",
+BT = {"ru": {"ans": OTVETY, "title": "Опрос доверия", "now": "Твой ответ: {}. Передумаешь — нажми другой.", "one": "Один аккаунт — один голос.",
              "res": "📊 Результаты и карта", "other": "🌍 Другая — напишу название", "skip": "Не указывать",
              "done": "✅ Голос учтён: {}.", "lvl": "Уровень доверия: {z} <b>{l}</b> из ±100 ({zn}), доверяют {p}% · ответов: {n}, стран: {m}.",
              "zn": ("высокий", "средний", "низкий"), "inc": "{c}: {z} {l} (ответов: {n}).", "share": "📤 Позвать друзей",
@@ -609,7 +609,7 @@ BT = {"ru": {"ans": OTVETY, "title": "Мост доверия", "now": "Твой
              "closed": "Этот опрос закрыт. Все опросы: ", "ask": "Голос учтён ✓\n\nИз какой ты страны? Так на карте будет видно, где доверяют больше. "
              "Спрошу один раз, номер телефона не нужен.", "pick": "Выбери свою страну:", "type": "Напиши название своей страны, например: Германия",
              "nf": "Такую страну не нашёл. Напиши ещё раз, например: Германия, Казахстан, США", "which": "Какая из них?"},
-      "uk": {"ans": ("Так", "Радше так", "Радше ні", "Ні"), "title": "Міст довіри", "now": "Твоя відповідь: {}. Передумаєш — натисни іншу.",
+      "uk": {"ans": ("Так", "Радше так", "Радше ні", "Ні"), "title": "Опитування про довіру", "now": "Твоя відповідь: {}. Передумаєш — натисни іншу.",
              "one": "Один акаунт — один голос.", "res": "📊 Результати й карта", "other": "🌍 Інша — напишу назву", "skip": "Не вказувати",
              "done": "✅ Голос враховано: {}.", "lvl": "Рівень довіри: {z} <b>{l}</b> з ±100 ({zn}), довіряють {p}% · відповідей: {n}, країн: {m}.",
              "zn": ("високий", "середній", "низький"), "inc": "{c}: {z} {l} (відповідей: {n}).", "share": "📤 Покликати друзів",
@@ -617,7 +617,7 @@ BT = {"ru": {"ans": OTVETY, "title": "Мост доверия", "now": "Твой
              "closed": "Це опитування закрите. Усі опитування: ", "ask": "Голос враховано ✓\n\nЗ якої ти країни? Так на карті буде видно, де довіряють більше. "
              "Запитаю один раз, номер телефону не потрібен.", "pick": "Обери свою країну:", "type": "Напиши назву своєї країни, наприклад: Польща",
              "nf": "Такої країни не знайшов. Напиши ще раз, наприклад: Польща, Німеччина, Україна", "which": "Яка з них?"},
-      "en": {"ans": ("Yes", "Mostly yes", "Mostly no", "No"), "title": "Bridge of trust", "now": "Your answer: {}. Changed your mind? Tap another one.",
+      "en": {"ans": ("Yes", "Mostly yes", "Mostly no", "No"), "title": "Trust survey", "now": "Your answer: {}. Changed your mind? Tap another one.",
              "one": "One account, one vote.", "res": "📊 Results and map", "other": "🌍 Other — I'll type it", "skip": "Skip",
              "done": "✅ Vote counted: {}.", "lvl": "Trust level: {z} <b>{l}</b> out of ±100 ({zn}), {p}% trust · answers: {n}, countries: {m}.",
              "zn": ("high", "medium", "low"), "inc": "{c}: {z} {l} (answers: {n}).", "share": "📤 Invite friends",

@@ -4262,8 +4262,8 @@
 "и сделай первый шаг.": "and take the first step.",
 "Сделай с другом одно общее дело и отметьте вместе «Получилось» — так появляется твой первый JOY.": "Do one shared deed with a friend and mark “It worked” together — that is how your first JOY appears.",
 "Ответь на опрос": "Answer a",
-"Моста доверия": "Bridge of Trust",
-"и поделись им с друзьями.": "poll and share it with friends.",
+"Моста доверия": "Trust survey question",
+"и поделись им с друзьями.": "and share it with friends.",
 "Доверие — основа": "Trust is the foundation",
 "Всё в JoyDAO стоит на доверии: мосты между людьми, обмен, общие дела, будущие поселения. Сначала люди начинают понимать друг друга, потом держат слово, и только потом вместе делятся и строят.": "Everything in JoyDAO stands on trust: the bridges between people, exchange, shared deeds, the settlements to come. First people come to understand each other, then they keep their word, and only then do they share and build together.",
 "Путь к изобилию начинается рядом с домом. Сосед делится урожаем с соседом, умение мастера помогает всей улице, одна дрель служит десятку семей. Всё это держится на доверии. Шаг за шагом мы строим жизнь, где возможности человека зависят от его желания, знаний и доверия людей вокруг.": "The path to abundance starts close to home. A neighbour shares a harvest with a neighbour, one craftsperson's skill helps the whole street, one drill serves ten families. All of it rests on trust. Step by step we build a life where a person's opportunities depend on their will, their knowledge and the trust of the people around them.",
@@ -4997,5 +4997,12 @@
 "видит себя иначе": "sees it differently",
 "Если хочешь, напиши, как видишь себя. Друг это прочитает": "If you like, write how you see yourself. Your friend will read it",
 "Как я вижу себя": "How I see myself",
-"Например: во мне больше упрямства, чем смелости": "For example: I'm more stubborn than brave"
+"Например: во мне больше упрямства, чем смелости": "For example: I'm more stubborn than brave",
+"Опрос доверия": "Trust survey",
+"🌉 Опрос доверия": "🌉 Trust survey",
+"← 🌉 Опрос доверия": "← 🌉 Trust survey",
+"JoyDAO · Опрос доверия": "JoyDAO · Trust survey",
+"Ответь на": "Take the",
+"Опрос доверия: ответы по странам": "Trust survey: answers by country",
+"Рейтинг доверия к профессиям по странам — каким профессиям доверяют люди · Опрос доверия JoyDAO": "Trust in professions by country — which professions people trust · Trust survey JoyDAO"
 }
