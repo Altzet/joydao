@@ -27,3 +27,21 @@ def test_my_plot():
     for marker in ('btn("pl","🏡 Мой участок")', "function plotHome(", '"nunu-plot":typeof PS==="object"&&PS.guest?PS.guest.own:plot', "DeviceOrientation", "LocationManager",
                    "function plotMap(", "function pSun(", "function pMode(", "function pEdgeSeg(", "function pSlope(", "function merge3(", "base:sync.rev", "function markSeed(", "loc?plotMap({fresh:", "function pPoly(", "function pPlace(", "function pMeasure(", "/nunu/api/tile/", "function pMig(", "function plot3d(", "three@0.170.0", "function pD3Panel(", "function pWinAuto(", "function pDwTap(", "function pRoofSpan(", "const DECK1=", "NUNU_CFG", "function goalTree(", "nunu-goals", "function subForm(", "nunu-seen", "pWalls=o=>", "function pLockUI(", "function guestGo("):
         assert marker in t
+
+
+def test_every_card_asks_about_friend():
+    """23.12: в партии «отвечаем друг за друга» вопрос говорит прямо о друге. У каждой карточки игры есть такой вопрос (FQ) с именем и столько же ответов."""
+    import json
+    import re
+    from pathlib import Path
+    t = (Path(__file__).resolve().parent.parent / "static" / "nunu.html").read_text(encoding="utf-8")
+
+    def arr(name):
+        a = t.index(f"const {name}=[") + len(f"const {name}=")
+        return json.JSONDecoder().raw_decode(re.sub(r",\s*\]", "]", t[a:a + 60000]))[0]
+    fq = json.JSONDecoder().raw_decode(t[t.index("const FQ=") + 9:])[0]
+    cards = {a[0]: len(a[1]) for n in ("C0", "CT", "EYE") for a in arr(n)}
+    cards |= {a[1]: len(a[2]) for a in arr("C3")} | {a[1]: 6 for a in arr("S")}
+    assert cards.keys() == fq.keys()
+    bad = [q for q, v in fq.items() if v[0].count("{}") != 1 or v[1] not in (0, 1) or len(v) > 2 and len(v[2]) != cards[q]]
+    assert not bad, bad
