@@ -1,4 +1,5 @@
 """«Ну-ну» на сервере: вход по initData, игра по ссылке, чужие ответы скрыты до своего хода."""
+import asyncio
 import hashlib
 import hmac
 import json
@@ -677,3 +678,64 @@ def test_tiles_cap(tmp_path, monkeypatch):
     assert asyncio.run(nunu._fetch_tile(17, 1, 1)) == b"\xff\xd8tile"
     assert asyncio.run(nunu._fetch_tile(17, 1, 2)) == b"\xff\xd8tile"
     assert sum(1 for p in (tmp_path / "tiles").rglob("*") if p.is_file()) == 1
+
+
+def test_own_card(tmp_path, monkeypatch):
+    """23.12 «Не про меня — своя ситуация»: карточка заменена своей, друг видит её до ответа; лишнего ответа в ней нет; жалоба убирает слова."""
+    from app import nunu_reports
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+
+    async def quiet(*a, **kw):
+        pass
+    monkeypatch.setattr(nunu, "_notify", quiet)
+    c, anton, evgen = TestClient(pause.app), init_data(1, "Антон"), init_data(2, "Евген")
+    w = {"q": "Друг зовёт на рыбалку в пять утра. Я…", "o": ["Еду", "Сплю"], "e": ["🎣", "😴"]}
+    game = {"name": "Антон", "seed": 3, "mode": "duo", "s": [0, 1, 0], "g": [0, 0, 0], "lv": 1, "swaps": {"1": w}}
+    new = lambda **k: c.post("/nunu/api/game", json=game | k, headers=anton)  # noqa: E731
+    gid = new().json()["id"]
+    v = c.get(f"/nunu/api/game/{gid}", headers=evgen).json()
+    assert v["swaps"] == {"1": w} and "s" not in v
+    play = lambda s, g: c.post(f"/nunu/api/game/{gid}/play", json={"name": "Евген", "s": s, "g": g}, headers=evgen)  # noqa: E731
+    assert play([0, 2, 0], [0, 1, 0]).status_code == 422  # третьего ответа нет
+    assert play([0, [0, 1], 0], [0, 1, 0]).status_code == 422
+    assert play([0, 6, 0], [0, 1, 0]).status_code == 200  # «Проехали» — можно
+    assert "swaps" not in c.get(f"/nunu/api/game/{new(swaps=None).json()['id']}", headers=evgen).json()
+    for bad in ({"3": w}, {"1": w | {"o": ["Еду"], "e": ["🎣"]}}, {"1": w | {"o": ["Еду", "Еду"]}}, {"1": w | {"e": ["🎣", "<b>"]}},
+                {"1": w | {"q": " "}}, {"1": w | {"e": ["🎣"]}}):
+        assert new(swaps=bad).status_code == 422, bad
+    assert new(s=[0, 2, 0]).status_code == 422
+    assert new(mode="hero", g=[], bottle=True).status_code == 422
+    assert c.post("/nunu/api/report", json={"kind": "swap", "ref": gid + ":0"}, headers=evgen).status_code == 404
+    assert c.post("/nunu/api/report", json={"kind": "swap", "ref": gid + ":1"}, headers=evgen).status_code == 200
+    asyncio.run(nunu_reports._clean(1))
+    x = c.get(f"/nunu/api/game/{gid}", headers=evgen).json()["swaps"]["1"]
+    assert x["q"] == "Ситуация убрана" and len(x["o"]) == 2 and x["e"] == w["e"]
+
+
+def test_own_answer(tmp_path, monkeypatch):
+    """23.12 «Свой ответ»: 7 — автора, друг его видит и может выбрать; 8 — друга, только за себя; жалоба убирает слова."""
+    from app import nunu_reports
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+
+    async def quiet(*a, **kw):
+        pass
+    monkeypatch.setattr(nunu, "_notify", quiet)
+    c, anton, evgen = TestClient(pause.app), init_data(1, "Антон"), init_data(2, "Евген")
+    a, b = {"t": "Подпою тихонько", "e": "🎤"}, {"t": "Сниму видео", "e": "📸"}
+    game = {"name": "Антон", "seed": 3, "mode": "duo", "s": [7, [0, 7], 0], "g": [0, 0, 0], "lv": 1, "adds": {"0": a, "1": a}}
+    new = lambda **k: c.post("/nunu/api/game", json=game | k, headers=anton)  # noqa: E731
+    gid = new().json()["id"]
+    assert c.get(f"/nunu/api/game/{gid}", headers=evgen).json()["adds"] == {"0": a, "1": a}
+    for bad in ({"adds": None}, {"s": [0, 0, 7]}, {"s": [8, 0, 0]}, {"adds": {"0": a | {"e": "x"}, "1": a}}, {"adds": {"0": a | {"t": " "}, "1": a}},
+                {"mode": "hero", "g": [], "bottle": True}, {"swaps": {"0": {"q": "Я", "o": ["Да", "Нет"], "e": ["🎣", "😴"]}}}):
+        assert new(**bad).status_code == 422, bad
+    play = lambda **k: c.post(f"/nunu/api/game/{gid}/play", json={"name": "Евген", "s": [7, 0, 8], "g": [7, 7, 0], "adds": {"2": b}} | k, headers=evgen)  # noqa: E731
+    assert play(adds=None).status_code == 422 and play(g=[7, 7, 8]).status_code == 422
+    assert play().json()["my"]["adds"] == {"2": b}
+    assert c.get(f"/nunu/api/game/{gid}", headers=anton).json()["plays"][0]["adds"] == {"2": b}
+    rep = lambda ref, h: c.post("/nunu/api/report", json={"kind": "swap", "ref": ref}, headers=h).status_code  # noqa: E731
+    assert rep(gid + ":0", evgen) == 200 and rep(gid + ":2:2", anton) == 200 and rep(gid + ":2:2", init_data(5, "Оля")) == 404
+    asyncio.run(nunu_reports._clean(1))
+    asyncio.run(nunu_reports._clean(2))
+    v = c.get(f"/nunu/api/game/{gid}", headers=anton).json()
+    assert v["adds"]["0"] == {"t": "Ответ убран", "e": "🎤"} and v["adds"]["1"] == a and v["plays"][0]["adds"]["2"]["t"] == "Ответ убран"

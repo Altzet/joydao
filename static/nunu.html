@@ -84,6 +84,11 @@ label.n{display:inline-flex;align-items:center;justify-content:center;gap:6px;bo
 .row{display:flex;flex-wrap:wrap;gap:8px}.col{flex-direction:column}
 .lad{display:flex;gap:4px;align-items:center;height:8px}.lad i{flex:1;height:5px;border-radius:3px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo button{text-align:center;padding:18px 8px;min-height:112px;border-radius:14px}.duo button::before{content:attr(data-e);display:block;font-size:2rem;line-height:1.3}
+.swo{display:flex;flex-direction:column;align-items:stretch;gap:6px;border:1px solid var(--line);border-radius:14px;padding:10px 8px;min-width:0}.swo.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.duo .swo button::before{content:none}.duo .swo button[data-e]{min-height:0;padding:2px 8px;align-self:center;border-style:dashed}.duo .swo button[data-e]::before{content:attr(data-e)}.duo .swo button[data-e]::after{content:"✎";font-size:.75rem;color:var(--muted)}.swo textarea{text-align:center;resize:none;padding:8px 6px;font-size:1rem}
+.duo .swn{grid-column:1/-1;min-height:64px;display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px dashed var(--acc);color:var(--acc);font-weight:500}.duo .swn::before{display:inline;font-size:1.5rem}.duo .swo.w{grid-column:1/-1}
+#o{display:flex;flex-direction:column;gap:12px}#o .zone{margin:0}
+.swe{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;max-height:214px;overflow-y:auto;overscroll-behavior:contain}.swe button,.duo .swe button{font-size:1.5rem;padding:6px 0;min-height:44px;border-radius:10px;text-align:center}.duo .swo .row button{min-height:0;padding:11px 18px;border-radius:10px}
 button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid;padding:9px 13px;text-align:left;line-height:1.35}
 :focus-visible{outline:3px solid #17120E;outline-offset:2px}:root[data-theme="dark"] :focus-visible{outline-color:#FBF3E6}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :focus-visible{outline-color:#FBF3E6}}
@@ -505,7 +510,13 @@ return picked[key]=(lv===9?W0(n):lv>=3?[A(),Sc(),Pp()]:lv===2?[...W0(1),A(),Sc()
 if(seed<V0)return picked[key]=[...sh(D.C1.length).slice(0,3).map(k=>crd(C1[D.C1[k]],1,ab,"a"+D.C1[k])),...sh(P2.length).slice(0,4).map(k=>scene(P2[k],2)),...sh(D.P3.length).slice(0,3).map(k=>p3(D.P3[k]))];
 const o1=sh(D.C1.length),a1=o1.find(k=>!C1[D.C1[k]][3]);
 return picked[key]=[...sh(D.C0.length).slice(0,3).map(k=>warm(C0[D.C0[k]],D.C0[k])),...[a1,o1.find(k=>k!==a1)].map(k=>crd(C1[D.C1[k]],1,ab,"a"+D.C1[k])),...sh(P2.length).slice(0,3).map(k=>scene(P2[k],2)),...sh(D.P3.length).slice(0,2).map(k=>p3(D.P3[k]))]}
-const sit=k=>pick(st.seed,st.lv,st.n,st.mode==="duo"&&!st.only&&!st.bottle)[k],GN=()=>st.n||N,newSeed=(lv,n)=>{const S0=new Set(seen);let best=0,bw=1e9;for(let t=0;t<300;t++){const sd=DLAST*V0+Math.floor(Math.random()*V0),
+/* 23.12 «Не про меня — своя ситуация»: автор партии заменяет карточку k своей (st.sw[k]={q,o,e}); друг видит её на том же месте и в том же виде.
+Стихии у неё нет (остров растёт из сцен игры), в счёте моста она — как обычный поступок */
+const card0=k=>pick(st.seed,st.lv,st.n,st.mode==="duo"&&!st.only&&!st.bottle)[k],
+sit=k=>{const w=(st.sw||{})[k];return w?{c:"Своя ситуация",q:w.q,o:w.o,e:w.e,lv:2,own:1}:withAdd(card0(k),k)},
+/* «Свой ответ»: дописан к ответам карточки. Номер 7 — автора партии, 8 — того, кто ему отвечает (6 — «Проехали»), поэтому o и e бывают с пропусками */
+adds2=()=>st.join?st.ad2:st.friend&&st.friend.adds,
+withAdd=(c,k)=>{const A=[(st.ad||{})[k],(adds2()||{})[k]];if(!c||!A[0]&&!A[1])return c;const o=[...c.o],e=[...(c.e||c.o.map(()=>"💬"))];A.forEach((a,j)=>{if(a){o[7+j]=a.t;e[7+j]=a.e}});return{...c,o,e}},GN=()=>st.n||N,newSeed=(lv,n)=>{const S0=new Set(seen);let best=0,bw=1e9;for(let t=0;t<300;t++){const sd=DLAST*V0+Math.floor(Math.random()*V0),
 w=pick(sd,lv,n).reduce((a,c)=>a+(S0.has(c.id)?(c.id[0]==="s"?3:1):0),0);delete picked[lv==null?sd:sd+":"+lv+":"+n];if(w<bw){bw=w;best=sd}if(!w)break}return best};  /* номер партии в диапазоне последней колоды */
 const save=()=>ls.set("nunu2",st);
 function card(h){app.innerHTML=`<div class="card">${h}</div>`}
@@ -1037,22 +1048,65 @@ if(i===0&&!st.s.length&&!st.g.length&&(st.mode||"")!=="guess"&&!st.friend&&!st.r
 <p style="margin:0">${gMe("Ты прошёл","Ты прошла","Пройдены")} все ситуации игры. Придумай свою — её опубликуют в канале, и, если участники проголосуют «за», она войдёт в игру с твоим именем.</p>
 <div class="row"><button class="main-btn" id="sbn">Предложить ситуацию</button><button class="n" id="sbr">Сыграть всё равно</button></div>
 <p class="note" style="margin:0">«Сыграть всё равно» — карточки уже знакомые.</p>`);$("sbn").onclick=()=>subForm(()=>play(0));$("sbr").onclick=()=>{st.rep=1;save();play(0)};return}
-st.started=1;const M=st.mode||(st.solo?"solo":"duo"),one=M!=="duo",s=sit(i),self=draft===null;
-card(`<div class="lad" role="img" aria-label="Карточка ${i+1} из ${GN()}">${[...Array(GN())].map((_,k)=>`<i style="background:${LV[sit(k).lv]}${k<i?"":k===i?";height:8px":";opacity:.3"}"></i>`).join("")}</div><div class="meta"><span>${i+1} из ${GN()} · ${esc(s.c)}${s.id&&s.id[0]==="s"&&AU[s.id.slice(1)]?" "+repBtn("sub",s.id.slice(1)):""}</span><span>${one?"":self?"шаг 1 из 2":"шаг 2 из 2"}</span></div>
-${s.eye&&M==="duo"?eyeAsk(self,st.friend&&st.friend.name||st.toName,st.friend?st.friend.gn:gnOf(st.to)):M==="guess"?ask(0,st.friend.name,0,st.friend.gn):self?ask(1,0,s.lv===0):ask(0,st.friend&&st.friend.name||st.toName,0,st.friend?st.friend.gn:gnOf(st.to))}<div class="q">${esc(s.q)}</div><div id="o"></div>`);
-const idx=s.o.map((_,k)=>k);for(let k=idx.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[idx[k],idx[j]]=[idx[j],idx[k]]}
-const r=document.createElement("div");r.className=s.e?"duo":"row col";  /* ответы картинками (25.11) */
-const ans=x=>{markSeen(s.id);if(one){st.s[i]=st.g[i]=x;save();return go()}if(self){draft=x;return play(i)}st.s[i]=draft;st.g[i]=x;draft=null;save();go()};
+st.started=1;const M=st.mode||(st.solo?"solo":"duo"),one=M!=="duo",s=sit(i),self=draft===null,canSw=self&&M!=="guess"&&!st.join&&!s.eye&&!st.bottle;
+card(`<div class="lad" role="img" aria-label="Карточка ${i+1} из ${GN()}">${[...Array(GN())].map((_,k)=>`<i style="background:${LV[sit(k).lv]}${k<i?"":k===i?";height:8px":";opacity:.3"}"></i>`).join("")}</div><div class="meta"><span>${i+1} из ${GN()} · ${esc(s.c)}${s.id&&s.id[0]==="s"&&AU[s.id.slice(1)]?" "+repBtn("sub",s.id.slice(1)):""}${st.join&&(s.own||s.o[7])?" "+repBtn("swap",st.join+":"+i):""}</span><span>${one?"":self?"шаг 1 из 2":"шаг 2 из 2"}</span></div>
+${s.eye&&M==="duo"?eyeAsk(self,st.friend&&st.friend.name||st.toName,st.friend?st.friend.gn:gnOf(st.to)):M==="guess"?ask(0,st.friend.name,0,st.friend.gn):self?ask(1,0,s.lv===0):ask(0,st.friend&&st.friend.name||st.toName,0,st.friend?st.friend.gn:gnOf(st.to))}<div class="q"${s.own?' translate="no"':""}>${esc(s.q)}</div><div id="o"></div>`);
+const mk=st.join?8:7,adK=st.join?"ad2":"ad",canAdd=self&&M!=="guess"&&!s.own&&!st.bottle,
+idx=Object.keys(s.o).map(Number).filter(x=>x!==8||self);for(let k=idx.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[idx[k],idx[j]]=[idx[j],idx[k]]}
+const r=document.createElement("div");r.className=s.e?"duo":"row col";if(s.own)r.translate=false;  /* ответы картинками (25.11) */
+const ans=x=>{if(canAdd&&(st[adK]||{})[i]&&!set(x).includes(mk))delete st[adK][i];  /* дописал, но выбрал другое — лишнего другу не показываем */
+markSeen(s.id);if(one){st.s[i]=st.g[i]=x;save();return go()}if(self){draft=x;return play(i)}st.s[i]=draft;st.g[i]=x;draft=null;save();go()};
+let pickOwn=()=>ans(mk);
 if(s.multi){let sel=[];const nx=document.createElement("button");nx.className="main-btn";nx.textContent="Дальше";
-const paint=()=>{r.querySelectorAll("button").forEach(b=>{const on=sel.includes(+b.dataset.x);b.className=on?"t":"n";b.setAttribute("aria-pressed",on)});nx.style.display=sel.length?"":"none"};
-idx.forEach(x=>{const b=document.createElement("button");b.dataset.x=x;b.textContent=opt(s,x);if(s.e)b.dataset.e=s.e[x];b.onclick=()=>{sel=sel.includes(x)?sel.filter(y=>y!==x):[...sel,x].slice(-2);paint()};r.appendChild(b)});
+const paint=()=>{r.querySelectorAll("[data-x]").forEach(b=>{const on=sel.includes(+b.dataset.x);b.className=on?"t":"n";b.setAttribute("aria-pressed",on)});nx.style.display=sel.length?"":"none"};
+idx.forEach(x=>{const b=document.createElement("button");b.dataset.x=x;b.textContent=opt(s,x);if(s.e)b.dataset.e=s.e[x];if(x>6)b.translate=false;b.onclick=()=>{sel=sel.includes(x)?sel.filter(y=>y!==x):[...sel,x].slice(-2);paint()};r.appendChild(b)});
+pickOwn=()=>{let b=r.querySelector(`[data-x="${mk}"]`);const a=st[adK][i];if(!b){b=document.createElement("button");b.dataset.x=mk;b.translate=false;b.onclick=()=>{sel=sel.includes(mk)?sel.filter(y=>y!==mk):[...sel,mk].slice(-2);paint()};r.insertBefore(b,r.querySelector(".swn"))}
+b.textContent=a.t;b.dataset.e=a.e;if(!sel.includes(mk))sel=[...sel,mk].slice(-2);paint()};
 nx.onclick=()=>ans(sel.length===1?sel[0]:[...sel].sort());$("o").appendChild(r);$("o").insertAdjacentHTML("beforeend",`<div class="zone">Можно выбрать один или два</div>`);$("o").appendChild(nx);paint()}
-else{idx.forEach(x=>{const b=document.createElement("button");b.className="n";b.textContent=opt(s,x);if(s.e)b.dataset.e=s.e[x];b.onclick=()=>ans(x);r.appendChild(b)});$("o").appendChild(r)}
+else{idx.forEach(x=>{const b=document.createElement("button");b.className="n";b.textContent=opt(s,x);if(s.e)b.dataset.e=s.e[x];if(x>6)b.translate=false;b.onclick=()=>ans(x);r.appendChild(b)});$("o").appendChild(r)}
+if(canAdd)ownTile(r,()=>(st[adK]||{})[i],v=>{st[adK]={...(st[adK]||{}),[i]:v};save();pickOwn()});
 /* «Проехали» на уровне «Личное»: глубину выбирает сам игрок, пропуск без штрафа */
-if(s.lv===3){const b=document.createElement("button");b.className="g";b.textContent="Проехали";b.style.alignSelf="flex-start";b.onclick=()=>ans(PASS);$("o").appendChild(b)}
-if(M!=="guess"&&self&&s.z){st.mine=st.mine||[];const m=document.createElement("button");const paint=()=>{m.className=st.mine[i]?"p":"n";m.textContent=st.mine[i]?"Это было со мной ✓":"Это было со мной";m.setAttribute("aria-pressed",!!st.mine[i])};
+/* 23.12: друг, которому карточка не подошла, пропускает её за себя; свою ситуацию автора может пропустить на любом шаге */
+const skipMe=!!st.join&&M==="duo"&&self&&!s.eye;
+if(s.lv===3||skipMe||s.own&&st.join){const b=document.createElement("button");b.className="g";b.textContent=skipMe?"Не про меня — проехали":"Проехали";b.style.alignSelf="flex-start";b.onclick=()=>ans(PASS);$("o").appendChild(b)}
+if(canSw){const b=document.createElement("button");b.className="n";b.id="swb";b.textContent=s.own?"✎ Изменить ситуацию":"Не про меня — своя ситуация";b.style.alignSelf="flex-start";b.onclick=()=>swapWrite(i);$("o").appendChild(b)}
+if(M!=="guess"&&self&&(s.z||s.own)){st.mine=st.mine||[];const m=document.createElement("button");const paint=()=>{m.className=st.mine[i]?"p":"n";m.textContent=st.mine[i]?"Это было со мной ✓":"Это было со мной";m.setAttribute("aria-pressed",!!st.mine[i])};
 paint();m.style.alignSelf="flex-start";m.onclick=()=>{st.mine[i]=!st.mine[i];save();paint()};
 $("o").insertAdjacentHTML("beforeend",`<div class="zone">Было с тобой? Отметь — ситуация ляжет в сад семенем. Остальные ответы в сад не попадут, но всё равно сложатся в портрет острова.</div>`);$("o").appendChild(m)}}
+/* плитка «Свой ответ» последней в сетке; нажал — на её месте поле и картинки, «Готово» сразу выбирает этот ответ */
+function ownTile(r,get,done){const b=document.createElement("button");b.className="n swn";b.dataset.e="✏️";b.type="button";const name=()=>b.textContent=get()?"Изменить свой ответ":"Свой ответ";name();r.appendChild(b);
+b.onclick=()=>{const v={t:"",e:"💬",...(get()||{})},f=document.createElement("div");f.className="swo w on";b.hidden=true;b.style.display="none";
+f.innerHTML=`<button class="n" data-e="${v.e}" id="owe" aria-label="Сменить картинку"></button><textarea id="owt" maxlength="80" rows="2" aria-label="Свой ответ" placeholder="Напиши, как поступишь ты">${esc(v.t)}</textarea>
+<div class="zone">Картинка к ответу</div><div class="swe" role="group" aria-label="Картинки">${SWE.map(e=>`<button class="${v.e===e?"t":"n"}" data-em="${e}">${e}</button>`).join("")}</div><div class="err" id="owr"></div>
+<div class="row"><button class="main-btn" id="owk">Готово</button><button class="n" id="owx">Отмена</button></div>`;r.appendChild(f);
+const close=()=>{f.remove();b.hidden=false;b.style.display="";name()};$("owt").focus();$("owe").onclick=()=>f.querySelector(".swe").scrollIntoView({block:"nearest",behavior:"smooth"});
+f.querySelectorAll("[data-em]").forEach(x=>x.onclick=()=>{v.e=x.dataset.em;$("owe").dataset.e=v.e;f.querySelectorAll("[data-em]").forEach(y=>y.className=y===x?"t":"n")});
+$("owt").oninput=()=>$("owr").textContent="";$("owx").onclick=close;
+$("owk").onclick=()=>{const t=$("owt").value.trim();if(!t){$("owr").textContent="Напиши свой ответ";return}ev("own_answer");close();done({t,e:v.e})}}}
+/* своя ситуация вместо карточки: те же плитки «картинка + ответ», что и в игре, только пустые. Картинки — из набора карточек, чтобы всё было в одном стиле */
+const SWE="🤝 💬 🙅 😄 ⏳ 🚪 😊 🤔 🤐 😤 😳 😴 🤷 🙏 💛 🤗 👋 👂 🗣️ 📞 ✉️ 📱 📸 🎤 🎉 🎶 🎁 🍲 🍕 🍰 ☕ 🍵 🍞 🏠 🏡 🛏️ 🧹 🗑️ 🛒 🚗 🚶 🏃 ✈️ 🧳 🗺️ 🧭 ⛰️ 🏖️ 🌅 🌙 ☀️ 🌧️ 🔥 🌱 🌸 🪴 🐕 🐈 👶 👵 👨‍👩‍👧 💼 📅 ⏰ ✅ 📝 📚 💡 🔧 🔨 🎨 🎸 ⚽ 🎣 💰 💸 ⚖️ 🎯 🚀 🛡️ 💪 🩹 🦷 🚫 ✋".split(" ");
+function swapWrite(i){if(i!==st.g.length||st.join)return go();const old=(st.sw||{})[i],v=old?{q:old.q,o:[...old.o],e:[...old.e]}:{q:"",o:["",""],e:SWE.slice(0,2)};let pk=-1;
+const PH=["Соглашусь","Сначала расспрошу","Откажусь","Обращу в шутку"];
+const draw=()=>{card(`<span class="who">Вместо этой карточки</span><h2>Своя ситуация</h2>
+<p style="margin:0">Опиши случай, который знаком тебе или вам обоим. Друг увидит его на месте этой карточки, с такими же картинками.</p>
+<div class="zone">Что происходит</div><textarea id="swq" maxlength="300" rows="3" placeholder="Друг просит помочь с переездом в мой единственный выходной. Я…">${esc(v.q)}</textarea>
+<div class="zone">Как можно поступить: от двух до четырёх ответов. Нажми на картинку, чтобы её сменить</div>
+<div class="duo">${v.o.map((x,k)=>`<div class="swo${pk===k?" on":""}"><button class="n" data-e="${v.e[k]}" data-pk="${k}" aria-label="Сменить картинку" aria-expanded="${pk===k}"></button><textarea data-o="${k}" maxlength="80" rows="2" aria-label="Ответ" placeholder="${PH[k]}">${esc(x)}</textarea></div>`).join("")}</div>
+${pk>=0?`<div class="swe" role="group" aria-label="Картинки">${SWE.map(e=>`<button class="${v.e[pk]===e?"t":"n"}" data-em="${e}">${e}</button>`).join("")}</div>`:""}
+<div class="row">${v.o.length<4?`<button class="n" id="swa">＋ Ещё ответ</button>`:""}${v.o.length>2?`<button class="n" id="swd">Убрать последний</button>`:""}</div>
+<div class="err" id="er"></div>
+<div class="row"><button class="main-btn" id="swk">Готово — отвечаю</button>${old?`<button class="n" id="swr">Вернуть вопрос игры</button>`:""}<button class="n" id="swx">← Назад</button></div>`);
+$("swq").oninput=()=>{v.q=$("swq").value;$("er").textContent=""};
+app.querySelectorAll("[data-o]").forEach(t=>t.oninput=()=>{v.o[+t.dataset.o]=t.value;$("er").textContent=""});
+app.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{pk=pk===+b.dataset.pk?-1:+b.dataset.pk;draw()});
+app.querySelectorAll("[data-em]").forEach(b=>b.onclick=()=>{v.e[pk]=b.dataset.em;pk=-1;draw()});
+if($("swa"))$("swa").onclick=()=>{v.e.push(SWE.find(e=>!v.e.includes(e)));v.o.push("");pk=-1;draw()};
+if($("swd"))$("swd").onclick=()=>{v.o.pop();v.e.pop();pk=-1;draw()};
+if($("swr"))$("swr").onclick=()=>{delete st.sw[i];if(st.mine)st.mine[i]=false;save();go()};
+$("swx").onclick=goBack;
+$("swk").onclick=()=>{const q=v.q.trim(),a=v.o.map((x,k)=>[x.trim(),v.e[k]]).filter(x=>x[0]);
+const m=!q?"Напиши, что происходит":a.length<2?"Напиши хотя бы два ответа":new Set(a.map(x=>x[0])).size<a.length?"Ответы повторяются — сделай их разными":"";if(m){$("er").textContent=m;return}
+markSeen((card0(i)||{}).id);st.sw={...(st.sw||{}),[i]:{q,o:a.map(x=>x[0]),e:a.map(x=>x[1])}};if(st.ad)delete st.ad[i];ev("own_card");save();go()}};draw()}
 const set=x=>Array.isArray(x)?x:[x],lb=(s,a)=>a&&s.lv===0?2:a;  /* в разминке понял — значит понял, хоть мосту и верёвочка */
 const hit=(s,own,g)=>{if(own===PASS||g===PASS)return 0;if(s.lv===0)return own===g?1:0;const A=set(own),B=set(g);if(A.length===B.length&&A.every(x=>B.includes(x)))return 2;
 return A.some(x=>B.includes(x))||Z(s,own)>=0&&Z(s,own)===Z(s,g)?1:0};
@@ -1112,7 +1166,7 @@ for(let k=0;k<GN();k++)h+=`<div class="res"><div class="s">${k+1}. ${esc(sit(k).
 h+=`</div><div class="row"><button class="main-btn" id="hm">Позвать друга: пойми меня</button><button class="n" id="nw">Ещё партию</button></div>`;
 app.innerHTML=h;$("nw").onclick=()=>fresh("solo");
 $("hm").onclick=()=>{if(!API){const c=$("tgs");if(c)c.parentNode.scrollIntoView({behavior:"smooth"});return}  /* гостю друга позвать — после входа */
-fresh("hero",{seed:st.seed,lv:st.lv,n:st.n,s:st.s,g:st.g,planted:1,pm:st.pm})}}  /* те же карточки и ответы → сразу ссылка «поймите меня» */
+fresh("hero",{seed:st.seed,sw:st.sw,ad:st.ad,lv:st.lv,n:st.n,s:st.s,g:st.g,planted:1,pm:st.pm})}}  /* те же карточки и ответы → сразу ссылка «поймите меня» */
 /* все отвечают за меня: герой отвечает, собирает коды друзей, видит рейтинг */
 function heroShare(){ev1("game_answered",{mode:st.mode},"ga"+st.seed);
 const G=st.guessers||[];if(st.only)return onlyShare(G);
@@ -1193,7 +1247,7 @@ let h=`<h1>${esc(st.name)} и ${fn}</h1><div class="card"><p style="margin:0">${
 for(let k=0;k<GN();k++){const s=sit(k),a=hit(s,st.s[k],f.g[k]),b=hit(s,f.s[k],st.g[k]);
 h+=`<div class="res"><div class="s">${k+1}. ${esc(s.q)}</div>
 <div>${s.eye?"Ты про друга":"Ты"}: ${esc(opt(s,st.s[k]))} <span class="tag ${a?"open":"fog"}">${fn}: ${L[lb(s,a)]}</span></div>
-<div>${fn}${s.eye?" про тебя":""}: ${esc(opt(s,f.s[k]))} <span class="tag ${b?"open":"fog"}">ты: ${Lm[lb(s,b)]}</span></div>${s.gift&&f.g[k]!==PASS?`<div class="tag p" style="align-self:flex-start">${fn} дарит тебе: ${esc(opt(s,f.g[k]))}</div>`:""}</div>`}
+<div>${fn}${s.eye?" про тебя":""}: ${esc(opt(s,f.s[k]))}${st.gid&&set(f.s[k]).includes(8)?" "+repBtn("swap",st.gid+":"+k+":"+f.id):""} <span class="tag ${b?"open":"fog"}">ты: ${Lm[lb(s,b)]}</span></div>${s.gift&&f.g[k]!==PASS?`<div class="tag p" style="align-self:flex-start">${fn} дарит тебе: ${esc(opt(s,f.g[k]))}</div>`:""}</div>`}
 h+=`</div>`;
 /* острова растут только из ситуаций. Твой копится за все партии (стихии из сада), остров друга — по этой партии; пустой не рисуем */
 const cur=[0,0,0],past=[];st.s.forEach((x,k)=>{const z=Z(sit(k),x);if(z>=0)cur[z]++});seeds.forEach(x=>{if(x.z>=0&&x.z<3){if(cur[x.z])cur[x.z]--;else past.push(x.z)}});
@@ -2932,7 +2986,7 @@ a=a.map(x=>typeof x!=="function"?x:function(){hist=snap[0].slice();hNow=snap[1];
 if(!hIn){if(root)hist=[];else{const k=hist.findIndex(x=>x.n===n);if(k>=0)hist.length=k;else if(hNow&&hNow.n!==n&&!hNow.root)hist.push(hNow)}}
 hNow={n,a,root};hIn++;try{return f.apply(this,a)}finally{hIn--;hSync()}}}
 ["world","drawW","home"].forEach(n=>hScreen(n,1));
-["go","settings","garden","stepWeek","moodScreen","goalEdit","subForm","wxEdit","proMe","plotHome","plotSec","plotPick","plotMap","plot3d","catchBottle","bottleNew","invite","storyWrite","storyGuess"].forEach(n=>hScreen(n));
+["go","settings","garden","stepWeek","moodScreen","goalEdit","subForm","wxEdit","proMe","plotHome","plotSec","plotPick","plotMap","plot3d","catchBottle","bottleNew","invite","storyWrite","storyGuess","swapWrite"].forEach(n=>hScreen(n));
 const canBack=()=>!!(nav.back||hist.length||API&&(nav.cur!=="map"||hNow&&!hNow.root));
 function hSync(){try{canBack()?TG.BackButton.show():TG.BackButton.hide()}catch(e){}if(!TG&&!hArmed&&canBack()){history.pushState({nunu:1},"");hArmed=true}}
 function goBack(){const f=nav.back;nav.back=null;if(f){f();return hSync()}const p=hist.pop();
@@ -3039,9 +3093,9 @@ const mtP=new Set((W.paired||[]).map(p=>p.join())),mtO=W.friends.filter(x=>x.id!
 const fn=esc(f.name),turn=f.turn==="me"?`<p style="margin:0"><b style="font-weight:500">Ход за тобой:</b> ${fn} ${gF(f.gn,"прислал","прислала","присылает")} партию.</p>`:f.turn==="them"?`<p style="margin:0">Ждём ответа: ${fn} получил твою партию.</p>`:"";
 const fresh0=!f.last&&!f.turn?`<p style="margin:0">${fn} на твоей карте. Вы ещё не играли — начни первую партию: ответишь о себе и о том, как ответит ${fn}.</p>`:"";
 const mk=f.mark?`<p style="margin:0">${fn} ${gF(f.gn,"ответил","ответила","отвечает")} на твою ситуацию — отметь, ${gF(f.gn,"понял ли","поняла ли","понято ли")}.</p>`:"";
-pn.innerHTML=`<h2>${fn}</h2>${trustH(f.trust)}${turn}${mk}${fresh0}<p class="note" style="margin:0">${stage(f.boards)}</p>${netN(f)?`<p class="note" style="margin:0">В тумане вокруг — ${netN(f)} ${pl(netN(f),["остров","острова","островов"])}. Это те, кого ${fn} ${gF(f.gn,"позвал","позвала","позвал(а)")} в JoyDAO, и кого позвали они. Кто это, не видно. Познакомиться можно только через бутылку.</p>`:""}<div class="row">${f.turn==="me"?btn("an","Ответить: "+fn,1):btn("ng","Новая партия",!f.turn&&!f.mark)}${btn("os","Своя ситуация")}${f.mark?btn("mk","Отметить ответ",!f.turn):""}${f.last?btn("ls","Последняя партия"):""}${btn("dd","Дело вместе: +3 доски")}${btn("vs","🏡 В гости на участок")}${mtO.length?btn("mt","Общие связи"):""}</div>`;
+pn.innerHTML=`<h2>${fn}</h2>${trustH(f.trust)}${turn}${mk}${fresh0}<p class="note" style="margin:0">${stage(f.boards)}</p>${netN(f)?`<p class="note" style="margin:0">В тумане вокруг — ${netN(f)} ${pl(netN(f),["остров","острова","островов"])}. Это те, кого ${fn} ${gF(f.gn,"позвал","позвала","позвал(а)")} в JoyDAO, и кого позвали они. Кто это, не видно. Познакомиться можно только через бутылку.</p>`:""}<div class="row">${f.turn==="me"?btn("an","Ответить: "+fn,1):btn("ng","Новая партия",!f.turn&&!f.mark)}${f.mark?btn("mk","Отметить ответ",!f.turn):""}${f.last?btn("ls","Последняя партия"):""}${btn("dd","Дело вместе: +3 доски")}${btn("vs","🏡 В гости на участок")}${mtO.length?btn("mt","Общие связи"):""}</div>`;
 if($("an"))$("an").onclick=()=>{busy("Открываю партию…");join(f.gid).then(go,()=>oops(world))};
-if($("ng"))$("ng").onclick=()=>fresh("duo",{to:f.id,toName:f.name});$("os").onclick=()=>onlyStory({to:f.id,toName:f.name});
+if($("ng"))$("ng").onclick=()=>fresh("duo",{to:f.id,toName:f.name});
 if($("mk"))$("mk").onclick=()=>{busy("Открываю партию…");join(f.mark,f.id).then(go,()=>oops(world))};
 if($("ls"))$("ls").onclick=()=>{busy("Открываю партию…");join(f.last,f.id).then(go,()=>oops(world))};
 $("dd").onclick=()=>{curFid=f.id;stepWeek(f.name)};$("vs").onclick=()=>guestGo(f);
@@ -3053,7 +3107,8 @@ pn.querySelectorAll("button[data-o]").forEach(b=>b.onclick=()=>{const o=W.friend
 /* своя ситуация: личная история сближает сильнее готовых вопросов (Collins & Miller 1994).
 Друг отвечает своими словами, автор отмечает: понял — доска мосту, почти — верёвочка */
 const MKf=g=>[gF(g,"понял по-своему","поняла по-своему","понято по-своему"),gF(g,"почти понял","почти поняла","почти понято"),gF(g,"понял","поняла","понято")],cap1=x=>x[0].toUpperCase()+x.slice(1),mkBtns=(a="",g)=>[2,1,0].map(m=>`<button class="${m?"t":"n"}" ${a} data-m="${m}">${cap1(MKf(g)[m])}</button>`).join("");
-function storyWrite(M){const O=st.only;card(`<span class="who">${O?"Уже случилось":"По желанию"}</span><h2>Своя ситуация</h2>
+/* 23.12: отдельного шага после партии больше нет — своё добавляют прямо в вопросе; здесь только «Уже случилось» с карты */
+function storyWrite(M){card(`<span class="who">Уже случилось</span><h2>Своя ситуация</h2>
 <p style="margin:0">Расскажи случай из жизни и как ты поступил. ${M==="hero"&&!st.to?"Каждый":"Друг"} попробует понять, как ты поступил: выберет из твоих вариантов или напишет своими словами. Понял — доска мосту.</p>
 <div class="zone">Что случилось</div><textarea id="sq" maxlength="400" rows="3" placeholder="Сосед просит дрель, а прошлую вернул сломанной"></textarea>
 <div class="row" id="sr"><button class="t" data-r="1">Так и было</button><button class="n" data-r="0">Так поступил бы</button></div>
@@ -3061,12 +3116,11 @@ function storyWrite(M){const O=st.only;card(`<span class="who">${O?"Уже сл�
 <div class="zone">Другие варианты — по желанию</div><p class="note" style="margin:0">Правдоподобные, но не твои. С вариантами ответ друга отметится сам.</p>
 ${[0,1,2].map(k=>`<input id="so${k}" maxlength="250" placeholder="${["Не дам: пусть купит свою","Дам и промолчу","Скажу, что дрель у брата"][k]}">`).join("")}
 <div class="err" id="er"></div>
-<div class="row"><button class="main-btn" id="sy">${O?"Отправить":"Добавить к партии"}</button>${O?"":`<button class="n" id="sn">Без своей ситуации</button>`}</div>`);
+<div class="row"><button class="main-btn" id="sy">Отправить</button></div>`);
 let real=true;$("sr").onclick=e=>{const b=e.target.closest("button");if(!b)return;real=b.dataset.r==="1";$("sr").querySelectorAll("button").forEach(x=>x.className=x===b?"t":"n");$("sl").textContent=real?"Как я поступил":"Как я поступил бы"};
 $("sq").oninput=$("sa").oninput=()=>$("er").textContent="";
 $("sy").onclick=()=>{const q=$("sq").value.trim(),a=$("sa").value.trim();if(!q||!a){$("er").textContent=!q?"Напиши, что случилось":"Напиши, как ты поступил";return}
-const o=[0,1,2].map(k=>$("so"+k).value.trim()).filter(Boolean);st.story={q,a,real,o,only:!!O};st.storyAsk=1;seeds.push({c:"Своя ситуация",q,r:a,z:-1,d:new Date().toISOString().slice(0,10),life:null,mine:real});saveSeeds();save();shareTG(M)};
-if(!O)$("sn").onclick=()=>{st.storyAsk=1;save();shareTG(M)}}
+const o=[0,1,2].map(k=>$("so"+k).value.trim()).filter(Boolean);st.story={q,a,real,o,only:true};seeds.push({c:"Своя ситуация",q,r:a,z:-1,d:new Date().toISOString().slice(0,10),life:null,mine:real});saveSeeds();save();shareTG(M)}}
 function storyGuess(){const s=st.story,fn=esc(st.friend.name),v=s.real?"поступил":"поступил бы";
 card(`<div class="meta"><span>${st.only?"своя ситуация":`${GN()+1} из ${GN()+1} · своя ситуация`}</span></div><span class="who">Ситуация от: ${fn}</span><div class="q">${esc(s.q)}</div>
 <p class="note" style="margin:0">${s.real?"Это было на самом деле.":"Такого пока не было — это о том, как поступил бы."}</p>
@@ -3106,8 +3160,8 @@ API("/share","POST",{text:msg,url:l}).then(r=>{try{TG.shareMessage(r.id)}catch(e
 function wireLink(msg,l=st.glink){$("snd").onclick=()=>sendTG(msg,l);$("qr").onclick=()=>qrShow(l);
 $("cp").onclick=()=>navigator.clipboard.writeText(pgL(l)).then(()=>$("cpn").textContent="Ссылка скопирована.",()=>{getSelection().selectAllChildren($("cd"));$("cpn").textContent="Выделил ссылку, скопируй вручную."})}
 /* хозяин: игра ложится на сервер один раз, дальше только ссылка; кто ответил — видно здесь */
-function shareTG(M){ev("game_share",{mode:st.mode});if(!st.gid&&!st.storyAsk)return storyWrite(M);busy("Готовлю ссылку…");
-(st.gid?Promise.resolve():API("/game","POST",{name:st.name,seed:st.seed,mode:M,s:st.s,g:M==="hero"?[]:st.g,to:st.to||null,story:st.story||null,bottle:!!st.bottle,lv:st.lv==null?null:st.lv}).then(r=>{st.gid=r.id;st.glink=r.link;save()}))
+function shareTG(M){ev("game_share",{mode:st.mode});if(!st.gid&&st.only&&!st.story)return storyWrite(M);busy("Готовлю ссылку…");
+(st.gid?Promise.resolve():API("/game","POST",{name:st.name,seed:st.seed,mode:M,s:st.s,g:M==="hero"?[]:st.g,to:st.to||null,story:st.story||null,bottle:!!st.bottle,lv:st.lv==null?null:st.lv,swaps:st.sw&&Object.keys(st.sw).length?st.sw:null,adds:st.ad||null}).then(r=>{st.gid=r.id;st.glink=r.link;save()}))
 .then(()=>API("/game/"+st.gid)).then(v=>{const P=v.plays;
 if(st.to&&!P.length){card(`<span class="who">Отправлено</span><h2>Партия ушла: ${esc(st.toName)}</h2><p style="margin:0">Бот уже прислал сообщение. Когда ${esc(st.toName)} ответит, мост на карте подрастёт.</p><button class="n" id="rf" style="align-self:flex-start">Ответил? Проверить</button>`);$("rf").onclick=go;return tail(M)}
 if(st.to&&P.length===1&&M==="duo"){st.friend=fp(P[0],st.seed);save();return go()}
@@ -3119,14 +3173,14 @@ ${linkBox("Когда друг ответит, бот пришлёт тебе с
 wireLink("Ответь на несколько карточек обо мне — и посмотрим, насколько мы понимаем друг друга. Пара минут, вход через Telegram.");$("rf").onclick=go;$("rs").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};
 app.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{st.friend=fp(P[+b.dataset.k],st.seed);save();go()});tail(M)},()=>oops(go))}
 /* друг пришёл по ссылке: его ответы уходят на сервер, в ответ приходят ответы хозяина */
-function sendPlay(){busy("Отправляю ответы…");API("/game/"+st.join+"/play","POST",{name:st.name,s:st.mode==="guess"?[]:st.s,g:st.g,guess:st.sg||null})
+function sendPlay(){busy("Отправляю ответы…");API("/game/"+st.join+"/play","POST",{name:st.name,s:st.mode==="guess"?[]:st.s,g:st.g,guess:st.sg||null,adds:st.mode==="guess"?null:st.ad2||null})
 .then(v=>{st.friend={id:v.owner,name:v.name,gn:v.gn,s:v.s,g:v.g,seed:v.seed};st.story=v.story||null;st.smark=v.my?v.my.mark:null;st.wish=v.my&&v.my.wish;save();go()},()=>oops(sendPlay))}
-const fp=(p,seed)=>({id:p.id,name:p.name,gn:p.gn,s:p.s,g:p.g,seed,guess:p.guess,mark:p.mark});
+const fp=(p,seed)=>({id:p.id,name:p.name,gn:p.gn,s:p.s,g:p.g,seed,guess:p.guess,mark:p.mark,adds:p.adds});
 async function join(sp,fid){ev("game_join");const v=await API("/game/"+sp),md=v.mode==="hero"?"guess":"duo";
 if(v.mine){const p=v.mode==="duo"&&(fid?v.plays.find(p=>p.id===fid):v.plays[v.plays.length-1]);st={name:v.name,seed:v.seed,s:v.s,g:v.mode==="hero"?v.s:v.g,mode:v.mode,started:1,planted:1,gid:v.id,glink:v.link,guessers:[],
-friend:p?fp(p,v.seed):null,story:v.story||null,only:v.story&&v.story.only?1:0,storyAsk:1,bottle:v.bottle,lv:v.lv,n:v.n};save();return}
-st=v.played?{name:v.my.name,seed:v.seed,s:md==="guess"?v.my.g:v.my.s,g:v.my.g,mode:md,started:1,planted:1,join:sp,friend:{id:v.owner,name:v.name,gn:v.gn,s:v.s,g:v.g,seed:v.seed},story:v.story||null,only:v.story&&v.story.only?1:0,sg:v.my.guess||"",smark:v.my.mark,bottle:v.bottle,wish:v.my.wish,lv:v.lv,n:v.n}
-:{name:st.name||tgName||"Друг",seed:v.seed,lv:v.lv,n:v.n,...(v.story&&v.story.only?{s:Array(v.n||3).fill(PASS),g:Array(v.n||3).fill(PASS),only:1}:{s:[],g:[]}),mode:md,started:1,join:sp,friend:{id:v.owner,name:v.name,gn:v.gn,pending:1},story:v.story||null,bottle:v.bottle};save()}
+friend:p?fp(p,v.seed):null,story:v.story||null,only:v.story&&v.story.only?1:0,bottle:v.bottle,lv:v.lv,n:v.n,sw:v.swaps||null,ad:v.adds||null};save();return}
+st=v.played?{name:v.my.name,seed:v.seed,s:md==="guess"?v.my.g:v.my.s,g:v.my.g,mode:md,started:1,planted:1,join:sp,friend:{id:v.owner,name:v.name,gn:v.gn,s:v.s,g:v.g,seed:v.seed},story:v.story||null,only:v.story&&v.story.only?1:0,sg:v.my.guess||"",smark:v.my.mark,bottle:v.bottle,wish:v.my.wish,lv:v.lv,n:v.n,sw:v.swaps||null,ad:v.adds||null,ad2:v.my.adds||null}
+:{name:st.name||tgName||"Друг",seed:v.seed,lv:v.lv,n:v.n,sw:v.swaps||null,ad:v.adds||null,...(v.story&&v.story.only?{s:Array(v.n||3).fill(PASS),g:Array(v.n||3).fill(PASS),only:1}:{s:[],g:[]}),mode:md,started:1,join:sp,friend:{id:v.owner,name:v.name,gn:v.gn,pending:1},story:v.story||null,bottle:v.bottle};save()}
 /* ---------- ярлык на рабочем столе (Telegram Bot API 8.0: addToHomeScreen) ----------
    Предлагаем сами на 3-й день, когда человек уже возвращается; «Не сейчас» — снова через 14 дней, всего не больше двух раз.
    Дальше — только кнопка в Настройках. Отметки — на этом устройстве (ярлык у каждого устройства свой), без синхронизации. */
