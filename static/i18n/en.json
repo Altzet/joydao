@@ -4991,5 +4991,11 @@
 "Как, по-твоему, поступит {}?": "What do you think {} would do?",
 "Как, по-твоему, ответит {}?": "What do you think {} would say?",
 "Спасибо, принимаю": "Thank you, I accept",
-"принято": "accepted"
+"принято": "accepted",
+"Я вижу себя иначе": "I see myself differently",
+"вижу себя иначе": "I see myself differently",
+"видит себя иначе": "sees it differently",
+"Если хочешь, напиши, как видишь себя. Друг это прочитает": "If you like, write how you see yourself. Your friend will read it",
+"Как я вижу себя": "How I see myself",
+"Например: во мне больше упрямства, чем смелости": "For example: I'm more stubborn than brave"
 }
