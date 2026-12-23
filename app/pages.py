@@ -466,7 +466,7 @@ def SV_LINKS() -> str:
 
 # ---------- 09.12: страница каждой очереди и каждой области: /svet/<место>, /svet/<место>/<очередь> ----------
 # Люди ищут «графік черга 1.2 Мукачево» — у каждой очереди свой адрес с сегодня/завтра, полосой дня и кнопкой бота.
-SV_CSS = """.sv{max-width:720px}main.r.sv h1{font-size:clamp(1.5rem,5vw,2rem)}.sv .now{font-size:1.15rem;font-weight:600;margin:.4em 0 1em}.bar{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin:6px 0 2px}
+SV_CSS = """main.r h1{font-size:min(2.2rem,8vw)}@media(max-width:420px){main.r table{font-size:13px}main.r td,main.r th{padding-right:6px}}@media(max-width:350px){main.r td,main.r th{overflow-wrap:anywhere}}.sv{max-width:720px}main.r.sv h1{font-size:clamp(1.5rem,5vw,2rem)}.sv .now{font-size:1.15rem;font-weight:600;margin:.4em 0 1em}.bar{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin:6px 0 2px}
 .bar i{height:26px;border-radius:4px;background:#7FB069}.bar i.o{background:#D9534F}.bar i.p{background:linear-gradient(90deg,#D9534F 50%,#7FB069 50%)}
 .hrs{display:grid;grid-template-columns:repeat(8,1fr);font-size:12px;color:var(--mut,#7a6a58);margin-bottom:14px}.day{margin:18px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 24px}.chips a{padding:5px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:inherit;background:#fff}.chips a.on{background:var(--acc);color:#fff}

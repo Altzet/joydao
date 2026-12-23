@@ -55,7 +55,8 @@ border:1px solid var(--line,#EEDDC2);border-radius:18px;padding:8px;box-shadow:0
 .up{position:fixed;right:16px;bottom:24px;z-index:19;width:46px;height:46px;border-radius:50%;border:1px solid var(--line,#EEDDC2);background:var(--card,#FFFAF1);color:var(--acc,#1F7A5C);
 display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 22px -10px rgba(60,40,10,.5);opacity:0;visibility:hidden;transform:translateY(12px);transition:.25s ease}
 .up.on{opacity:1;visibility:visible;transform:none}.up svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:760px){.up{bottom:calc(78px + env(safe-area-inset-bottom))}}"""
+@media(max-width:760px){.up{bottom:calc(78px + env(safe-area-inset-bottom))}}
+@media(max-width:350px){.site .sw{column-gap:8px}.site .me,.site .me.out{padding:0 8px}}"""
 # нижнее меню телефона: 4 раздела + «Ещё» (остальные пункты MENU); иконки — линии, как в приложениях
 IC = {"home": '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
       "obmen": '<path d="M4 8h13l-3.5-3.5"/><path d="M20 16H7l3.5 3.5"/>',
