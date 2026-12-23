@@ -31,3 +31,16 @@ def test_plan_templates_translated():
     for lang in ("en", "uk"):
         d = json.loads((Path(__file__).resolve().parent.parent / "static" / "i18n" / f"{lang}.json").read_text(encoding="utf-8"))
         assert d["Цель: {}."].count("{}") == 1 and d["Если {}, то: {}."].count("{}") == 2
+
+
+def test_bottom_menu_is_the_app_menu():
+    """23.12: нижнее меню — для приложения, «Карта» по центру; сайт — в «Ещё». На сайте и в игре одинаково."""
+    from app import landing, pause
+    t = landing.tabbar("/")
+    bar, sheet = t.split('class="tb-sheet"')
+    names = re.findall(r"</svg>([^<]+)</a>", bar)
+    assert names == ["Сад", "Удиви себя", "Карта", "Участок", "Ещё"]
+    assert "Сайт JoyDAO</a>" in sheet and "Главная" not in t
+    game = Path(pause.__file__).parent.parent.joinpath("static/nunu.html").read_text("utf-8")
+    nav = game[game.index("const NAV=["):game.index("const MORE=")]
+    assert [m for m in re.findall(r'\["\w+","([^"]+)"', nav)] == names

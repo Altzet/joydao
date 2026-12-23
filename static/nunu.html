@@ -21,15 +21,15 @@ body.has-nav{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 /* 01.12 ширина на компьютере: текст и карточки — одна колонка до 640px (строка 45–75 знаков, Bringhurst; Baymard),
    как у приложения на телефоне; карта и участок — шире, им нужен простор */
 #app{max-width:640px;margin-inline:auto}body[data-scr=map] #app,body[data-scr=plot] #app,body[data-scr=bottle] #app{max-width:1100px}@media(min-width:1280px){body[data-scr=plot] #app{max-width:min(1640px,96vw)}}
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
-#nav div{display:flex;width:100%;max-width:560px;justify-content:space-around}
-#nav button{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 4px;min-width:0;flex:1;text-align:center;line-height:1.2;white-space:nowrap}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+#nav div{display:grid;grid-template-columns:15.5fr 25.5fr 18fr 25.5fr 15.5fr;width:100%;max-width:560px}
+#nav button{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 0;min-width:0;text-align:center;line-height:1.2}
 #nav button[aria-current="page"]{color:var(--acc);font-weight:600}
 #nav{transition:transform .25s ease;box-shadow:0 -6px 20px -14px rgba(60,40,10,.35)}#nav.hid{transform:translateY(110%)}
 #up{position:fixed;right:16px;bottom:24px;z-index:9;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--acc);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 22px -10px rgba(60,40,10,.5);opacity:0;visibility:hidden;transform:translateY(12px);transition:.25s ease}
 #up.on{opacity:1;visibility:visible;transform:none}#up svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}body.has-nav #up{bottom:calc(92px + env(safe-area-inset-bottom,0px))}body.full #up{display:none}
 #nav svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#nav button[aria-current="page"] svg{stroke-width:2.2}
-#nav button{font-size:11.5px;-webkit-tap-highlight-color:transparent}#nav .nm:not([aria-current]) svg{background:var(--acc-soft,rgba(29,122,92,.16));color:var(--acc);box-shadow:none}
+#nav [data-n=week]{letter-spacing:-.03em}#nav button{font-size:11.2px;justify-content:flex-start;-webkit-tap-highlight-color:transparent}#nav .nm:not([aria-current]) svg{background:var(--acc-soft,rgba(29,122,92,.16));color:var(--acc);box-shadow:none}
 #nav .nm svg{width:40px;height:40px;margin-top:-16px;padding:8px;border-radius:50%;background:var(--acc);color:var(--acc-fg,#fff);box-shadow:0 6px 16px -6px rgba(31,122,92,.8)}
 #navx{display:none}#navx.on{display:block;position:fixed;left:10px;right:10px;max-width:540px;margin:0 auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:11;background:var(--card);
 border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 18px 40px -16px rgba(60,40,10,.45)}
@@ -3115,18 +3115,17 @@ if(z<=16)return img.remove();sv.setAttribute("viewBox",[v[0]/2+(x&1)*128,v[1]/2+
 const pVwTxt=()=>pSatOn()?`🗺 Схема<br><span style="font-size:9px;opacity:.75">${pSrc()==="g"?"Google"+(GS.c?" · "+esc(GS.c):""):"© Esri, Maxar"}</span>`:"🛰 Спутник";
 function pSatDraw(){const g=$("psat");if(g)g.innerHTML=pBg();const a=$("pvw");if(a)a.innerHTML=pVwTxt()}
 
-/* 05.12 нижнее меню — то же, что на сайте (landing.TABS/IC): Главная · Карта · Сад · Ещё (обмен с 23.12 — в паспорте друга), те же значки и порядок,
-   прячется при прокрутке вниз. «Удиви себя», «Настройки» и страницы сайта — в «Ещё» */
-const NI={home:'<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
+/* 23.12 нижнее меню — для приложения, то же, что на сайте (landing.TABS/IC): Сад · Удиви себя · Карта (главная, по центру) · Участок · Ещё;
+   прячется при прокрутке вниз. Сайт — один пункт в «Ещё», его страницы — в меню самого сайта */
+const NI={week:'<path d="M11 4.5 13 10l5.5 2-5.5 2-2 5.5L9 14l-5.5-2L9 10z"/><path d="M19 3.5v4M17 5.5h4"/>',
+plot:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M3.5 12.5h7v7M10.5 4.5V8"/><circle cx="16" cy="11" r="2.2"/><path d="M16 13.2V16"/>',
 mosty:'<path d="M3 15c3-5 15-5 18 0"/><path d="M3 15v4M21 15v4M7.5 11.6V19M12 10.6V19M16.5 11.6V19M3 19h18"/>',
 sad:'<path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6z"/><path d="M12 14c0-3.5 2.5-5.5 7-5.5 0 3.5-2.5 5.5-7 5.5z"/>',
 more:'<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'};
-const NAV=[["home","Главная","home",()=>{location.href="/"}],
-["map","Карта","mosty",()=>API?world():home()],["garden","Сад","sad",()=>API||seeds.some(inGarden)?garden():stepWeek("")],
-["more","Ещё","more",()=>$("navx").classList.toggle("on")]];
-const MORE=()=>[...(API?[["week",TX["nav.week"]||"Удиви себя",()=>{curFid=null;stepWeek()}],["settings",TX["nav.settings"]||"Настройки",()=>settings()]]:[]),
-["/uchastok","Участок"],["/esli-to","План"],["/opros","Мост доверия"],["/manifest","Манифест"],["/ot-avtora","От автора"]];
-NAV.forEach(n=>{if(n[0]==="garden"&&TX["nav.garden"])n[1]=TX["nav.garden"]});
+const NAV=[["garden","Сад","sad",()=>API||seeds.some(inGarden)?garden():stepWeek("")],["week","Удиви себя","week",()=>{curFid=null;stepWeek()}],
+["map","Карта","mosty",()=>API?world():home()],["plot","Участок","plot",()=>plotMap()],["more","Ещё","more",()=>$("navx").classList.toggle("on")]];
+const MORE=()=>[...(API?[["settings",TX["nav.settings"]||"Настройки",()=>settings()]]:[]),["/opros","Мост доверия"],["/","Сайт JoyDAO"]];
+NAV.forEach(n=>{n[1]=TX["nav."+n[0]]||n[1]});
 /* шапка сайта на компьютере (19.12): те же пункты, что в нижнем меню, «Ещё» — выпадающий список; языки и вход — как в шапке сайта.
    «Войти» — тот же виджет Telegram, что у «Сохранить» гостя (tgWidget → onTgAuth) */
 function hdrEl(pick){const h=document.createElement("header");h.id="hdr";let u=null;try{u=SITE&&JSON.parse(decodeURIComponent(SITE))}catch(e){}
