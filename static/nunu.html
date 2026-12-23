@@ -357,7 +357,7 @@ if(!TG&&!(()=>{try{return /tgWebAppData/.test(location.hash)||JSON.parse(session
    открывает мост в приложении с аккаунтом; pos-<поселение>-<поместье>-<ключ> — приглашение в поместье */
 /* 18.12 события Google Analytics (gtag вставляет сервер): без tg_id и имён. ev1 — раз за открытие страницы (экран перерисовывается часто) */
 const ev=(n,p)=>{try{gtag("event",n,p||{})}catch(e){}},evd={},ev1=(n,p,k=n)=>{if(evd[k])return;evd[k]=1;ev(n,p)};
-const DGO={ugadai:"/ugadai",blizhe:"/blizhe",sad:"/sad",obmen:"/obmen",plot:"/nunu?startapp=plot",map:"/nunu?to=map",week:"/nunu?to=week",mir:"/mir",poselenie:"/poselenie",manifest:"/manifest",opros:"/opros"};
+const DGO={ugadai:"/ugadai",blizhe:"/blizhe",sad:"/sad",obmen:"/obmen",plot:"/nunu?startapp=plot",map:"/nunu?to=map",trust:"/nunu?to=trust",week:"/nunu?to=week",mir:"/mir",poselenie:"/poselenie",manifest:"/manifest",opros:"/opros"};
 const DL=(()=>{const sp=(TG&&(TG.initDataUnsafe||{}).start_param)||"";let m=sp.match(/^pos-(\d+)-(\d+)-([0-9a-f]{12})$/);
 if(m)return{d:"nunu",s:"",u:`/poselenie?p=${m[1]}&n=${m[2]}&k=${m[3]}`};m=sp.toLowerCase().match(/^d-([a-z]+)(?:-([a-z0-9_-]{1,32}))?$/);
 return m&&DGO[m[1]]?{d:m[1],s:m[2]||"",u:DGO[m[1]]}:null})();
@@ -1143,6 +1143,10 @@ if(new URLSearchParams(location.search).get("to")==="week")return stepWeek("",pr
 if(new URLSearchParams(location.search).get("startapp")==="plot")return plotMap();  /* сайт (01.12): участок пробуют без входа — хранится в браузере, «Сохранить» = вход через Telegram */
 const dr=doorNow();if(dr)return pairWho(dr);  /* двери «Понимание» и «Узнай ближе»: за кого отвечаешь — и сразу карточки */
 if(/^\/(?:en\/|uk\/)?sad/.test(location.pathname))return seeds.some(inGarden)?garden():stepWeek("");  /* дверь «Сад намерений»: гость сразу сажает первое семя */
+if(new URLSearchParams(location.search).get("to")==="trust"){  /* 23.12 «Посмотреть свой JOY» без входа: JOY живёт в аккаунте; после входа тот же адрес открывает «Моё доверие» */
+app.innerHTML=`<h1>JOY — мера доверия</h1><div class="card"><p style="margin:0">JOY и ступень доверия хранятся в твоём аккаунте. Войди через Telegram, и увидишь, из каких дел они сложились.</p>
+<div id="tgw"></div><a class="n tgo" href="https://t.me/JOYDAO_bot/mosty?startapp=d-trust-site">Открыть JoyDAO в Telegram</a></div><a class="n tgo" href="/pro-joy">Что такое JOY</a>`;
+return tgWidget("tgw")}
 if(st.started&&st.seed>=0&&st.g.length<GN())return go();  /* гость перезагрузил страницу посреди партии — продолжаем */
 app.innerHTML=`<h1>Понимание</h1><div class="card"><p style="margin:0">Ты отвечаешь за друга, друг отвечает за тебя. Потом каждый открывает карточки о себе и видит, что о нём думают.</p>
 <p style="margin:0">Семь карточек, ответ в один тап. Прямо здесь, без анкет и паролей.</p>

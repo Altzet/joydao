@@ -88,7 +88,8 @@ def lang_of(data: dict | None) -> str:
 LOC = ("/", "/obmen", "/uchastok", "/esli-to", "/manifest", "/ot-avtora", "/rules", "/ugadai", "/blizhe", "/sad", "/pro-ugadai", "/pro-blizhe", "/pro-sad", "/pro-obmen", "/pro-uchastok", "/svet", "/pro-tech", "/pro-joy")
 OG = {"ru": "ru_RU", "uk": "uk_UA", "en": "en_GB"}
 _ATTR = re.compile(r'(\s(?:content|alt|title|placeholder|aria-label)=")([^"]*[А-Яа-яЁё][^"]*)(")')
-_HREF = re.compile(r'href="(/[a-z0-9/-]*)(#[\w-]*)?"(?! data-lang)')
+_HREF = re.compile(r'href="(/[a-z0-9/.-]*)(#[\w-]*)?"(?! data-lang)')  # точка — номер очереди: /svet/kyiv/1.1
+_RU_ONLY = re.compile(r'<a data-ru [^>]*>[^<]*</a>')  # ссылка на статью, которой нет на других языках (pages.rel)
 
 
 def localized(path: str) -> bool:
@@ -129,6 +130,7 @@ def page(s: str, lang: str, path: str) -> str:
     s = s.replace('<html lang="ru"', f'<html lang="{lang}"', 1).replace('content="ru_RU"', f'content="{OG[lang]}"')
     s = s.replace(f'href="{landing.SITE}{path}"', f'href="{landing.SITE}{url(lang, path)}"') \
          .replace(f'content="{landing.SITE}{path}"', f'content="{landing.SITE}{url(lang, path)}"')
+    s = _RU_ONLY.sub("", s)
     s = _HREF.sub(lambda m: f'href="{url(lang, m[1])}{m[2] or ""}"' if localized(m[1]) else m[0], s)
     s = s.replace("</head>", alt + "</head>", 1)
     parts = re.split(r"(<script\b.*?</script>|<style\b.*?</style>)", s, flags=re.S | re.I)

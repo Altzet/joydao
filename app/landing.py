@@ -503,6 +503,8 @@ background:radial-gradient(40% 34% at 50% 34%,#FFF6DD 0,rgba(255,246,221,0) 70%)
 ICON = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@500&display=swap" media="print" onload="this.media=\'all\'"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/svg+xml" href="/favicon.svg">'  # постоянный адрес — иначе Google не покажет значок в выдаче
 
 
+# 23.12 страницы, на которые с главной больше ничего не ведёт; третье поле — статья только на русском
+FOOT = (("/svet", "Графики света", 0), ("/pro-mir", "Мир JoyDAO", 0), ("/voprosy-dlya-pary", "100 вопросов для пары", 1), ("/bank-vremeni", "Банк времени", 1))
 OLD_SEO = {"JoyDAO — игры для друзей и пар, сад намерений и обмен без денег", "JoyDAO — сообщество обмена без денег и игры для друзей"}
 
 
@@ -565,13 +567,16 @@ def render(lp: dict) -> str:
         elif k == "cta":
             sub = "<p>%s</p>" % _p(b["sub"]) if b.get("sub") else ""
             parts.append(f'<section class="cta"><div class="w rv"><h2>{_p(b["title"])}</h2>{sub}'
-                         f'<a class="btn" href="{play}">{E(b["btn"] or "На карту")} →</a></div></section>')
+                         + (f'<a class="btn" href="https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}?startapp=d-map-site" data-web="{play}">{E(b["btn"] or "На карту")} →</a>'
+                            f'<p class="web" style="margin:18px 0 0"><a href="{play}">Нет Telegram? Открыть в браузере →</a></p>' if play.startswith("/") else  # 23.12: с сайта — в Telegram
+                            f'<a class="btn" href="{play}">{E(b["btn"] or "На карту")} →</a>') + '</div></section>')
         elif k == "faq" and b["items"]:
             parts.append(f'<section id="faq" class="alt"><div class="w faq"><h2 class="rv">{E(b["title"])}</h2>'
                          + "".join(f'<details class="rv"><summary>{E(x["q"])}</summary><p>{_p(x["a"])}</p></details>' for x in b["items"])
                          + "</div></section>")
     foot = "".join(f'<a href="{E(L[k])}">{t}</a>' for k, t in (("channel", "Канал"), ("chat", "Чат")) if L.get(k)) + \
-        ''.join(f'<a href="{E(u)}">{E(t)}</a>' for u, t in menu() if u != "/")
+        ''.join(f'<a href="{E(u)}">{E(t)}</a>' for u, t in menu() if u != "/") + \
+        "".join(f'<a {"data-ru " if ru else ""}href="{u}">{t}</a>' for u, t, ru in FOOT if u not in {m[0] for m in menu()})
     seo = lp["seo"]
     if seo.get("title") in OLD_SEO:  # ponytail: старый заголовок из админки → новый под поиск, без ручной правки; своё из админки — как есть
         seo = {**seo, **default()["seo"]}
@@ -595,6 +600,6 @@ def render(lp: dict) -> str:
 <meta name="theme-color" content="#FBF7EE">{ICON}<script>document.documentElement.className="js"</script><style>{CSS}{HEADER_CSS}</style></head><body>
 {header("/")}
 <main>{"".join(parts)}</main>
-<footer><div class="w"><span>{E(lp["footer"])}</span>{foot}<a class="sp" href="{play}">На карту →</a></div></footer>
+<style>html:not([lang=ru]) [data-ru]{{display:none}}</style><footer><div class="w"><span>{E(lp["footer"])}</span>{foot}<a class="sp" href="{play}">На карту →</a></div></footer>
 <script>(()=>{{const o=new IntersectionObserver(es=>es.forEach(e=>{{if(e.isIntersecting){{e.target.classList.add("in");o.unobserve(e.target)}}}}),{{rootMargin:"0px 0px -8% 0px"}});
 document.querySelectorAll(".rv").forEach(e=>o.observe(e))}})()</script>{tg_js()}</body></html>"""
