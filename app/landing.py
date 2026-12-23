@@ -20,7 +20,7 @@ SITE = re.sub(r"/nunu/?$", "", (config.WEBAPP_URL or "https://joydao.org").rstri
 I18N = '<script src="/i18n.js"></script>'
 LANGS = '<span class="langs" translate="no">' + " · ".join(
     f'<a href="?lang={l}" data-lang="{l}">{l.upper()}</a>' for l in ("ru", "uk", "en")) + "</span>"
-MENU = (("/", "Главная"), ("/uchastok", "Участок"), ("/esli-to", "План"), ("/opros", "Мост доверия"), ("/manifest", "Манифест"), ("/ot-avtora", "От автора"))
+MENU = (("/", "Главная"), ("/uchastok", "Участок"), ("/esli-to", "План"), ("/opros", "Опрос доверия"), ("/manifest", "Манифест"), ("/ot-avtora", "От автора"))
 HEADER_CSS = """.site{position:sticky;top:0;z-index:9;background:var(--card,#FFFDF8);border-bottom:1px solid var(--line,#E8DEC8);font-family:inherit}
 .site .sw{margin:0 auto;padding:10px clamp(16px,3vw,48px);display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
 .site .logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink,#1F2A24);font:500 16px Unbounded,"Golos Text",sans-serif;white-space:nowrap}.site .logo span{color:var(--acc,#1D7A5C)}
@@ -153,7 +153,7 @@ def absu(u: str) -> str:
 
 LP_V = 3  # 18.12: всё на главной — из админки; norm() один раз переносит в неё прежние подмены из кода; v3 — мост JOY
 HERO_TITLE = "Доверие начинается\nс честного ответа"
-MOST_DOVERIA = {"t": "Мост доверия", "d": "Каким профессиям доверяют люди? Ответь и посмотри рейтинг: от уважения до позора.",
+MOST_DOVERIA = {"t": "Опрос доверия", "d": "Каким профессиям доверяют люди? Ответь и посмотри рейтинг: от уважения до позора.",
                 "img": "/img/dver-doverie2.webp", "u": "/opros"}
 MOST_JOY = {"t": "JOY — мера доверия", "d": "Как мы меряем доверие: JOY растёт от дел, которые подтвердил другой человек. Купить или потратить его нельзя.",
             "img": "/img/dver-joy2.webp", "u": "/nunu?to=trust"}  # 18.12: мост-рассказ о концепции JOY (pages.INTRO["joy"])
@@ -230,7 +230,7 @@ def norm(lp) -> dict:
                 o.insert(d["order"].index(k), k)
         lp["order"] = o
     if lp.get("v", 0) < 2 and isinstance(lp.get("doors"), dict) and isinstance(lp["doors"].get("items"), list):
-        # до 18.12 код сам подменял на главной: заголовок, «Мир» → «Мост доверия» первым, «Полезные технологии» скрыты.
+        # до 18.12 код сам подменял на главной: заголовок, «Мир» → «Опрос доверия» первым, «Полезные технологии» скрыты.
         # Теперь это обычные правки в админке; старую опубликованную версию переводим так, чтобы главная не изменилась.
         if isinstance(lp.get("hero"), dict) and " ".join(str(lp["hero"].get("title", "")).split()) == "Ценность создают люди":
             lp["hero"] = {**lp["hero"], "title": HERO_TITLE}
@@ -240,7 +240,7 @@ def norm(lp) -> dict:
         lp["doors"] = {**lp["doors"], "items": it}
         lp["v"] = 2
     if lp.get("v", 0) < 3 and isinstance(lp.get("doors"), dict) and isinstance(lp["doors"].get("items"), list):
-        it = list(lp["doors"]["items"])  # мост JOY встаёт вторым, после «Моста доверия»; убрать или скрыть — в админке
+        it = list(lp["doors"]["items"])  # мост JOY встаёт вторым, после «Опроса доверия»; убрать или скрыть — в админке
         if not any(isinstance(x, dict) and x.get("u") == MOST_JOY["u"] for x in it):
             it.insert(1 if it and isinstance(it[0], dict) and it[0].get("u") == "/opros" else 0, dict(MOST_JOY))
         lp["doors"] = {**lp["doors"], "items": it}

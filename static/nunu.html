@@ -3233,7 +3233,7 @@ sad:'<path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6z"/><path d="M
 more:'<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'};
 const NAV=[["garden","Сад","sad",()=>API||seeds.some(inGarden)?garden():stepWeek("")],["week","Удиви себя","week",()=>{curFid=null;stepWeek()}],
 ["map","Карта","mosty",()=>API?world():home()],["plot","Участок","plot",()=>plotMap()],["more","Ещё","more",()=>$("navx").classList.toggle("on")]];
-const MORE=()=>[...(API?[["settings",TX["nav.settings"]||"Настройки",()=>settings()]]:[]),["/opros","Мост доверия"],["/","Сайт JoyDAO"]];
+const MORE=()=>[...(API?[["settings",TX["nav.settings"]||"Настройки",()=>settings()]]:[]),["/opros","Опрос доверия"],["/","Сайт JoyDAO"]];
 NAV.forEach(n=>{n[1]=TX["nav."+n[0]]||n[1]});
 /* шапка сайта на компьютере (19.12): те же пункты, что в нижнем меню, «Ещё» — выпадающий список; языки и вход — как в шапке сайта.
    «Войти» — тот же виджет Telegram, что у «Сохранить» гостя (tgWidget → onTgAuth) */

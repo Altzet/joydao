@@ -106,7 +106,7 @@ def test_pages_menu_and_doors(tmp_path, monkeypatch):
     t = c.get("/pro-sad").text
     assert "<h1>Сад</h1>" in t and "<li>Раз</li><li>Два</li>" in t
     assert "pro-sad" in c.get("/nunu/admin/api/x/pages", headers=K).json()["pages"]
-    # старая опубликованная главная: «Мир» и «Свет» → «Мост доверия» первым, «Свет» скрыт галочкой
+    # старая опубликованная главная: «Мир» и «Свет» → «Опрос доверия» первым, «Свет» скрыт галочкой
     old = landing.default()
     old.pop("v")
     old["doors"]["items"] = [{"t": "Обмен", "d": "", "img": "", "u": "/obmen"}, {"t": "Мир", "d": "", "img": "", "u": "/mir"},
