@@ -8,6 +8,7 @@
 """
 import html
 import json
+import re
 from pathlib import Path
 
 from fastapi import HTTPException
@@ -441,7 +442,7 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
     ldj = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
     short = slug in PAGES and PAGES[slug].get("h1s") if p["h1"] == PAGES.get(slug, {}).get("h1") else None  # своё H1 из админки — как есть
     h1 = f'<div class="hd"><h1>{E(short)}</h1><p class="lead">{E(PAGES[slug]["sub"])}</p></div>' if short else f'<h1>{E(p["h1"])}</h1>'
-    other = "".join(f'<a href="/{k}">{E(v["h1"])}</a><br>' for k, v in PAGES.items() if k != slug)
+    body = p["body"] if slug == "rules" else to_tg(_DOOR.sub(r'<a href="/pro-\1"', p["body"]), slug)  # мосты в тексте — на их странички, там вход в Telegram
     page = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(p["title"])}</title><meta name="description" content="{E(p["desc"])}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="article"><meta property="og:title" content="{E(p["h1"])}"><meta property="og:description" content="{E(p["desc"])}">
@@ -449,13 +450,56 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
 <script type="application/ld+json">{ldj}</script>
 {landing.ICON}<style>{landing.CSS}{landing.HEADER_CSS}{CSS}{rules.CSS if slug == "rules" else ""}{SV_CSS if slug == "svet" else ""}{MF_CSS if slug == "manifest" else ""}</style></head><body>
 {landing.header("/" + slug)}
-<main class="r{" mf" if slug == "manifest" else " u3" if short else ""}"{"" if i18n_web.localized("/" + slug) else ' translate="no"'}>{h1}{DEMO3D if slug == "uchastok" else PLAN if slug == "esli-to" else CHECK + SV_LINKS() if slug == "svet" else ""}{p["body"]}{MANIFEST_END if slug == "manifest" else '<p><a class="btn go" href="/#doors">Открыть JoyDAO</a></p>'}
-{faq}<h2>Ещё</h2><p>{other}</p></main>
+<main class="r{" mf" if slug == "manifest" else " u3" if short else ""}"{"" if i18n_web.localized("/" + slug) else ' translate="no"'}>{h1}{to_tg(DEMO3D, slug) if slug == "uchastok" else PLAN if slug == "esli-to" else CHECK + SV_LINKS() if slug == "svet" else ""}{body}{MANIFEST_END if slug == "manifest" else '<p><a class="btn go" href="/#doors">Открыть JoyDAO</a></p>'}
+{faq}{rel(slug)}</main>
 <footer><div class="w"><span>JoyDAO</span><a class="sp" href="{play}">На карту →</a></div></footer>{landing.tg_js()}</body></html>"""
     if slug == "svet":
         from . import svet
         page = svet.links(page)  # кнопки — в бот света (и в тексте из админки)
     return HTMLResponse(page)
+
+
+# 23.12 ссылки по теме вместо общего списка «Ещё»: 2–3 подходящих шага, в обе стороны (мост ↔ статья).
+# Ключ — адрес страницы без «/»; "svet/" — страницы областей и очередей. Статьи только на русском (RU_ONLY) в /uk/ и /en/ не показываем.
+REL_T = {"/pro-ugadai": "Понимание: вопросы для друзей", "/pro-blizhe": "Узнай ближе: вопросы для двоих", "/pro-sad": "Сад намерений: цель на неделю",
+         "/pro-obmen": "Обмен вещами, урожаем и умениями", "/pro-uchastok": "Участок мечты: дом и сад в 3D", "/pro-mir": "Мир JoyDAO: карта поселений",
+         "/pro-tech": "Полезные технологии", "/pro-joy": "JOY: как мы меряем доверие", "/opros": "Мост доверия: опросы по странам",
+         "/voprosy-dlya-pary": "100 вопросов для пары", "/bank-vremeni": "Банк времени: что это и как работает", "/esli-to": "План «если — то»: как довести дело до конца",
+         "/uchastok": "Планировщик участка: подробный рассказ", "/svet": "Графики отключений света", "/manifest": "Манифест JoyDAO", "/rules": "Свод правил",
+         "/ot-avtora": "От автора"}
+RU_ONLY = {"/voprosy-dlya-pary", "/bank-vremeni"}
+REL = {"uchastok": ("/pro-uchastok", "/pro-mir", "/esli-to"), "esli-to": ("/pro-sad", "/pro-ugadai", "/uchastok"),
+       "voprosy-dlya-pary": ("/pro-ugadai", "/opros", "/esli-to"), "bank-vremeni": ("/pro-joy", "/pro-mir", "/manifest"),
+       "svet": ("/pro-tech", "/pro-obmen", "/pro-ugadai"), "svet/": ("/pro-ugadai", "/pro-blizhe", "/pro-obmen"),
+       "manifest": ("/pro-mir", "/rules", "/ot-avtora"), "rules": ("/manifest", "/pro-joy", "/pro-obmen"), "ot-avtora": ("/manifest", "/pro-mir", "/pro-ugadai"),
+       "pro-ugadai": ("/pro-blizhe", "/opros"), "pro-blizhe": ("/voprosy-dlya-pary", "/pro-ugadai"), "pro-sad": ("/pro-uchastok", "/pro-ugadai"),
+       "pro-obmen": ("/bank-vremeni", "/pro-joy"), "pro-uchastok": ("/pro-mir", "/pro-sad"), "pro-tech": ("/pro-uchastok", "/pro-obmen"),
+       "pro-joy": ("/opros", "/pro-obmen"), "pro-mir": ("/pro-uchastok", "/manifest"), "opros": ("/pro-ugadai", "/pro-blizhe", "/pro-joy")}
+REL_CSS = """.rel{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 24px}.rel a{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,250,241,.75);color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}.rel a:hover{border-color:var(--acc)}.mf .rel{justify-content:center}html:not([lang=ru]) [data-ru]{display:none}"""
+
+
+def rel(k: str, title: str = "Ещё по теме") -> str:
+    """Ряд ссылок по теме со стилем: одинаковый в статьях, на страничках мостов, в опросах и графиках света."""
+    a = "".join(f'<a {"data-ru " if u in RU_ONLY else ""}href="{u}">{html.escape(REL_T[u])}</a>' for u in REL[k])
+    return f'<style>{REL_CSS}</style><h2>{title}</h2><div class="rel">{a}</div>'
+
+
+# 23.12 кнопки статей на мосты — в Telegram (как на страничках мостов), под ними запасная ссылка в браузер.
+# «Посадить в саду намерений» на /esli-to остаётся в браузере: она несёт с собой составленный план, в ссылку Telegram он не помещается.
+_BTN = re.compile(r'<a class="btn" href="(/ugadai|/blizhe|/sad|/obmen|/nunu\?startapp=plot)">')
+_P_BTN = re.compile(r'<p class="acts[^"]*">.*?</p>', re.S)
+_DOOR = re.compile(r'<a href="/(ugadai|blizhe|sad|obmen)"')
+
+
+def to_tg(s: str, slug: str) -> str:
+    def one(m):
+        b = _BTN.search(m[0])
+        if not b:
+            return m[0]
+        k = INTRO_BY_URL[b[1]]
+        return (_BTN.sub(lambda x: f'<a class="btn" href="{tg_link(INTRO_BY_URL[x[1]], "site-" + slug)}" data-web="{x[1]}">', m[0])
+                + f'<p class="src web"><a href="{INTRO[k]["u"]}">Нет Telegram? Открыть в браузере →</a></p>')
+    return _P_BTN.sub(one, s)
 
 
 def SV_LINKS() -> str:
@@ -532,7 +576,7 @@ def svet_page(reg: str, grp: str = "") -> HTMLResponse:
 <main class="r sv"><p><a href="/svet">← Все графики</a></p><h1>{E(h1)}</h1>{body}
 <p class="src">Источник: <a href="{E(svet.REG[reg][3])}" target="_blank" rel="noopener">официальный сайт облэнерго</a> · проверено в {got}</p>
 <p class="src">{E(svet.ASIDE)}</p>
-<h2>Области</h2><div class="chips">{others}</div></main>
+<h2>Области</h2><div class="chips">{others}</div>{rel("svet/", "Пока нет света")}</main>
 <footer><div class="w"><span>JoyDAO</span><a class="sp" href="/svet">Графики отключений →</a></div></footer>{landing.tg_js()}</body></html>"""))
 
 
@@ -603,22 +647,22 @@ INTRO = {
 }
 # 15.12 решение пользователя: с сайта мосты открываются в Telegram (там человек уже вошёл), браузер — запасной ссылкой.
 # Метка «site» видна в админке «Откуда приходят». В самом Telegram кнопки ведут по data-web (landing.TG_JS).
-TG_DOOR = {"ugadai": "ugadai", "blizhe": "blizhe", "sad": "week", "obmen": "obmen", "uchastok": "plot", "mir": "mir"}
+TG_DOOR = {"ugadai": "ugadai", "blizhe": "blizhe", "sad": "week", "obmen": "obmen", "uchastok": "plot", "mir": "mir", "joy": "trust"}
 
 
-def tg_link(k: str) -> str:
-    return f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}?startapp=d-{TG_DOOR[k]}-site" if k in TG_DOOR else ""
+def tg_link(k: str, src: str = "site") -> str:
+    return f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}?startapp=d-{TG_DOOR[k]}-{src[:32]}" if k in TG_DOOR else ""
 
 
 INTRO_BY_URL = {v["u"]: k for k, v in INTRO.items()} | {"/uchastok": "uchastok", "/poselenie": "mir"}  # шестой мост «Поселение» стал «Миром» (10.12)  # в админке остров «Участок мечты» может вести на статью
-INTRO_CSS = """main.dv{max-width:980px;margin:0 auto;padding:32px clamp(20px,4vw,48px) 96px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+INTRO_CSS = """main.dv .web[hidden]{display:none}main.dv{max-width:980px;margin:0 auto;padding:32px clamp(20px,4vw,48px) 96px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
 main.dv img{width:100%;height:auto;border-radius:22px;box-shadow:0 24px 48px -24px rgba(43,30,18,.55)}main.dv h1{font-size:2.2rem;line-height:1.15;margin:.15em 0 .35em}
 main.dv .kick{color:var(--acc);font-weight:600;font-size:15px}main.dv .lead{font-size:18px;color:var(--muted);margin:0 0 18px}
 main.dv ul{list-style:none;padding:0;margin:0 0 26px}main.dv li{position:relative;padding:0 0 12px 30px;font-size:17px;line-height:1.5}
 main.dv li:before{content:"";position:absolute;left:4px;top:.45em;width:12px;height:12px;border-radius:50%;background:var(--acc-soft);box-shadow:inset 0 0 0 3px var(--acc)}
 main.dv .btn{font-size:17px}main.dv .acts{display:flex;flex-wrap:wrap;gap:12px}main.dv .btn.g{background:rgba(255,250,241,.75);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 main.dv .more{display:inline-block;margin-top:14px;color:var(--acc)}main.dv label{display:flex;gap:10px;align-items:center;margin-top:18px;color:var(--muted);font-size:15px;cursor:pointer}
-main.dv input{width:20px;height:20px;accent-color:var(--acc)}main.dv .slo{grid-column:1/-1;text-align:center;color:var(--muted);font-size:14px;margin:0}
+main.dv input{width:20px;height:20px;accent-color:var(--acc)}main.dv .rl .rel{justify-content:center}main.dv .rl h2{font-size:1.2rem;margin:0 0 8px;color:var(--ink)}main.dv .slo{grid-column:1/-1;text-align:center;color:var(--muted);font-size:14px;margin:0}
 @media(max-width:760px){main.dv{grid-template-columns:1fr;gap:20px;padding-top:16px}main.dv h1{font-size:1.8rem}}"""
 
 
@@ -653,6 +697,7 @@ def intro(k: str, draft: dict | None = None) -> HTMLResponse:
 <ul>{"".join(f"<li>{E(x)}</li>" for x in p["pts"])}</ul>
 <div class="acts"><a class="btn" {go}>{E(p["go"])} →</a><a class="btn g" href="/#doors">← Ко всем мостам</a></div>{web}{more}
 <label><input type="checkbox" id="skip"> Сразу открывать этот мост</label></div>
+<div class="slo rl">{rel("pro-" + k)}</div>
 <p class="slo">JoyDAO — мосты доверия</p></main>
 <script>(function(){{var c=document.getElementById("skip"),K="jd-intro-{k}";try{{c.checked=localStorage.getItem(K)==="1"}}catch(e){{}}
 c.onchange=function(){{try{{c.checked?localStorage.setItem(K,"1"):localStorage.removeItem(K)}}catch(e){{}}}}}})()</script>

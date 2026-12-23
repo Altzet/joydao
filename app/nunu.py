@@ -134,7 +134,7 @@ def _seen(c: sqlite3.Connection, u) -> None:
 # 15.12 выкладываем только ссылки в Telegram: t.me/<бот>/<app>?startapp=d-<дверь>-<метка> (static/nunu.html, DL).
 # Первая метка человека запоминается на его устройстве и записывается при входе; «вернулся» — заходил в 2 разных дня.
 # ponytail: открытия без входа — просто счётчик по дням без людей; накрутить можно, для своих посевов хватит
-DOORS = {"ugadai", "blizhe", "sad", "obmen", "nunu", "site", "bot", "plot", "map", "week", "mir", "poselenie", "manifest", "opros"}
+DOORS = {"ugadai", "blizhe", "sad", "obmen", "nunu", "site", "bot", "plot", "map", "week", "mir", "poselenie", "manifest", "opros", "trust"}
 SRC_RE = re.compile(r"^[a-z0-9_-]{1,32}$")
 
 
