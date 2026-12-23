@@ -88,6 +88,8 @@ MIGRATE = ("ALTER TABLE games ADD COLUMN to_id INTEGER",  # партия кон�
            "ALTER TABLE games ADD COLUMN swaps TEXT",  # свои ситуации вместо карточек (23.12): {номер: {q, o, e}}
            "ALTER TABLE games ADD COLUMN adds TEXT",  # свои ответы автора: {номер карточки: {t, e}}
            "ALTER TABLE plays ADD COLUMN adds TEXT",  # свои ответы того, кто играет
+           "ALTER TABLE plays ADD COLUMN omark TEXT",  # pair: автор партии открыл ответы друга о себе — {номер: {m, r, t}}
+           "ALTER TABLE plays ADD COLUMN pmark TEXT",  # pair: друг открыл ответы автора о себе
            "ALTER TABLE state ADD COLUMN rev INTEGER NOT NULL DEFAULT 0")  # версия состояния: устройства не затирают друг друга
 BOTTLE_CATCHES = 5  # ponytail: столько незнакомцев могут выловить одну бутылку; подстроить по данным
 STORY_BOARDS = {2: 1.0, 1: 0.5}  # своя ситуация: понял — доска, почти — верёвочка
@@ -252,7 +254,7 @@ class Add(BaseModel):
 class GameIn(BaseModel):
     name: str
     seed: int
-    mode: str  # duo — оба отвечают; hero — все угадывают хозяина
+    mode: str  # pair — каждый отвечает только за друга (23.12); duo — старые партии «за себя и за друга»; hero — все понимают хозяина
     s: list[int | list[int]]
     g: list[int | list[int]] = []
     to: int | None = None  # tg id друга: партия с карты, ему сразу сообщение от бота
@@ -276,6 +278,17 @@ class PlayIn(BaseModel):
 class MarkIn(BaseModel):
     player: int
     mark: int
+
+
+class Real(BaseModel):
+    m: int                # 2 — друг понял, 0 — не совсем
+    r: int | None = None  # как на самом деле: номер ответа карточки
+    t: str | None = None  # или своими словами
+
+
+class OpenIn(BaseModel):
+    player: int  # с кем партия: чьи ответы обо мне я открываю
+    marks: dict[int, Real]
 
 
 @router.get("/state")
@@ -454,10 +467,12 @@ def _fit(answers: list, swaps: dict, adds: dict, adds2: dict) -> None:
 @router.post("/game")
 async def new_game(body: GameIn, x_init_data: str | None = Header(default=None)):
     u = _user(x_init_data)
-    if body.mode not in ("duo", "hero") or not 0 <= body.seed < 2 * 36 ** 4 or (body.bottle and body.mode != "hero"):
+    if body.mode not in ("pair", "duo", "hero") or not 0 <= body.seed < 2 * 36 ** 4 or (body.bottle and body.mode != "hero"):
         raise HTTPException(422, "Неизвестная игра")
     if body.lv is not None and body.lv not in (0, 1, 2, 3, 9):
         raise HTTPException(422, "Неизвестная ступень")
+    if body.mode == "pair":  # за себя никто не отвечает; g из одних «Проехали» — ссылка для компании
+        body.s, body.story = [PASS] * len(body.g), None
     s = _answers(body.s)
     g = _answers(body.g, empty_ok=body.mode == "hero", n=len(body.s))
     if (body.swaps or body.adds) and body.bottle:
@@ -492,8 +507,22 @@ async def new_game(body: GameIn, x_init_data: str | None = Header(default=None))
         _seen(c, u)
         ga = _gn(c, u.id)
     if body.to:
-        _bg(_notify(body.to, f"{name} {gw(ga, 'прислал', 'прислала', 'шлёт')} тебе партию в JoyDAO. Твой ход 🏝", link(gid), pic="party"))
+        _bg(_notify(body.to, f"{name} {gw(ga, 'ответил', 'ответила', 'отвечает')} за тебя в JoyDAO. Ответь и ты — и откроешь, что о тебе думают 🏝"
+                    if body.mode == "pair" else
+                    f"{name} {gw(ga, 'прислал', 'прислала', 'шлёт')} тебе партию в JoyDAO. Твой ход 🏝", link(gid), pic="party"))
     return {"id": gid, "link": link(gid)}
+
+
+def _todo(answers: str, marks: str | None) -> bool:
+    """Остались ли закрытые карточки: ответы обо мне, которые я ещё не открыл."""
+    m = json.loads(marks or "{}")
+    return any(a != PASS and str(k) not in m for k, a in enumerate(json.loads(answers)))
+
+
+def _taken(r, players: list[int], uid: int) -> bool:
+    """В партии pair автор отвечал за одного человека: второй по той же ссылке не играет. Компании (одни «Проехали») можно всем."""
+    return (r["mode"] == "pair" and r["owner"] != uid and uid not in players and any(a != PASS for a in json.loads(r["g"]))
+            and (bool(players) or r["to_id"] not in (None, uid)))
 
 
 def _view(c: sqlite3.Connection, gid: str, uid: int) -> dict:
@@ -502,7 +531,7 @@ def _view(c: sqlite3.Connection, gid: str, uid: int) -> dict:
     if not r:
         raise HTTPException(404, "Игра не найдена")
     mine = r["owner"] == uid
-    plays = c.execute("SELECT player, name, s, g, guess, mark, adds FROM plays WHERE game_id=? ORDER BY created_at",
+    plays = c.execute("SELECT player, name, s, g, guess, mark, adds, omark, pmark FROM plays WHERE game_id=? ORDER BY created_at",
                       (gid,)).fetchall()
     played = any(p["player"] == uid for p in plays)
     out = {"id": gid, "link": link(gid), "mode": r["mode"], "seed": r["seed"], "name": r["name"], "owner": r["owner"], "gn": _gn(c, r["owner"]),
@@ -510,8 +539,12 @@ def _view(c: sqlite3.Connection, gid: str, uid: int) -> dict:
            "lv": r["lv"], "n": len(json.loads(r["s"]))}
     if r["swaps"]:
         out["swaps"] = json.loads(r["swaps"])
-    if r["adds"]:
+    pair = r["mode"] == "pair"
+    if r["adds"] and (mine or played or not pair):  # в pair свой ответ автора — уже то, что он думает о друге
         out["adds"] = json.loads(r["adds"])
+    if _taken(r, [p["player"] for p in plays], uid):
+        out["taken"] = True
+    M = lambda p: {"om": json.loads(p["omark"] or "{}"), "pm": json.loads(p["pmark"] or "{}")} if pair else {}  # noqa: E731
     if mine or played:
         out |= {"s": json.loads(r["s"]), "g": json.loads(r["g"])}
     if r["story"]:  # как поступил автор — только тем, кто уже угадал
@@ -523,12 +556,12 @@ def _view(c: sqlite3.Connection, gid: str, uid: int) -> dict:
     if played:
         me = next(p for p in plays if p["player"] == uid)
         out["my"] = {"name": me["name"], "s": json.loads(me["s"]), "g": json.loads(me["g"]),
-                     "guess": me["guess"], "mark": me["mark"], **({"adds": json.loads(me["adds"])} if me["adds"] else {})}
+                     "guess": me["guess"], "mark": me["mark"], **({"adds": json.loads(me["adds"])} if me["adds"] else {}), **M(me)}
         if r["bottle"]:
             out["my"]["wish"] = _wish(c, uid, r["owner"])
     if mine:
         out["plays"] = [{"id": p["player"], "name": p["name"], "gn": _gn(c, p["player"]), "s": json.loads(p["s"]), "g": json.loads(p["g"]),
-                         "guess": p["guess"], "mark": p["mark"], **({"adds": json.loads(p["adds"])} if p["adds"] else {}),
+                         "guess": p["guess"], "mark": p["mark"], **({"adds": json.loads(p["adds"])} if p["adds"] else {}), **M(p),
                          **({"wish": _wish(c, uid, p["player"])} if r["bottle"] else {})} for p in plays]
     return out
 
@@ -544,11 +577,18 @@ def get_game(gid: str, x_init_data: str | None = Header(default=None)):
 async def play(gid: str, body: PlayIn, x_init_data: str | None = Header(default=None)):
     u = _user(x_init_data)
     with closing(_db()) as c:
-        r = c.execute("SELECT owner, mode, story, bottle, s, swaps, adds FROM games WHERE id=?", (gid,)).fetchone()
+        r = c.execute("SELECT owner, mode, story, bottle, s, g, to_id, swaps, adds FROM games WHERE id=?", (gid,)).fetchone()
         if not r:
             raise HTTPException(404, "Игра не найдена")
         if r["owner"] == u.id:
             raise HTTPException(409, "Это твоя игра")
+        if _taken(r, [p[0] for p in c.execute("SELECT player FROM plays WHERE game_id=?", (gid,))], u.id):
+            raise HTTPException(409, "Эта партия — для другого друга")
+        pair = r["mode"] == "pair"
+        if pair:
+            body.s = [PASS] * len(json.loads(r["s"]))
+            if c.execute("SELECT 1 FROM plays WHERE game_id=? AND player=?", (gid, u.id)).fetchone():
+                return _view(c, gid, u.id)  # ответы уже открыты — переписать их нельзя
         a_s = _answers(body.s, empty_ok=r["mode"] == "hero", n=len(json.loads(r["s"])))
         a_g = _answers(body.g, n=len(json.loads(r["s"])))
         swaps, own = json.loads(r["swaps"] or "{}"), json.loads(r["adds"] or "{}")
@@ -556,7 +596,7 @@ async def play(gid: str, body: PlayIn, x_init_data: str | None = Header(default=
         if adds:
             _muted(c, u.id)
         _fit(body.s, swaps, own, adds)
-        _fit(body.g, swaps, own, {})  # автор чужого своего ответа не видел — за него так не ответить
+        _fit(body.g, swaps, {} if pair else own, adds if pair else {})  # автор чужого своего ответа не видел — за него так не ответить
         guess = (body.guess or "").strip()[:250] if r["story"] and _level(c, u.id) < 2 else ""
         st = json.loads(r["story"]) if r["story"] else {}
         auto = 2 if guess and guess == st.get("a") else 0 if guess in (st.get("o") or []) else None
@@ -578,6 +618,7 @@ async def play(gid: str, body: PlayIn, x_init_data: str | None = Header(default=
                    f"{name}: ответ на твою ситуацию — {'понято' if auto else 'понято по-своему'} 🌉") if auto is not None
             else f"{name} {V('ответил', 'ответила', 'отвечает')} в JoyDAO на твою ситуацию. "
                  f"Отметь, {V('понял ли', 'поняла ли', 'понято ли')} ✍️" if guess
+            else f"{name} {V('ответил', 'ответила', 'отвечает')} за тебя в JoyDAO. Открой карточки и посмотри, что о тебе думают 🌉" if pair
             else f"{name} {V('ответил', 'ответила', 'отвечает')} в JoyDAO. Посмотри ваш мост 🌉")
     if first:  # повторный ответ того же игрока — без нового сообщения
         _bg(_notify(r["owner"], text, link(f"{gid}_{u.id}"), pic="bottle" if r["bottle"] else "party"))  # сразу мост с ответившим
@@ -606,6 +647,42 @@ async def mark(gid: str, body: MarkIn, x_init_data: str | None = Header(default=
     return {"ok": bool(n)}
 
 
+@router.post("/game/{gid}/open")
+async def open_cards(gid: str, body: OpenIn, x_init_data: str | None = Header(default=None)):
+    """Открыл карточки о себе: понял друг или не совсем, и как на самом деле. Когда открыто всё — считаем доски:
+    поняли оба — доска, один — верёвочка (полдоски)."""
+    u = _user(x_init_data)
+    with closing(_db()) as c, c:
+        c.execute("BEGIN IMMEDIATE")
+        r = c.execute("SELECT owner, mode, s, g, swaps FROM games WHERE id=?", (gid,)).fetchone()
+        own = bool(r) and r["owner"] == u.id
+        pid = body.player if own else u.id
+        p = c.execute("SELECT * FROM plays WHERE game_id=? AND player=?", (gid, pid)).fetchone() if r and r["mode"] == "pair" else None
+        if not p or not own and body.player != r["owner"]:
+            raise HTTPException(404, "Игра не найдена")
+        col, about = ("omark", p["g"]) if own else ("pmark", r["g"])  # ответы обо мне
+        A, swaps, old = json.loads(about), json.loads(r["swaps"] or "{}"), json.loads(p[col] or "{}")
+        g_other = r["g"] if own else p["g"]  # ответы обо втором
+        todo, quiet = _todo(about, p[col]), _level(c, u.id) >= 2  # quiet — ограничение за нарушения: слова не показываем
+        for k, x in body.marks.items():
+            top = len(swaps[str(k)]["o"]) if str(k) in swaps else PASS
+            if not 0 <= k < len(A) or A[k] == PASS or x.m not in (0, 2) or x.r is not None and not 0 <= x.r < top:
+                raise HTTPException(422, "Такой карточки нет")
+            t = "" if quiet else (x.t or "").strip()[:120]
+            if str(k) not in old:  # открытую карточку не переписать: друг её уже видел
+                old[str(k)] = {"m": x.m} | ({} if x.m else ({"t": t} if t else {"r": x.r} if x.r is not None else {}))
+        c.execute(f"UPDATE plays SET {col}=? WHERE game_id=? AND player=?", (json.dumps(old, ensure_ascii=False), gid, pid))
+        done = todo and not _todo(about, json.dumps(old))
+        if done:
+            p = c.execute("SELECT omark, pmark FROM plays WHERE game_id=? AND player=?", (gid, pid)).fetchone()
+            n = sum(m["m"] == 2 for x in p for m in json.loads(x or "{}").values()) / 2
+            c.execute("UPDATE plays SET boards=? WHERE game_id=? AND player=?", (n, gid, pid))
+        total, ga = _pair_boards(c, u.id, body.player), _gn(c, u.id)
+    if done and (own or not _todo(g_other, p["omark"])):  # тому, кто своё уже открыл и ждёт; автору, ещё не открывшему, бот писал, когда друг ответил
+        _bg(_notify(body.player, f"{u.first_name} {gw(ga, 'открыл', 'открыла', 'открывает')} твои ответы. Посмотри, что совпало, и ваш мост 🌉", link(gid if own else f"{gid}_{u.id}"), pic="guess"))
+    return {"ok": True, "total": total}
+
+
 def _bg(coro) -> None:
     """Не ждём Telegram: ответ игроку не должен висеть, пока бот шлёт сообщение."""
     t = asyncio.get_running_loop().create_task(coro)
@@ -626,12 +703,13 @@ def boards(gid: str, body: BoardsIn, x_init_data: str | None = Header(default=No
     if not 0 <= body.n <= 2 * N:
         raise HTTPException(422, "Столько досок не бывает")
     with closing(_db()) as c, c:
-        r = c.execute("SELECT owner FROM games WHERE id=?", (gid,)).fetchone()
+        r = c.execute("SELECT owner, mode FROM games WHERE id=?", (gid,)).fetchone()
         if not r or r["owner"] not in (u.id, body.friend):
             raise HTTPException(404, "Игра не найдена")
         player = body.friend if r["owner"] == u.id else u.id
-        c.execute("UPDATE plays SET boards=? WHERE game_id=? AND player=? AND boards IS NULL",
-                  (body.n, gid, player))
+        if r["mode"] != "pair":  # там доски считает сервер, когда карточки открыты
+            c.execute("UPDATE plays SET boards=? WHERE game_id=? AND player=? AND boards IS NULL",
+                      (body.n, gid, player))
         return {"ok": True, "total": _pair_boards(c, u.id, body.friend)}
 
 
@@ -1232,7 +1310,7 @@ def world(x_init_data: str | None = Header(default=None)):
     with closing(_db()) as c:
         _seen(c, u)
         rows = c.execute("""SELECT g.id, g.owner, g.to_id, g.created_at, p.player, p.boards, p.created_at AS pt,
-            p.guess, p.mark
+            p.guess, p.mark, g.mode, g.g, p.g AS pg, p.omark, p.pmark
             FROM games g LEFT JOIN plays p ON p.game_id = g.id
             WHERE (g.owner = :me OR g.to_id = :me OR p.player = :me) AND g.bottle IS NULL""", {"me": u.id}).fetchall()
         fr: dict[int, dict] = {}
@@ -1250,8 +1328,13 @@ def world(x_init_data: str | None = Header(default=None)):
                 f["boards"] += (r["boards"] or 0) + STORY_BOARDS.get(r["mark"], 0)
                 if r["owner"] == u.id and r["guess"] and r["mark"] is None:
                     f["mark"] = r["id"]  # друг угадывал мою ситуацию — жду отметки
+                if r["mode"] == "pair" and (_todo(r["pg"], r["omark"]) if r["owner"] == u.id else _todo(r["g"], r["pmark"])):
+                    f["open"] = r["id"]  # друг ответил за меня, а карточки я ещё не открыл
                 if (r["pt"] or "") >= f["t"]:
                     f["last"], f["t"] = r["id"], r["pt"] or ""
+        for f in fr.values():
+            if f.get("open"):  # закрытые карточки обо мне — тоже мой ход, и он важнее
+                f["turn"], f["gid"] = "me", f["open"]
         for r in c.execute("SELECT a, b FROM friends WHERE a=:me OR b=:me", {"me": u.id}):
             other = r["b"] if r["a"] == u.id else r["a"]
             fr.setdefault(other, {"id": other, "boards": 0.0, "turn": None, "gid": None, "last": None, "mark": None,

@@ -130,6 +130,14 @@ input,textarea,select{font:inherit;padding:9px 12px;border-radius:10px;border:1p
 @media (prefers-reduced-motion:no-preference){#pm .pop{animation:pop .9s ease-out}@keyframes pop{0%{transform:scale(.2)}60%{transform:scale(1.35)}100%{transform:scale(1)}}}
 .err{font-size:0.8125rem;color:#C0392B;min-height:1em}input[aria-invalid="true"]{border-color:#C0392B;box-shadow:0 0 0 1px #C0392B}
 .pass{text-align:center;align-items:center;padding:40px 20px}
+/* 23.12 «отвечаем друг за друга»: закрытая золотая карточка с ответом друга о тебе */
+.rvp{height:min(74vw,340px);border-radius:20px;background:center/cover;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent);margin-bottom:-8px}.rvt{text-align:center;margin:0}
+.rv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;width:100%;padding:16px;text-align:center;border-radius:16px;border:2px solid #E8A33D;background:radial-gradient(circle at 50% 35%,#F9D98F,#E8A33D 78%);color:#4A2C05}
+.rv i{width:44px;height:44px;border-radius:50%;background:#1D7A5C;color:#fff;display:flex;align-items:center;justify-content:center;font:600 1.125rem var(--disp);box-shadow:0 0 0 5px rgba(255,255,255,.4)}
+.rv.on{background:linear-gradient(#FFF1CF,#FBDDA0);animation:rvf .55s ease-out}.rv.on b{font-size:3.25rem;line-height:1.2;font-weight:400}.rv.on strong{font:500 1.1875rem/1.35 var(--disp)}.rv.on small{font-size:.875rem;color:#6B4A12}
+@keyframes rvf{from{transform:perspective(700px) rotateX(88deg);opacity:.3}60%{transform:perspective(700px) rotateX(-10deg)}to{transform:none}}@media (prefers-reduced-motion:reduce){.rv.on{animation:none}}
+.rv2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rv2 button{text-align:center;border-radius:14px;padding:12px 8px;font-weight:500}.rv2 button::before{content:attr(data-e);display:block;font-size:1.5rem;line-height:1.3}
+.rv2 [aria-pressed=true]{border:2px solid #E8A33D;background:var(--sand);color:var(--sand-fg)}.sc2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.sc2 .card{align-items:center;text-align:center;gap:2px;padding:14px 8px;font-size:.9375rem;line-height:1.35}.sc2 b{font:500 1.5rem var(--disp);color:var(--acc)}
 .res{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
 .res .s{font-size:0.875rem;color:var(--muted)}
 .gbar{position:absolute;left:62px;right:62px;top:10px;z-index:3;display:flex;gap:8px;align-items:center;justify-content:space-between;background:rgba(255,248,231,.94);border-radius:12px;padding:6px 6px 6px 12px;font-size:14px}
@@ -512,7 +520,7 @@ const o1=sh(D.C1.length),a1=o1.find(k=>!C1[D.C1[k]][3]);
 return picked[key]=[...sh(D.C0.length).slice(0,3).map(k=>warm(C0[D.C0[k]],D.C0[k])),...[a1,o1.find(k=>k!==a1)].map(k=>crd(C1[D.C1[k]],1,ab,"a"+D.C1[k])),...sh(P2.length).slice(0,3).map(k=>scene(P2[k],2)),...sh(D.P3.length).slice(0,2).map(k=>p3(D.P3[k]))]}
 /* 23.12 «Не про меня — своя ситуация»: автор партии заменяет карточку k своей (st.sw[k]={q,o,e}); друг видит её на том же месте и в том же виде.
 Стихии у неё нет (остров растёт из сцен игры), в счёте моста она — как обычный поступок */
-const card0=k=>pick(st.seed,st.lv,st.n,st.mode==="duo"&&!st.only&&!st.bottle)[k],
+const card0=k=>pick(st.seed,st.lv,st.n,(st.mode==="duo"||st.mode==="pair")&&!st.only&&!st.bottle)[k],
 sit=k=>{const w=(st.sw||{})[k];return w?{c:"Своя ситуация",q:w.q,o:w.o,e:w.e,lv:2,own:1}:withAdd(card0(k),k)},
 /* «Свой ответ»: дописан к ответам карточки. Номер 7 — автора партии, 8 — того, кто ему отвечает (6 — «Проехали»), поэтому o и e бывают с пропусками */
 adds2=()=>st.join?st.ad2:st.friend&&st.friend.adds,
@@ -535,7 +543,7 @@ card(`<h2>${re?"Правила обновились":"Правила JoyDAO"}</h
 <button class="main-btn" id="rlok" disabled>Принимаю — на карту</button>`);
 $("rlf").onclick=openRules;$("rlc").onchange=()=>{$("rlok").disabled=!$("rlc").checked};
 $("rlok").onclick=()=>{prefs.rules={v:RL.v,at:new Date().toISOString().slice(0,10)};ls.set("nunu-prefs",prefs);push();if(nv)nv.hidden=false;done()}}
-function go(){setNav(null);if(!st.name||!(st.seed>=0)||!st.started)return home();if(st.s.length<GN()||st.g.length<GN())return play(st.g.length);const M=st.mode||(st.solo?"solo":"duo");if(M!=="guess"&&!st.planted){plant();st.planted=1;save()}
+function go(){setNav(null);if(st.taken)return takenCard();if(!st.name||!(st.seed>=0)||!st.started)return home();if(st.s.length<GN()||st.g.length<GN())return play(st.g.length);const M=st.mode||(st.solo?"solo":"duo");if(M==="pair")return pairGo();if(M!=="guess"&&!st.planted){plant();st.planted=1;save()}
 if(M!=="guess"&&!st.only&&!st.pm&&meLeft().length)return proMe(()=>{st.pm=1;save();go()});
 if(st.join&&st.friend&&st.friend.pending)return st.story&&st.sg===undefined?storyGuess():sendPlay();
 if(API&&(M==="hero"||M==="duo"&&!st.friend))return shareTG(M);
@@ -1025,22 +1033,24 @@ function prePlan(){const q=new URLSearchParams(location.search),g=(k,n)=>(q.get(
 function home(){if(API)return world();setNav(null);
 if(new URLSearchParams(location.search).get("to")==="week")return stepWeek("",prePlan());  /* «Составить свой план» — гость сразу в «Удиви себя» */
 if(new URLSearchParams(location.search).get("startapp")==="plot")return plotMap();  /* сайт (01.12): участок пробуют без входа — хранится в браузере, «Сохранить» = вход через Telegram */
-const dr=doorNow();if(dr==="ugadai")return fresh("solo");if(dr==="blizhe")return fresh("duo",{lv:1});  /* двери: «Взаимопонимание» — сразу партия, «Узнай ближе» — о себе и о партнёре */
+const dr=doorNow();if(dr)return pairWho(dr);  /* двери «Понимание» и «Узнай ближе»: за кого отвечаешь — и сразу карточки */
 if(/^\/(?:en\/|uk\/)?sad/.test(location.pathname))return seeds.some(inGarden)?garden():stepWeek("");  /* дверь «Сад намерений»: гость сразу сажает первое семя */
 if(st.started&&st.seed>=0&&st.g.length<GN())return go();  /* гость перезагрузил страницу посреди партии — продолжаем */
-app.innerHTML=`<h1>Понимание</h1><div class="card"><p style="margin:0">Игра о том, знаешь ли ты друга. И знает ли он тебя.</p>
-<p style="margin:0">Начни с себя: семь карточек, ответ в один тап. Прямо здесь, без анкет и паролей.</p>
+app.innerHTML=`<h1>Понимание</h1><div class="card"><p style="margin:0">Ты отвечаешь за друга, друг отвечает за тебя. Потом каждый открывает карточки о себе и видит, что о нём думают.</p>
+<p style="margin:0">Семь карточек, ответ в один тап. Прямо здесь, без анкет и паролей.</p>
 <button class="main-btn" id="try">Попробовать сразу</button></div>
 <div class="card"><p style="margin:0">Уже с нами? Войди через Telegram — здесь будут твой остров, мосты к друзьям и сад.</p>
 <div id="tgw"></div><a class="n tgo" href="https://t.me/JOYDAO_bot/mosty">Открыть JoyDAO в Telegram</a></div>
-<p class="note">Компас, а не рентген: игра показывает, как ты видишь себя и как тебя видят другие. В основе — окно Джохари (Лафт и Ингэм, 1955).</p>`;
-$("try").onclick=()=>fresh("solo");tgWidget("tgw")}
+<p class="note">Компас, а не рентген: игра показывает, как тебя видят другие и что из этого ты узнаёшь в себе. В основе — окно Джохари (Лафт и Ингэм, 1955).</p>`;
+$("try").onclick=()=>pairWho();tgWidget("tgw")}
 window.onTgAuth=u=>{try{localStorage.setItem("obmen-login",encodeURIComponent(JSON.stringify(u)))}catch(e){}location.reload()};
 /* кто сейчас отвечает: я — тёплый песок, друг — бирюза; разные цвет, буква и слова, чтобы не перепутать шаги */
 const ask=(me,name,warm,gn)=>me?`<div class="ask me"><span class="av">Я</span><div><b>Отвечаю за себя</b><small>${warm?"Мой выбор на данный момент":gMe("Как поступлю я сам на данный момент?","Как поступлю я сама на данный момент?","Как поступлю я на данный момент?")}</small></div></div>`
 :`<div class="ask fr"><span class="av">${name?esc(name[0].toUpperCase()):"?"}</span><div><b>${name?"Теперь за друга: "+esc(name):"Теперь за друга"}</b><small>${gF(gn,"Как ответил бы","Как ответила бы","Как ответит")} ${name?esc(name):"твой друг"}? В вопросе «я» и «ты» — это ${name?esc(name):gF(gn,"он","она","друг")}.</small></div></div>`;
 const eyeAsk=(me,name,gn)=>{const n=name?esc(name):"друг";return me?`<div class="ask me"><span class="av">Я</span><div><b>Глазами друга: каким ты видишь ${name?n:"друга"}</b><small>«Ты» в вопросе — это ${n}.</small></div></div>`
 :`<div class="ask fr"><span class="av">${name?esc(name[0].toUpperCase()):"?"}</span><div><b>А теперь: как ${n} видит тебя?</b><small>Что ответит ${n} про тебя? «Я» в вопросе — это ${n}, «ты» — это ты.</small></div></div>`};
+/* 23.12: за себя больше не отвечаем — только за друга; карточка «Глазами друга» остаётся тем, каким я его вижу */
+const pairAsk=(name,eye)=>{const n=name?esc(name):"твой друг";return`<div class="ask fr"><span class="av">${name?esc(name[0].toUpperCase()):"?"}</span><div><b>${eye?"Каким ты видишь друга":"Отвечаешь за друга"}${name?": "+n:""}</b><small>${eye?`«Ты» в вопросе — это ${n}.`:`Как ответит ${n}? «Я» и «ты» в вопросе — это ${n}.`}</small></div></div>`};
 const LV=["#9FD8E6","#5DB8CF","#2E8FA8","#17607A"];
 const scenePool=()=>{const D=DECKS[DLAST];return[...D.P2.map(k=>"s"+k),...D.P3.filter(k=>k[0]==="s")]},allSeen=()=>scenePool().every(k=>seen.includes(k));
 function play(i){
@@ -1048,14 +1058,14 @@ if(i===0&&!st.s.length&&!st.g.length&&(st.mode||"")!=="guess"&&!st.friend&&!st.r
 <p style="margin:0">${gMe("Ты прошёл","Ты прошла","Пройдены")} все ситуации игры. Придумай свою — её опубликуют в канале, и, если участники проголосуют «за», она войдёт в игру с твоим именем.</p>
 <div class="row"><button class="main-btn" id="sbn">Предложить ситуацию</button><button class="n" id="sbr">Сыграть всё равно</button></div>
 <p class="note" style="margin:0">«Сыграть всё равно» — карточки уже знакомые.</p>`);$("sbn").onclick=()=>subForm(()=>play(0));$("sbr").onclick=()=>{st.rep=1;save();play(0)};return}
-st.started=1;const M=st.mode||(st.solo?"solo":"duo"),one=M!=="duo",s=sit(i),self=draft===null,canSw=self&&M!=="guess"&&!st.join&&!s.eye&&!st.bottle;
+st.started=1;const M=st.mode||(st.solo?"solo":"duo"),one=M!=="duo",s=sit(i),self=draft===null,PR=M==="pair",canSw=self&&M!=="guess"&&!st.join&&!s.eye&&!st.bottle;
 card(`<div class="lad" role="img" aria-label="Карточка ${i+1} из ${GN()}">${[...Array(GN())].map((_,k)=>`<i style="background:${LV[sit(k).lv]}${k<i?"":k===i?";height:8px":";opacity:.3"}"></i>`).join("")}</div><div class="meta"><span>${i+1} из ${GN()} · ${esc(s.c)}${s.id&&s.id[0]==="s"&&AU[s.id.slice(1)]?" "+repBtn("sub",s.id.slice(1)):""}${st.join&&(s.own||s.o[7])?" "+repBtn("swap",st.join+":"+i):""}</span><span>${one?"":self?"шаг 1 из 2":"шаг 2 из 2"}</span></div>
-${s.eye&&M==="duo"?eyeAsk(self,st.friend&&st.friend.name||st.toName,st.friend?st.friend.gn:gnOf(st.to)):M==="guess"?ask(0,st.friend.name,0,st.friend.gn):self?ask(1,0,s.lv===0):ask(0,st.friend&&st.friend.name||st.toName,0,st.friend?st.friend.gn:gnOf(st.to))}<div class="q"${s.own?' translate="no"':""}>${esc(s.q)}</div><div id="o"></div>`);
+${PR?pairAsk(st.friend&&st.friend.name||st.toName,s.eye):s.eye&&M==="duo"?eyeAsk(self,st.friend&&st.friend.name||st.toName,st.friend?st.friend.gn:gnOf(st.to)):M==="guess"?ask(0,st.friend.name,0,st.friend.gn):self?ask(1,0,s.lv===0):ask(0,st.friend&&st.friend.name||st.toName,0,st.friend?st.friend.gn:gnOf(st.to))}<div class="q"${s.own?' translate="no"':""}>${esc(s.q)}</div><div id="o"></div>`);
 const mk=st.join?8:7,adK=st.join?"ad2":"ad",canAdd=self&&M!=="guess"&&!s.own&&!st.bottle,
 idx=Object.keys(s.o).map(Number).filter(x=>x!==8||self);for(let k=idx.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[idx[k],idx[j]]=[idx[j],idx[k]]}
 const r=document.createElement("div");r.className=s.e?"duo":"row col";if(s.own)r.translate=false;  /* ответы картинками (25.11) */
 const ans=x=>{if(canAdd&&(st[adK]||{})[i]&&!set(x).includes(mk))delete st[adK][i];  /* дописал, но выбрал другое — лишнего другу не показываем */
-markSeen(s.id);if(one){st.s[i]=st.g[i]=x;save();return go()}if(self){draft=x;return play(i)}st.s[i]=draft;st.g[i]=x;draft=null;save();go()};
+markSeen(s.id);if(one){st.g[i]=x;st.s[i]=PR?PASS:x;save();return go()}if(self){draft=x;return play(i)}st.s[i]=draft;st.g[i]=x;draft=null;save();go()};
 let pickOwn=()=>ans(mk);
 if(s.multi){let sel=[];const nx=document.createElement("button");nx.className="main-btn";nx.textContent="Дальше";
 const paint=()=>{r.querySelectorAll("[data-x]").forEach(b=>{const on=sel.includes(+b.dataset.x);b.className=on?"t":"n";b.setAttribute("aria-pressed",on)});nx.style.display=sel.length?"":"none"};
@@ -1069,14 +1079,14 @@ if(canAdd)ownTile(r,()=>(st[adK]||{})[i],v=>{st[adK]={...(st[adK]||{}),[i]:v};sa
 /* 23.12: друг, которому карточка не подошла, пропускает её за себя; свою ситуацию автора может пропустить на любом шаге */
 const skipMe=!!st.join&&M==="duo"&&self&&!s.eye;
 if(s.lv===3||skipMe||s.own&&st.join){const b=document.createElement("button");b.className="g";b.textContent=skipMe?"Не про меня — проехали":"Проехали";b.style.alignSelf="flex-start";b.onclick=()=>ans(PASS);$("o").appendChild(b)}
-if(canSw){const b=document.createElement("button");b.className="n";b.id="swb";b.textContent=s.own?"✎ Изменить ситуацию":"Не про меня — своя ситуация";b.style.alignSelf="flex-start";b.onclick=()=>swapWrite(i);$("o").appendChild(b)}
-if(M!=="guess"&&self&&(s.z||s.own)){st.mine=st.mine||[];const m=document.createElement("button");const paint=()=>{m.className=st.mine[i]?"p":"n";m.textContent=st.mine[i]?"Это было со мной ✓":"Это было со мной";m.setAttribute("aria-pressed",!!st.mine[i])};
+if(canSw){const b=document.createElement("button");b.className="n";b.id="swb";b.textContent=s.own?"✎ Изменить ситуацию":PR?"Не подходит — своя ситуация":"Не про меня — своя ситуация";b.style.alignSelf="flex-start";b.onclick=()=>swapWrite(i);$("o").appendChild(b)}
+if(M!=="guess"&&!PR&&self&&(s.z||s.own)){st.mine=st.mine||[];const m=document.createElement("button");const paint=()=>{m.className=st.mine[i]?"p":"n";m.textContent=st.mine[i]?"Это было со мной ✓":"Это было со мной";m.setAttribute("aria-pressed",!!st.mine[i])};
 paint();m.style.alignSelf="flex-start";m.onclick=()=>{st.mine[i]=!st.mine[i];save();paint()};
 $("o").insertAdjacentHTML("beforeend",`<div class="zone">Было с тобой? Отметь — ситуация ляжет в сад семенем. Остальные ответы в сад не попадут, но всё равно сложатся в портрет острова.</div>`);$("o").appendChild(m)}}
 /* плитка «Свой ответ» последней в сетке; нажал — на её месте поле и картинки, «Готово» сразу выбирает этот ответ */
 function ownTile(r,get,done){const b=document.createElement("button");b.className="n swn";b.dataset.e="✏️";b.type="button";const name=()=>b.textContent=get()?"Изменить свой ответ":"Свой ответ";name();r.appendChild(b);
 b.onclick=()=>{const v={t:"",e:"💬",...(get()||{})},f=document.createElement("div");f.className="swo w on";b.hidden=true;b.style.display="none";
-f.innerHTML=`<button class="n" data-e="${v.e}" id="owe" aria-label="Сменить картинку"></button><textarea id="owt" maxlength="80" rows="2" aria-label="Свой ответ" placeholder="Напиши, как поступишь ты">${esc(v.t)}</textarea>
+f.innerHTML=`<button class="n" data-e="${v.e}" id="owe" aria-label="Сменить картинку"></button><textarea id="owt" maxlength="80" rows="2" aria-label="Свой ответ" placeholder="${st.mode==="pair"?"Напиши, как ответит твой друг":"Напиши, как поступишь ты"}">${esc(v.t)}</textarea>
 <div class="zone">Картинка к ответу</div><div class="swe" role="group" aria-label="Картинки">${SWE.map(e=>`<button class="${v.e===e?"t":"n"}" data-em="${e}">${e}</button>`).join("")}</div><div class="err" id="owr"></div>
 <div class="row"><button class="main-btn" id="owk">Готово</button><button class="n" id="owx">Отмена</button></div>`;r.appendChild(f);
 const close=()=>{f.remove();b.hidden=false;b.style.display="";name()};$("owt").focus();$("owe").onclick=()=>f.querySelector(".swe").scrollIntoView({block:"nearest",behavior:"smooth"});
@@ -1223,12 +1233,12 @@ function bridgeCard(v,max,name,title){const b=v.filter(x=>x>=max).length,r=v.fil
 curFid=st.friend&&st.friend.id||null;const t=bridges[bkey(name)]||0;
 return`<div class="card"><h2>${title}</h2>${bridge(v,max)}
 <p style="margin:0">В этой игре: ${b} ${pl(b,["доска","доски","досок"])} и ${r} ${pl(r,["верёвочка","верёвочки","верёвочек"])}.</p>
-<p class="note" style="margin:0">Доска — вы поняли друг друга точно. Верёвочка — почти поняли, понял только один или это была разминка. Пусто — каждый понял по-своему, есть о чём поговорить.</p>
+<p class="note" style="margin:0">${st.mode==="pair"?"Доска — вы оба поняли друг друга. Верёвочка — понял один. Пусто — есть о чём поговорить.":"Доска — вы поняли друг друга точно. Верёвочка — почти поняли, понял только один или это была разминка. Пусто — каждый понял по-своему, есть о чём поговорить."}</p>
 <div id="bst" style="display:flex;flex-direction:column;gap:12px">${bridgeState(t)}</div>
 <div class="zone">Как укрепить мост и взаимопонимание</div>
 <div class="row"><button class="main-btn" id="brd">Сделать дело вместе: +3 доски</button><button class="n" id="brp">Ещё партию</button></div>
 <p class="note" style="margin:0">Общее дело в жизни сближает сильнее разговоров. Выберите его вместе, а когда сделаете — отметь в саду.</p></div>`}
-function bridgeBtns(name){$("brd").onclick=()=>stepWeek(name);$("brp").onclick=()=>{const f=st.friend;fresh("duo",API&&f&&f.id?{to:f.id,toName:f.name}:{})}}
+function bridgeBtns(name){$("brd").onclick=()=>stepWeek(name);$("brp").onclick=()=>{const f=st.friend;API&&f&&f.id?fresh("pair",{to:f.id,toName:f.name}):pairWho()}}
 function result(){ev1("game_answered",{mode:st.mode},"ga"+st.seed);
 const f=st.friend,fn=esc(f.name),L=MKf(f.gn),Lm=MKf(prefs.gn);
 const v=[...Array(GN())].map((_,k)=>hit(sit(k),f.s[k],st.g[k])+hit(sit(k),st.s[k],f.g[k]));
@@ -1260,6 +1270,73 @@ const J=API&&st.join;
 h+=`${J?`<p class="note">${fn} увидит ваш мост у себя: бот уже прислал сообщение.</p>`:""}<p class="note">Туман — не ошибка, а повод спросить: «Почему ты так подумал?»</p><div class="row">${J?"":`<button class="main-btn" id="bk">Кто ещё ответил</button>`}<button class="n" id="nw">Сыграть с кем-то ещё</button></div>`;
 app.innerHTML=h;bridgeBtns(f.name);wireMark();if(N)$("sto").onclick=()=>{const t=bridges[bkey(f.name)]||0,i=STG.reduce((a,g,k)=>t>=g[0]?k:a,0),ln=(n,m)=>`${n}: ${m} из ${N}`;
 storyPick({me:st.name,fr:f.name,pct:Math.round((mine+their)/(2*N)*100),sum:mine+their,all:2*N,opens,eye:[...Array(N)].map((_,k)=>sit(k).eye&&f.s[k]!==PASS?opt(sit(k),f.s[k]):"").filter(Boolean),stage:STG[i][1],lines:[ln(st.name,mine),ln(f.name,their)]})};if(!J)$("bk").onclick=()=>{st.friend=null;save();go()};$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()}}
+/* ===== 23.12 «Отвечаем друг за друга» (идея пользователя): за себя никто не отвечает. Я отвечаю за друга, друг — за меня,
+потом каждый открывает карточки о себе: понял друг или не совсем, и как на самом деле. Эти отметки и есть мои настоящие ответы: из них растёт сад.
+st.friend.g — ответы друга обо мне, .op — мои отметки к ним; st.g — мои ответы о друге, .th — отметки друга. Доски считает сервер (/open) */
+const pKeys=a=>(a||[]).map((x,k)=>x===PASS?-1:k).filter(k=>k>=0),isGrp=()=>!pKeys(st.g).length;
+const pairAll=()=>{const p=Array(7).fill(PASS);fresh("pair",{s:p,g:[...p]})};  /* компания: ссылка для всех, за себя отвечать не нужно */
+function takenCard(){const n=esc(st.taken);card(`<h2>Эта партия — для другого друга</h2><p style="margin:0">${n} отвечает здесь за одного человека, и место уже занято. Начни свою партию — ссылку сможешь отправить кому угодно.</p><div class="row"><button class="main-btn" id="tkn">Начать свою</button>${API?`<button class="n" id="mp">На карту</button>`:""}</div>`);
+$("tkn").onclick=()=>{st.taken=null;save();pairWho()};if(API)$("mp").onclick=()=>{st.taken=null;save();world()}}
+function pairWho(dr){setNav(null);const near=dr==="blizhe",o=near?{lv:1}:{};
+if(API&&!W){busy("Открываю карточки…");return API("/world").then(w=>{W=w;pairWho(dr)},()=>oops(()=>pairWho(dr)))}
+const F=API?W.friends:[];card(`<span class="who">${near?"Узнай ближе":"Понимание"}</span><h2>За кого отвечаешь?</h2>
+<p style="margin:0">${near?"Ты отвечаешь на семь карточек за близкого человека, а он потом за тебя. И каждый открывает, что о нём думает другой.":"Ты отвечаешь на семь карточек за друга, а друг потом за тебя. И каждый открывает, что о нём думают."}</p>
+${F.length?`<div class="row" id="pwf">${F.map(f=>`<button class="n" data-f="${f.id}" translate="no">${esc(f.name)}</button>`).join("")}</div><div class="zone">Или кто-то новый</div>`:""}
+<label class="pf"><span class="zone">Имя</span><input id="pwn" maxlength="30" placeholder="Например: Аня" autocomplete="off"></label>
+<button class="main-btn" id="pwg">Начать</button>`);
+app.querySelectorAll("#pwf button").forEach(b=>b.onclick=()=>{const f=F.find(x=>x.id===+b.dataset.f);fresh("pair",{...o,to:f.id,toName:f.name})});
+const go1=()=>fresh("pair",{...o,toName:$("pwn").value.trim()});$("pwg").onclick=go1;$("pwn").onkeydown=e=>{if(e.key==="Enter")go1()}}
+function pairGo(){if(!API)return pairGuest();
+if(st.join&&st.friend&&st.friend.pending)return sendPlay();
+if(!st.friend)return shareTG("pair");
+const f=st.friend;f.op=f.op||{};f.th=f.th||{};const k=pKeys(f.g).find(k=>!f.op[k]);
+if(k!==undefined)return reveal(k);
+pairResult();tail("pair")}
+function pairGuest(){const n=st.toName?esc(st.toName):"";app.innerHTML=`<h1>${n?"Готово: "+n:"Готово"}</h1><div class="card"><p style="margin:0">Твои ответы за друга сохранены. Теперь отправь ему ссылку: он ответит за тебя, и вы оба откроете, что друг о друге думаете.</p>
+<p style="margin:0">Войди через Telegram — ссылка появится сразу, а когда друг ответит, бот тебе напишет.</p><div id="tgs"></div></div>`;tgWidget("tgs")}
+/* раскрытие: сначала вопрос и золотая карточка, под ней — что друг думает обо мне */
+function reveal(k){const f=st.friend,fn=esc(f.name),s=sit(k),K=pKeys(f.g),i=K.indexOf(k),g=f.g[k],lt=esc((f.name||"?")[0].toUpperCase());
+app.innerHTML=`${i?"":`<div class="rvp" style="background-image:url(/img/ponimanie-ruki.webp)" role="img" aria-label="Двое тянут друг другу руки с двух островов"></div><h1 class="rvt">${fn} ${gF(f.gn,"ответил","ответила","отвечает")} про тебя</h1><p class="rvt">Открывай карточки по одной: в каждой то, что о тебе думают.</p>`}
+<div class="card"><div class="lad" role="img" aria-label="Карточка ${i+1} из ${K.length}">${K.map((q,j)=>`<i style="background:${LV[sit(q).lv]}${j<i?"":j===i?";height:8px":";opacity:.3"}"></i>`).join("")}</div>
+<div class="meta"><span>${i+1} из ${K.length} · ${fn} о тебе${st.join&&(s.own||set(g).includes(7))?" "+repBtn("swap",st.join+":"+k):st.gid&&set(g).includes(8)?" "+repBtn("swap",st.gid+":"+k+":"+f.id):""}</span></div>
+<div class="q"${s.own?' translate="no"':""}>${esc(s.q)}</div>${s.eye?`<p class="note" style="margin:0">«Я» в вопросе — это ${fn}, «ты» — это ты.</p>`:""}
+<button class="rv" id="rvo"><i>${lt}</i><span>Здесь то, что ${fn} думает о тебе</span></button><div id="rvq" style="display:flex;flex-direction:column;gap:12px"><button class="main-btn" id="rvb" style="align-self:stretch;text-align:center">Открыть ответ</button></div></div>`;
+const open=()=>{const box=document.createElement("div");box.className="rv on";box.setAttribute("role","status");
+box.innerHTML=`<small>${s.eye?fn+" "+gF(f.gn,"ответил","ответила","отвечает"):fn+" думает, что ты ответишь"}</small><b aria-hidden="true">${s.e?set(g).map(x=>s.e[x]).join(" "):"💬"}</b><strong${set(g).some(x=>x>6)||s.own?' translate="no"':""}>${esc(opt(s,g))}</strong>`;$("rvo").replaceWith(box);
+try{TG.HapticFeedback.impactOccurred("medium")}catch(e){}
+let r=null;const O=Object.keys(s.o).map(Number).filter(x=>x<PASS&&!set(g).includes(x));
+$("rvq").innerHTML=`<div class="zone">Это про тебя?</div><div class="rv2"><button class="n" data-e="🤝" id="rvy">${gF(f.gn,"Да, понял","Да, поняла","Да, это я")}</button><button class="n" data-e="🌱" id="rvn" aria-pressed="false">Не совсем</button></div><div id="rvm" style="display:none;flex-direction:column;gap:12px">
+<div class="zone">Как на самом деле? Выбери или напиши своими словами, если хочешь</div><div class="row"${s.own?' translate="no"':""}>${O.map(x=>`<button class="n" data-r="${x}">${s.e?s.e[x]+" ":""}<span>${esc(opt(s,x))}</span></button>`).join("")}</div>
+<textarea id="rvt" maxlength="120" rows="2" aria-label="Как на самом деле" placeholder="Например: посмеюсь, но сначала обижусь минут на пять"></textarea><button class="main-btn" id="rvd" style="align-self:stretch;text-align:center">Дальше</button></div>`;
+$("rvy").onclick=()=>openMark(k,{m:2});
+$("rvn").onclick=()=>{$("rvn").setAttribute("aria-pressed","true");$("rvm").style.display="flex";$("rvm").scrollIntoView({block:"nearest",behavior:"smooth"})};
+const RB=[...$("rvm").querySelectorAll("[data-r]")];RB.forEach(b=>b.onclick=()=>{r=r===+b.dataset.r?null:+b.dataset.r;$("rvt").value="";RB.forEach(y=>y.className=+y.dataset.r===r?"t":"n")});
+$("rvt").oninput=()=>{r=null;RB.forEach(y=>y.className="n")};
+$("rvd").onclick=()=>{const t=$("rvt").value.trim();openMark(k,{m:0,...(t?{t}:r!=null?{r}:{})})}};
+$("rvo").onclick=$("rvb").onclick=open}
+/* отметки шлём все сразу после каждой карточки: пропал интернет — следующая отправка донесёт прошлые */
+function openMark(k,m){const f=st.friend,gid=st.gid||st.join;f.op[k]=m;save();const last=!pKeys(f.g).some(x=>!f.op[x]);
+const p=API("/game/"+gid+"/open","POST",{player:f.id,marks:f.op});if(!last){p.catch(()=>{});go();return scrollTo(0,0)}
+busy("Считаю ваш мост…");p.then(r=>{bridges[bkey(f.name)]=r.total;ls.set("nunu-bridges",bridges);plantPair();save();go();scrollTo(0,0)},()=>{delete f.op[k];save();oops(go)})}
+const realOf=(s,m,g)=>!m?"":m.m?opt(s,g):m.t||(m.r!=null?opt(s,m.r):"");
+function plantPair(){if(st.planted)return;st.planted=1;const f=st.friend,d=today();pKeys(f.g).forEach(k=>{const s=sit(k),m=f.op[k],r=realOf(s,m,f.g[k]);if(!r||s.lv===0||s.eye)return;
+seeds.push({c:s.c,q:s.q,r,z:m.m?Z(s,f.g[k]):m.t?-1:Z(s,m.r),d,life:null,mine:false})});saveSeeds()}
+function pairResult(){ev1("game_answered",{mode:"pair"},"ga"+st.seed);const f=st.friend,fn=esc(f.name),A=pKeys(f.g),B=pKeys(st.g),ok=B.every(k=>f.th[k]),
+their=A.filter(k=>f.op[k].m).length,mine=B.filter(k=>f.th[k]&&f.th[k].m).length,all=[...Array(GN())].map((_,k)=>k).filter(k=>A.includes(k)||B.includes(k));
+const v=all.map(k=>(f.op[k]&&f.op[k].m||0)+(f.th[k]&&f.th[k].m||0)),nw=(K,M,G)=>K.filter(k=>M[k]&&!M[k].m&&realOf(sit(k),M[k],G[k]));
+const rep=k=>f.th[k].t?" "+repBtn("real",(st.gid||st.join)+":"+k+":"+(st.gid?f.id+":p":myId()+":o")):"";
+const real=(k,M,G)=>`<span translate="no">${esc(realOf(sit(k),M[k],G[k]))}</span>`,N1=nw(A,f.op,f.g),N2=nw(B,f.th,st.g);
+let h=`<div class="rvp" style="background-image:url(/img/ponimanie-most.webp)" role="img" aria-label="Двое идут по мосту между островами"></div><h1 class="rvt">Ты и ${fn}</h1>
+<div class="sc2">${A.length?`<div class="card"><b>${their} из ${A.length}</b><span>${fn} ${gF(f.gn,"понял","поняла","понимает")} тебя</span></div>`:""}${B.length?`<div class="card"><b>${ok?`${mine} из ${B.length}`:"⏳"}</b><span>${ok?gMe("Ты понял, что ответит","Ты поняла, что ответит","Ты понимаешь, что ответит")+" "+fn:"Ждём: "+fn+" ещё открывает твои ответы"}</span></div>`:""}</div>
+${ok&&A.length&&B.length&&their===A.length&&mine===B.length?`<div class="card"><h2>У вас взаимопонимание 🤝</h2></div>`:""}${ok?"":`<p class="note" style="margin:0">Мост достроится, когда ${fn} откроет твои ответы. Бот напишет.</p>`}`;
+h+=bridgeCard(v,4,f.name,"Ваш мост");
+if(N1.length||N2.length)h+=`<div class="card" style="background:var(--sand);color:var(--sand-fg)"><h2>Новое друг о друге</h2>${N2.map(k=>`<div class="res"><div class="note" style="color:inherit">${esc(sit(k).q)}</div><div>🌱 <b>${fn}:</b> ${real(k,f.th,st.g)}${rep(k)}</div></div>`).join("")}${N1.map(k=>`<div class="res"><div class="note" style="color:inherit">${esc(sit(k).q)}</div><div>🌱 <b>Ты:</b> ${real(k,f.op,f.g)}</div></div>`).join("")}<p style="margin:0">Спросите друг друга: «Почему ты так подумал?» Пара минут разговора — и вы ближе.</p></div>`;
+const tag=(m,y)=>m?`<span class="tag ${m.m?"open":"fog"}">${m.m?y:"не совсем"}</span>`:"";
+h+=`<div class="card"><h2>По карточкам</h2>${all.map((k,j)=>{const s=sit(k);return`<div class="res"><div class="s">${j+1}. ${esc(s.q)}</div>${A.includes(k)?`<div>${fn} о тебе: <span>${esc(opt(s,f.g[k]))}</span> ${tag(f.op[k],gF(f.gn,"понял","поняла","понято"))}</div>`:""}${B.includes(k)?`<div>Ты о друге: <span>${esc(opt(s,st.g[k]))}</span> ${tag(f.th[k],gMe("понял","поняла","понято"))}</div>`:""}</div>`}).join("")}</div>
+<div class="row">${ok&&A.length&&B.length?`<button class="n" id="sto">📸 Картинка для сторис</button>`:""}${isGrp()&&st.gid?`<button class="n" id="bk">Кто ещё ответил</button>`:""}${meLeft().length?`<button class="n" id="pme">Два вопроса о себе — для портрета острова</button>`:""}<button class="n" id="nw">Сыграть с кем-то ещё</button></div>`;
+app.innerHTML=h;bridgeBtns(f.name);$("nw").onclick=()=>pairWho();if($("pme"))$("pme").onclick=()=>proMe(go);if($("bk"))$("bk").onclick=()=>{st.friend=null;st.planted=0;save();go()};
+if($("sto"))$("sto").onclick=()=>{const t=bridges[bkey(f.name)]||0,i=STG.reduce((a,g,k)=>t>=g[0]?k:a,0);
+storyPick({me:st.name,fr:f.name,pct:Math.round((mine+their)/(A.length+B.length)*100),sum:mine+their,all:A.length+B.length,opens:A.length+B.length-mine-their,eye:A.filter(k=>sit(k).eye).map(k=>opt(sit(k),f.g[k])),stage:STG[i][1],lines:[`${st.name}: ${mine} из ${B.length}`,`${f.name}: ${their} из ${A.length}`]})}}
 /* ===== Картинка итога для сторис (09.12): два вида на выбор — «Картина» (живопись на весь экран) и «Ночь» (картина в янтарном круге).
 Рисуем на холсте 1080×1920 сами; в сторис Telegram — через сервер (shareToStory берёт ссылку), иначе «Поделиться»/скачать. */
 const STW=1080,STH=1920,sT=t=>window.I18N&&I18N.lang!=="ru"?I18N.t(t):t,sImg=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
@@ -2986,7 +3063,7 @@ a=a.map(x=>typeof x!=="function"?x:function(){hist=snap[0].slice();hNow=snap[1];
 if(!hIn){if(root)hist=[];else{const k=hist.findIndex(x=>x.n===n);if(k>=0)hist.length=k;else if(hNow&&hNow.n!==n&&!hNow.root)hist.push(hNow)}}
 hNow={n,a,root};hIn++;try{return f.apply(this,a)}finally{hIn--;hSync()}}}
 ["world","drawW","home"].forEach(n=>hScreen(n,1));
-["go","settings","garden","stepWeek","moodScreen","goalEdit","subForm","wxEdit","proMe","plotHome","plotSec","plotPick","plotMap","plot3d","catchBottle","bottleNew","invite","storyWrite","storyGuess","swapWrite"].forEach(n=>hScreen(n));
+["go","settings","garden","stepWeek","moodScreen","goalEdit","subForm","wxEdit","proMe","plotHome","plotSec","plotPick","plotMap","plot3d","pairWho","catchBottle","bottleNew","invite","storyWrite","storyGuess","swapWrite"].forEach(n=>hScreen(n));
 const canBack=()=>!!(nav.back||hist.length||API&&(nav.cur!=="map"||hNow&&!hNow.root));
 function hSync(){try{canBack()?TG.BackButton.show():TG.BackButton.hide()}catch(e){}if(!TG&&!hArmed&&canBack()){history.pushState({nunu:1},"");hArmed=true}}
 function goBack(){const f=nav.back;nav.back=null;if(f){f();return hSync()}const p=hist.pop();
@@ -3080,22 +3157,22 @@ const pn=$("pn"),btn=(id,t,main)=>`<button class="${main?"main-btn":"n"}" id="${
 if(sel==="bottle"){pn.innerHTML=`<h2>Бутылка в море</h2><p style="margin:0">Незнакомцы бросают в море бутылки с ответами о себе. Выловишь — попробуешь понять человека, которого ты никогда не видел.</p>
 <p class="note" style="margin:0">Мост строится, только если вы оба захотите. Поболтать можно в клубе <a href="https://t.me/joydao_club">@joydao_club</a>.</p><div class="row">${btn("bc","Выловить бутылку",1)}${btn("bt","Бросить свою")}</div>`;
 $("bc").onclick=catchBottle;$("bt").onclick=()=>bottleNew();return}
-if(sel==="inv"){pn.innerHTML=`<h2>Позвать друга</h2><p style="margin:0">Telegram предложит выбрать, кому отправить приглашение. Друг откроет ссылку, его остров появится рядом с твоим, и вы сыграете.</p><p class="note" style="margin:0">Режим компании: сначала ты отвечаешь о себе, потом одна ссылка или QR-код на всех, и каждый пробует понять тебя.</p><div class="row">${btn("iv","Позвать друга",1)}${btn("ih","Компания: поймите меня")}${btn("os","Уже случилось")}</div>`;
-$("iv").onclick=invite;$("ih").onclick=()=>fresh("hero");$("os").onclick=()=>onlyStory();return}
+if(sel==="inv"){pn.innerHTML=`<h2>Позвать друга</h2><p style="margin:0">Telegram предложит выбрать, кому отправить приглашение. Друг откроет ссылку, его остров появится рядом с твоим, и вы сыграете.</p><p class="note" style="margin:0">Режим компании: одна ссылка или QR-код на всех. Каждый отвечает за тебя, а ты открываешь, что о тебе думают.</p><div class="row">${btn("iv","Позвать друга",1)}${btn("ih","Компания: поймите меня")}${btn("os","Уже случилось")}</div>`;
+$("iv").onclick=invite;$("ih").onclick=pairAll;$("os").onclick=()=>onlyStory();return}
 if(!f){pn.innerHTML=`<h2>Твой остров</h2>${trustH(W&&W.me&&W.me.trust)}${moodRow()}
 <p class="note" style="margin:0">${moodNote()}</p>
 <p style="margin:0">Цветы ${z[0]} · деревья ${z[1]} · скалы ${z[2]}. ${W.friends.length?"Нажми на остров друга, чтобы сыграть с ним.":gMe("Пока ты один в море.","Пока ты одна в море.","Пока в море только твой остров.")+" Позови первого друга."}</p>
 <p class="note" style="margin:0">Море — общее и нейтральное. Цветы растут, когда идёшь к людям, деревья — когда берёшь паузу, камни — когда стоишь на своём.</p>
 <div class="row">${btn("iv","Позвать друга",1)}${btn("ih","Компания: поймите меня")}${btn("os","Уже случилось")}${btn("so","Играть одному")}${btn("pl","🏡 Мой участок")}</div>`;
 $("mopen").onclick=moodScreen;
-$("iv").onclick=invite;$("ih").onclick=()=>fresh("hero");$("os").onclick=()=>onlyStory();$("so").onclick=()=>fresh("solo");$("pl").onclick=()=>{guestExit();plotPick()};return}  /* участок — с карточки своего острова, не из меню (22.11) */
+$("iv").onclick=invite;$("ih").onclick=pairAll;$("os").onclick=()=>onlyStory();$("so").onclick=()=>fresh("solo");$("pl").onclick=()=>{guestExit();plotPick()};return}  /* участок — с карточки своего острова, не из меню (22.11) */
 const mtP=new Set((W.paired||[]).map(p=>p.join())),mtO=W.friends.filter(x=>x.id!==f.id&&!mtP.has([f.id,x.id].sort((p,q)=>p-q).join()));  /* «Общие связи»: только с кем моста ещё нет и кого я ещё не звал */
-const fn=esc(f.name),turn=f.turn==="me"?`<p style="margin:0"><b style="font-weight:500">Ход за тобой:</b> ${fn} ${gF(f.gn,"прислал","прислала","присылает")} партию.</p>`:f.turn==="them"?`<p style="margin:0">Ждём ответа: ${fn} получил твою партию.</p>`:"";
-const fresh0=!f.last&&!f.turn?`<p style="margin:0">${fn} на твоей карте. Вы ещё не играли — начни первую партию: ответишь о себе и о том, как ответит ${fn}.</p>`:"";
+const fn=esc(f.name),turn=f.turn==="me"?`<p style="margin:0"><b style="font-weight:500">Ход за тобой:</b> ${fn} ${f.open?gF(f.gn,"ответил","ответила","отвечает")+" за тебя. Открой и посмотри, что о тебе думают.":gF(f.gn,"прислал","прислала","присылает")+" партию."}</p>`:f.turn==="them"?`<p style="margin:0">Ждём ответа: ${fn} получил твою партию.</p>`:"";
+const fresh0=!f.last&&!f.turn?`<p style="margin:0">${fn} на твоей карте. Вы ещё не играли — начни первую партию: ты ответишь за друга, а ${fn} — за тебя.</p>`:"";
 const mk=f.mark?`<p style="margin:0">${fn} ${gF(f.gn,"ответил","ответила","отвечает")} на твою ситуацию — отметь, ${gF(f.gn,"понял ли","поняла ли","понято ли")}.</p>`:"";
-pn.innerHTML=`<h2>${fn}</h2>${trustH(f.trust)}${turn}${mk}${fresh0}<p class="note" style="margin:0">${stage(f.boards)}</p>${netN(f)?`<p class="note" style="margin:0">В тумане вокруг — ${netN(f)} ${pl(netN(f),["остров","острова","островов"])}. Это те, кого ${fn} ${gF(f.gn,"позвал","позвала","позвал(а)")} в JoyDAO, и кого позвали они. Кто это, не видно. Познакомиться можно только через бутылку.</p>`:""}<div class="row">${f.turn==="me"?btn("an","Ответить: "+fn,1):btn("ng","Новая партия",!f.turn&&!f.mark)}${f.mark?btn("mk","Отметить ответ",!f.turn):""}${f.last?btn("ls","Последняя партия"):""}${btn("dd","Дело вместе: +3 доски")}${btn("vs","🏡 В гости на участок")}${mtO.length?btn("mt","Общие связи"):""}</div>`;
-if($("an"))$("an").onclick=()=>{busy("Открываю партию…");join(f.gid).then(go,()=>oops(world))};
-if($("ng"))$("ng").onclick=()=>fresh("duo",{to:f.id,toName:f.name});
+pn.innerHTML=`<h2>${fn}</h2>${trustH(f.trust)}${turn}${mk}${fresh0}<p class="note" style="margin:0">${stage(f.boards)}</p>${netN(f)?`<p class="note" style="margin:0">В тумане вокруг — ${netN(f)} ${pl(netN(f),["остров","острова","островов"])}. Это те, кого ${fn} ${gF(f.gn,"позвал","позвала","позвал(а)")} в JoyDAO, и кого позвали они. Кто это, не видно. Познакомиться можно только через бутылку.</p>`:""}<div class="row">${f.turn==="me"?btn("an",f.open?"Открыть карточки":"Ответить: "+fn,1):btn("ng","Новая партия",!f.turn&&!f.mark)}${f.mark?btn("mk","Отметить ответ",!f.turn):""}${f.last?btn("ls","Последняя партия"):""}${btn("dd","Дело вместе: +3 доски")}${btn("vs","🏡 В гости на участок")}${mtO.length?btn("mt","Общие связи"):""}</div>`;
+if($("an"))$("an").onclick=()=>{busy("Открываю партию…");join(f.gid,f.id).then(go,()=>oops(world))};
+if($("ng"))$("ng").onclick=()=>fresh("pair",{to:f.id,toName:f.name});
 if($("mk"))$("mk").onclick=()=>{busy("Открываю партию…");join(f.mark,f.id).then(go,()=>oops(world))};
 if($("ls"))$("ls").onclick=()=>{busy("Открываю партию…");join(f.last,f.id).then(go,()=>oops(world))};
 $("dd").onclick=()=>{curFid=f.id;stepWeek(f.name)};$("vs").onclick=()=>guestGo(f);
@@ -3163,23 +3240,24 @@ $("cp").onclick=()=>navigator.clipboard.writeText(pgL(l)).then(()=>$("cpn").text
 function shareTG(M){ev("game_share",{mode:st.mode});if(!st.gid&&st.only&&!st.story)return storyWrite(M);busy("Готовлю ссылку…");
 (st.gid?Promise.resolve():API("/game","POST",{name:st.name,seed:st.seed,mode:M,s:st.s,g:M==="hero"?[]:st.g,to:st.to||null,story:st.story||null,bottle:!!st.bottle,lv:st.lv==null?null:st.lv,swaps:st.sw&&Object.keys(st.sw).length?st.sw:null,adds:st.ad||null}).then(r=>{st.gid=r.id;st.glink=r.link;save()}))
 .then(()=>API("/game/"+st.gid)).then(v=>{const P=v.plays;
-if(st.to&&!P.length){card(`<span class="who">Отправлено</span><h2>Партия ушла: ${esc(st.toName)}</h2><p style="margin:0">Бот уже прислал сообщение. Когда ${esc(st.toName)} ответит, мост на карте подрастёт.</p><button class="n" id="rf" style="align-self:flex-start">Ответил? Проверить</button>`);$("rf").onclick=go;return tail(M)}
-if(st.to&&P.length===1&&M==="duo"){st.friend=fp(P[0],st.seed);save();return go()}
+if(st.to&&!P.length){card(`<span class="who">Отправлено</span><h2>Партия ушла: ${esc(st.toName)}</h2><p style="margin:0">Бот уже прислал сообщение. ${M==="pair"?`Когда ${esc(st.toName)} ответит за тебя, вы оба откроете карточки о себе.`:`Когда ${esc(st.toName)} ответит, мост на карте подрастёт.`}</p><button class="n" id="rf" style="align-self:flex-start">Ответил? Проверить</button>`);$("rf").onclick=go;return tail(M)}
+if(M==="pair"&&!isGrp()&&P.length||st.to&&P.length===1&&M==="duo"){st.friend=fp(P[0],st.seed);save();return go()}
 if(M==="hero"){st.guessers=P.map(p=>({id:p.id,name:p.name,g:p.g,guess:p.guess,mark:p.mark,wish:p.wish}));save();heroShare();return tail(M)}
-card(`<span class="who">Готово</span><h2>Позови друга</h2><p style="margin:0">Друг откроет ссылку в Telegram, ответит на те же карточки, и вы оба увидите мост.</p>
-${linkBox("Когда друг ответит, бот пришлёт тебе сообщение.")}
+card(`<span class="who">Готово</span><h2>${M!=="pair"?"Позови друга":isGrp()?"Компания: поймите меня":"Отправь другу"}</h2><p style="margin:0">${M!=="pair"?"Друг откроет ссылку в Telegram, ответит на те же карточки, и вы оба увидите мост.":isGrp()?"Кинь ссылку в общий чат или покажи QR-код. Каждый ответит за тебя, а ты откроешь, что о тебе думают.":"Друг ответит за тебя на такие же карточки. Потом каждый откроет, что о нём думают."}</p>
+${linkBox(M==="pair"&&!isGrp()?"Ссылка для одного друга: твои ответы именно о нём. Когда ответ придёт, бот напишет.":"Когда друг ответит, бот пришлёт тебе сообщение.")}
 <div class="zone">Уже ответили</div>${P.length?`<div class="row">${P.map((p,k)=>`<button class="t" data-k="${k}">${esc(p.name)}</button>`).join("")}</div>`:`<p class="note" style="margin:0">Пока никто.</p>`}
 <div class="row"><button class="n" id="rf">Обновить</button><button class="n" id="rs">Начать заново</button></div>`);
-wireLink("Ответь на несколько карточек обо мне — и посмотрим, насколько мы понимаем друг друга. Пара минут, вход через Telegram.");$("rf").onclick=go;$("rs").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};
+wireLink(M==="pair"&&!isGrp()?"Мои ответы о тебе уже готовы. Ответь за меня — и откроем, что друг о друге думаем. Пара минут, вход через Telegram.":"Ответь на несколько карточек обо мне — и посмотрим, насколько мы понимаем друг друга. Пара минут, вход через Telegram.");$("rf").onclick=go;$("rs").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};
 app.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{st.friend=fp(P[+b.dataset.k],st.seed);save();go()});tail(M)},()=>oops(go))}
 /* друг пришёл по ссылке: его ответы уходят на сервер, в ответ приходят ответы хозяина */
-function sendPlay(){busy("Отправляю ответы…");API("/game/"+st.join+"/play","POST",{name:st.name,s:st.mode==="guess"?[]:st.s,g:st.g,guess:st.sg||null,adds:st.mode==="guess"?null:st.ad2||null})
-.then(v=>{st.friend={id:v.owner,name:v.name,gn:v.gn,s:v.s,g:v.g,seed:v.seed};st.story=v.story||null;st.smark=v.my?v.my.mark:null;st.wish=v.my&&v.my.wish;save();go()},()=>oops(sendPlay))}
-const fp=(p,seed)=>({id:p.id,name:p.name,gn:p.gn,s:p.s,g:p.g,seed,guess:p.guess,mark:p.mark,adds:p.adds});
-async function join(sp,fid){ev("game_join");const v=await API("/game/"+sp),md=v.mode==="hero"?"guess":"duo";
-if(v.mine){const p=v.mode==="duo"&&(fid?v.plays.find(p=>p.id===fid):v.plays[v.plays.length-1]);st={name:v.name,seed:v.seed,s:v.s,g:v.mode==="hero"?v.s:v.g,mode:v.mode,started:1,planted:1,gid:v.id,glink:v.link,guessers:[],
+function sendPlay(){busy("Отправляю ответы…");API("/game/"+st.join+"/play","POST",{name:st.name,s:st.mode==="guess"||st.mode==="pair"?[]:st.s,g:st.g,guess:st.sg||null,adds:st.mode==="guess"?null:st.ad2||null})
+.then(v=>{st.friend={id:v.owner,name:v.name,gn:v.gn,s:v.s,g:v.g,seed:v.seed,op:v.my&&v.my.pm,th:v.my&&v.my.om};if(v.adds)st.ad=v.adds;st.story=v.story||null;st.smark=v.my?v.my.mark:null;st.wish=v.my&&v.my.wish;save();go()},e=>{if(e===409&&st.mode==="pair"){st={name:st.name,s:[],g:[],friend:null,taken:st.friend.name};save();return go()}oops(sendPlay)})}
+const fp=(p,seed)=>({id:p.id,name:p.name,gn:p.gn,s:p.s,g:p.g,seed,guess:p.guess,mark:p.mark,adds:p.adds,op:p.om,th:p.pm});
+async function join(sp,fid){ev("game_join");const v=await API("/game/"+sp),md=v.mode==="hero"?"guess":v.mode==="pair"?"pair":"duo";
+if(v.taken){st={name:st.name,s:[],g:[],friend:null,taken:v.name};save();return}
+if(v.mine){const p=v.mode!=="hero"&&(fid?v.plays.find(p=>p.id===fid):v.plays[v.plays.length-1]);st={name:v.name,seed:v.seed,s:v.s,g:v.mode==="hero"?v.s:v.g,mode:v.mode,started:1,planted:v.mode==="pair"?0:1,gid:v.id,glink:v.link,guessers:[],
 friend:p?fp(p,v.seed):null,story:v.story||null,only:v.story&&v.story.only?1:0,bottle:v.bottle,lv:v.lv,n:v.n,sw:v.swaps||null,ad:v.adds||null};save();return}
-st=v.played?{name:v.my.name,seed:v.seed,s:md==="guess"?v.my.g:v.my.s,g:v.my.g,mode:md,started:1,planted:1,join:sp,friend:{id:v.owner,name:v.name,gn:v.gn,s:v.s,g:v.g,seed:v.seed},story:v.story||null,only:v.story&&v.story.only?1:0,sg:v.my.guess||"",smark:v.my.mark,bottle:v.bottle,wish:v.my.wish,lv:v.lv,n:v.n,sw:v.swaps||null,ad:v.adds||null,ad2:v.my.adds||null}
+st=v.played?{name:v.my.name,seed:v.seed,s:md==="guess"?v.my.g:v.my.s,g:v.my.g,mode:md,started:1,planted:md==="pair"?0:1,join:sp,friend:{id:v.owner,name:v.name,gn:v.gn,s:v.s,g:v.g,seed:v.seed,op:v.my.pm,th:v.my.om},story:v.story||null,only:v.story&&v.story.only?1:0,sg:v.my.guess||"",smark:v.my.mark,bottle:v.bottle,wish:v.my.wish,lv:v.lv,n:v.n,sw:v.swaps||null,ad:v.adds||null,ad2:v.my.adds||null}
 :{name:st.name||tgName||"Друг",seed:v.seed,lv:v.lv,n:v.n,sw:v.swaps||null,ad:v.adds||null,...(v.story&&v.story.only?{s:Array(v.n||3).fill(PASS),g:Array(v.n||3).fill(PASS),only:1}:{s:[],g:[]}),mode:md,started:1,join:sp,friend:{id:v.owner,name:v.name,gn:v.gn,pending:1},story:v.story||null,bottle:v.bottle};save()}
 /* ---------- ярлык на рабочем столе (Telegram Bot API 8.0: addToHomeScreen) ----------
    Предлагаем сами на 3-й день, когда человек уже возвращается; «Не сейчас» — снова через 14 дней, всего не больше двух раз.
@@ -3233,13 +3311,14 @@ if(sp&&sp[0]==="i"){const acc=async()=>{const r=await API("/invite/"+sp+"/accept
 /* 18.12 экран согласия: сначала видно, кто зовёт и его доверие; мост — только после «Принять» */
 const v=await API("/invite/"+sp).catch(()=>null);if(!v||v.known)return acc();
 card(`<span class="who">Приглашение</span><h2>${esc(v.name)} ${v.plot?"зовёт тебя в гости на участок":"зовёт тебя на мост доверия"}</h2><p class="note" style="margin:0">Доверие: ${esc(v.trust)}</p>
-<p style="margin:0">${v.plot?"Примешь — между вашими островами появится мост, и ты сразу окажешься на участке: план, 3D, заметки.":"Примешь — между вашими островами появится мост. Потом ответите на несколько карточек друг о друге и увидите, насколько вы понимаете друг друга. Пара минут."}</p>
+<p style="margin:0">${v.plot?"Примешь — между вашими островами появится мост, и ты сразу окажешься на участке: план, 3D, заметки.":"Примешь — между вашими островами появится мост. Потом ответите на карточки друг за друга и откроете, что друг о друге думаете. Пара минут."}</p>
 <button class="main-btn" id="ia">🤝 Принять</button><button class="n" id="il">Не сейчас</button>`);$("ia").onclick=()=>{busy("Строю мост…");acc().catch(()=>oops(world))};$("il").onclick=world;return}
 /* открыли по ссылке на партию — сразу в неё (даже если это текущая); иначе дом — карта,
 а недоигранная партия продолжается с того же места */
 /* 26.11: бот пишет хозяину ссылку «партия_игрок» — сразу открываем мост с тем, кто ответил (старые ссылки — с последним ответившим) */
 if(sp){const[g,f]=sp.split("_");if(f||g===st.gid||g!==st.join)await join(g,+f||0)}
-else{const dr=doorNow();if(dr==="ugadai")return world("inv");if(dr==="blizhe")return fresh("duo",{lv:1});  /* дверь главнее недоигранной партии */
+else{const dr=doorNow();if(dr)return pairWho(dr);  /* дверь главнее недоигранной партии */
+if(st.mode==="pair"&&st.started&&!st.gid&&!st.join&&st.g.length>=GN())return go();  /* гость ответил за друга и вошёл — сразу ссылка другу */
 if(!(st.started&&st.g&&st.g.length>0&&st.g.length<GN()))return world()}}catch(e){if(e===401&&SITE)return siteOut()}  /* вход на сайте протух — войти заново */
 go()}
 boot();

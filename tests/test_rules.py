@@ -104,9 +104,9 @@ def test_sad_door_opens_garden_for_guest():
 
 
 def test_blizhe_door_for_couples():
-    """Дверь «Узнай ближе»: гость отвечает о себе и о близком, ссылку шлёт после входа."""
+    """Дверь «Узнай ближе»: гость отвечает за близкого, ссылку шлёт после входа."""
     r = TestClient(pause.app).get("/blizhe")
-    assert r.status_code == 200 and "duoGuest" in r.text
+    assert r.status_code == 200 and "pairGuest" in r.text and "function pairWho(" in r.text
 
 
 def test_trailing_slash_redirects():
