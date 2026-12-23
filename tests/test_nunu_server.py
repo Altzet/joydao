@@ -403,8 +403,9 @@ def test_tile(tmp_path, monkeypatch):
     assert c.get("/nunu/api/tile/18/150000/90000").status_code == 404  # заглушка = океан
 
 
-def test_mood_aura_private_by_default(tmp_path, monkeypatch):
-    """Цвет вокруг острова: друг видит отметки «Как ты сейчас?» только если сам владелец разрешил."""
+def test_mood_aura_seen_by_friends(tmp_path, monkeypatch):
+    """Цвет вокруг острова: друг видит его по умолчанию, чужой — никогда, «только мне» прячет;
+    старая отметка (без v, сделана под словами «видишь только ты») видна лишь при явном «Да»."""
     from datetime import datetime, timedelta, timezone
     monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
 
@@ -418,12 +419,19 @@ def test_mood_aura_private_by_default(tmp_path, monkeypatch):
     mood = [{"id": "m1", "t": (now - timedelta(hours=5)).isoformat(), "q": 1},
             {"id": "m0", "t": (now - timedelta(days=5)).isoformat(), "q": 3}]  # старше 3 дней — не в счёт
     seed = {"z": 0, "d": str(now.date()), "life": {"same": True, "d": str(now.date())}}
-    state = lambda share: {"data": {"nunu-mood": mood, "nunu-seeds": [seed], "nunu-prefs": {"moodShare": 1} if share else {}}}
-    c.put("/nunu/api/state", json=state(False), headers=evgen)
-    assert "mood" not in c.get("/nunu/api/world", headers=anton).json()["friends"][0]
-    c.put("/nunu/api/state", json=state(True), headers=evgen)
-    f = c.get("/nunu/api/world", headers=anton).json()["friends"][0]
+    new = [{**mood[0], "v": 1}, mood[1]]
+
+    def seen(marks, prefs, who=anton):
+        c.put("/nunu/api/state", json={"data": {"nunu-mood": marks, "nunu-seeds": [seed], "nunu-prefs": prefs}}, headers=evgen)
+        w = c.get("/nunu/api/world", headers=who).json()
+        return next((f for f in w["friends"] if f["id"] == 2), {})
+    f = seen(new, {})
     assert [q for q, _ in f["mood"]] == [1] and 4.5 < f["mood"][0][1] < 5.5 and f["act"] == [1, 1]
+    assert "mood" not in seen(mood, {}) and "act" not in seen(mood, {})
+    assert "mood" not in seen(new, {"moodShare": False})
+    assert [q for q, _ in seen(mood, {"moodShare": 1})["mood"]] == [1]
+    vera = init_data(3, "Вера")  # чужая: моста нет — острова и цвета в ответе нет
+    assert seen(new, {}, vera) == {} and '"mood"' not in c.get("/nunu/api/world", headers=vera).text
 
 
 def test_gender_words():
