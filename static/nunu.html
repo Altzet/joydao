@@ -178,7 +178,8 @@ body.guest #pmode,body.guest #pu,body.guest #pvw,body.guest .pslope{display:none
 .fold>summary::after{content:"▾";margin-left:auto;color:var(--muted);transition:transform .2s}.fold:not([open])>summary::after{transform:rotate(-90deg)}.fold>summary .who{align-self:center}.fold:not([open]){gap:0}
 .fold .isl{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.fold .isl div{padding:8px 10px;font-size:0.8125rem;line-height:1.25}.fold .isl b{font-size:1.25rem}.isl div[data-v]{cursor:pointer}.isl div[aria-pressed="true"]{box-shadow:0 0 0 2px currentColor}
 .isl b{font:500 1.75rem var(--disp);display:block;font-variant-numeric:tabular-nums}
-.note{font-size:0.8125rem;color:var(--muted)}.tgo{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:12px;text-decoration:none;font-weight:500;align-self:flex-start}
+.note{font-size:0.8125rem;color:var(--muted)}.ptl{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}.ptl>i{font-style:normal;font-size:1.375rem;line-height:1.3}.ptl>div,.ptl details>div{display:flex;flex-direction:column;gap:2px;min-width:0}.ptl details>div{padding-top:8px}.ptl small{color:var(--muted);font-size:.8125rem}.ptl strong{font-weight:600;line-height:1.3;overflow-wrap:anywhere}.ptl summary{cursor:pointer;font-size:.8125rem;color:var(--muted);padding:6px 0}.ptl>.pth{font-size:.8125rem;min-height:44px;margin:-10px -8px 0 0;padding:0 8px;border:0;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px}.ptl.off>div,.ptl.off>i{opacity:.45}
+.tgo{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:12px;text-decoration:none;font-weight:500;align-self:flex-start}
 .aura{transition:fill 2.6s ease,opacity 2.6s ease}
 @media (prefers-reduced-motion:no-preference){.breathe{animation:br 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .mill{animation:mill 9s linear infinite}@keyframes mill{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.mill{animation:none}}@keyframes br{50%{transform:scale(1.035)}}}
@@ -466,7 +467,8 @@ let st=ls.get("nunu2")||{name:"",s:[],g:[],friend:null},draft=null;
 if(!(st.seed>=0))st.s=st.g=[],st.friend=null;
 /* набор из 10 по номеру: у друга тот же номер, значит те же карточки. Лестница 3 разминки → 2 → 3 → 2 (Aron 1997);
 номера до V0 — партии, сыгранные до разминки: у них прежняя лестница 3 → 4 → 3 */
-const V0=1679616,warm=(a,i)=>({c:TX.lv0||"Разминка",q:a[0],o:a[1],e:a[2],lv:0,id:"w"+i});
+const V0=1679616,TV=1e3,  /* TV: к номеру колоды прибавлена тысяча — партия с вопросами о понимании (23.12); старые партии собираются по-прежнему */
+warm=(a,i)=>({c:TX.lv0||"Разминка",q:a[0],o:a[1],e:a[2],lv:0,id:"w"+i});
 /* 25.11: иконки к ответам — все ответы картинками, как в разминке. Порядок — как варианты в C1, S (2+2+2), C3 */
 const E1=[["🎤","💃","🔧","🎁"],["🔥","🍖","🌊","😴"],["🗣️","💬","🎧","😴"],["🎉","🍲","🚗","😤"],["👋","🙂","🙂‍↕️","🐕"],
 ["📞","🤨","✉️","🐢"],["🏪","📻","🏔️","📝"],["🧭","💡","🔁","🛋️"],["🍲","🧑‍🍳","🍝","🍴"],["🎨","🖌️","🎁","🐦"],
@@ -502,6 +504,52 @@ const EYE=[["Твоё главное качество для меня —",["З�
 ["Твоё будущее, каким я его вижу, —",["Своё дело","Путешествия","Большая семья","Мастерство"],["🏡","🌍","👨‍👩‍👧","🏆"]],
 ["Что в тебе меня вдохновляет?",["Забота","Смелость","Верность слову","Радость жизни"],["💛","🚀","🤞","🌼"]]],
 eyeCard=k=>({c:"Глазами друга",q:EYE[k][0],o:EYE[k][1],e:EYE[k][2],lv:1,eye:1,id:"e"+k});
+/* 23.12 вопросы о понимании: пять тем по четыре вопроса, номер темы = номер вопроса >> 2. Темы — из исследований: важное (ценности Шварца),
+поддержка (отзывчивость партнёра, Рейс и Шейвер), мир после ссоры (Готтман), радость (Гейбл и др. 2004), мечты (Готтман, Арон).
+Вопрос, ответы, картинки и строка портрета для каждого ответа. «Я» в вопросе — тот, кто спрашивает, «ты» — тот, о ком ответ. Порядок не менять: номера лежат в портретах */
+const TH=[["💎","Важное","Что мне важно"],["🫂","Поддержка","Что меня поддержит"],["🌦️","Мир после ссоры","Как со мной мириться"],["🎉","Радость","Как разделить мою радость"],["🌄","Мечты","О чём я мечтаю"],["✍️","","Ещё обо мне своими словами"]];
+const CT=[["За что ты уважаешь человека сразу?",["Держит слово","Думает своей головой","Помогает просто так","Мастер своего дела"],["🤞","🧠","🤲","🛠️"],
+["Уважаю тех, кто держит слово","Уважаю тех, кто думает своей головой","Уважаю тех, кто помогает просто так","Уважаю мастеров своего дела"]],
+["Как ты относишься к деньгам?",["Коплю на спокойствие","Трачу на впечатления","Делюсь с близкими","Вкладываю в дело"],["🛡️","🎈","🤝","🌱"],
+["Деньги для меня — это спокойствие","Деньги для меня — это впечатления","Деньгами люблю делиться с близкими","Деньги вкладываю в своё дело"]],
+["Выпал свободный год, всё оплачено. На что он уйдёт?",["На близких","На путешествия","На своё дело","На жизнь без спешки"],["👨‍👩‍👧","🌍","🔨","🌿"],
+["Свободный год — близким","Свободный год — путешествиям","Свободный год — своему делу","Свободный год — жизни без спешки"]],
+["Предлагают новую работу. Что решит?",["Свобода","Надёжность","Люди рядом","Рост"],["🕊️","🧱","👥","🚀"],
+["В работе мне важнее всего свобода","В работе мне важнее всего надёжность","В работе мне важнее всего люди рядом","В работе мне важнее всего рост"]],
+["Какая поддержка тебе нужна, когда плохо?",["Выслушай","Обними","Помоги делом","Дай побыть в тишине"],["👂","🫂","🔧","🌿"],
+["Когда мне плохо, просто выслушай","Когда мне плохо, обними","Когда мне плохо, помоги делом","Когда мне плохо, дай побыть в тишине"]],
+["Когда ты чувствуешь, что я тебя понимаю?",["Помню мелочи","Слушаю до конца","Замечаю без слов","Встаю на твою сторону"],["🧩","👂","👀","🛡️"],
+["Чувствую понимание, когда помнят мелочи обо мне","Чувствую понимание, когда слушают до конца","Чувствую понимание, когда замечают без слов","Чувствую понимание, когда встают на мою сторону"]],
+["У тебя был тяжёлый день. Что мне сделать сначала?",["Спросить, что случилось","Накормить","Рассмешить","Дать час тишины"],["💬","🍲","😄","🤫"],
+["После тяжёлого дня спроси, что случилось","После тяжёлого дня сначала накорми","После тяжёлого дня рассмеши меня","После тяжёлого дня дай мне час тишины"]],
+["Ты болеешь. Что поможет больше всего?",["Чай и забота","Звонок вечером","Лекарства у двери","Покой"],["🍵","📞","💊","🛏️"],
+["Когда болею, помогают чай и забота","Когда болею, позвони мне вечером","Когда болею, оставь лекарства у двери","Когда болею, мне нужен покой"]],
+["Что тебе помогает, когда мы спорим?",["Спокойный голос","Пауза","Шутка","Прямые слова"],["🌊","⏸️","😄","🎯"],
+["В споре мне помогает спокойный голос","В споре мне помогает пауза","В споре мне помогает шутка","В споре мне помогают прямые слова"]],
+["Как понять, что тебе обидно, даже если ты молчишь?",["Отвечаю коротко","Ухожу в дела","Шучу острее обычного","По мне сразу видно"],["📱","🧹","🌵","🌧️"],
+["Когда мне обидно, отвечаю коротко","Когда мне обидно, ухожу в дела","Когда мне обидно, шучу острее обычного","Когда мне обидно, это сразу видно"]],
+["Мы поссорились. Когда лучше поговорить?",["Сразу","Через час","Завтра","Когда я дам знак"],["⚡","⏳","🌅","🔔"],
+["После ссоры хочу поговорить сразу","После ссоры мне нужен час, потом поговорим","После ссоры поговорим завтра","После ссоры подожди, я дам знак"]],
+["Как с тобой лучше мириться?",["Сказать «прости»","Обнять","Сделать что-то хорошее","Спокойно всё разобрать"],["🙏","🤗","🎁","🗣️"],
+["Чтобы помириться, скажи «прости»","Чтобы помириться, обними меня","Чтобы помириться, сделай что-то хорошее","Чтобы помириться, давай спокойно всё разберём"]],
+["У тебя хорошая новость. Какого ответа ты ждёшь?",["«Расскажи всё!»","Объятий","«Надо отметить!»","Хватит улыбки"],["🤩","🤗","🥂","🙂"],
+["На хорошую новость скажи: «Расскажи всё!»","На хорошую новость обними меня","Хорошую новость давай отметим","На хорошую новость хватит улыбки"]],
+["За что тебе приятнее всего услышать спасибо?",["За старание","За результат","За идею","За то, что я рядом"],["💪","🏆","💡","🫶"],
+["Приятно, когда благодарят за старание","Приятно, когда благодарят за результат","Приятно, когда благодарят за идею","Приятно, когда благодарят за то, что я рядом"]],
+["Что порадует тебя в обычный вторник?",["Сообщение без повода","Вкусный ужин","Час для себя","Встреча с друзьями"],["💌","🍝","🛁","🎲"],
+["В обычный день порадует сообщение без повода","В обычный день порадует вкусный ужин","В обычный день порадует час для себя","В обычный день порадует встреча с друзьями"]],
+["Какой подарок запомнится надолго?",["Сделанный руками","Впечатление","Нужная вещь","Время вместе"],["🧶","🎡","🎧","🕰️"],
+["Лучший подарок — сделанный руками","Лучший подарок — впечатление","Лучший подарок — нужная вещь","Лучший подарок — время вместе"]],
+["Где ты хочешь жить через десять лет?",["В доме у земли","В большом городе","У моря","Там же, рядом со своими"],["🏡","🏙️","🌊","👨‍👩‍👧"],
+["Хочу жить в доме у земли","Хочу жить в большом городе","Хочу жить у моря","Хочу жить рядом со своими"]],
+["Что ты хочешь сделать своими руками?",["Дом","Сад","Вещь, которой пользуются люди","Книгу, музыку или картину"],["🏠","🌳","⚙️","🎨"],
+["Хочу построить дом своими руками","Хочу вырастить свой сад","Хочу сделать вещь, которой пользуются люди","Хочу создать книгу, музыку или картину"]],
+["Что для тебя значит «у меня всё получилось»?",["Близкие рядом и здоровы","Делаю любимое дело","Живу по своим правилам","Людям лучше от моего дела"],["❤️","🔨","🧭","🌍"],
+["Всё получилось — это когда близкие рядом и здоровы","Всё получилось — это когда делаю любимое дело","Всё получилось — это когда живу по своим правилам","Всё получилось — это когда людям лучше от моего дела"]],
+["Чего ты боишься больше всего?",["Потерять близких","Одиночества","Прожить чужую жизнь","Подвести людей"],["💔","🌑","🎭","⚖️"],
+["Больше всего боюсь потерять близких","Больше всего боюсь одиночества","Больше всего боюсь прожить чужую жизнь","Больше всего боюсь подвести людей"]]],
+/* «Мечты» — личное: там есть «Проехали», как на всей ступени 3 */
+thCard=k=>({c:TH[k>>2][1],q:CT[k][0],o:CT[k][1],e:CT[k][2],lv:k>>2===4?3:1,th:k>>2,id:"t"+k});
 const picked={},eOf=(id,o)=>{const e=id[0]==="a"?E1[+id.slice(1)]:id[0]==="c"?E3[+id.slice(1)]:id[0]==="s"?ES[+id.slice(1)]:null;return e&&e.length===o.length?e:undefined};
 const AU=CFG.AU||{},scene=(k,lv)=>{const o=[...S[k][2],...S[k][3],...S[k][4]];return{c:S[k][0]+(AU[k]?" · от "+AU[k]:""),q:S[k][1],o,e:eOf("s"+k,o),z:1,lv,id:"s"+k}};
 /* 23.12: на каждой карточке один ответ (не подошёл — «Свой ответ»); пары в ответах бывают только из старых партий */
@@ -509,11 +557,14 @@ const crd=(a,lv,b,id)=>({c:lv===1?TX.lv1||"Кто я, по-твоему?":a[0],q
 function pick(seed,lv,n,ey){const key=lv==null?seed:seed+":"+lv+":"+n+(ey?":e":"");if(picked[key])return picked[key];let a=seed>>>0||1;const r=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const sh=n=>{const ix=[...Array(n).keys()];for(let k=n-1;k>0;k--){const j=Math.floor(r()*(k+1));[ix[k],ix[j]]=[ix[j],ix[k]]}return ix};
 /* ponytail: A/B формулировок (образ или прямо) по чётности номера; замер ждёт этапа 2 с сервером */
-const ab=seed%2,D=seed<V0?DECK1:DECKS[Math.floor(seed/V0)]||DECK1,p3=k=>k[0]==="c"?crd(C3[+k.slice(1)],3,0,k):scene(+k.slice(1),3),P2=D.P2;
+const ab=seed%2,D=DECKS[Math.floor(seed/V0)%TV]||DECK1,p3=k=>k[0]==="c"?crd(C3[+k.slice(1)],3,0,k):scene(+k.slice(1),3),P2=D.P2;
 /* 25.11: короткие партии. lv — ступень лесенки по мосту (Aron и др. 1997: близость растёт постепенно), 9 — бутылка: только разминка, n — сколько вопросов */
 if(lv!=null){const W0=k=>sh(D.C0.length).slice(0,k).map(j=>warm(C0[D.C0[j]],D.C0[j])),A=()=>{const j=sh(D.C1.length)[0];return crd(C1[D.C1[j]],1,ab,"a"+D.C1[j])},
 Sc=()=>scene(P2[sh(P2.length)[0]],2),Pp=()=>p3(D.P3[sh(D.P3.length)[0]]);
 /* 11.12: партия из 7 — разминки меньше, больше «Кто я» и ситуаций; лесенка та же. Партии из 3 собираются по-старому (у друга те же карточки) */
+if(n>3&&lv!==9&&seed>=TV*V0){const w=W0(1),t=TH.slice(0,5).map((_,j)=>thCard(j*4+Math.floor(r()*4))),e=ey?eyeCard(sh(EYE.length)[0]):Sc();
+if(ey&&lv>=2)t[Math.floor(r()*5)]=lv>=3?Pp():Sc();  /* мост окреп — вместо одной темы ситуация */
+return picked[key]=[...w,...t.filter(c=>c.th!=null),...t.filter(c=>c.th==null),e].slice(0,n)}
 if(n>3&&lv!==9){const[w,a,s,p,e]=ey?(lv>=3?[0,1,1,3,2]:lv===2?[0,1,2,2,2]:lv===1?[0,2,2,1,2]:[1,2,2,0,2]):lv>=3?[0,2,2,3,0]:lv===2?[0,2,3,2,0]:lv===1?[1,2,3,1,0]:[2,2,3,0,0];
 return picked[key]=[...W0(w),...sh(D.C1.length).slice(0,a).map(j=>crd(C1[D.C1[j]],1,ab,"a"+D.C1[j])),...sh(P2.length).slice(0,s).map(j=>scene(P2[j],2)),...sh(D.P3.length).slice(0,p).map(j=>p3(D.P3[j])),...sh(EYE.length).slice(0,e).map(eyeCard)].slice(0,n)}
 return picked[key]=(lv===9?W0(n):lv>=3?[A(),Sc(),Pp()]:lv===2?[...W0(1),A(),Sc()]:lv===1?[...W0(2),A()]:W0(3)).slice(0,n)}
@@ -526,8 +577,8 @@ const card0=k=>pick(st.seed,st.lv,st.n,(st.mode==="duo"||st.mode==="pair")&&!st.
 sit=k=>{const w=(st.sw||{})[k];return w?{c:"Своя ситуация",q:w.q,o:w.o,e:w.e,lv:2,own:1}:withAdd(card0(k),k)},
 /* «Свой ответ»: дописан к ответам карточки. Номер 7 — автора партии, 8 — того, кто ему отвечает (6 — «Проехали»), поэтому o и e бывают с пропусками */
 adds2=()=>st.join?st.ad2:st.friend&&st.friend.adds,
-withAdd=(c,k)=>{const A=[(st.ad||{})[k],(adds2()||{})[k]];if(!c||!A[0]&&!A[1])return c;const o=[...c.o],e=[...(c.e||c.o.map(()=>"💬"))];A.forEach((a,j)=>{if(a){o[7+j]=a.t;e[7+j]=a.e}});return{...c,o,e}},GN=()=>st.n||N,newSeed=(lv,n)=>{const S0=new Set(seen);let best=0,bw=1e9;for(let t=0;t<300;t++){const sd=DLAST*V0+Math.floor(Math.random()*V0),
-w=pick(sd,lv,n).reduce((a,c)=>a+(S0.has(c.id)?(c.id[0]==="s"?3:1):0),0);delete picked[lv==null?sd:sd+":"+lv+":"+n];if(w<bw){bw=w;best=sd}if(!w)break}return best};  /* номер партии в диапазоне последней колоды */
+withAdd=(c,k)=>{const A=[(st.ad||{})[k],(adds2()||{})[k]];if(!c||!A[0]&&!A[1])return c;const o=[...c.o],e=[...(c.e||c.o.map(()=>"💬"))];A.forEach((a,j)=>{if(a){o[7+j]=a.t;e[7+j]=a.e}});return{...c,o,e}},GN=()=>st.n||N,newSeed=(lv,n,ey)=>{const S0=new Set(seen);let best=0,bw=1e9;for(let t=0;t<300;t++){const sd=(DLAST+(n>3&&lv!=null&&lv!==9?TV:0))*V0+Math.floor(Math.random()*V0),
+w=pick(sd,lv,n,ey).reduce((a,c)=>a+(S0.has(c.id)?("st".includes(c.id[0])?3:1):0),0);delete picked[lv==null?sd:sd+":"+lv+":"+n+(ey?":e":"")];if(w<bw){bw=w;best=sd}if(!w)break}return best};  /* номер партии в диапазоне последней колоды */
 const save=()=>ls.set("nunu2",st);
 function card(h){app.innerHTML=`<div class="card">${h}</div>`}
 /* ссылки в тексте дела — короткой кнопкой «🔗 открыть», открываются через Telegram */
@@ -643,7 +694,7 @@ $("gs").onclick=()=>{const t=$("gt").value.trim();if(!t){$("ge").textContent="Н
 const by=$("gb").value&&$("gb").value>=today()?$("gb").value:(g&&g.by&&$("gb").value===g.by?g.by:null),wx=sky?wxOut(o,t,""):undefined;
 if(g){Object.assign(g,{t,why:$("gw").value.trim(),by});if(wx)g.wx=wx;else delete g.wx}else{const id="g"+Math.random().toString(36).slice(2,9);goals.push({id,t,why:$("gw").value.trim(),by,d:today(),...(wx?{wx}:{})});gSel(id)}done()};
 if(g){$("gd").onclick=()=>{g.done=today();done()};$("gg").onclick=()=>{if(confirm("Отпустить цель «"+g.t+"»?")){g.gone=today();done()}}}};draw()}
-function plant(){ev("seed_plant");const d=new Date().toISOString().slice(0,10);for(let k=0;k<GN();k++){const t=sit(k);if(st.s[k]===PASS||t.lv===0)continue;seeds.push({c:t.c,q:t.q,r:opt(t,st.s[k]),z:Z(t,st.s[k]),d,life:null,mine:!!(st.mine&&st.mine[k])})}saveSeeds()}
+function plant(){ev("seed_plant");const d=new Date().toISOString().slice(0,10);for(let k=0;k<GN();k++){const t=sit(k);if(st.s[k]===PASS)continue;ptPut(t,ptAns(t,st.s[k]));if(t.lv===0||t.th!=null)continue;seeds.push({c:t.c,q:t.q,r:opt(t,st.s[k]),z:Z(t,st.s[k]),d,life:null,mine:!!(st.mine&&st.mine[k])})}saveSeeds()}
 /* фильтр сада: показываем только фильтры, у которых есть семена в текущем виде */
 let gf="all";const GF=[["all","Все"],["mine","Было со мной"],["deed","🌱 Свои дела"],["goal","🎯 К цели"],["sky","☀ Хорошая погода"],["warn","🔔 Предупредить"],["due","📅 Со сроком"]],
 gfOk={all:()=>true,mine:x=>!!x.mine,deed:x=>!!x.step,goal:x=>!!x.goal,sky:x=>!!x.wx&&!wxWarn(x.wx),warn:x=>!!x.wx&&wxWarn(x.wx),due:x=>!!x.due};
@@ -806,7 +857,7 @@ const G=seeds.filter(inGarden),up=G.filter(x=>x.life&&x.life.same).length,other=
 const ins0=insight(),P={};let h=``;P.stats=`<div class="card fold"><div class="isl"><div ${tile("bloom")} style="background:var(--sad);color:var(--sad-fg)"><span class="note" style="color:inherit"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${GC[0]};margin-right:5px;vertical-align:-1px"></i>Взошло</span><b>${up}</b>${lc(SAME())}</div>
 <div ${tile("other")} style="background:var(--sk);color:var(--sk-fg)"><span class="note" style="color:inherit"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${GC[1]};margin-right:5px;vertical-align:-1px"></i>Проросло иначе</span><b>${other}</b>в жизни по-другому</div>
 <div ${tile("wait")} style="background:var(--sand);color:var(--sand-fg)"><span class="note" style="color:inherit"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${GC[2]};margin-right:5px;vertical-align:-1px"></i>Ждут в земле</span><b>${G.length-up-other}</b>${pl(G.length-up-other,["семя","семени","семян"])}</div></div>${gardenChart(up,other)}
-</div>`;P.ins=ins0?fold("ins",0,`<span class="who">Что показал твой остров</span>`,`<p style="margin:0">${ins0}</p>`):"";P.goals=gardenGoals();P.how=fold("how",0,`<span class="note">Как это работает</span>`,`<p class="note" style="margin:0">Здесь растут семена твоих намерений: дела из «Удиви себя» и ситуации из партий, где ты отметил «Это было со мной». Когда в жизни поступишь так же, отметь, и семя взойдёт. Остальные ответы в сад не попадают, но по-прежнему складываются в портрет острова.</p><p class="note" style="margin:0">На картине сада деревья — твои большие цели, розовые цветы — то, что взошло, синие — проросло иначе, ростки — семена, которые ждут, а кувшинки в пруду — общие дела с друзьями.</p><p class="note" style="margin:0">По исследованиям, задуманное чаще сбывается, если заранее решить: «когда случится X, я сделаю Y» (Голльвитцер). А разница между «хотел» и «сделал» показывает, куда расти.</p>`);
+</div>`;P.ins=(ptHas()?fold("ptr",1,`<span class="who">Как меня понять</span>`,ptBox()):"")+(ins0?fold("ins",0,`<span class="who">Характер острова</span>`,`<p style="margin:0">${ins0}</p>`):"");P.goals=gardenGoals();P.how=fold("how",0,`<span class="note">Как это работает</span>`,`<p class="note" style="margin:0">Здесь растут семена твоих намерений: дела из «Удиви себя» и ситуации из партий, где ты отметил «Это было со мной». Когда в жизни поступишь так же, отметь, и семя взойдёт. Остальные ответы в сад не попадают, но по-прежнему складываются в портрет острова.</p><p class="note" style="margin:0">На картине сада деревья — твои большие цели, розовые цветы — то, что взошло, синие — проросло иначе, ростки — семена, которые ждут, а кувшинки в пруду — общие дела с друзьями.</p><p class="note" style="margin:0">По исследованиям, задуманное чаще сбывается, если заранее решить: «когда случится X, я сделаю Y» (Голльвитцер). А разница между «хотел» и «сделал» показывает, куда расти.</p>`);
 h+=`<h2 id="gv" style="scroll-margin-top:12px">${{wait:"Ждут в земле",bloom:"Взошло",other:"Проросло иначе"}[gview]}</h2><div class="row" id="gf">${GF.map(([k,l])=>[k,l,seeds.filter(x=>inView(x)&&gfOk[k](x)).length]).filter(([k,,n])=>n||k==="all"||k===gf).map(([k,l,n])=>`<button class="${gf===k?"p":"n"}" data-f="${k}">${l}: ${n}</button>`).join("")}<button class="n" id="gnw">＋ Новая цель</button></div>`;
 if(G.length&&!inN)h+=`<p class="note" style="margin:0">${{wait:"Все семена уже проросли. Посади новое в «Удиви себя».",bloom:"Пока ничего не взошло. Когда в жизни поступишь так, как ответил в игре, отметь «"+SAME()+"».",other:"Пока ничего. Здесь будет то, что в жизни вышло по-другому."}[gview]}</p>`;
 /* одинаковые семена (тот же вопрос и тот же ответ) растут одной грядкой: повтор — знак, что намерение устойчивое */
@@ -820,7 +871,7 @@ ${x.bridged?`<div class="tag open" style="align-self:flex-start">Мост: ты 
 /* 09.12: порядок разделов сада задаёт админка (Сад → Порядок разделов), по умолчанию GORD */P.list=h;P.scene=`<div class="card" style="padding:0;overflow:hidden">${gardenScene()}</div>`;
 /* 09.12: пустой сад — подсказка и кнопка «Удиви себя» сразу под заголовком, при любом порядке разделов */
 h=`<h1>Сад добрых дел</h1>`+(G.length?"":`<div class="card"><h2>Посади первое семя 🌱</h2><p style="margin:0">Здесь растут семена твоих намерений. Выбери в «Удиви себя» доброе дело на неделю — оно станет первым семенем. Когда сделаешь, отметь, и семя взойдёт.</p><p class="note" style="margin:0">Ещё семя появляется, когда в партии отмечаешь «Это было со мной».</p><button class="main-btn" id="gsw" style="align-self:flex-start">Удиви себя</button></div>`)+gOrder().map(k=>P[k]).join("")+`<button class="n" id="bk" style="align-self:flex-start">Назад</button>`;
-app.innerHTML=h;flushPics();app.querySelectorAll("img[data-sp]").forEach(im=>picURL(im.dataset.sp).then(u=>{if(u){im.src=u;im.style.display="block"}}));
+app.innerHTML=h;flushPics();ptNames();app.querySelectorAll("img[data-sp]").forEach(im=>picURL(im.dataset.sp).then(u=>{if(u){im.src=u;im.style.display="block"}}));
 app.querySelectorAll("button[data-wx]").forEach(b=>b.onclick=()=>wxEdit(+b.dataset.wx));app.querySelectorAll("button[data-na]").forEach(b=>b.onclick=()=>{if(addNote(+b.dataset.na.slice(2),$(b.dataset.na).value))garden()});app.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,s=b.dataset.s==="1",cd=b.closest(".card"),go=w=>{markSeed(k,s,$("nt"+k).value,w);sprouted(cd,s)};s?go(""):askWhy(b,seeds[k],go)});
 app.querySelectorAll("[data-gg]").forEach(b=>b.onclick=()=>{gSel(b.dataset.gg);goalEdit(garden)});
 app.querySelectorAll("[data-v]").forEach(d=>d.onclick=d.onkeydown=e=>{if(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ")return;gview=gview===d.dataset.v?"wait":d.dataset.v;garden();const v=$("gv");v&&v.scrollIntoView&&v.scrollIntoView({block:"start",behavior:"smooth"})});
@@ -859,6 +910,29 @@ const s=[0,0,0,0];ME16.forEach(([,z],k)=>s[z]+=+a[k]||0);const mx=Math.max(...s)
 const P=["🌸 Цветы — иду к людям","🌳 Деревья — беру паузу","🪨 Скалы — стою за своё","☀️ Солнце — берусь за дело вместе с людьми"],
 V=["Чаще всего ты идёшь к людям.","Чаще всего ты берёшь паузу и отходишь.","Чаще всего ты стоишь за своё.","Чаще всего ты берёшься за дело вместе с людьми."];
 return`${[0,1,2,3].filter(k=>s[k]===mx).map(k=>V[k]).join(" ")}</p>${P.map((t,k)=>`<div class="zone">${t}</div><div style="height:8px;border-radius:99px;background:var(--line)" role="img" aria-label="${t}: ${s[k]} из 12"><div style="height:100%;width:${Math.round(s[k]/12*100)}%;background:var(--acc);border-radius:99px"></div></div>`).join("")}<p class="note" style="margin:0">Это не тип, а то, к чему ты сейчас тянешься. У каждого есть все четыре.${sc?" "+sc:""}`}
+/* 23.12 портрет «Как меня понять»: строки словами самого человека. prefs.pt[карточка]={r — номер ответа или t — свои слова, at, w — кто из друзей понял},
+prefs.ph[тема]=1 — строка скрыта от друзей. Друзьям на мосту его отдаёт сервер (/portrait), без скрытых строк и без имён других друзей */
+const ptTh=id=>id[0]==="t"?+id.slice(1)>>2:5,ptAns=(s,x)=>{x=set(x);const w=x.find(k=>k>PASS);return w!=null?{t:s.o[w]}:{r:x[0]}},ptHas=()=>Object.keys(prefs.pt||{}).length>0,
+ptQ=id=>{const k=+id.slice(1),a={t:CT,w:C0,a:C1,c:C3,s:S}[id[0]];return a&&a[k]?a[k]["tw".includes(id[0])?0:1]:""};
+function ptPut(s,v,by){if(!s.id||s.eye||s.own||!v.t&&(s.th==null||v.r==null))return;const P=prefs.pt||{},o=P[s.id],same=o&&(v.t?o.t===v.t:!o.t&&o.r===v.r),w=same?o.w||[]:[];
+prefs.pt={...P,[s.id]:{...(v.t?{t:v.t}:{r:v.r}),at:Date.now(),w:by&&!w.includes(by)?[...w,by]:w}};ls.set("nunu-prefs",prefs)}
+/* f — портрет друга: {id,E}; без него — свой, с кнопками «Скрыть» */
+function ptRows(E,f){const G=TH.map(()=>[]);Object.keys(E).forEach(id=>{const e=E[id],t=e.t||id[0]==="t"&&(CT[+id.slice(1)]||[])[3]&&CT[+id.slice(1)][3][e.r];if(t)G[ptTh(id)].push([id,e,t])});
+const F=W&&W.friends||[],who=e=>{if(f)return e.me?"🤝 ты это знаешь":e.t?"🌱 своими словами":"🌱 новое для тебя";const w=e.w||[],n=w.map(i=>(F.find(x=>x.id===i)||{}).name).filter(Boolean);
+return n.length?`🤝 <span>${n.length>1?"знают":"знает"}</span> <span translate="no">${esc(n.join(", "))}</span>`:w.length?"🤝 друг это знает":e.t?"🌱 своими словами":"🌱 пока не знает никто"},
+one=([id,e,t])=>`${e.t?`<small>${esc(ptQ(id))}</small>`:""}<strong${e.t?' translate="no"':""}>${esc(t)}</strong><span class="note">${who(e)}${f&&e.t?" "+repBtn("portrait",f.id+":"+id):""}</span>`;
+return G.map((L,k)=>{if(!L.length)return"";L.sort((a,b)=>b[1].at-a[1].at);const hid=!f&&(prefs.ph||{})[k];
+return`<div class="ptl${hid?" off":""}"><i aria-hidden="true">${TH[k][0]}</i><div><small>${TH[k][2]}</small>${one(L[0])}${L.length>1?`<details><summary>Ещё: ${L.length-1}</summary>${L.slice(1).map(x=>`<div>${one(x)}</div>`).join("")}</details>`:""}</div>${f?"":`<button class="pth" data-pth="${k}" aria-pressed="${!!hid}">${hid?"Показать":"Скрыть"}</button>`}</div>`}).join("")}
+const ptBox=()=>`<div data-pt>${ptRows(prefs.pt||{})}</div><p class="note" style="margin:0">Портрет видят друзья, с которыми есть мост. Скрытую строку видишь только ты.</p>`,
+ptDraw=()=>app.querySelectorAll("[data-pt]").forEach(d=>{const op=[...d.querySelectorAll(".ptl")].map(x=>!!x.querySelector("details[open]"));d.innerHTML=ptRows(prefs.pt||{});d.querySelectorAll(".ptl").forEach((x,k)=>{const t=x.querySelector("details");if(t&&op[k])t.open=true})}),
+ptNames=()=>{const F=W&&W.friends||[];if(API&&Object.values(prefs.pt||{}).some(e=>(e.w||[]).some(i=>!F.some(x=>x.id===i))))API("/world").then(w=>{W=w;ptDraw()},()=>{})};  /* имена друзей — с карты: в портрете только номера */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pth]");if(!b)return;const k=b.dataset.pth,h={...(prefs.ph||{})};if(h[k])delete h[k];else h[k]=1;prefs.ph=h;ls.set("nunu-prefs",prefs);ptDraw();const n=app.querySelector(`[data-pth="${k}"]`);if(n)n.focus()});
+function portrait(f){setNav(null);if(f){busy("Открываю портрет…");return API("/portrait/"+f.id).then(d=>{const fn=esc(f.name),h=ptRows(d.lines,{id:f.id});
+app.innerHTML=`<div class="card"><span class="who"><span translate="no">${fn}</span> · <span>как меня понять</span></span>${h||`<p style="margin:0">Здесь пока пусто. Сыграйте партию: ты ответишь за друга, друг отметит, что правда, и появятся первые строки.</p>`}</div><div class="row">${h?"":`<button class="main-btn" id="ptg">Новая партия</button>`}<button class="n" id="ptk">Назад</button></div>`;
+if($("ptg"))$("ptg").onclick=()=>fresh("pair",{to:f.id,toName:f.name});$("ptk").onclick=goBack},()=>oops(()=>portrait(f)))}
+const i=insight();app.innerHTML=`<div class="card"><span class="who">Как меня понять</span>${ptHas()?ptBox():`<p style="margin:0">Здесь пока пусто. Сыграй партию с другом: он ответит за тебя, ты отметишь, что правда, и появятся первые строки.</p>`}</div>
+${i?`<div class="card"><h2>Характер острова</h2><p style="margin:0">${i}</p></div>`:""}<div class="row">${ptHas()?"":`<button class="main-btn" id="ptg">Новая партия</button>`}<button class="n" id="ptk">Назад</button></div>`;
+if($("ptg"))$("ptg").onclick=()=>pairWho();$("ptk").onclick=goBack;ptNames()}
 /* «Удиви себя»: своё дело первым — свои цели выполняются охотнее навязанных (Sheldon & Elliot 1999).
 План по Голльвитцеру: что, когда (дата из календаря), где, и «если помеха — то действие». Дело с другом — друг узнаёт сразу */
 const sd=d=>d&&d.length>=10?d.slice(8,10)+"."+d.slice(5,7):d||"",fmtD=d=>{try{return new Date(d+"T12:00").toLocaleDateString((window.I18N&&I18N.loc)||"ru-RU",{weekday:"short",day:"numeric",month:"long"})}catch(e){return d}},today=()=>new Date().toISOString().slice(0,10);
@@ -1052,7 +1126,7 @@ const ask=(me,name,warm,gn)=>me?`<div class="ask me"><span class="av">Я</span><
 const eyeAsk=(me,name,gn)=>{const n=name?esc(name):"друг";return me?`<div class="ask me"><span class="av">Я</span><div><b>Глазами друга: каким ты видишь ${name?n:"друга"}</b><small>«Ты» в вопросе — это ${n}.</small></div></div>`
 :`<div class="ask fr"><span class="av">${name?esc(name[0].toUpperCase()):"?"}</span><div><b>А теперь: как ${n} видит тебя?</b><small>Что ответит ${n} про тебя? «Я» в вопросе — это ${n}, «ты» — это ты.</small></div></div>`};
 /* 23.12: за себя больше не отвечаем — только за друга; карточка «Глазами друга» остаётся тем, каким я его вижу */
-const pairAsk=(name,eye)=>{const n=name?esc(name):"твой друг";return`<div class="ask fr"><span class="av">${name?esc(name[0].toUpperCase()):"?"}</span><div><b>${eye?"Каким ты видишь друга":"Отвечаешь за друга"}${name?": "+n:""}</b><small>${eye?`«Ты» в вопросе — это ${n}.`:`Как ответит ${n}? «Я» и «ты» в вопросе — это ${n}.`}</small></div></div>`};
+const pairAsk=(name,eye,th)=>{const n=name?esc(name):"твой друг";return`<div class="ask fr"><span class="av">${name?esc(name[0].toUpperCase()):"?"}</span><div><b>${eye?"Каким ты видишь друга":"Отвечаешь за друга"}${name?": "+n:""}</b><small>${eye?`«Ты» в вопросе — это ${n}.`:th?`Как ответит ${n}? «Ты» в вопросе — это ${n}.`:`Как ответит ${n}? «Я» и «ты» в вопросе — это ${n}.`}</small></div></div>`};
 const LV=["#9FD8E6","#5DB8CF","#2E8FA8","#17607A"];
 const scenePool=()=>{const D=DECKS[DLAST];return[...D.P2.map(k=>"s"+k),...D.P3.filter(k=>k[0]==="s")]},allSeen=()=>scenePool().every(k=>seen.includes(k));
 function play(i){
@@ -1062,7 +1136,7 @@ if(i===0&&!st.s.length&&!st.g.length&&(st.mode||"")!=="guess"&&!st.friend&&!st.r
 <p class="note" style="margin:0">«Сыграть всё равно» — карточки уже знакомые.</p>`);$("sbn").onclick=()=>subForm(()=>play(0));$("sbr").onclick=()=>{st.rep=1;save();play(0)};return}
 st.started=1;const M=st.mode||(st.solo?"solo":"duo"),one=M!=="duo",s=sit(i),self=draft===null,PR=M==="pair",canSw=self&&M!=="guess"&&!st.join&&!s.eye&&!st.bottle;
 card(`<div class="lad" role="img" aria-label="Карточка ${i+1} из ${GN()}">${[...Array(GN())].map((_,k)=>`<i style="background:${LV[sit(k).lv]}${k<i?"":k===i?";height:8px":";opacity:.3"}"></i>`).join("")}</div><div class="meta"><span>${i+1} из ${GN()} · ${esc(s.c)}${s.id&&s.id[0]==="s"&&AU[s.id.slice(1)]?" "+repBtn("sub",s.id.slice(1)):""}${st.join&&(s.own||s.o[7])?" "+repBtn("swap",st.join+":"+i):""}</span><span>${one?"":self?"шаг 1 из 2":"шаг 2 из 2"}</span></div>
-${PR?pairAsk(st.friend&&st.friend.name||st.toName,s.eye):s.eye&&M==="duo"?eyeAsk(self,st.friend&&st.friend.name||st.toName,st.friend?st.friend.gn:gnOf(st.to)):M==="guess"?ask(0,st.friend.name,0,st.friend.gn):self?ask(1,0,s.lv===0):ask(0,st.friend&&st.friend.name||st.toName,0,st.friend?st.friend.gn:gnOf(st.to))}<div class="q"${s.own?' translate="no"':""}>${esc(s.q)}</div><div id="o"></div>`);
+${PR?pairAsk(st.friend&&st.friend.name||st.toName,s.eye,s.th!=null):s.eye&&M==="duo"?eyeAsk(self,st.friend&&st.friend.name||st.toName,st.friend?st.friend.gn:gnOf(st.to)):M==="guess"?ask(0,st.friend.name,0,st.friend.gn):self?ask(1,0,s.lv===0||s.th!=null):ask(0,st.friend&&st.friend.name||st.toName,0,st.friend?st.friend.gn:gnOf(st.to))}<div class="q"${s.own?' translate="no"':""}>${esc(s.q)}</div><div id="o"></div>`);
 const mk=st.join?8:7,adK=st.join?"ad2":"ad",canAdd=self&&M!=="guess"&&!s.own&&!st.bottle,
 idx=Object.keys(s.o).map(Number).filter(x=>x!==8||self);for(let k=idx.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[idx[k],idx[j]]=[idx[j],idx[k]]}
 const r=document.createElement("div");r.className=s.e?"duo":"row col";if(s.own)r.translate=false;  /* ответы картинками (25.11) */
@@ -1075,6 +1149,7 @@ if(canAdd)ownTile(r,()=>(st[adK]||{})[i],v=>{st[adK]={...(st[adK]||{}),[i]:v};sa
 const skipMe=!!st.join&&M==="duo"&&self&&!s.eye;
 if(s.lv===3||skipMe||s.own&&st.join){const b=document.createElement("button");b.className="g";b.textContent=skipMe?"Не про меня — проехали":"Проехали";b.style.alignSelf="flex-start";b.onclick=()=>ans(PASS);$("o").appendChild(b)}
 if(canSw){const b=document.createElement("button");b.className="n";b.id="swb";b.textContent=s.own?"✎ Изменить ситуацию":PR?"Не подходит — своя ситуация":"Не про меня — своя ситуация";b.style.alignSelf="flex-start";b.onclick=()=>swapWrite(i);$("o").appendChild(b)}
+if(M!=="guess"&&!PR&&self&&s.th!=null)$("o").insertAdjacentHTML("beforeend",`<div class="zone">Ответ попадёт в твой портрет: «<span>${TH[s.th][2]}</span>». Его видят друзья, любую строку можно скрыть.</div>`);
 if(M!=="guess"&&!PR&&self&&(s.z||s.own)){st.mine=st.mine||[];const m=document.createElement("button");const paint=()=>{m.className=st.mine[i]?"p":"n";m.textContent=st.mine[i]?"Это было со мной ✓":"Это было со мной";m.setAttribute("aria-pressed",!!st.mine[i])};
 paint();m.style.alignSelf="flex-start";m.onclick=()=>{st.mine[i]=!st.mine[i];save();paint()};
 $("o").insertAdjacentHTML("beforeend",`<div class="zone">Было с тобой? Отметь — ситуация ляжет в сад семенем. Остальные ответы в сад не попадут, но всё равно сложатся в портрет острова.</div>`);$("o").appendChild(m)}}
@@ -1082,7 +1157,7 @@ $("o").insertAdjacentHTML("beforeend",`<div class="zone">Было с тобой?
 function ownTile(r,get,done){const b=document.createElement("button");b.className="n swn";b.dataset.e="✏️";b.type="button";const name=()=>b.textContent=get()?"Изменить свой ответ":"Свой ответ";name();r.appendChild(b);
 b.onclick=()=>{const v={t:"",e:"💬",...(get()||{})},f=document.createElement("div");f.className="swo w on";b.hidden=true;b.style.display="none";
 f.innerHTML=`<button class="n" data-e="${v.e}" id="owe" aria-label="Сменить картинку"></button><textarea id="owt" maxlength="80" rows="2" aria-label="Свой ответ" placeholder="${st.mode==="pair"?"Напиши, как ответит твой друг":"Напиши, как поступишь ты"}">${esc(v.t)}</textarea>
-<div class="zone">Картинка к ответу</div><div class="swe" role="group" aria-label="Картинки">${SWE.map(e=>`<button class="${v.e===e?"t":"n"}" data-em="${e}">${e}</button>`).join("")}</div><div class="err" id="owr"></div>
+<div class="zone">Картинка к ответу</div><div class="swe" role="group" aria-label="Картинки">${SWE.map(e=>`<button class="${v.e===e?"t":"n"}" data-em="${e}">${e}</button>`).join("")}</div>${st.mode==="pair"||st.mode==="guess"?"":`<div class="zone">Свои слова попадут в твой портрет. Его видят друзья, любую строку можно скрыть.</div>`}<div class="err" id="owr"></div>
 <div class="row"><button class="main-btn" id="owk">Готово</button><button class="n" id="owx">Отмена</button></div>`;r.appendChild(f);
 const close=()=>{f.remove();b.hidden=false;b.style.display="";name()};$("owt").focus();$("owe").onclick=()=>f.querySelector(".swe").scrollIntoView({block:"nearest",behavior:"smooth"});
 f.querySelectorAll("[data-em]").forEach(x=>x.onclick=()=>{v.e=x.dataset.em;$("owe").dataset.e=v.e;f.querySelectorAll("[data-em]").forEach(y=>y.className=y===x?"t":"n")});
@@ -1299,10 +1374,10 @@ app.innerHTML=`${i?"":`<div class="rvp" style="background-image:url(/img/poniman
 const open=()=>{const box=document.createElement("div");box.className="rv on";box.setAttribute("role","status");
 box.innerHTML=`<small>${s.eye?fn+" "+gF(f.gn,"ответил","ответила","отвечает"):fn+" думает, что ты ответишь"}</small><b aria-hidden="true">${s.e?set(g).map(x=>s.e[x]).join(" "):"💬"}</b><strong${set(g).some(x=>x>6)||s.own?' translate="no"':""}>${esc(opt(s,g))}</strong>`;$("rvo").replaceWith(box);
 try{TG.HapticFeedback.impactOccurred("medium")}catch(e){}
-let r=null;const O=Object.keys(s.o).map(Number).filter(x=>x<PASS&&!set(g).includes(x));
-$("rvq").innerHTML=`<div class="zone">Это про тебя?</div><div class="rv2"><button class="n" data-e="🤝" id="rvy">${gF(f.gn,"Да, понял","Да, поняла","Да, это я")}</button><button class="n" data-e="🌱" id="rvn" aria-pressed="false">Не совсем</button></div><div id="rvm" style="display:none;flex-direction:column;gap:12px">
+const own7=!s.own&&!s.eye&&set(g).some(x=>x>PASS);let r=null;const O=Object.keys(s.o).map(Number).filter(x=>x<PASS&&!set(g).includes(x));
+$("rvq").innerHTML=`<div class="zone">Это про тебя?</div>${s.th!=null||own7?`<p class="note" style="margin:0">Ответ попадёт в твой портрет: «<span>${TH[s.th!=null?s.th:5][2]}</span>». Его видят друзья, любую строку можно скрыть.</p>`:""}<div class="rv2"><button class="n" data-e="🤝" id="rvy">${gF(f.gn,"Да, понял","Да, поняла","Да, это я")}</button><button class="n" data-e="🌱" id="rvn" aria-pressed="false">Не совсем</button></div><div id="rvm" style="display:none;flex-direction:column;gap:12px">
 <div class="zone">Как на самом деле? Выбери или напиши своими словами, если хочешь</div><div class="row"${s.own?' translate="no"':""}>${O.map(x=>`<button class="n" data-r="${x}">${s.e?s.e[x]+" ":""}<span>${esc(opt(s,x))}</span></button>`).join("")}</div>
-<textarea id="rvt" maxlength="120" rows="2" aria-label="Как на самом деле" placeholder="Например: посмеюсь, но сначала обижусь минут на пять"></textarea><button class="main-btn" id="rvd" style="align-self:stretch;text-align:center">Дальше</button></div>`;
+<textarea id="rvt" maxlength="120" rows="2" aria-label="Как на самом деле" placeholder="Например: посмеюсь, но сначала обижусь минут на пять"></textarea>${s.th==null&&!s.eye&&!s.own?`<p class="note" style="margin:0">Свои слова попадут в твой портрет. Его видят друзья, любую строку можно скрыть.</p>`:""}<button class="main-btn" id="rvd" style="align-self:stretch;text-align:center">Дальше</button></div>`;
 $("rvy").onclick=()=>openMark(k,{m:2});
 $("rvn").onclick=()=>{$("rvn").setAttribute("aria-pressed","true");$("rvm").style.display="flex";$("rvm").scrollIntoView({block:"nearest",behavior:"smooth"})};
 const RB=[...$("rvm").querySelectorAll("[data-r]")];RB.forEach(b=>b.onclick=()=>{r=r===+b.dataset.r?null:+b.dataset.r;$("rvt").value="";RB.forEach(y=>y.className=+y.dataset.r===r?"t":"n")});
@@ -1314,7 +1389,8 @@ function openMark(k,m){const f=st.friend,gid=st.gid||st.join;f.op[k]=m;save();co
 const p=API("/game/"+gid+"/open","POST",{player:f.id,marks:f.op});if(!last){p.catch(()=>{});go();return scrollTo(0,0)}
 busy("Считаю ваш мост…");p.then(r=>{bridges[bkey(f.name)]=r.total;ls.set("nunu-bridges",bridges);plantPair();save();go();scrollTo(0,0)},()=>{delete f.op[k];save();oops(go)})}
 const realOf=(s,m,g)=>!m?"":m.m?opt(s,g):m.t||(m.r!=null?opt(s,m.r):"");
-function plantPair(){if(st.planted)return;st.planted=1;const f=st.friend,d=today();pKeys(f.g).forEach(k=>{const s=sit(k),m=f.op[k],r=realOf(s,m,f.g[k]);if(!r||s.lv===0||s.eye)return;
+function plantPair(){if(st.planted)return;st.planted=1;const f=st.friend,d=today();pKeys(f.g).forEach(k=>{const s=sit(k),m=f.op[k],r=realOf(s,m,f.g[k]);if(!r||s.eye)return;
+ptPut(s,m.m?ptAns(s,f.g[k]):m.t?{t:m.t}:{r:m.r},m.m?f.id:0);if(s.lv===0||s.th!=null)return;
 seeds.push({c:s.c,q:s.q,r,z:m.m?Z(s,f.g[k]):m.t?-1:Z(s,m.r),d,life:null,mine:false})});saveSeeds()}
 function pairResult(){ev1("game_answered",{mode:"pair"},"ga"+st.seed);const f=st.friend,fn=esc(f.name),A=pKeys(f.g),B=pKeys(st.g),ok=B.every(k=>f.th[k]),
 their=A.filter(k=>f.op[k].m).length,mine=B.filter(k=>f.th[k]&&f.th[k].m).length,all=[...Array(GN())].map((_,k)=>k).filter(k=>A.includes(k)||B.includes(k));
@@ -1328,8 +1404,8 @@ h+=bridgeCard(v,4,f.name,"Ваш мост");
 if(N1.length||N2.length)h+=`<div class="card" style="background:var(--sand);color:var(--sand-fg)"><h2>Новое друг о друге</h2>${N2.map(k=>`<div class="res"><div class="note" style="color:inherit">${esc(sit(k).q)}</div><div>🌱 <b>${fn}:</b> ${real(k,f.th,st.g)}${rep(k)}</div></div>`).join("")}${N1.map(k=>`<div class="res"><div class="note" style="color:inherit">${esc(sit(k).q)}</div><div>🌱 <b>Ты:</b> ${real(k,f.op,f.g)}</div></div>`).join("")}<p style="margin:0">Спросите друг друга: «Почему ты так подумал?» Пара минут разговора — и вы ближе.</p></div>`;
 const tag=(m,y)=>m?`<span class="tag ${m.m?"open":"fog"}">${m.m?y:"не совсем"}</span>`:"";
 h+=`<div class="card"><h2>По карточкам</h2>${all.map((k,j)=>{const s=sit(k);return`<div class="res"><div class="s">${j+1}. ${esc(s.q)}</div>${A.includes(k)?`<div>${fn} о тебе: <span>${esc(opt(s,f.g[k]))}</span> ${tag(f.op[k],gF(f.gn,"понял","поняла","понято"))}</div>`:""}${B.includes(k)?`<div>Ты о друге: <span>${esc(opt(s,st.g[k]))}</span> ${tag(f.th[k],gMe("понял","поняла","понято"))}</div>`:""}</div>`}).join("")}</div>
-<div class="row">${ok&&A.length&&B.length?`<button class="n" id="sto">📸 Картинка для сторис</button>`:""}${isGrp()&&st.gid?`<button class="n" id="bk">Кто ещё ответил</button>`:""}${meLeft().length?`<button class="n" id="pme">Два вопроса о себе — для портрета острова</button>`:""}<button class="n" id="nw">Сыграть с кем-то ещё</button></div>`;
-app.innerHTML=h;bridgeBtns(f.name);$("nw").onclick=()=>pairWho();if($("pme"))$("pme").onclick=()=>proMe(go);if($("bk"))$("bk").onclick=()=>{st.friend=null;st.planted=0;save();go()};
+<div class="row">${ok&&A.length&&B.length?`<button class="n" id="sto">📸 Картинка для сторис</button>`:""}${isGrp()&&st.gid?`<button class="n" id="bk">Кто ещё ответил</button>`:""}${meLeft().length?`<button class="n" id="pme">Два вопроса о себе — для портрета острова</button>`:""}${ptHas()?`<button class="n" id="ptb">🪞 Мой портрет</button>`:""}<button class="n" id="nw">Сыграть с кем-то ещё</button></div>`;
+app.innerHTML=h;bridgeBtns(f.name);$("nw").onclick=()=>pairWho();if($("ptb"))$("ptb").onclick=()=>portrait();if($("pme"))$("pme").onclick=()=>proMe(go);if($("bk"))$("bk").onclick=()=>{st.friend=null;st.planted=0;save();go()};
 if($("sto"))$("sto").onclick=()=>{const t=bridges[bkey(f.name)]||0,i=STG.reduce((a,g,k)=>t>=g[0]?k:a,0);
 storyPick({me:st.name,fr:f.name,pct:Math.round((mine+their)/(A.length+B.length)*100),sum:mine+their,all:A.length+B.length,opens:A.length+B.length-mine-their,eye:A.filter(k=>sit(k).eye).map(k=>opt(sit(k),f.g[k])),stage:STG[i][1],lines:[`${st.name}: ${mine} из ${B.length}`,`${f.name}: ${their} из ${A.length}`]})}}
 /* ===== Картинка итога для сторис (09.12): два вида на выбор — «Картина» (живопись на весь экран) и «Ночь» (картина в янтарном круге).
@@ -3058,7 +3134,7 @@ a=a.map(x=>typeof x!=="function"?x:function(){hist=snap[0].slice();hNow=snap[1];
 if(!hIn){if(root)hist=[];else{const k=hist.findIndex(x=>x.n===n);if(k>=0)hist.length=k;else if(hNow&&hNow.n!==n&&!hNow.root)hist.push(hNow)}}
 hNow={n,a,root};hIn++;try{return f.apply(this,a)}finally{hIn--;hSync()}}}
 ["world","drawW","home"].forEach(n=>hScreen(n,1));
-["go","settings","garden","stepWeek","moodScreen","goalEdit","subForm","wxEdit","proMe","plotHome","plotSec","plotPick","plotMap","plot3d","pairWho","catchBottle","bottleNew","invite","storyWrite","storyGuess","swapWrite"].forEach(n=>hScreen(n));
+["go","settings","garden","stepWeek","moodScreen","goalEdit","subForm","wxEdit","proMe","portrait","plotHome","plotSec","plotPick","plotMap","plot3d","pairWho","catchBottle","bottleNew","invite","storyWrite","storyGuess","swapWrite"].forEach(n=>hScreen(n));
 const canBack=()=>!!(nav.back||hist.length||API&&(nav.cur!=="map"||hNow&&!hNow.root));
 function hSync(){try{canBack()?TG.BackButton.show():TG.BackButton.hide()}catch(e){}if(!TG&&!hArmed&&canBack()){history.pushState({nunu:1},"");hArmed=true}}
 function goBack(){const f=nav.back;nav.back=null;if(f){f();return hSync()}const p=hist.pop();
@@ -3101,7 +3177,7 @@ card(`<span class="who">Приглашение</span><h2>Позови друга
 const P10=()=>Array(3).fill(PASS),onlyStory=(o={})=>fresh("hero",{only:1,s:P10(),g:P10(),...o});
 /* ступень лесенки: мост с этим другом < 3 досок — разминка; < 10 — +«Кто я»; < 20 — +сцена; дальше — «Кто я», сцена, «Личное» */
 const LADDER=b=>b<10?0:b<30?1:b<60?2:3,lvFor=(mode,o)=>o.bottle?9:o.to?LADDER(((W&&W.friends||[]).find(f=>f.id===o.to)||{}).boards||0):mode==="solo"?2:0;
-const fresh=(mode,o={})=>{ev("game_start",{mode});const lv=o.lv!=null?o.lv:lvFor(mode,o),n=o.n||(o.only?3:7);st={name:st.name||(W&&W.me.name)||tgName||"Я",seed:newSeed(lv,n),s:[],g:[],friend:null,started:1,mode,guessers:[],lv,n,...o};save();go()};
+const fresh=(mode,o={})=>{ev("game_start",{mode});const lv=o.lv!=null?o.lv:lvFor(mode,o),n=o.n||(o.only?3:7);st={name:st.name||(W&&W.me.name)||tgName||"Я",seed:newSeed(lv,n,(mode==="pair"||mode==="duo")&&!o.only&&!o.bottle),s:[],g:[],friend:null,started:1,mode,guessers:[],lv,n,...o};save();go()};
 const half=x=>String(Math.round(x*2)/2).replace(".",",");
 const stage=b=>{const i=STG.filter(s=>b>=s[0]).length-1,nx=STG[i+1];return`Мост ${STG[i][1]}: ${half(b)} ${pl(Math.floor(b),["доска","доски","досок"])}.`+(nx?` До ${nx[1].replace(/[ыо]й$/,"ого")} ещё ${half(nx[0]-b)}.`:"")};
 /* ===== карта как карта: тащить, щипок, колесо, двойной тап, кнопки; остров — подлететь и открыть карточку ===== */
@@ -3158,19 +3234,19 @@ if(!f){pn.innerHTML=`<h2>Твой остров</h2>${trustH(W&&W.me&&W.me.trust)
 <p class="note" style="margin:0">${moodNote()}</p>
 <p style="margin:0">Цветы ${z[0]} · деревья ${z[1]} · скалы ${z[2]}. ${W.friends.length?"Нажми на остров друга, чтобы сыграть с ним.":gMe("Пока ты один в море.","Пока ты одна в море.","Пока в море только твой остров.")+" Позови первого друга."}</p>
 <p class="note" style="margin:0">Море — общее и нейтральное. Цветы растут, когда идёшь к людям, деревья — когда берёшь паузу, камни — когда стоишь на своём.</p>
-<div class="row">${btn("iv","Позвать друга",1)}${btn("ih","Компания: поймите меня")}${btn("os","Уже случилось")}${btn("so","Играть одному")}${btn("pl","🏡 Мой участок")}</div>`;
-$("mopen").onclick=moodScreen;
+<div class="row">${btn("iv","Позвать друга",1)}${btn("ih","Компания: поймите меня")}${btn("os","Уже случилось")}${btn("so","Играть одному")}${btn("ptm","🪞 Как меня понять")}${btn("pl","🏡 Мой участок")}</div>`;
+$("mopen").onclick=moodScreen;$("ptm").onclick=()=>portrait();
 $("iv").onclick=invite;$("ih").onclick=pairAll;$("os").onclick=()=>onlyStory();$("so").onclick=()=>fresh("solo");$("pl").onclick=()=>{guestExit();plotPick()};return}  /* участок — с карточки своего острова, не из меню (22.11) */
 const mtP=new Set((W.paired||[]).map(p=>p.join())),mtO=W.friends.filter(x=>x.id!==f.id&&!mtP.has([f.id,x.id].sort((p,q)=>p-q).join()));  /* «Общие связи»: только с кем моста ещё нет и кого я ещё не звал */
 const fn=esc(f.name),turn=f.turn==="me"?`<p style="margin:0"><b style="font-weight:500">Ход за тобой:</b> ${fn} ${f.open?gF(f.gn,"ответил","ответила","отвечает")+" за тебя. Открой и посмотри, что о тебе думают.":gF(f.gn,"прислал","прислала","присылает")+" партию."}</p>`:f.turn==="them"?`<p style="margin:0">Ждём ответа: ${fn} получил твою партию.</p>`:"";
 const fresh0=!f.last&&!f.turn?`<p style="margin:0">${fn} на твоей карте. Вы ещё не играли — начни первую партию: ты ответишь за друга, а ${fn} — за тебя.</p>`:"";
 const mk=f.mark?`<p style="margin:0">${fn} ${gF(f.gn,"ответил","ответила","отвечает")} на твою ситуацию — отметь, ${gF(f.gn,"понял ли","поняла ли","понято ли")}.</p>`:"";
-pn.innerHTML=`<h2>${fn}</h2>${trustH(f.trust)}${turn}${mk}${fresh0}<p class="note" style="margin:0">${stage(f.boards)}</p>${netN(f)?`<p class="note" style="margin:0">В тумане вокруг — ${netN(f)} ${pl(netN(f),["остров","острова","островов"])}. Это те, кого ${fn} ${gF(f.gn,"позвал","позвала","позвал(а)")} в JoyDAO, и кого позвали они. Кто это, не видно. Познакомиться можно только через бутылку.</p>`:""}<div class="row">${f.turn==="me"?btn("an",f.open?"Открыть карточки":"Ответить: "+fn,1):btn("ng","Новая партия",!f.turn&&!f.mark)}${f.mark?btn("mk","Отметить ответ",!f.turn):""}${f.last?btn("ls","Последняя партия"):""}${btn("dd","Дело вместе: +3 доски")}${btn("vs","🏡 В гости на участок")}${mtO.length?btn("mt","Общие связи"):""}</div>`;
+pn.innerHTML=`<h2>${fn}</h2>${trustH(f.trust)}${turn}${mk}${fresh0}<p class="note" style="margin:0">${stage(f.boards)}</p>${netN(f)?`<p class="note" style="margin:0">В тумане вокруг — ${netN(f)} ${pl(netN(f),["остров","острова","островов"])}. Это те, кого ${fn} ${gF(f.gn,"позвал","позвала","позвал(а)")} в JoyDAO, и кого позвали они. Кто это, не видно. Познакомиться можно только через бутылку.</p>`:""}<div class="row">${f.turn==="me"?btn("an",f.open?"Открыть карточки":"Ответить: "+fn,1):btn("ng","Новая партия",!f.turn&&!f.mark)}${f.mark?btn("mk","Отметить ответ",!f.turn):""}${f.last?btn("ls","Последняя партия"):""}${btn("dd","Дело вместе: +3 доски")}${btn("ptf","🪞 Портрет")}${btn("vs","🏡 В гости на участок")}${mtO.length?btn("mt","Общие связи"):""}</div>`;
 if($("an"))$("an").onclick=()=>{busy("Открываю партию…");join(f.gid,f.id).then(go,()=>oops(world))};
 if($("ng"))$("ng").onclick=()=>fresh("pair",{to:f.id,toName:f.name});
 if($("mk"))$("mk").onclick=()=>{busy("Открываю партию…");join(f.mark,f.id).then(go,()=>oops(world))};
 if($("ls"))$("ls").onclick=()=>{busy("Открываю партию…");join(f.last,f.id).then(go,()=>oops(world))};
-$("dd").onclick=()=>{curFid=f.id;stepWeek(f.name)};$("vs").onclick=()=>guestGo(f);
+$("dd").onclick=()=>{curFid=f.id;stepWeek(f.name)};$("vs").onclick=()=>guestGo(f);$("ptf").onclick=()=>portrait(f);
 /* позвать двух своих друзей друг к другу: у двоих с общим другом больше шансов сойтись (Granovetter 1973).
 Мост между ними — только когда приглашение открыли оба; были ли они уже знакомы, сервер не говорит */
 if($("mt"))$("mt").onclick=function pick(){pn.innerHTML=`<span class="who">Общие связи · ${fn}</span><h2>С кем?</h2><p class="note" style="margin:0">Оба получат приглашение от бота с твоим именем. Мост между их островами появится, когда его откроют оба.</p><div class="row col">${mtO.map(x=>`<button class="n" data-o="${x.id}">${esc(x.name)}</button>`).join("")}<button class="n" id="mtb">← Назад</button></div>`;
