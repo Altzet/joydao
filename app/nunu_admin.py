@@ -304,7 +304,7 @@ def page(path: str = "/nunu", lang: str = "ru") -> HTMLResponse:
 def landing_page() -> HTMLResponse:
     """Главная сайта: лендинг из опубликованных настроек."""
     from .opros import uchastniki
-    u = uchastniki()  # остров «Мост доверия»: «Стань одним из первых» → «Уже ответили больше N» — пересобрать при смене
+    u = uchastniki()  # остров «Опрос доверия»: «Стань одним из первых» → «Уже ответили больше N» — пересобрать при смене
     if "lp" not in _cache or _cache.get("lp_u") != u:
         with closing(_c()) as c:
             _cache["lp"], _cache["lp_u"] = landing.render(_live(c)[1]["LP"]), u

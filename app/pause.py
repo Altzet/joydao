@@ -299,7 +299,7 @@ app.include_router(rules.admin)  # рассылка о правилах
 app.include_router(obmen.router)  # обмен /obmen
 app.include_router(doverie.router)  # уровень доверия
 app.include_router(mir.router)  # мир поселений /mir
-app.include_router(opros.router)  # мост доверия: опросы /opros
+app.include_router(opros.router)  # Опрос доверия: опросы /opros
 app.include_router(opros.admin)
 app.include_router(admin_more.admin)  # админка: обмен, люди, рассылка, напоминания, страницы, копия базы
 CHAT_URL = config.COMMUNITY_CHAT_URL
