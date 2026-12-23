@@ -125,7 +125,7 @@ def obmen_list(req: Request, x_admin_key: str | None = Header(default=None)):
     from . import obmen
     with closing(obmen._db()) as c:
         rows = [dict(r) for r in c.execute(
-            """SELECT o.id, o.owner, o.kind, o.type, o.title, o.text, o.how, o.how_note, o.circle, o.closed, o.created_at,
+            """SELECT o.id, o.owner, o.kind, o.type, o.title, o.text, o.how, o.how_note, CASE WHEN o.to_id THEN 'one' ELSE o.circle END AS circle, o.closed, o.created_at,
                       COALESCE(u.name, '?') AS name, (SELECT COUNT(*) FROM offer_replies r WHERE r.offer=o.id) AS replies
                FROM offers o LEFT JOIN users u ON u.tg_id=o.owner ORDER BY o.id DESC LIMIT 300""")]
         replies = [dict(r) for r in c.execute(

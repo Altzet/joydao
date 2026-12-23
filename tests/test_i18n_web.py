@@ -141,7 +141,7 @@ def test_site_in_other_languages():
     c = TestClient(pause.app)
     s = c.get("/en/uchastok").text
     assert '<html lang="en"' in s and 'href="https://joydao.org/en/uchastok"' in s and "garden plot planner" in s
-    assert 'hreflang="uk" href="https://joydao.org/uk/uchastok"' in s and 'href="/en/obmen"' in s
+    assert 'hreflang="uk" href="https://joydao.org/uk/uchastok"' in s and 'href="/en/manifest"' in s
     assert 'href="/uchastok" data-lang="ru"' in s  # переключатель ведёт на русскую версию
     assert "Розуміння" in c.get("/uk/ugadai").text and "<title>Understanding" in c.get("/en/ugadai").text
     assert 'hreflang="en"' in c.get("/").text and "/en/pro-sad" in c.get("/sitemap.xml").text

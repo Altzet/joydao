@@ -356,7 +356,7 @@ FORGET = ("DELETE FROM state WHERE tg_id=:u", "DELETE FROM users WHERE tg_id=:u"
           "DELETE FROM reminders WHERE tg_id=:u", "DELETE FROM reports WHERE by=:u",
           "DELETE FROM invited WHERE guest=:u OR inviter=:u",
           "DELETE FROM offer_replies WHERE by=:u OR offer IN (SELECT id FROM offers WHERE owner=:u)",
-          "DELETE FROM offers WHERE owner=:u", "DELETE FROM mood_ask WHERE tg_id=:u", "DELETE FROM mood_no WHERE tg_id=:u",
+          "DELETE FROM offers WHERE owner=:u", "DELETE FROM offer_seen WHERE uid=:u OR owner=:u", "DELETE FROM mood_ask WHERE tg_id=:u", "DELETE FROM mood_no WHERE tg_id=:u",
           "DELETE FROM subs WHERE uid=:u", "DELETE FROM opros_golos WHERE uid=:u", "DELETE FROM opros_strana WHERE uid=:u",
           "DELETE FROM visit_days WHERE tg_id=:u", "DELETE FROM sources WHERE tg_id=:u")
 
@@ -1331,6 +1331,7 @@ def world(x_init_data: str | None = Header(default=None)):
             if r["player"] is None:
                 f["turn"], f["gid"] = ("them" if r["owner"] == u.id else "me"), r["id"]
             else:
+                f["games"] = f.get("games", 0) + 1
                 f["boards"] += (r["boards"] or 0) + STORY_BOARDS.get(r["mark"], 0)
                 if r["owner"] == u.id and r["guess"] and r["mark"] is None:
                     f["mark"] = r["id"]  # друг угадывал мою ситуацию — жду отметки
@@ -1345,12 +1346,16 @@ def world(x_init_data: str | None = Header(default=None)):
             other = r["b"] if r["a"] == u.id else r["a"]
             fr.setdefault(other, {"id": other, "boards": 0.0, "turn": None, "gid": None, "last": None, "mark": None,
                                   "t": ""})
-        from . import doverie
-        tk = doverie.cfg()
+        from . import doverie, obmen
+        tk, ob = doverie.cfg(), obmen.fresh(u.id, fr)
         for f in fr.values():
             a, b = sorted((u.id, f["id"]))
             d = c.execute("SELECT n FROM deeds WHERE a=? AND b=?", (a, b)).fetchone()
             f["boards"] += 3 * (d["n"] if d else 0)
+            # штампы паспорта: партии, дела, обмены. Обмен — тоже общее дело, его pid начинается с «o» (obmen.reply)
+            x = c.execute("""SELECT COUNT(*) FROM deed_calls k JOIN deed_ids i ON i.pid=k.pid WHERE k.pid LIKE 'o%'
+                AND k.text LIKE 'Обмен: %' AND ((k.by=? AND k.to_id=?) OR (k.by=? AND k.to_id=?))""", (a, b, b, a)).fetchone()[0]
+            f["st"], f["ob"] = [f.pop("games", 0), max(0, (d["n"] if d else 0) - x), x], ob[f["id"]]
             n = c.execute("SELECT name FROM users WHERE tg_id=?", (f["id"],)).fetchone()
             f["name"] = n["name"] if n else "Друг"
             f |= _island(c, f["id"])
