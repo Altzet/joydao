@@ -131,3 +131,54 @@ def test_obmen_share(tmp_path, monkeypatch):
     assert "const OPEN=null;" in c.get(f"/obmen/o/{oid}-0000000000").text  # подпись чужая — ничего не открываем
     assert c.post(f"/obmen/api/offer/{oid}/reply", json={}, headers=chuzhoy).status_code == 404
     assert c.post(f"/obmen/api/offer/{oid}/reply", json={"link": ref}, headers=chuzhoy).json() == {"ok": True}
+
+
+def test_pasport_druga(tmp_path, monkeypatch):
+    """Паспорт друга: предложение одному другу видит только он; новое — один раз; штампы считают партии, дела и обмены."""
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    sent = []
+
+    async def note(uid, text, url, **kw):
+        sent.append((uid, text, url))
+
+    def bg(coro):  # корутины здесь без настоящего ожидания, кроме паузы между письмами: первого шага хватает
+        try:
+            coro.send(None)
+        except StopIteration:
+            pass
+        coro.close()
+    monkeypatch.setattr(nunu, "_notify", note)
+    monkeypatch.setattr(nunu, "_bg", bg)
+    c = TestClient(pause.app)
+    anton, boria, olia = (init_data(i, n) for i, n in ((1, "Антон"), (2, "Боря"), (3, "Оля")))
+    with nunu._db() as db:
+        db.executemany("INSERT INTO friends(a, b) VALUES(?, ?)", [(1, 2), (1, 3)])
+
+    offer = {"kind": "give", "type": "food", "title": "Яблоки", "how": "swap", "how_note": "мёд", "circle": "bridge"}
+    pair = lambda h, f: c.get(f"/obmen/api/with/{f}", headers=h).json()  # noqa: E731
+    fr = lambda h, f: next(x for x in c.get("/nunu/api/world", headers=h).json()["friends"] if x["id"] == f)  # noqa: E731
+    solo = c.post("/obmen/api/offer", json=offer | {"to": 3}, headers=anton).json()["id"]
+    assert [(u, url.rsplit("=", 1)[1]) for u, _, url in sent] == [(3, "ob1")]  # весть одной Оле и сразу в паспорт Антона
+    assert c.post("/obmen/api/offer", json=offer | {"to": 9}, headers=anton).status_code == 404  # не друг
+    assert c.get("/obmen/api/with/3", headers=boria).status_code == 404
+
+    assert fr(olia, 1)["ob"] == {"n": 1, "new": 1} and fr(boria, 1)["ob"] == {"n": 0, "new": 0}
+    assert [o["id"] for o in pair(olia, 1)["theirs"]] == [solo] and pair(boria, 1)["theirs"] == []
+    assert fr(olia, 1)["ob"] == {"n": 1, "new": 0}  # открыла — уже не новое
+    assert [o["to"] for o in pair(anton, 3)["mine"]] == [3] and pair(anton, 2)["mine"] == []
+    assert c.get("/obmen/api/list", headers=olia).json()["offers"] == []  # общей странице не показываем
+    assert c.post(f"/obmen/api/offer/{solo}/reply", json={}, headers=boria).status_code == 404
+    from app import obmen
+    assert c.get(f"/obmen/o/{solo}-{obmen._sig(solo)}").text.count("Яблоки") == 0  # и по ссылке не открыть
+
+    assert c.post(f"/obmen/api/offer/{solo}/edit", json=offer, headers=anton).json()["ok"]  # теперь — всем друзьям
+    assert [o["id"] for o in pair(boria, 1)["theirs"]] == [solo]
+
+    assert fr(olia, 1)["st"] == [0, 0, 0]
+    assert c.post(f"/obmen/api/offer/{solo}/reply", json={}, headers=olia).json() == {"ok": True}
+    assert sent[-1][0] == 1 and sent[-1][2].endswith("=ob3")
+    assert fr(olia, 1)["ob"]["n"] == 0 and pair(olia, 1)["theirs"][0]["replied"]
+    pid = c.get("/nunu/api/state", headers=olia).json()["inbox"][0]["pid"]
+    c.post("/nunu/api/friend/1/deed", json={"pid": pid}, headers=olia)
+    c.post("/nunu/api/friend/1/deed", json={"pid": "w1"}, headers=olia)
+    assert fr(olia, 1)["st"] == [0, 1, 1] and fr(olia, 1)["boards"] == 6

@@ -20,7 +20,7 @@ SITE = re.sub(r"/nunu/?$", "", (config.WEBAPP_URL or "https://joydao.org").rstri
 I18N = '<script src="/i18n.js"></script>'
 LANGS = '<span class="langs" translate="no">' + " · ".join(
     f'<a href="?lang={l}" data-lang="{l}">{l.upper()}</a>' for l in ("ru", "uk", "en")) + "</span>"
-MENU = (("/", "Главная"), ("/obmen", "Обмен"), ("/uchastok", "Участок"), ("/esli-to", "План"), ("/opros", "Мост доверия"), ("/manifest", "Манифест"), ("/ot-avtora", "От автора"))
+MENU = (("/", "Главная"), ("/uchastok", "Участок"), ("/esli-to", "План"), ("/opros", "Мост доверия"), ("/manifest", "Манифест"), ("/ot-avtora", "От автора"))
 HEADER_CSS = """.site{position:sticky;top:0;z-index:9;background:var(--card,#FFFDF8);border-bottom:1px solid var(--line,#E8DEC8);font-family:inherit}
 .site .sw{margin:0 auto;padding:10px clamp(16px,3vw,48px);display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px}
 .site .logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink,#1F2A24);font:500 16px Unbounded,"Golos Text",sans-serif;white-space:nowrap}.site .logo span{color:var(--acc,#1D7A5C)}
@@ -57,13 +57,13 @@ display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow
 .up.on{opacity:1;visibility:visible;transform:none}.up svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:760px){.up{bottom:calc(78px + env(safe-area-inset-bottom))}}
 @media(max-width:350px){.site .sw{column-gap:8px}.site .me,.site .me.out{padding:0 8px}}"""
-# нижнее меню телефона: 4 раздела + «Ещё» (остальные пункты MENU); иконки — линии, как в приложениях
+# обмен с 23.12 живёт в паспорте друга (карта → остров); общая страница /obmen открывается по ссылкам, в меню её нет
+# нижнее меню телефона: 3 раздела + «Ещё» (остальные пункты MENU); иконки — линии, как в приложениях
 IC = {"home": '<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/>',
-      "obmen": '<path d="M4 8h13l-3.5-3.5"/><path d="M20 16H7l3.5 3.5"/>',
       "mosty": '<path d="M3 15c3-5 15-5 18 0"/><path d="M3 15v4M21 15v4M7.5 11.6V19M12 10.6V19M16.5 11.6V19M3 19h18"/>',
       "sad": '<path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6z"/><path d="M12 14c0-3.5 2.5-5.5 7-5.5 0 3.5-2.5 5.5-7 5.5z"/>',
       "more": '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'}
-TABS = (("/", "Главная", "home"), ("/obmen", "Обмен", "obmen"), ("/nunu?to=map", "Карта", "mosty"), ("/sad", "Сад", "sad"))
+TABS = (("/", "Главная", "home"), ("/nunu?to=map", "Карта", "mosty"), ("/sad", "Сад", "sad"))
 # профиль в шапке: вход общий для всего сайта (localStorage "obmen-login", его же читают /obmen и /nunu, живёт 30 дней).
 # Вошёл — аватар и имя ведут на свой остров; нет — «Войти» в один тап: окно Telegram (кто уже входил в этом
 # браузере, только подтверждает). Внутри Telegram вход и так автоматический — кнопка не нужна.
