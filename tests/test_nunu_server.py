@@ -9,6 +9,8 @@ from urllib.parse import urlencode
 
 os.environ.setdefault("BOT_TOKEN", "1:test")
 
+import pytest  # noqa: E402
+from fastapi import HTTPException  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app import config, nunu, pause  # noqa: E402
@@ -739,3 +741,57 @@ def test_own_answer(tmp_path, monkeypatch):
     asyncio.run(nunu_reports._clean(2))
     v = c.get(f"/nunu/api/game/{gid}", headers=anton).json()
     assert v["adds"]["0"] == {"t": "Ответ убран", "e": "🎤"} and v["adds"]["1"] == a and v["plays"][0]["adds"]["2"]["t"] == "Ответ убран"
+
+
+def test_pair(tmp_path, monkeypatch):
+    """23.12 «Отвечаем друг за друга»: за себя никто не отвечает, каждый открывает ответы о себе, доски считает сервер."""
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    sent = []
+
+    async def quiet(*a, **kw):
+        sent.append(a)
+    monkeypatch.setattr(nunu, "_notify", quiet)
+    c, a, b, x = TestClient(pause.app), init_data(1, "Антон"), init_data(2, "Аня"), init_data(3, "Петя")
+    own = {"t": "Подпою тихонько", "e": "🎤"}
+    g = c.post("/nunu/api/game", json={"name": "Антон", "seed": 3, "mode": "pair", "s": [], "g": [0, 7, 6], "lv": 0, "adds": {"1": own}}, headers=a).json()
+    url = f"/nunu/api/game/{g['id']}"
+    v = c.get(url, headers=b).json()
+    assert v["n"] == 3 and not {"s", "g", "adds", "taken"} & v.keys()  # до своего хода не видно, что обо мне думают
+    assert c.post(url + "/open", json={"player": 1, "marks": {"0": {"m": 2}}}, headers=b).status_code == 404  # рано
+    assert c.post(url + "/play", json={"name": "Аня", "g": [7, 0, 0]}, headers=b).status_code == 422  # свой ответ автора — не её
+    v = c.post(url + "/play", json={"name": "Аня", "g": [1, 8, 2], "adds": {"1": own}}, headers=b).json()
+    assert v["g"] == [0, 7, 6] and v["adds"] == {"1": own} and v["my"]["pm"] == {} and sent[-1][0] == 1
+    assert c.post(url + "/play", json={"name": "Аня", "g": [0, 0, 0]}, headers=b).json()["my"]["g"] == [1, 8, 2]  # не переписать
+    # второй по той же ссылке не играет: автор отвечал за одного человека
+    assert c.get(url, headers=x).json()["taken"] and c.post(url + "/play", json={"name": "П", "g": [0, 0, 0]}, headers=x).status_code == 409
+    assert c.post(url + "/open", json={"player": 1, "marks": {"0": {"m": 2}}}, headers=x).status_code == 404
+    w = c.get("/nunu/api/world", headers=a).json()["friends"][0]
+    assert w["turn"] == "me" and w["open"] == g["id"] and w["boards"] == 0
+
+    n = len(sent)
+    assert c.post(url + "/open", json={"player": 1, "marks": {"0": {"m": 2}}}, headers=b).json()["total"] == 0  # открыто не всё
+    for bad in ({"2": {"m": 2}}, {"5": {"m": 2}}, {"1": {"m": 1}}, {"1": {"m": 0, "r": 6}}):  # пропущенная, чужая, не та отметка
+        assert c.post(url + "/open", json={"player": 1, "marks": bad}, headers=b).status_code == 422
+    r = c.post(url + "/open", json={"player": 1, "marks": {"0": {"m": 0}, "1": {"m": 0, "t": " Громко подпою "}}}, headers=b).json()
+    assert r["total"] == 0.5 and len(sent) == n  # «0» уже отмечена, осталась «понял»; автор своё ещё не открыл — не дёргаем
+    r = c.post(url + "/open", json={"player": 2, "marks": {"0": {"m": 2}, "1": {"m": 2}, "2": {"m": 0, "r": 3}}}, headers=a).json()
+    assert r["total"] == 1.5 and sent[-1][0] == 2  # карточка 0 — поняли оба (доска), карточка 1 — один (верёвочка)
+    assert c.post(url + "/boards", json={"friend": 2, "n": 9}, headers=a).json()["total"] == 1.5  # клиент доски не назначает
+    p = c.get(url, headers=a).json()["plays"][0]
+    assert p["pm"] == {"0": {"m": 2}, "1": {"m": 0, "t": "Громко подпою"}} and p["om"]["2"] == {"m": 0, "r": 3}
+    assert c.get("/nunu/api/world", headers=a).json()["friends"][0]["turn"] is None
+    # пожаловаться на «как на самом деле» может только тот, кому это показали
+    from app import nunu_reports
+    with nunu._db() as d:
+        assert nunu_reports._target(d, 1, "real", f"{g['id']}:1:2:p") == (2, "Громко подпою")
+        with pytest.raises(HTTPException):
+            nunu_reports._target(d, 3, "real", f"{g['id']}:1:2:p")
+
+    # компания: автор ни за кого не отвечает, ссылка подходит всем
+    g = c.post("/nunu/api/game", json={"name": "Антон", "seed": 3, "mode": "pair", "s": [], "g": [6, 6, 6], "lv": 0}, headers=a).json()
+    for h in (b, x):
+        assert c.post(f"/nunu/api/game/{g['id']}/play", json={"name": "Д", "g": [0, 1, 2]}, headers=h).status_code == 200
+    assert "open" not in c.get("/nunu/api/world", headers=x).json()["friends"][0]
+    # партия другу с карты: по пересланной ссылке чужой не сыграет
+    g = c.post("/nunu/api/game", json={"name": "Антон", "seed": 3, "mode": "pair", "s": [], "g": [0, 0, 0], "lv": 0, "to": 2}, headers=a).json()
+    assert c.get(f"/nunu/api/game/{g['id']}", headers=x).json()["taken"] and "taken" not in c.get(f"/nunu/api/game/{g['id']}", headers=b).json()

@@ -20,7 +20,7 @@ log = logging.getLogger(__name__)
 router = APIRouter(prefix="/nunu/api/report")
 admin = APIRouter(prefix="/nunu/admin/api/reports")
 DEF = {"min": 2, "aud": 5, "p1": 20, "p2": 40, "p3": 60, "days": 180}
-KINDS = ("comment", "story", "guess", "bottle", "sub", "plan", "offer", "swap")
+KINDS = ("comment", "story", "guess", "bottle", "sub", "plan", "offer", "swap", "real")
 LEVEL = {1: "убраны нарушения", 2: "нельзя предлагать ситуации и комментировать", 3: "доступ закрыт"}
 
 
@@ -63,6 +63,14 @@ def _target(c, uid: int, kind: str, ref: str) -> tuple[int, str]:
         w, a = (json.loads(r[x] or "{}").get(k) if r else None for x in ("swaps", "adds"))
         if w or a:
             return r["who"], f"{w['q']} — {' / '.join(w['o'])}" if w else a["t"]
+    elif kind == "real":  # «как на самом деле» друга: «партия:номер:игрок:o|p» — чья отметка, автора партии или ответившего
+        gid, k, pid, w = (ref.split(":") + ["", "", ""])[:4]
+        r = c.execute("SELECT g.owner, p.player, p.omark, p.pmark FROM plays p JOIN games g ON g.id=p.game_id "
+                      "WHERE g.id=? AND p.player=?", (gid, int(pid) if pid.isdigit() else -1)).fetchone()
+        if r and w in ("o", "p") and uid == (r["player"] if w == "o" else r["owner"]):
+            t = json.loads(r[w + "mark"] or "{}").get(k, {}).get("t")
+            if t:
+                return (r["owner"] if w == "o" else r["player"]), t
     elif kind == "guess":
         gid, _, pid = ref.partition(":")
         r = c.execute("SELECT p.player, p.guess FROM plays p JOIN games g ON g.id=p.game_id "
@@ -129,6 +137,12 @@ async def _clean(uid: int) -> list[str]:
                             w[n] = {"t": "Ответ убран", "e": w[n]["e"]} if col == "adds" else {
                                 "q": "Ситуация убрана", "o": [f"Ответ {j + 1}" for j in range(len(w[n]["o"]))], "e": w[n]["e"]}
                             c.execute(f"UPDATE {tab} SET {col}=? WHERE {where}", (json.dumps(w, ensure_ascii=False), *arg))
+                elif k == "real":
+                    gid, n, pid, w = ref.split(":")
+                    g = c.execute("SELECT omark, pmark FROM plays WHERE game_id=? AND player=?", (gid, int(pid))).fetchone()
+                    m = json.loads(g[w + "mark"] or "{}") if g and w in ("o", "p") else {}
+                    if m.get(n, {}).pop("t", None):
+                        c.execute(f"UPDATE plays SET {w}mark=? WHERE game_id=? AND player=?", (json.dumps(m, ensure_ascii=False), gid, int(pid)))
                 elif k == "guess":
                     gid, _, pid = ref.partition(":")
                     c.execute("UPDATE plays SET guess=NULL WHERE game_id=? AND player=?", (gid, int(pid)))

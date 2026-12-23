@@ -27,7 +27,7 @@ mimetypes.add_type("image/webp", ".webp")  # в Python 3.10 .webp не знае�
 TEXT = (  # 18.12: под слоган «мосты доверия»; живой стиль «Друг в чате» (скил zhivoi-tekst)
     "🏝 <b>JoyDAO — мосты доверия</b>\n\n"
     "Привет! Здесь мы с друзьями лучше понимаем друг друга и делаем дела вместе. Чем больше общих дел, тем крепче мост между вами.\n\n"
-    "🤝 <b>Понимание</b> — ответь на вопросы о себе и узнай, насколько друг тебя понимает\n"
+    "🤝 <b>Понимание</b> — ответь за друга, друг ответит за тебя, и откройте, что друг о друге думаете\n"
     "🌱 <b>Сад намерений</b> — поставь цель на неделю и отмечай, что получилось\n"
     "🔄 <b>Обмен</b> — делись урожаем, вещами и умениями с теми, кому доверяешь\n\n"
     "Начни с простого: позови друга — это пара минут.\n\n"
@@ -41,14 +41,14 @@ TEXTS = {
     "ru": TEXT,
     "uk": ("🏝 <b>JoyDAO — мости довіри</b>\n\n"
            "Привіт! Тут ми з друзями краще розуміємо одне одного й робимо справи разом. Що більше спільних справ, то міцніший міст між вами.\n\n"
-           "🤝 <b>Взаєморозуміння</b> — дай відповіді про себе й дізнайся, наскільки друг тебе розуміє\n"
+           "🤝 <b>Взаєморозуміння</b> — дай відповіді за друга, друг відповість за тебе, і відкрийте, що думаєте одне про одного\n"
            "🌱 <b>Сад намірів</b> — постав ціль на тиждень і відзначай, що вийшло\n"
            "🔄 <b>Обмін</b> — ділися врожаєм, речами й уміннями з тими, кому довіряєш\n\n"
            "Почни з простого: поклич друга — це пара хвилин.\n\n"
            "Тисни «Відкрити JoyDAO» 👇"),
     "en": ("🏝 <b>JoyDAO — bridges of trust</b>\n\n"
            "Hi! Here friends get to understand each other better and do things together. The more you do together, the stronger the bridge between you.\n\n"
-           "🤝 <b>Mutual understanding</b>: answer a few questions about yourself and see how well a friend understands you\n"
+           "🤝 <b>Mutual understanding</b>: answer for a friend, your friend answers for you, then open what you think of each other\n"
            "🌱 <b>Garden of intentions</b>: set a goal for the week and mark what worked out\n"
            "🔄 <b>Exchange</b>: share harvest, things and skills with people you trust\n\n"
            "Start simple: invite a friend, it takes a couple of minutes.\n\n"
