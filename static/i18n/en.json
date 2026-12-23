@@ -4349,7 +4349,7 @@
 "Друг просит помочь с переездом в мой единственный выходной. Я…": "A friend asks me to help with a move on my only day off. I…",
 "Как можно поступить: от двух до четырёх ответов. Нажми на картинку, чтобы её сменить": "What one could do: two to four answers. Tap a picture to change it",
 "Соглашусь": "Say yes",
-"Сначала расспрошу": "Ask questions first",
+"Сначала расспрошу": "Ask first",
 "Откажусь": "Say no",
 "Обращу в шутку": "Turn it into a joke",
 "Сменить картинку": "Change picture",
@@ -4363,5 +4363,12 @@
 "Напиши хотя бы два ответа": "Write at least two answers",
 "Ответы повторяются — сделай их разными": "Some answers are the same: make them different",
 "Ситуация убрана": "Situation removed",
-"Ответ {}": "Answer {}"
+"Ответ {}": "Answer {}",
+"Свой ответ": "My own answer",
+"Изменить свой ответ": "Edit my answer",
+"Напиши, как поступишь ты": "Write what you would do",
+"Картинка к ответу": "Picture for the answer",
+"Напиши свой ответ": "Write your answer",
+"Ответ убран": "Answer removed",
+"{} из {} · {}{}{}": "{} of {} · {}{}{}"
 }

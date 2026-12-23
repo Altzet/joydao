@@ -53,12 +53,16 @@ def _target(c, uid: int, kind: str, ref: str) -> tuple[int, str]:
         if seen and r["story"]:
             s = json.loads(r["story"])
             return r["owner"], f"{s.get('q', '')} — {s.get('a', '')}"
-    elif kind == "swap":  # своя ситуация вместо карточки: «партия:номер», её видит каждый, кто открыл партию
-        gid, _, k = ref.partition(":")
-        r = c.execute("SELECT owner, swaps FROM games WHERE id=?", (gid,)).fetchone()
-        w = json.loads(r["swaps"] or "{}").get(k) if r else None
-        if w:
-            return r["owner"], f"{w['q']} — {' / '.join(w['o'])}"
+    elif kind == "swap":  # своя ситуация или свой ответ в карточке: «партия:номер» — автора, «партия:номер:игрок» — ответившего
+        gid, k, pid = (ref.split(":") + ["", ""])[:3]
+        if pid:  # свой ответ друга видит автор партии
+            r = c.execute("SELECT p.player AS who, NULL AS swaps, p.adds FROM plays p JOIN games g ON g.id=p.game_id "
+                          "WHERE g.id=? AND g.owner=? AND p.player=?", (gid, uid, int(pid) if pid.isdigit() else -1)).fetchone()
+        else:  # её видит каждый, кто открыл партию
+            r = c.execute("SELECT owner AS who, swaps, adds FROM games WHERE id=?", (gid,)).fetchone()
+        w, a = (json.loads(r[x] or "{}").get(k) if r else None for x in ("swaps", "adds"))
+        if w or a:
+            return r["who"], f"{w['q']} — {' / '.join(w['o'])}" if w else a["t"]
     elif kind == "guess":
         gid, _, pid = ref.partition(":")
         r = c.execute("SELECT p.player, p.guess FROM plays p JOIN games g ON g.id=p.game_id "
@@ -116,12 +120,15 @@ async def _clean(uid: int) -> list[str]:
                 elif k in ("story", "bottle"):
                     c.execute("UPDATE games SET story=NULL, reported=1 WHERE id=?", (ref,))
                 elif k == "swap":  # номера ответов остаются, слова убираем
-                    gid, _, n = ref.partition(":")
-                    g = c.execute("SELECT swaps FROM games WHERE id=?", (gid,)).fetchone()
-                    w = json.loads(g["swaps"] or "{}") if g else {}
-                    if n in w:
-                        w[n] = {"q": "Ситуация убрана", "o": [f"Ответ {j + 1}" for j in range(len(w[n]["o"]))], "e": w[n]["e"]}
-                        c.execute("UPDATE games SET swaps=? WHERE id=?", (json.dumps(w, ensure_ascii=False), gid))
+                    gid, n, pid = (ref.split(":") + ["", ""])[:3]
+                    tab, where, arg = ("plays", "game_id=? AND player=?", (gid, int(pid))) if pid else ("games", "id=?", (gid,))
+                    for col in ("adds",) if pid else ("swaps", "adds"):
+                        g = c.execute(f"SELECT {col} FROM {tab} WHERE {where}", arg).fetchone()
+                        w = json.loads(g[0] or "{}") if g else {}
+                        if n in w:
+                            w[n] = {"t": "Ответ убран", "e": w[n]["e"]} if col == "adds" else {
+                                "q": "Ситуация убрана", "o": [f"Ответ {j + 1}" for j in range(len(w[n]["o"]))], "e": w[n]["e"]}
+                            c.execute(f"UPDATE {tab} SET {col}=? WHERE {where}", (json.dumps(w, ensure_ascii=False), *arg))
                 elif k == "guess":
                     gid, _, pid = ref.partition(":")
                     c.execute("UPDATE plays SET guess=NULL WHERE game_id=? AND player=?", (gid, int(pid)))
