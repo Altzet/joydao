@@ -85,6 +85,7 @@ MIGRATE = ("ALTER TABLE games ADD COLUMN to_id INTEGER",  # партия кон�
            "ALTER TABLE games ADD COLUMN bottle INTEGER",  # бутылка в море: угадывают незнакомцы
            "ALTER TABLE games ADD COLUMN reported INTEGER",  # жалоба: бутылка больше не ловится
            "ALTER TABLE games ADD COLUMN lv INTEGER",  # короткие партии (25.11): ступень лесенки, 9 — бутылка
+           "ALTER TABLE games ADD COLUMN swaps TEXT",  # свои ситуации вместо карточек (23.12): {номер: {q, o, e}}
            "ALTER TABLE state ADD COLUMN rev INTEGER NOT NULL DEFAULT 0")  # версия состояния: устройства не затирают друг друга
 BOTTLE_CATCHES = 5  # ponytail: столько незнакомцев могут выловить одну бутылку; подстроить по данным
 STORY_BOARDS = {2: 1.0, 1: 0.5}  # своя ситуация: понял — доска, почти — верёвочка
@@ -232,6 +233,12 @@ class Story(BaseModel):
     only: bool = False  # партия только из своей ситуации, без 10 карточек
 
 
+class Swap(BaseModel):
+    q: str        # своя ситуация вместо карточки игры
+    o: list[str]  # 2–4 ответа
+    e: list[str]  # картинка (эмодзи) к каждому ответу
+
+
 class GameIn(BaseModel):
     name: str
     seed: int
@@ -242,6 +249,7 @@ class GameIn(BaseModel):
     story: Story | None = None  # своя ситуация: друг угадывает своими словами
     bottle: bool = False  # бутылка в море (только hero): ловят незнакомцы
     lv: int | None = None  # ступень лесенки (0–3) или 9 — бутылка; None — старая партия из 10
+    swaps: dict[int, Swap] | None = None  # «Не про меня»: карточка номер k заменена своей ситуацией
 
 
 
@@ -393,6 +401,26 @@ async def post_forget(body: ForgetIn, x_init_data: str | None = Header(default=N
 GAMES_DAY = 30  # новых партий в сутки на человека
 
 
+def _swaps(w: dict[int, Swap] | None, n: int) -> dict:
+    """Свои ситуации вместо карточек: чистим и проверяем, ключи — строки, как в JSON."""
+    out = {}
+    for k, x in (w or {}).items():
+        q, o, e = x.q.strip()[:300], [t.strip()[:80] for t in x.o], [t.strip() for t in x.e]
+        if not (0 <= k < n and q and 2 <= len(o) <= 4 and all(o) and len(set(o)) == len(o) == len(e)
+                and all(0 < len(t) <= 12 and not any(ch.isalnum() or ch in "<>&\"'" for ch in t) for t in e)):
+            raise HTTPException(422, "Своя ситуация: нужен вопрос и от двух до четырёх разных ответов с картинками")
+        out[str(k)] = {"q": q, "o": o, "e": e}
+    return out
+
+
+def _fit(swaps: dict, *answers: list) -> None:
+    """В своей ситуации ответов меньше, чем в карточке игры: номер ответа должен существовать."""
+    for a in answers:
+        for k, w in swaps.items():
+            if a and (isinstance(a[int(k)], list) or a[int(k)] != PASS and a[int(k)] >= len(w["o"])):
+                raise HTTPException(422, "Такого ответа в своей ситуации нет")
+
+
 @router.post("/game")
 async def new_game(body: GameIn, x_init_data: str | None = Header(default=None)):
     u = _user(x_init_data)
@@ -402,9 +430,16 @@ async def new_game(body: GameIn, x_init_data: str | None = Header(default=None))
         raise HTTPException(422, "Неизвестная ступень")
     s = _answers(body.s)
     g = _answers(body.g, empty_ok=body.mode == "hero", n=len(body.s))
+    if body.swaps and body.bottle:
+        raise HTTPException(422, "В бутылке — только карточки игры")  # незнакомцам свой текст не показываем
+    swaps = _swaps(body.swaps, len(body.s))
+    _fit(swaps, body.s, body.g)
     gid = secrets.token_hex(4)
     name = body.name.strip()[:30] or u.first_name
     story = None
+    if swaps:
+        with closing(_db()) as c:
+            _muted(c, u.id)
     if body.story and body.story.q.strip() and body.story.a.strip():
         with closing(_db()) as c:
             _muted(c, u.id)
@@ -418,8 +453,9 @@ async def new_game(body: GameIn, x_init_data: str | None = Header(default=None))
             raise HTTPException(429, "На сегодня партий хватит — продолжим завтра")
         if body.to and (body.to == u.id or not _related(c, u.id, body.to)):
             body.to = None  # партию «кому-то» — только другу с карты; ссылкой делиться можно с кем угодно
-        c.execute("INSERT INTO games(id, owner, name, seed, mode, s, g, to_id, story, bottle, lv) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
-                  (gid, u.id, name, body.seed, body.mode, s, g, body.to, story, 1 if body.bottle else None, body.lv))
+        c.execute("INSERT INTO games(id, owner, name, seed, mode, s, g, to_id, story, bottle, lv, swaps) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                  (gid, u.id, name, body.seed, body.mode, s, g, body.to, story, 1 if body.bottle else None, body.lv,
+                   json.dumps(swaps, ensure_ascii=False) if swaps else None))
         _seen(c, u)
         ga = _gn(c, u.id)
     if body.to:
@@ -439,6 +475,8 @@ def _view(c: sqlite3.Connection, gid: str, uid: int) -> dict:
     out = {"id": gid, "link": link(gid), "mode": r["mode"], "seed": r["seed"], "name": r["name"], "owner": r["owner"], "gn": _gn(c, r["owner"]),
            "mine": mine, "played": played, "plays": [], "bottle": bool(r["bottle"]),
            "lv": r["lv"], "n": len(json.loads(r["s"]))}
+    if r["swaps"]:
+        out["swaps"] = json.loads(r["swaps"])
     if mine or played:
         out |= {"s": json.loads(r["s"]), "g": json.loads(r["g"])}
     if r["story"]:  # как поступил автор — только тем, кто уже угадал
@@ -471,11 +509,14 @@ def get_game(gid: str, x_init_data: str | None = Header(default=None)):
 async def play(gid: str, body: PlayIn, x_init_data: str | None = Header(default=None)):
     u = _user(x_init_data)
     with closing(_db()) as c:
-        r = c.execute("SELECT owner, mode, story, bottle, s FROM games WHERE id=?", (gid,)).fetchone()
+        r = c.execute("SELECT owner, mode, story, bottle, s, swaps FROM games WHERE id=?", (gid,)).fetchone()
         if not r:
             raise HTTPException(404, "Игра не найдена")
         if r["owner"] == u.id:
             raise HTTPException(409, "Это твоя игра")
+        a_s = _answers(body.s, empty_ok=r["mode"] == "hero", n=len(json.loads(r["s"])))
+        a_g = _answers(body.g, n=len(json.loads(r["s"])))
+        _fit(json.loads(r["swaps"] or "{}"), body.s, body.g)
         guess = (body.guess or "").strip()[:250] if r["story"] and _level(c, u.id) < 2 else ""
         st = json.loads(r["story"]) if r["story"] else {}
         auto = 2 if guess and guess == st.get("a") else 0 if guess in (st.get("o") or []) else None
@@ -483,9 +524,7 @@ async def play(gid: str, body: PlayIn, x_init_data: str | None = Header(default=
         first = not c.execute("SELECT 1 FROM plays WHERE game_id=? AND player=?", (gid, u.id)).fetchone()
         with c:
             c.execute("INSERT OR REPLACE INTO plays(game_id, player, name, s, g, guess, mark) VALUES(?,?,?,?,?,?,?)",
-                      (gid, u.id, name, _answers(body.s, empty_ok=r["mode"] == "hero", n=len(json.loads(r["s"]))),
-                       _answers(body.g, n=len(json.loads(r["s"]))),
-                       guess or None, auto))
+                      (gid, u.id, name, a_s, a_g, guess or None, auto))
         view = _view(c, gid, u.id)
         _seen(c, u)
         ga = _gn(c, u.id)
