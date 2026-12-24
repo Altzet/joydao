@@ -64,6 +64,8 @@ html.web body{padding-top:calc(24px + var(--hdr))}html.web body.on-map{padding-t
 #hdw{display:none}#hdw.on{display:flex;position:absolute;right:clamp(16px,3vw,48px);top:calc(100% + 8px);width:340px;margin:0}
 #mapw{position:relative;border-radius:16px;overflow:hidden;background:#6DB2C9;touch-action:none;user-select:none;-webkit-user-select:none;min-height:320px}
 #mapw>svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+/* карта островов: пальцами двигаем готовый слой (mapCtl), поэтому за краем экрана он тоже нарисован, а под ним — цвет моря */
+#mapw>svg.live{overflow:visible;will-change:transform;transform-origin:50% 50%}
 .mctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}
 .mctl button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,248,231,.72);color:#3B2F1A;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
 #sh{position:absolute;left:8px;right:8px;bottom:8px;max-height:46%;overflow:auto;gap:10px;padding-top:8px;box-shadow:0 -6px 24px rgba(0,0,0,.28)}
@@ -245,7 +247,8 @@ body[data-scr=pass]{position:relative}body[data-scr=pass]::before{content:"";pos
 /* карта живёт: волны плывут, бутылка качается, «твой ход» пульсирует; кто просил меньше движения — всё стоит */
 .wv{animation:wv 14s linear infinite}@keyframes wv{to{transform:translateX(92px)}}
 .bob{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes bob{50%{transform:translateY(-4px) rotate(5deg)}}
-.pulse{animation:pulse 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pulse{50%{transform:scale(1.2)}}
+/* знак «твой ход» дышит ореолом: только opacity видеокарта крутит сама, а scale здесь заставлял перерисовывать всю карту каждый кадр */
+.pulse{opacity:.15;animation:pulse 1.8s ease-in-out infinite}@keyframes pulse{50%{opacity:.7}}
 /* всход: семя падает в землю, стебель тянется, листья раскрываются, затем цветок (или росток «иначе») */
 .grow .seed{animation:seed .35s ease-out both}.grow .stem{stroke-dasharray:60;stroke-dashoffset:60;animation:stem .6s .3s ease-out forwards}.grow .lf,.grow .fl{transform-box:fill-box;transform:scale(0);animation:lf .4s ease-out forwards}.grow .lf{transform-origin:bottom center}.grow .l1{animation-delay:.8s}.grow .l2{animation-delay:.95s}.grow .fl{transform-origin:center;animation:lf .55s cubic-bezier(.3,1.6,.6,1) 1.15s forwards}.grow .cap{opacity:0;animation:cap .3s 1.3s forwards}@keyframes seed{from{transform:translateY(-16px);opacity:0}}@keyframes stem{to{stroke-dashoffset:0}}@keyframes lf{to{transform:scale(1)}}@keyframes cap{to{opacity:1}}}
 
@@ -1785,8 +1788,10 @@ artDusk=(x,y,w,h)=>`<g pointer-events="none"><rect x="${f1(x)}" y="${f1(y)}" wid
 /* светлячки: один JOY — один, после тридцати — один за каждые три, до сорока. Цвет у всех одинаковый: о настроении они молчат.
 Точка — отрезок нулевой длины с круглым концом: на остров девять путей, сколько бы светлячков ни было */
 flyN=j=>{j=Math.floor(Math.max(0,j||0)+1e-6);return Math.min(40,j<=30?j:30+Math.floor((j-30)/3))},
-artFlies=(cx,cy,R,joy)=>{const n=flyN(joy),G=["","",""];if(!n)return"";for(let i=0;i<n;i++){const a=i*2.39996+.6,k=1.02+.5*((i*.618)%1);G[i%3]+=`M${f1(cx+R*k*Math.cos(a))} ${f1(cy-R*.62*k*Math.sin(a)-R*.1)}h.01`}
-return`<g class="fls" pointer-events="none" fill="none" stroke-linecap="round">${G.map((d,i)=>{const w=Math.max(2.2,R*.042)*(1+.18*i),p=(c,m,o)=>`<path d="${d}" stroke="${c}" stroke-width="${f1(w*m)}" stroke-opacity="${o}"/>`;return d?`<g class="tw" style="animation-delay:-${(i*1.3).toFixed(1)}s">${p("#FFD75E",4.6,.2)+p("#FFDF7A",2.7,.4)+p("#F0A81E",1.45,1)+p("#FFFBE0",1,1)}</g>`:""}).join("")}</g>`};
+/* L — [x, y, радиус, JOY] каждого острова. Мерцают три общие группы на всю карту: каждая анимация — отдельный слой видеокарты, на остров их плодить нельзя */
+artFlies=L=>{const G=["","",""];L.forEach(([cx,cy,R,joy])=>{const n=flyN(joy),D=["","",""];for(let i=0;i<n;i++){const a=i*2.39996+.6,k=1.02+.5*((i*.618)%1);D[i%3]+=`M${f1(cx+R*k*Math.cos(a))} ${f1(cy-R*.62*k*Math.sin(a)-R*.1)}h.01`}
+D.forEach((d,i)=>{const w=Math.max(2.2,R*.042)*(1+.18*i),p=(c,m,o)=>`<path d="${d}" stroke="${c}" stroke-width="${f1(w*m)}" stroke-opacity="${o}"/>`;if(d)G[i]+=p("#FFD75E",4.6,.2)+p("#FFDF7A",2.7,.4)+p("#F0A81E",1.45,1)+p("#FFFBE0",1,1)})});
+return G[0]?`<g class="fls" pointer-events="none" fill="none" stroke-linecap="round">${G.map((g,i)=>g?`<g class="tw" style="animation-delay:-${(i*1.3).toFixed(1)}s">${g}</g>`:"").join("")}</g>`:""};
 /* растения из ответов: сад — цветы (к людям), лес — деревья (пауза), скалы — камни (на своём) */
 function artIsland(cx,cy,R,id,z,name,badge,on,bl=[0,0,0],mine,m){const fl=!mine&&id%2===1,B=(k,dy=0)=>shore(cx,cy+dy,R,k,fl);  /* у соседних островов берег отражён: не все на одно лицо */
 if(on==="halo")return`<g class="ihalo"><path d="${B(1.6)}" fill="#86C3D4"/><path d="${B(1.3)}" fill="#A9DBE4"/><path d="${B(1.14)}" fill="#C9ECEF"/><path d="${B(1.09)}" fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"/></g>`;
@@ -1796,7 +1801,7 @@ const k=R/500,iid="isl"+(++islK);islJ[iid]=[islD(z,bl,m,mine),mine?1:.5];queueMi
 let g=`<path d="${B(1)}" fill="#EBD9AE"/><path d="${B(.88,-R*.09)}" fill="#8CBB55"/>
 <image id="${iid}"${mine?' data-mine="1"':""} x="${f1(cx-700*k)}" y="${f1(cy-618*k)}" width="${f1(1400*k)}" height="${f1(1190*k)}" pointer-events="none"${fl?` transform="translate(${f1(2*cx)} 0) scale(-1 1)"`:""}/>`;
 if(name)g+=islLbl(cx,cy,R,name,on);
-if(badge==="me")g+=`<g class="pulse"><circle cx="${f1(cx+R*.85)}" cy="${f1(cy-R*.55)}" r="9" fill="#D85A30" stroke="#fff" stroke-width="2"/><text x="${f1(cx+R*.85)}" y="${f1(cy-R*.55+4)}" text-anchor="middle" font-size="12" fill="#fff" font-family="Golos Text,system-ui">!</text></g>`;
+if(badge==="me")g+=`<circle class="pulse" cx="${f1(cx+R*.85)}" cy="${f1(cy-R*.55)}" r="14" fill="#FF7A45"/><circle cx="${f1(cx+R*.85)}" cy="${f1(cy-R*.55)}" r="9" fill="#D85A30" stroke="#fff" stroke-width="2"/><text x="${f1(cx+R*.85)}" y="${f1(cy-R*.55+4)}" text-anchor="middle" font-size="12" fill="#fff" font-family="Golos Text,system-ui">!</text>`;
 if(badge==="them")g+=`<circle cx="${f1(cx+R*.85)}" cy="${f1(cy-R*.55)}" r="9" fill="#fff" stroke="#9DADA6"/><text x="${f1(cx+R*.85)}" y="${f1(cy-R*.55+3)}" text-anchor="middle" font-size="12" fill="#5D6B65">…</text>`;
 return g}
 /* ===== мосты (24.12): канатный → подвесной → дощатый → каменный. Маленький 3D-чертёжник на холсте: та же камера (38° над водой)
@@ -1921,7 +1926,7 @@ F.forEach((f,i)=>{br(ME,PO[i],f.boards);Z.push([pos[i][1],()=>`<g data-i="${i+1}
 (w.links||[]).forEach(([a,b])=>{const i=F.findIndex(f=>f.id===a),j=F.findIndex(f=>f.id===b);if(i>=0&&j>=0)br(PO[i],PO[j],0)});  /* мосты пар, которых я познакомил */
 Z.sort((a,b)=>a[0]-b[0]).forEach(z=>g+=z[1]());
 [["bottle",bot,"butylka"],["inv",inv,"prichal"]].forEach(([k,p,f])=>g+=`<g data-i="${k}" style="cursor:pointer">${artIslet(p[0],p[1]-2,33,f)}</g>`);
-g+=artDusk(x0-1500,hy,x1-x0+3000,y1-hy+1500);[me,...pos].forEach((p,i)=>g+=artFlies(p[0],p[1],p[2],jy(i?F[i-1]:w.me)));
+g+=artDusk(x0-1500,hy,x1-x0+3000,y1-hy+1500);g+=artFlies([me,...pos].map((p,i)=>[p[0],p[1],p[2],jy(i?F[i-1]:w.me)]));
 if(w.fog){const t=`в тумане ещё ${w.fog} ${pl(w.fog,["остров","острова","островов"])}`,tw=t.length*6.4+20;g+=`<rect x="${f1(200-tw/2)}" y="${f1(fy)}" width="${f1(tw)}" height="20" rx="10" fill="#fff" opacity=".35"/><text x="200" y="${f1(fy+14)}" text-anchor="middle" font-size="12" fill="#fff" font-family="Golos Text,system-ui">${t}</text>`}
 [me,...pos].forEach((p,i)=>g+=`<g data-i="${i}" style="cursor:pointer">${islLbl(p[0],p[1],p[2],i?F[i-1].name:"ты",sel===i)}</g>`);
 /* 24.12: друг просит помочь — красный знак на его острове */
@@ -3530,30 +3535,39 @@ function fitMap(){const w=$("mapw");if(!w)return;const nav=$("nav"),h=innerHeigh
 addEventListener("resize",fitMap);try{TG&&TG.onEvent("viewportChanged",fitMap);TG&&TG.onEvent("fullscreenChanged",()=>setTimeout(fitMap,50))}catch(e){}
 function mapCtl(svg,sel,fly){const b=svg.viewBox.baseVal,base={x:b.x,y:b.y,w:b.width,h:b.height};
 if(!mv||!mbase||mbase.w!==base.w||mbase.h!==base.h||mbase.x!==base.x){const[x,y,w,h]=(svg.dataset.v||'').split(' ').map(Number),k=Math.max(w/base.w,h/base.h);mv=k<1?{x:x+w/2-base.w*k/2,y:y+h/2-base.h*k/2,w:base.w*k,h:base.h*k}:{...base}}mbase=base;
+/* плавность (24.12): на ходу карта не перерисовывается. shown — что нарисовано, mv — куда смотрим; разницу раз в кадр даёт transform готового слоя,
+а чёткая перерисовка (viewBox) — когда движение кончилось или слой растянули слишком сильно */
+svg.classList.add("live");svg.parentNode.style.background="var(--k-sea,#6DB2C9)";let shown=null,raf=0,idle=0,box=null;
+const size=()=>box||(box=(r=>({x:r.left,y:r.top,w:r.width,h:r.height}))(svg.parentNode.getBoundingClientRect())),
+scale=v=>Math.min(size().w/v.w,size().h/v.h),
+sharp=()=>{clearTimeout(idle);cancelAnimationFrame(raf);raf=0;svg.style.transform="";if(shown&&shown.x===mv.x&&shown.y===mv.y&&shown.w===mv.w)return;shown=mv;svg.setAttribute("viewBox",[mv.x,mv.y,mv.w,mv.h].map(q=>q.toFixed(3)).join(" "))},
+rest=()=>{clearTimeout(idle);if(svg.isConnected)idle=setTimeout(()=>P.size||flying?rest():sharp(),160)},
+paint=()=>{raf=0;const s=scale(mv),k=s/scale(shown),dx=(shown.x+shown.w/2-mv.x-mv.w/2)*s,dy=(shown.y+shown.h/2-mv.y-mv.h/2)*s;
+if(k>3||k<.5||Math.abs(dx)>size().w*1.5||Math.abs(dy)>size().h*1.5)return sharp();svg.style.transform=`translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) scale(${k.toFixed(5)})`};
 const set=v=>{const cx=Math.min(Math.max(v.x+v.w/2,base.x-base.w*.2),base.x+base.w*1.2),cy=Math.min(Math.max(v.y+v.h/2,base.y-base.h*.2),base.y+base.h*1.2);
-mv={x:cx-v.w/2,y:cy-v.h/2,w:v.w,h:v.h};svg.setAttribute("viewBox",`${f1(mv.x)} ${f1(mv.y)} ${f1(mv.w)} ${f1(mv.h)}`)};
-const toSvg=(x,y)=>new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse());
+mv={x:cx-v.w/2,y:cy-v.h/2,w:v.w,h:v.h};if(!shown)return sharp();if(!raf)raf=requestAnimationFrame(paint);rest()};
+const toSvg=(x,y)=>{const b=size(),s=scale(mv);return{x:mv.x+mv.w/2+(x-b.x-b.w/2)/s,y:mv.y+mv.h/2+(y-b.y-b.h/2)/s}};
 const zoomAt=(px,py,k)=>{const w=Math.min(Math.max(mv.w/k,base.w/5),base.w*1.6);k=mv.w/w;set({x:px-(px-mv.x)/k,y:py-(py-mv.y)/k,w,h:mv.h/k})};
-let anim=0;const flyTo=(cx,cy,w)=>{const a={...mv},h=w*a.h/a.w,z={x:cx-w/2,y:cy-h/2,w,h},t0=performance.now(),D=matchMedia("(prefers-reduced-motion: reduce)").matches?0:420,id=++anim;
-const step=n=>{if(id!==anim)return;const p=D?1:Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);set({x:a.x+(z.x-a.x)*e,y:a.y+(z.y-a.y)*e,w:a.w+(z.w-a.w)*e,h:a.h+(z.h-a.h)*e});if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+const P=new Map();let anim=0,flying=0;const flyTo=(cx,cy,w)=>{box=null;const a={...mv},h=w*a.h/a.w,z={x:cx-w/2,y:cy-h/2,w,h},t0=performance.now(),D=matchMedia("(prefers-reduced-motion: reduce)").matches?0:420,id=++anim;flying=1;
+const step=n=>{if(id!==anim)return;const p=D?1:Math.max(0,Math.min(1,(n-t0)/D)),e=1-Math.pow(1-p,3);set({x:a.x+(z.x-a.x)*e,y:a.y+(z.y-a.y)*e,w:a.w+(z.w-a.w)*e,h:a.h+(z.h-a.h)*e});if(p===1)flying=0;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
 const centerOf=i=>{const g=svg.querySelector(`[data-i="${i}"]`);if(!g)return null;const r=g.getBBox();return[r.x+r.width/2,r.y+r.height/2]};
 const focus=i=>{const c=centerOf(i);if(!c)return;const w=Math.min(mv.w,base.w*.6),h=w*mv.h/mv.w;flyTo(c[0],c[1]+h*.27,w)};
 set(mv);if(fly!=null)focus(fly);
-const P=new Map();let start=null,moved=false,pd=0,lastTap=0;
-svg.onpointerdown=e=>{anim++;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+let start=null,moved=false,pd=0,lastTap=0;
+svg.onpointerdown=e=>{anim++;flying=0;box=null;clearTimeout(idle);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
 if(P.size===1){start={x:e.clientX,y:e.clientY};moved=false}if(P.size===2){const[a,c]=[...P.values()];pd=Math.hypot(a.x-c.x,a.y-c.y)}};
 svg.onpointermove=e=>{const prev=P.get(e.pointerId);if(!prev)return;const cur={x:e.clientX,y:e.clientY};
 if(P.size===1){if(!moved&&Math.hypot(cur.x-start.x,cur.y-start.y)>6){moved=true;try{svg.setPointerCapture(e.pointerId)}catch(x){}}if(moved){const a=toSvg(prev.x,prev.y),c=toSvg(cur.x,cur.y);set({...mv,x:mv.x-(c.x-a.x),y:mv.y-(c.y-a.y)})}P.set(e.pointerId,cur);return}
 if(P.size===2){moved=true;const[p1,p2]=[...P.values()],m0=toSvg((p1.x+p2.x)/2,(p1.y+p2.y)/2);P.set(e.pointerId,cur);const[q1,q2]=[...P.values()],d=Math.hypot(q1.x-q2.x,q1.y-q2.y);
 if(pd)zoomAt(m0.x,m0.y,d/pd);pd=d;const m1=toSvg((q1.x+q2.x)/2,(q1.y+q2.y)/2);set({...mv,x:mv.x-(m1.x-m0.x),y:mv.y-(m1.y-m0.y)})}};
 let dragged=false;
-const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size===1){const[r]=[...P.values()];start={...r};moved=true;pd=0}dragged=moved};
-svg.onpointerup=up;svg.onpointercancel=e=>{P.delete(e.pointerId)};
+const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size===1){const[r]=[...P.values()];start={...r};moved=true;pd=0}dragged=moved;rest()};
+svg.onpointerup=up;svg.onpointercancel=e=>{P.delete(e.pointerId);pd=0;rest()};
 /* тап (клик без перетаскивания): остров — подлететь и открыть; море — свернуть карточку; два тапа — приблизить */
 svg.onclick=e=>{if(dragged){dragged=false;return}const g=e.target.closest&&e.target.closest("[data-i]");
 if(g){const i=g.dataset.i;return mapGo(i)}
-const now=Date.now();if(now-lastTap<320){const p=toSvg(e.clientX,e.clientY);zoomAt(p.x,p.y,1.8);lastTap=0;return}lastTap=now;$("sh").classList.add("min")};
-svg.addEventListener("wheel",e=>{e.preventDefault();const p=toSvg(e.clientX,e.clientY);zoomAt(p.x,p.y,Math.exp(-e.deltaY*.0015))},{passive:false});
+const now=Date.now();if(now-lastTap<320){box=null;const p=toSvg(e.clientX,e.clientY);zoomAt(p.x,p.y,1.8);lastTap=0;return}lastTap=now;$("sh").classList.add("min")};
+svg.addEventListener("wheel",e=>{e.preventDefault();anim++;flying=0;box=null;const p=toSvg(e.clientX,e.clientY);zoomAt(p.x,p.y,Math.exp(-e.deltaY*.0015))},{passive:false});
 const mid=()=>[mv.x+mv.w/2,mv.y+mv.h/2];
 $("zi").onclick=()=>{const[c,d]=mid();flyTo(c,d,Math.max(mv.w/1.6,base.w/5))};$("zo").onclick=()=>{const[c,d]=mid();flyTo(c,d,Math.min(mv.w*1.6,base.w*1.6))};
 $("zm").onclick=()=>focus(0)}
@@ -3616,7 +3630,7 @@ $("pbk").onclick=goBack;nav.back=()=>drawW(0);hSync();ev1("passport")})}
 Компактно: главное видно сразу, остальное в разделах, которые сворачиваются ---------- */
 Object.assign(PI,{two:'<circle cx="8.5" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2.8 19c.4-4 2.7-6 5.7-6s5.300 2 5.700 6M15.500 14c3 0 5 1.600 5.500 5"/>',plot:NI.plot,share:'<path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v7.500h14V12"/>',next:'<path d="M9 5l7 7-7 7"/>',
 aura:'<circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'});
-const islArt=(cx,cy,R,p=W.me)=>{const mine=+(p===W.me),t=p.trust,joy=t&&!t.hold?t.joy:0,am=aura(mine?myMood():p.mood,joy),S=R*12,L=(on,bl)=>artIsland(cx,cy,R,p.id,0,"",null,on,bl,mine);setSky();return L("halo",0)+(am?L("aura",am):"")+L("shade",0)+artIsland(cx,cy,R,p.id,p.island,"",null,false,p.bloom,mine,p.isl)+artDusk(cx-S,cy-S,2*S,2*S)+artFlies(cx,cy,R,joy)};
+const islArt=(cx,cy,R,p=W.me)=>{const mine=+(p===W.me),t=p.trust,joy=t&&!t.hold?t.joy:0,am=aura(mine?myMood():p.mood,joy),S=R*12,L=(on,bl)=>artIsland(cx,cy,R,p.id,0,"",null,on,bl,mine);setSky();return L("halo",0)+(am?L("aura",am):"")+L("shade",0)+artIsland(cx,cy,R,p.id,p.island,"",null,false,p.bloom,mine,p.isl)+artDusk(cx-S,cy-S,2*S,2*S)+artFlies([[cx,cy,R,joy]])};
 function myPass(){withW(()=>{setNav("pass");const me=W.me,m=me.isl||{},t=me.trust,n=islN(me.isl),all=Object.values(ISL_L).flat().length,N=islNext(),nm=me.name||tgName||"",z=me.island,
 st=(k,c,v,w)=>`<div style="color:var(${c})"${v?"":' class="z"'}><div>${pic(k,15)}<div><b>${v}</b><span>${w}</span></div></div></div>`,
 tile=(id,k,h,bg,c)=>`<button id="${id}"><i style="background:var(${bg});color:var(${c})">${pic(k)}</i><span>${h}</span></button>`;
