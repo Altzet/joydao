@@ -1109,10 +1109,19 @@ def _plot_done(p: dict) -> list[int]:
     return [int(form), int(bool(k & PLOT_B)), int(bool(k & PLOT_G)), int(bool(k & PLOT_W))]
 
 
+def _seed_kind(s: dict) -> str:
+    """Откуда семя: plan — человек задумал дело сам или с другом; story — рассказал свой случай; card — ответ на готовый вопрос партии.
+    fromFriend — ситуацию написал друг, у того, кто на неё ответил, это тоже готовый вопрос."""
+    if any(s.get(k) for k in ("step", "pid", "loc", "with", "fid")) or s.get("c") == "Удиви себя":
+        return "plan"
+    return "story" if s.get("c") == "Своя ситуация" and not s.get("fromFriend") else "card"
+
+
 def _deeds(c: sqlite3.Connection, uid: int, d: dict) -> dict[str, dict]:
-    """Сделанное по видам: own — свои дела («Так и сделал» в саду без друга), fr — дела с друзьями, ex — обмены, hp — помощь друзьям.
+    """Сделанное по видам: own — свои дела («Так и сделал» в саду без друга) и свои рассказанные случаи, fr — дела с друзьями, ex — обмены, hp — помощь друзьям.
     Ключ — pid или место в саду, значение — строка deed_calls или семя: одно дело — один раз.
-    «Не сейчас» и своё «Сорвалось» не считаются; просьба о помощи — заслуга того, кто помог."""
+    «Не сейчас» и своё «Сорвалось» не считаются; просьба о помощи — заслуга того, кто помог.
+    Ответы на готовые вопросы партий не считаются, даже с «Было со мной» (решение 24.12: «они не про меня»); семена остаются в саду."""
     rows = c.execute("""SELECT k.pid, k.text, k.pid GLOB 'h????????-*' AS help, k.by = :u AS mine,
         CASE WHEN k.by = :u THEN k.to_id ELSE k.by END AS other FROM deed_calls k
         JOIN deed_ids i ON i.pid = k.pid WHERE (k.by = :u OR k.to_id = :u) AND k.ans IS NOT 'n'
@@ -1124,7 +1133,14 @@ def _deeds(c: sqlite3.Connection, uid: int, d: dict) -> dict[str, dict]:
         if k:
             out[k].setdefault(r["pid"], r)
     for i, s in enumerate(d.get("nunu-seeds") or []):
-        if not (isinstance(s, dict) and isinstance(s.get("life"), dict) and s["life"].get("same")) or str(s.get("pid")) in seen:
+        if not isinstance(s, dict) or str(s.get("pid")) in seen or (kind := _seed_kind(s)) == "card":
+            continue
+        life = s.get("life") if isinstance(s.get("life"), dict) else None
+        if kind == "story":  # случай уже был в жизни — отметка в саду не нужна; один случай, рассказанный двоим, — один раз
+            if s.get("mine") and (not life or life.get("same")):
+                out["own"].setdefault("#" + str(s.get("q") or "").strip().lower(), s)
+            continue
+        if not (life and life.get("same")):
             continue
         shared = s.get("with") or s.get("fid")
         out["fr" if shared else "own"].setdefault(str(shared and s.get("pid") or f"#{i}"), s)
@@ -1169,9 +1185,10 @@ def isl_deeds(k: str, x_init_data: str | None = Header(default=None)):
             for pid, x in _deeds(c, u.id, d)[k].items():
                 s = x if isinstance(x, dict) else seeds.get(pid) or {}
                 life = s.get("life") if isinstance(s.get("life"), dict) else {}
-                text = str(s.get("r") or s.get("q") or "") if s is x else x["text"].removeprefix("Обмен: ")
+                story = s is x and _seed_kind(s) == "story"  # у случая важно, что произошло, а не только ответ
+                text = str((s.get("q") if story else s.get("r")) or s.get("q") or "") if s is x else x["text"].removeprefix("Обмен: ")
                 L.append({"t": text[:160], "w": str(s.get("with") or "")[:30] if s is x else name(x["other"]),
-                          "d": str(life.get("d") or at.get(pid) or "")[:10]})
+                          "d": str(life.get("d") or at.get(pid) or (story and s.get("d")) or "")[:10]})
             return {"items": sorted(L, key=lambda x: x["d"] or "0")[:100]}  # без даты — старые, они первые
         if k == "gl":
             return {"items": [{"t": str(g.get("t") or "")[:160], "w": "", "d": ""} for g in d.get("nunu-goals") or []

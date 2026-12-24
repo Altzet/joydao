@@ -810,7 +810,12 @@ def test_island_merits(tmp_path, monkeypatch):
     from contextlib import closing
     monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
     ok = {"life": {"same": True}}
-    d = {"nunu-seeds": [{"z": 0, **ok}, {"z": -1, "pid": "s1", **ok}, {"z": -1, "life": {"same": False}}, {"z": 1},  # ситуация и «Удиви себя» — свои
+    own = {"c": "Своя ситуация", "z": -1, "d": "2026-12-01", "r": "Дал"}
+    d = {"nunu-seeds": [{"c": "Удиви себя", "z": -1, **ok}, {"z": -1, "pid": "s1", **ok}, {"z": -1, "life": {"same": False}}, {"z": 1},
+                        {"c": "Соседи", "z": 0, "mine": True, "r": "Готовый ответ", **ok},  # готовый вопрос партии — не заслуга
+                        {**own, "q": "Дрель", "mine": True}, {**own, "q": "дрель ", "mine": True, **ok},  # свой случай — сразу и один раз
+                        {**own, "q": "Так поступил бы", "mine": False}, {**own, "q": "Иначе", "mine": True, "life": {"same": False}},
+                        {**own, "q": "Случай друга", "mine": True, "fromFriend": 1, **ok},
                         {"z": -1, "pid": "o1", "fid": 2, **ok}, {"z": -1, "pid": "w1", "fid": 2, "with": "Евген", **ok}],  # обмен — один раз; общее дело
          "nunu-goals": [{"id": "g1", "done": 1}, {"id": "g2"}, {"id": "g3", "done": 1, "gone": 1}],
          "nunu-prefs": {"big": {"f": ["peony", "<b>"], "t": "oak"}},
@@ -825,7 +830,7 @@ def test_island_merits(tmp_path, monkeypatch):
         c.execute("INSERT INTO invited(guest, inviter) VALUES(2, 1)")
         c.executemany("INSERT INTO meets(id, by, a, b, ok_a, ok_b) VALUES(?,1,?,?,1,?)", [("a", 2, 3, 1), ("b", 2, 4, 0)])
         m = nunu._merits(c, 1, d)
-        assert m == {"own": 2, "fr": 2, "ex": 1, "hp": 1, "go": 2, "gu": 1, "pl": [1, 1, 0, 0], "gl": 1, "inv": 1, "mt": 1, "op": 0,
+        assert m == {"own": 3, "fr": 2, "ex": 1, "hp": 1, "go": 2, "gu": 1, "pl": [1, 1, 0, 0], "gl": 1, "inv": 1, "mt": 1, "op": 0,
                      "big": {"f": ["peony", "rose"], "t": []}}
         n = nunu._merits(c, 2, {})  # помощь засчитана тому, кто помог, а m2 друг не принимал
         assert (n["own"], n["fr"], n["ex"], n["hp"]) == (0, 2, 1, 0)
@@ -837,6 +842,7 @@ def test_island_merits(tmp_path, monkeypatch):
     got = {k: api.get(f"/nunu/api/isl/{k}", headers=me).json()["items"] for k in ("own", "fr", "ex", "hp", "go", "gu", "gl", "inv", "mt")}
     assert {k: len(v) for k, v in got.items()} == {k: m[k] for k in got}
     assert got["own"][-1] == {"t": "Прибить полку", "w": "", "d": "2026-12-02"} and got["ex"][0]["t"] == "«Яблоки»"
+    assert {"t": "Дрель", "w": "", "d": "2026-12-01"} in got["own"] and "Готовый ответ" not in str(got)
     assert api.get("/nunu/api/isl/zz", headers=me).status_code == 404 and api.get("/nunu/api/isl/own").status_code == 401
     seen = nunu._merits_seen({**m, "own": 12, "fr": 2, "gu": 4, "go": 9})
     assert (seen["own"], seen["fr"], seen["gu"], seen["go"], seen["pl"]) == (10, 1, 0, 5, [1, 1, 0, 0])  # другу — ступени, не счёт
