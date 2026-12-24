@@ -78,7 +78,7 @@ def test_page_and_switch(tmp_path, monkeypatch):
     c, _ = _cl(tmp_path, monkeypatch)
     h = c.get("/").text
     assert 'id="sea"' in h and "<title>" in h and 'rel="canonical" href="https://joydao.org/"' in h and 'href="/manifest"' in h
-    assert not re.search(r"<!--(HEAD|LINKS|TG)-->|%(FILES|BOT)%", h) and "FAQPage" not in h
+    assert not re.search(r"<!--(HEAD|LINKS|TG)-->|%(FILES|BOT|BOTID)%", h) and "FAQPage" not in h
     old = c.get("/o-joydao").text
     assert 'id="sea"' not in old and 'rel="canonical" href="https://joydao.org/o-joydao"' in old and "/o-joydao<" in c.get("/sitemap.xml").text
     assert "<title>About JoyDAO" in c.get("/en/o-joydao").text and 'lang="en"' in c.get("/en/").text

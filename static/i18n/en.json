@@ -5415,5 +5415,12 @@
 "Твоя записка уже плавает в море. Когда её выловят, бот напишет тебе.": "Your note is already out at sea. When someone catches it, the bot will write to you.",
 "О JoyDAO: зачем мы строим мосты доверия": "About JoyDAO: why we build bridges of trust",
 "Подробно о JoyDAO": "More about JoyDAO",
-"Экскурсия": "Tour"
+"Экскурсия": "Tour",
+"Остаться на сайте": "Stay on the website",
+"Открыть в приложении Telegram": "Open in the Telegram app",
+"Войти через Telegram": "Sign in with Telegram",
+"Войти и открыть карту": "Sign in and open the map",
+"Войти на сайте": "Sign in on the website",
+"Останешься здесь, на сайте. Первый вход сразу создаёт аккаунт, пароль не нужен.": "You stay right here on the website. Your first sign-in creates your account, no password needed.",
+"Вход Telegram не загрузился. Проверь интернет и нажми ещё раз.": "Telegram sign-in didn't load. Check your connection and try again."
 }
