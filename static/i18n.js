@@ -1,18 +1,21 @@
 /* Языки сайта и игры: русский — исходный, украинский и английский — словари /i18n/<lang>.js.
    Ключ словаря — сама русская фраза (как на странице, пробелы схлопнуты), {} — подставленное значение.
    Переводим готовую страницу: текст узлов, подсказки полей, всплывающие окна. Чего нет в словаре — остаётся по-русски.
-   Выбор: ?lang= → сохранённый → уже играл — русский → язык Telegram → язык браузера (украинский, русский и соседние — свои, прочие — английский).
+   Выбор: ?lang= → сохранённый → уже играл — русский → язык Telegram → языки браузера (украинский, русский и соседние — свои, прочие — английский).
    ponytail: перевод по точному совпадению фразы — новая фраза в коде без строки в словаре останется русской
    (проверка: tests/test_i18n_web.py находит такие фразы). */
 (function(){
 var L=["ru","uk","en"],NM={ru:"Русский",uk:"Українська",en:"English"},V=window.I18N_V||"";
+var RUS=/^(ru|be|kk|ky|uz|tg|hy|az|ka|tt|ba)/,TGU=function(){var w=window.Telegram&&Telegram.WebApp;return w&&w.initDataUnsafe&&w.initDataUnsafe.user};
 function pick(){
   var q=(location.search.match(/[?&]lang=(ru|uk|en)\b/)||location.pathname.match(/^\/(uk|en)(?:\/|$)/)||[])[1];  /* /en/…, /uk/… — страница уже на языке */
-  try{var s=localStorage.getItem("lang");if(!q&&L.indexOf(s)>=0)return s;
+  var nl=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"ru"]).join().toLowerCase().split(","),
+    own=nl.filter(function(x){return RUS.test(x)||/^uk/.test(x)})[0];  /* браузер английский, но русский или украинский в списке языков есть — человек читает на нём */
+  try{var s=localStorage.getItem("lang");if(!q&&L.indexOf(s)>=0&&(s!=="en"||!own||TGU()||localStorage.getItem("lang-set")))return s;  /* английский, который угадали мы, а не выбрал человек, — угадываем заново */
     var old=localStorage.getItem("nunu-prefs")||localStorage.getItem("nunu2")}catch(e){}
-  var u=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user,
-    c=((u&&u.language_code)||navigator.language||"ru").toLowerCase(),
-    l=q||(old||/bot|crawl|spider|slurp|yandex/i.test(navigator.userAgent)?"ru":/^uk/.test(c)?"uk":/^(ru|be|kk|ky|uz|tg|hy|az|ka|tt|ba)/.test(c)?"ru":"en");  /* уже играл по-русски — без сюрприза */
+  var u=TGU(),
+    c=((u&&u.language_code)||own||nl[0]).toLowerCase(),
+    l=q||(old||/bot|crawl|spider|slurp|yandex/i.test(navigator.userAgent)?"ru":/^uk/.test(c)?"uk":RUS.test(c)?"ru":"en");  /* уже играл по-русски — без сюрприза */
   AUTO=!q;  /* язык угадан по устройству, а не выбран: игра заменит его сохранённым на сервере */
   try{localStorage.setItem("lang",l)}catch(e){}  /* выбор запоминается: дальше язык не прыгает */
   return l;
@@ -21,16 +24,19 @@ var AUTO=false,lang=pick(),D={},P=[],CYR=/[А-Яа-яЁё]/,done=new WeakMap();
 /* опросы: названия профессий сервер отдаёт на языке адреса — /opros без /en/, /uk/ при английском или украинском переводился бы наполовину */
 if(lang!=="ru"&&/^\/opros(\/[\w-]+)?\/?$/.test(location.pathname)&&!/[?&]lang=/.test(location.search))location.replace("/"+lang+location.pathname+location.search+location.hash);
 var I=window.I18N={lang:lang,auto:AUTO,names:NM,loc:{ru:"ru-RU",uk:"uk-UA",en:"en-GB"}[lang],
-  set:function(l){var ok=true;try{localStorage.setItem("lang",l)}catch(e){ok=false}var u=location.href.replace(/([?&])lang=\w+&?/,"$1").replace(/[?&]$/,"");
+  set:function(l){var ok=true;try{localStorage.setItem("lang",l);localStorage.setItem("lang-set","1")}catch(e){ok=false}var u=location.href.replace(/([?&])lang=\w+&?/,"$1").replace(/[?&]$/,"");
     if(!ok)u+=(u.indexOf("?")<0?"?":"&")+"lang="+l;
     if(u===location.href)location.reload();else location.href=u},  /* тот же адрес с #… (Telegram) — присваивание не перезагружает, поэтому reload */  /* хранилище закрыто — язык едет в адресе */
   t:function(s){if(lang==="ru")return s;var r=tr(String(s));return r==null?s:r},  /* русский — исходный: словаря и norm() нет */
   /* кнопки выбора языка: <span>RU · UK · EN</span>, нажатие — set() */
   menu:function(cls){return '<span class="'+(cls||"langs")+'" translate="no">'+L.map(function(l){return '<a href="?lang='+l+'" data-lang="'+l+'"'+(l===lang?' aria-current="true"':'')+' title="'+NM[l]+'">'+l.toUpperCase()+'</a>'}).join(" · ")+'</span>'}};
 document.documentElement.lang=lang;
+/* свой перевод уже есть: переводчик браузера поверх него мешал русский с английским (24.12). Тем, чьего языка у нас нет, не мешаем.
+   Только meta: translate="no" на всей странице выключил бы и наш перевод (off ниже) */
+if(/(^|,)(ru|uk|en|be)/i.test((navigator.languages||[navigator.language]).join())){var nt=document.createElement("meta");nt.name="google";nt.content="notranslate";(document.head||document.documentElement).appendChild(nt)}
 document.addEventListener("DOMContentLoaded",function(){[].forEach.call(document.querySelectorAll("[data-lang="+lang+"]"),function(a){a.setAttribute("aria-current","true")})});
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("[data-lang]");if(!a)return;
-  if((a.getAttribute("href")||"")[0]==="/"){try{localStorage.setItem("lang",a.dataset.lang)}catch(_){}return}  /* ссылка на /en/… — просто переходим */
+  if((a.getAttribute("href")||"")[0]==="/"){try{localStorage.setItem("lang",a.dataset.lang);localStorage.setItem("lang-set","1")}catch(_){}return}  /* ссылка на /en/… — просто переходим */
   e.preventDefault();I.set(a.dataset.lang)},true);
 if(lang==="ru")return;
 
