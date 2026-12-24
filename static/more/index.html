@@ -56,7 +56,7 @@ background:radial-gradient(90% 50% at 12% 0,#fff6dc 0,#fff0 70%),radial-gradient
 /* остров и страницы-острова */
 .side{position:fixed;z-index:3;left:clamp(24px,6vw,88px);top:50%;transform:translateY(-50%);width:min(400px,40vw);display:flex;flex-direction:column;gap:14px;animation:in 1s both}
 .side h1{font:500 clamp(28px,3.4vw,46px)/1.08 Unbounded,sans-serif;margin:0;letter-spacing:-.02em;text-wrap:balance}
-.side p{margin:0;font-size:18px}
+.side p{margin:0;font-size:18px}.side p.sm{font-size:16px;margin-top:-4px}
 .side ul{margin:0;padding:0;list-style:none;display:grid;gap:9px;font-size:18px;line-height:1.35}.side{color:#0c2a33}.side::before{content:"";position:absolute;z-index:-1;inset:-120px -150px -120px -140px;background:radial-gradient(closest-side,#fff4dcd9 30%,#fff4dc00)}.side .go{align-self:flex-start}
 @keyframes in{from{opacity:0}to{opacity:1}}
 .lbls a{position:fixed;left:0;top:0;z-index:2;text-decoration:none;color:#0c2a33;background:#fff6e2ea;border-radius:10px;padding:8px 14px;min-height:44px;display:flex;flex-direction:column;justify-content:center;font-weight:600;font-size:16px;line-height:1.2;white-space:nowrap;transition:background .2s;will-change:transform}
@@ -104,7 +104,7 @@ background:radial-gradient(90% 50% at 12% 0,#fff6dc 0,#fff0 70%),radial-gradient
 <body>
 <div class="load" id="load" role="status"><svg viewBox="-110 -110 220 220" aria-hidden="true"><g id="dial"></g><ellipse cx="0" cy="22" rx="46" ry="13" fill="#e2bb7c"/><path d="M-37 20C-30-2 30-2 37 20 24 28-24 28-37 20z" fill="#5d9440"/><path d="M-15 6C-13-6-17-16-14-25" stroke="#6d4a2c" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="-15" cy="-32" r="14" fill="#3f7a35"/><circle cx="-24" cy="-25" r="9" fill="#4b8a3d"/><circle cx="-5" cy="-26" r="9" fill="#4b8a3d"/><path d="M4-8h20V8H4z" fill="#a9673a"/><path d="M1-7 14-19 27-7z" fill="#7c3c28"/><path d="M11-3h7v6h-7z" fill="#ffd98a"/></svg>
 <b id="pc">0%</b><p id="eta">Плывём к островам</p><span class="lng" translate="no"><a href="?lang=ru" data-lang="ru">RU</a><a href="?lang=uk" data-lang="uk">UK</a><a href="?lang=en" data-lang="en">EN</a></span></div>
-<main class="plain" id="plain"><h1>JoyDAO — мосты доверия</h1><p>Здесь друзья понимают друг друга и помогают друг другу. А знакомятся через бутылки в море: ты читаешь чужую записку, пробуешь понять её автора и бросаешь свою.</p><p><a class="go" href="%BOT%?startapp=d-map-more">Открыть в Telegram</a></p><nav><ul><!--LINKS--></ul></nav></main>
+<main class="plain" id="plain"><h1>JoyDAO — мосты доверия</h1><p>Здесь друзья понимают друг друга и помогают друг другу. А знакомятся через бутылки в море: ты читаешь чужую записку, пробуешь понять её автора и бросаешь свою.</p><p><a class="go" href="%BOT%?startapp=d-map-more">Открыть в Telegram</a> <a class="alt" href="/nunu?to=map">Войти на сайте</a></p><nav><ul><!--LINKS--></ul></nav></main>
 <canvas id="sea" aria-label="Море, в котором плавает бутылка с запиской"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="torn" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="4" seed="4"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg>
 <div class="hint" id="hint"><button id="catch">Выловить бутылку</button><a href="#ostrova" id="mine">Я уже в JoyDAO</a></div>
@@ -116,7 +116,17 @@ let createSea, waveAt;
 const $ = i => document.getElementById(i), ui = $('ui'), CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const FILES = %FILES%, BOT = '%BOT%', ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const inTG = /tgWebAppData/.test(location.hash) || (() => { try { return !!JSON.parse(sessionStorage.getItem('__telegram__initParams') || '{}').tgWebAppData; } catch (e) { return false; } })();
-const LOGGED = inTG || !!ls('obmen-login'), APP = LOGGED ? '/nunu?to=map' : BOT + '?startapp=d-map-more'; // вошёл — карта сразу здесь, гостю — Telegram
+const signed = () => { try { return Date.now() / 1e3 - JSON.parse(decodeURIComponent(ls('obmen-login') || '')).auth_date < 30 * 86400; } catch (e) { return false; } }; // вход на сайте живёт 30 дней
+const LOGGED = inTG || signed(), TGAPP = BOT + '?startapp=d-map-more', MAP = '/nunu?to=map';
+/* Вошёл — карта сразу здесь. Гостю выбор: с телефона первым идёт приложение Telegram, с компьютера — вход прямо на сайте (карта на большом экране удобнее) */
+const PHONE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)), APP = LOGGED ? MAP : TGAPP;
+const way = (web, app, webT, appT) => { const s = (c, t) => `<a class="${c}" data-login href="${web}">${t}</a>`, a = (c, t) => `<a class="${c}" data-app href="${app}">${t}</a>`;
+  return PHONE ? [a('go', appT), s('alt', 'Остаться на сайте')] : [s('go', webT), a('alt', 'Открыть в приложении Telegram')]; };
+/* окно входа Telegram: первый вход и есть регистрация. Скрипт грузим заранее — окно должно открыться прямо по нажатию */
+const tgLoad = () => window.Telegram && Telegram.Login ? Promise.resolve() : tgLoad.p || (tgLoad.p = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://telegram.org/js/telegram-widget.js?22'; s.onload = ok; s.onerror = () => { tgLoad.p = null; s.remove(); no(); }; document.head.append(s); }));
+const login = to => { const go = () => Telegram.Login.auth({ bot_id: '%BOTID%', request_access: 'write' }, v => { if (!v) return; try { localStorage.setItem('obmen-login', encodeURIComponent(JSON.stringify(v))); } catch (e) { } ev('site_login'); location.href = to; });
+  if (window.Telegram && Telegram.Login) go(); else tgLoad().then(go, () => { if (!$('lerr')) ui.querySelector('[data-login]').insertAdjacentHTML('afterend', '<p id="lerr" role="alert">Вход Telegram не загрузился. Проверь интернет и нажми ещё раз.</p>'); }); };
+document.addEventListener('click', e => { const a = e.target.closest('a[data-login],a[data-app]'); if (!a) return; if (a.dataset.app !== undefined) return ev('to_telegram'); if (e.ctrlKey || e.metaKey) return; e.preventDefault(); login(a.getAttribute('href')); });
 if (window.I18N) $('lgn').textContent = I18N.lang.toUpperCase();
 const ev = (n, p) => { try { gtag('event', n, p || {}); } catch (e) { } };
 const SRC = (new URLSearchParams(location.search).get('src') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32);
@@ -245,9 +255,10 @@ async function throwIt() {
   const P = PAGES[0], gz = 13, g = S.addIsle.c.k0 || (S.addIsle.c.k0 = S.addIsle('home', 3, 0, gz, .9)); g.position.set(0, 0, gz); g.scale.setScalar(.9); g.userData.r = 6.3; g.visible = true; g.userData.on = 1; home = g;
   const W = wide(), a = { ...C }, E = W ? { x: 1.5, y: 4.6, z: gz + 20, lx: -4.6, ly: 1.7, lz: gz } : { x: 1, y: 6.2, z: gz + 30, lx: .2, ly: -1.6, lz: gz };
   await tween(7, x => { const e = ease(x), an = e * Math.PI, rx = W ? 13 : 12; C.x = lerp(a.x, E.x, e) + Math.sin(an) * rx; C.z = lerp(a.z, E.z, e); C.y = lerp(a.y, E.y, e) + Math.sin(an) * 1.6; C.ride = 1 - e * .75; const l = ease(cl(x * 1.5 - .12)); C.lx = lerp(a.lx, E.lx, l); C.ly = lerp(a.ly, E.ly, l); C.lz = lerp(a.lz, E.lz, l); });
-  await Promise.race([sent, new Promise(r => setTimeout(r, 6000))]); mode = 'island'; const to = CLAIM ? LOGGED ? '/nunu?sea=' + CLAIM.token : CLAIM.link : APP;
-  show(`<section class="side"><h1>Это твой остров</h1><p>Забери его, и твоя бутылка поплывёт дальше. Когда её выловят, бот в Telegram покажет, как тебя поняли. Захотите оба, и между островами появится мост.</p><a class="go" id="tg" href="${to}">${LOGGED ? 'Забрать остров' : 'Забрать остров в Telegram'}</a><button class="alt" id="ar">Посмотреть острова вокруг</button></section>`);
-  $('tg').addEventListener('click', () => ev('to_telegram')); on('ar', () => isles());
+  await Promise.race([sent, new Promise(r => setTimeout(r, 6000))]); mode = 'island'; const web = CLAIM ? '/nunu?sea=' + CLAIM.token : MAP, W2 = way(web, CLAIM ? CLAIM.link : TGAPP, 'Войти через Telegram', 'Забрать остров в Telegram');
+  if (!LOGGED) tgLoad().catch(() => { });
+  show(`<section class="side"><h1>Это твой остров</h1><p>Забери его, и твоя бутылка поплывёт дальше. Когда её выловят, бот в Telegram покажет, как тебя поняли. Захотите оба, и между островами появится мост.</p>${LOGGED ? `<a class="go" href="${web}">Забрать остров</a>` : W2[0] + (PHONE ? '' : '<p class="sm">Останешься здесь, на сайте. Первый вход сразу создаёт аккаунт, пароль не нужен.</p>') + W2[1]}<button class="alt" id="ar">Посмотреть острова вокруг</button></section>`);
+  on('ar', () => isles());
 }
 /* страницы сайта — острова */
 const VIEW = () => wide() ? { x: 3, y: 15.5, z: 32, lx: 3, ly: -3.5, lz: -10, ride: .12 } : { x: 0, y: 25, z: 44, lx: 0, ly: -4, lz: -12, ride: .1 };
@@ -267,9 +278,9 @@ function atAll() {
 }
 function labels() { const v = new S.T.Vector3(); $('lbls').querySelectorAll('a').forEach(a => { const p = PAGES[+a.dataset.i], s = p.g.scale.x; v.set(p.g.position.x, -.6 * s, p.g.position.z + 7.6 * s).project(S.cam); const w = a.offsetWidth / 2 + 8; a.style.transform = `translate(${cl((v.x * .5 + .5) * innerWidth, w, innerWidth - w)}px,${(.5 - v.y * .5) * innerHeight}px) translate(-50%,0)`; }); }
 async function goTo(i) {
-  mode = 'fly'; $('lbls').innerHTML = ''; ui.innerHTML = ''; cur = (i + PAGES.length) % PAGES.length; const p = PAGES[cur], g = p.g.position, s = p.g.scale.x, W = wide();
+  mode = 'fly'; $('lbls').innerHTML = ''; ui.innerHTML = ''; cur = (i + PAGES.length) % PAGES.length; const ask = !LOGGED && !cur && way(MAP, TGAPP, 'Войти и открыть карту', 'Открыть карту'); if (ask) tgLoad().catch(() => { }); const p = PAGES[cur], g = p.g.position, s = p.g.scale.x, W = wide();
   await fly(W ? { x: g.x + 1.4 * s, y: 5 * s, z: g.z + 20 * s, lx: g.x - 4.6 * s, ly: 1.9 * s, lz: g.z, ride: .2 } : { x: g.x + 1 * s, y: 7 * s, z: g.z + 30 * s, lx: g.x, ly: -1.9 * s, lz: g.z, ride: .2 }, 2.8);
-  mode = 'page'; show(`<section class="side nav"><h1>${p.t}</h1>${p.l ? `<ul>${p.l.map(x => `<li>${x}</li>`).join('')}</ul>` : `<p>${p.p}</p>`}<a class="go" href="${p.u}">${p.b}</a>${p.x ? `<div class="more">${p.x.map(([t, u]) => `<a class="alt" href="${u}">${t}</a>`).join('')}</div>` : ''}</section><div class="bar"><button id="pv">Назад</button><button id="al">Все острова</button><button id="nx">${W ? `Дальше: ${PAGES[(cur + 1) % PAGES.length].t}` : 'Дальше'}</button></div>`);
+  mode = 'page'; show(`<section class="side nav"><h1>${p.t}</h1>${p.l ? `<ul>${p.l.map(x => `<li>${x}</li>`).join('')}</ul>` : `<p>${p.p}</p>`}${ask ? ask.join('') : `<a class="go" href="${p.u}">${p.b}</a>`}${p.x ? `<div class="more">${p.x.map(([t, u]) => `<a class="alt" href="${u}">${t}</a>`).join('')}</div>` : ''}</section><div class="bar"><button id="pv">Назад</button><button id="al">Все острова</button><button id="nx">${W ? `Дальше: ${PAGES[(cur + 1) % PAGES.length].t}` : 'Дальше'}</button></div>`);
   if (p.tour) ui.querySelector('.go').onclick = e => { e.preventDefault(); tour(true); };
   on('pv', () => goTo(cur - 1)); on('nx', () => goTo(cur + 1)); on('al', async () => { mode = 'fly'; ui.innerHTML = ''; await fly(VIEW(), 2.4); atAll(); });
 }
