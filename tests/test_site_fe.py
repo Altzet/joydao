@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 def test_bridge_numbers_follow_home():
     from app import landing, pause
     c = TestClient(pause.app)
-    home = c.get("/").text
+    home = c.get("/o-joydao").text
     order = [k for k in re.findall(r'data-intro="([a-z]+)"', home)]  # острова главной по порядку (номер = место среди всех островов)
     isl = re.findall(r'<a class="isl[^"]*" (?:href="/pro-([a-z]+)"|href="[^"]*")', home)
     nums = {k: i + 1 for i, k in enumerate(isl) if k}

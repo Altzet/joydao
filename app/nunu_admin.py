@@ -301,14 +301,18 @@ def page(path: str = "/nunu", lang: str = "ru") -> HTMLResponse:
     return HTMLResponse(s, headers={"Cache-Control": "no-cache"})  # Telegram не держит старую игру: проверяет обновление при каждом открытии
 
 
-def landing_page() -> HTMLResponse:
-    """Главная сайта: лендинг из опубликованных настроек."""
+def landing_page(path: str = "/") -> HTMLResponse:
+    """Прежняя главная: лендинг из опубликованных настроек. С 24.12 живёт на /o-joydao, на / — море (app/more.py)."""
     from .opros import uchastniki
     u = uchastniki()  # остров «Опрос доверия»: «Стань одним из первых» → «Уже ответили больше N» — пересобрать при смене
-    if "lp" not in _cache or _cache.get("lp_u") != u:
-        with closing(_c()) as c:
-            _cache["lp"], _cache["lp_u"] = landing.render(_live(c)[1]["LP"]), u
+    if "lp" not in _cache or _cache.get("lp_u") != (u, path):
+        _cache["lp"], _cache["lp_u"] = landing.render(live_lp(), path), (u, path)
     return HTMLResponse(_cache["lp"])
+
+
+def live_lp() -> dict:
+    with closing(_c()) as c:
+        return _live(c)[1]["LP"]
 
 
 # ---------- страница и API ----------

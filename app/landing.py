@@ -516,7 +516,32 @@ FOOT = (("/svet", "Графики света", 0), ("/pro-mir", "Мир JoyDAO",
 OLD_SEO = {"JoyDAO — игры для друзей и пар, сад намерений и обмен без денег", "JoyDAO — сообщество обмена без денег и игры для друзей"}
 
 
-def render(lp: dict) -> str:
+def seo_head(lp: dict, path: str = "/") -> str:
+    """Заголовок и всё для поиска и превью ссылок — общее у моря на главной (app/more.py) и прежней главной."""
+    lp = norm(lp)
+    L, off, seo = lp["links"], set(lp.get("off") or []), lp["seo"]
+    if seo.get("title") in OLD_SEO:  # ponytail: старый заголовок из админки → новый под поиск, без ручной правки; своё из админки — как есть
+        seo = {**seo, **default()["seo"]}
+    title, desc, img = "О JoyDAO: зачем мы строим мосты доверия" if path != "/" else seo["title"] or lp["brand"], seo["desc"], absu(seo.get("img") or "/img/og-joydao2.jpg")
+    # ponytail: имя сайта для поиска — всегда «JoyDAO» (бренд, не текст админки: поле «Название в шапке» там было «сообщество»)
+    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "JoyDAO", "alternateName": "joydao.org", "url": SITE + "/", "inLanguage": "ru"},
+          {"@context": "https://schema.org", "@type": "Organization", "name": "JoyDAO", "slogan": "Мосты доверия", "description": desc,
+           "url": SITE + "/", "logo": SITE + "/img/joydao-logo-512.png",
+           "sameAs": [L[k] for k in ("channel", "chat") if L.get(k)] + ["https://t.me/" + config.BOT_USERNAME, "https://github.com/Altzet/joydao"]}]
+    if "faq" not in off and lp["faq"].get("items"):
+        ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": x["q"], "acceptedAnswer": {"@type": "Answer", "text": x["a"]}} for x in lp["faq"]["items"]]})
+    head = (f'<title>{E(title)}</title><meta name="description" content="{E(desc)}">'
+            f'<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">'
+            f'<link rel="canonical" href="{SITE}{path}"><meta property="og:url" content="{SITE}{path}"><meta property="og:type" content="website"><meta property="og:site_name" content="JoyDAO">'
+            f'<meta property="og:locale" content="ru_RU"><meta name="twitter:card" content="{"summary_large_image" if img else "summary"}">'
+            + (f'<meta property="og:image" content="{E(img)}">' if img else "")
+            + (f'<meta name="google-site-verification" content="{E(seo["gsc"])}">' if seo.get("gsc") else "")
+            + '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>")
+    return head
+
+
+def render(lp: dict, path: str = "/") -> str:
     lp = norm(lp)
     L, off = lp["links"], set(lp.get("off") or [])
     # игра теперь и на сайте (вход через Telegram): ссылка на игру в Telegram ведёт на /nunu, своя ссылка из админки — как есть
@@ -585,26 +610,9 @@ def render(lp: dict) -> str:
     foot = "".join(f'<a href="{E(L[k])}">{t}</a>' for k, t in (("channel", "Канал"), ("chat", "Чат")) if L.get(k)) + \
         ''.join(f'<a href="{E(u)}">{E(t)}</a>' for u, t in menu() if u != "/") + \
         "".join(f'<a {"data-ru " if ru else ""}href="{u}">{t}</a>' for u, t, ru in FOOT if u not in {m[0] for m in menu()})
-    seo = lp["seo"]
-    if seo.get("title") in OLD_SEO:  # ponytail: старый заголовок из админки → новый под поиск, без ручной правки; своё из админки — как есть
-        seo = {**seo, **default()["seo"]}
-    title, desc, img = seo["title"] or lp["brand"], seo["desc"], absu(seo.get("img") or "/img/og-joydao2.jpg")
-    # ponytail: имя сайта для поиска — всегда «JoyDAO» (бренд, не текст админки: поле «Название в шапке» там было «сообщество»)
-    ld = [{"@context": "https://schema.org", "@type": "WebSite", "name": "JoyDAO", "alternateName": "joydao.org", "url": SITE + "/", "inLanguage": "ru"},
-          {"@context": "https://schema.org", "@type": "Organization", "name": "JoyDAO", "slogan": "Мосты доверия", "description": desc,
-           "url": SITE + "/", "logo": SITE + "/img/joydao-logo-512.png",
-           "sameAs": [L[k] for k in ("channel", "chat") if L.get(k)] + ["https://t.me/" + config.BOT_USERNAME, "https://github.com/Altzet/joydao"]}]
-    if "faq" not in off and lp["faq"].get("items"):
-        ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
-            {"@type": "Question", "name": x["q"], "acceptedAnswer": {"@type": "Answer", "text": x["a"]}} for x in lp["faq"]["items"]]})
-    head = (f'<link rel="canonical" href="{SITE}/"><meta property="og:url" content="{SITE}/"><meta property="og:site_name" content="JoyDAO">'
-            f'<meta property="og:locale" content="ru_RU"><meta name="twitter:card" content="{"summary_large_image" if img else "summary"}">'
-            + (f'<meta property="og:image" content="{E(img)}">' if img else "")
-            + (f'<meta name="google-site-verification" content="{E(seo["gsc"])}">' if seo.get("gsc") else "")
-            + '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>")
+    head = seo_head(lp, path)
     return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">{I18N}<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{E(title)}</title><meta name="description" content="{E(desc)}">
-<meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">{head}<meta property="og:type" content="website">
+{head}
 <meta name="theme-color" content="#FBF7EE">{ICON}<script>document.documentElement.className="js"</script><style>{CSS}{HEADER_CSS}</style></head><body>
 {header("/")}
 <main>{"".join(parts)}</main>

@@ -36,6 +36,7 @@ DEFAULTS = {
     "remind": {"hour": 8, "garden_every": 7, "on": True},  # hour — по Киеву
     "pages": {},  # slug → {title, desc, h1, body}, «pro-…» → {t, lead, pts, go, img}; пусто — текст из кода
     "menu": {"items": []},  # [[адрес, название], …] — меню сайта; пусто — landing.MENU
+    "more": {"on": True},  # главная: море с бутылками (app/more.py); выключено — прежняя главная из «Лендинга»
     "me": {"uid": 0},  # куда слать пробную рассылку
     "trust": {"new": 1.0, "again": 0.25, "again_max": 4, "me": 1.0, "you": 3.0,
               "wait_ok": 14, "wait_blame": 7},  # уровень доверия (app/doverie.py)
@@ -349,6 +350,20 @@ async def garden_put(req: Request, x_admin_key: str | None = Header(default=None
     known = DEFAULTS["garden"]["order"]
     o = [k for k in (await req.json()).get("order", []) if k in known]
     return _put("garden", {"order": list(dict.fromkeys(o + known))})
+
+
+# ---------- 5б. Главная: море или прежняя ----------
+@admin.get("/more")
+def more_get(req: Request, x_admin_key: str | None = Header(default=None)):
+    _a(req, x_admin_key)
+    return get("more")
+
+
+@admin.put("/more")
+async def more_put(req: Request, x_admin_key: str | None = Header(default=None)):
+    _a(req, x_admin_key)
+    return _put("more", {"on": bool((await req.json()).get("on"))})
+
 
 # ---------- 5в. Уровень доверия ----------
 @admin.get("/trust")

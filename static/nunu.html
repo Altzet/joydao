@@ -3442,7 +3442,7 @@ sad:'<path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6z"/><path d="M
 more:'<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'};
 const NAV=[["garden","Сад","sad",()=>API||seeds.some(inGarden)?garden():stepWeek("")],["week","Удиви себя","week",()=>{curFid=null;stepWeek()}],
 ["map","Карта","mosty",()=>API?world():home()],["plot","Участок","plot",()=>plotMap()],["more","Ещё","more",()=>$("navx").classList.toggle("on")]];
-const MORE=()=>[...(API?[["settings",TX["nav.settings"]||"Настройки",()=>settings()]]:[]),["/opros","Опрос доверия"],["/","Сайт JoyDAO"]];
+const MORE=()=>[...(API?[["settings",TX["nav.settings"]||"Настройки",()=>settings()]]:[]),["/opros","Опрос доверия"],["/#ostrova","Сайт JoyDAO"]];
 NAV.forEach(n=>{n[1]=TX["nav."+n[0]]||n[1]});
 /* шапка сайта на компьютере (19.12): те же пункты, что в нижнем меню, «Ещё» — выпадающий список; языки и вход — как в шапке сайта.
    «Войти» — тот же виджет Telegram, что у «Сохранить» гостя (tgWidget → onTgAuth) */
@@ -3831,6 +3831,9 @@ hWire(app);$("hnw").onclick=()=>helpNew();$("pbk").onclick=goBack;hSync()},()=>o
 /* бутылка и «Позвать»: одна страничка в духе паспорта — что это и все действия рядом (24.12, макет выбрал пользователь) */
 const isPage=(k,t,h,p,rest)=>{setNav("pass");app.innerHTML=`${pHead(t,"На карту")}<section class="card pas imy"><div class="isc"><svg viewBox="-84 -45 168 90" aria-hidden="true"><path d="M-78 -36q4-4 8 0t8 0M58 -40q4-4 8 0t8 0M-76 40q4-4 8 0t8 0M56 39q4-4 8 0t8 0" fill="none" stroke="#fff" stroke-width="1" opacity=".6"/>${artIslet(0,3,46,k)}</svg></div><div class="pin"><h1>${h}</h1><p>${p}</p></div></section>${rest}`;$("pbk").onclick=goBack},
 isTile=(id,k,h,s,bg,c)=>`<button id="${id}"><i style="background:var(${bg});color:var(${c})">${pic(k)}</i><span><b>${h}</b><small>${s}</small></span></button>`;
+function seaHello(v){card(`<h2>Это твой остров</h2>${v.own?`<p style="margin:0">Твоя записка уже плавает в море. Когда её выловят, бот напишет тебе.</p>`:""}
+${v.gid?`<p style="margin:0">Автор записки из моря: ${esc(v.name)}. Посмотри, что у вас общего. Захотите оба, и появится мост.</p>`:""}
+<button class="main-btn" id="mp">На карту</button>${v.gid?`<button class="n" id="sg">Открыть записку</button>`:""}`);$("mp").onclick=world;if(v.gid)$("sg").onclick=()=>{busy("Открываю записку…");join(v.gid).then(go,()=>oops(world))}}
 function bottlePage(){isPage("butylka","Бутылка в море","Записка для знакомства","Через неё знакомятся с сообществом JoyDAO. Внутри ответы человека, которого ты ещё не знаешь.",`<button class="main-btn wbtn" id="bc">Выловить бутылку</button>
 <div class="card" style="gap:10px">${["Попробуй понять её хозяина.","Посмотри, что у вас общего.","Захотите оба, и появится мост."].map((t,i)=>`<div class="stp"><i>${i+1}</i><span>${t}</span></div>`).join("")}</div>
 <div class="ptiles" style="grid-template-columns:1fr">${isTile("bt","note","Бросить свою","Записка о тебе","--sand","--sand-fg")}</div>`);
@@ -4077,7 +4080,10 @@ else if(window.I18N&&prefs.lang!==I18N.lang){prefs.lang=I18N.lang;ls.set("nunu-p
 if(dirty)flush();
 if(!rulesOk())await new Promise(res=>rulesGate(res));
 const sp0=TG?(TG.initDataUnsafe||{}).start_param:new URLSearchParams(location.search).get("startapp"),dp=(location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe|sad)/)||[])[1],
-  sp=dp?(dp==="sad"?"garden":null):(sp0&&sp0.indexOf("src_")!==0&&!DL?sp0:null);  /* адрес двери главнее: start_param в Telegram живёт всё окно (открыли из напоминания — «garden») */
+  sp=dp?(dp==="sad"?"garden":null):(sp0&&sp0.indexOf("src_")!==0&&!/^sea[0-9a-f]{16}$/.test(sp0)&&!DL?sp0:null);  /* адрес двери главнее: start_param в Telegram живёт всё окно (открыли из напоминания — «garden») */
+/* 24.12 с моря на главной (app/more.py): записка гостя и его ответы ждали входа. Сервер отдаёт их один раз, дальше ссылка просто открывает карту */
+const seaT=new URLSearchParams(location.search).get("sea")||(/^sea[0-9a-f]{16}$/.test(sp0||"")?sp0:"");
+if(/^sea[0-9a-f]{16}$/.test(seaT)){if(location.search.includes("sea="))history.replaceState(null,"","/nunu");const v=await API("/sea/"+seaT,"POST").catch(()=>null);if(v&&v.new)return seaHello(v)}
 if(new URLSearchParams(location.search).get("to")==="week"){const pw=prePlan();try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}curFid=null;return stepWeek("",pw)}  /* «Составить свой план» на сайте (/esli-to) — в «Удиви себя» */
 if(new URLSearchParams(location.search).get("startapp")==="plot"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}return plotMap()}  /* «Нарисовать свой участок» с сайта: в Telegram start_param окна свой, а прошлый экран восстанавливался — всегда редактор участка */
 if(new URLSearchParams(location.search).get("to")==="trust"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}setUp=new Set(["trust"]);setKeep=1;settings();setTimeout(()=>{const e=$("trc");if(e)e.scrollIntoView({block:"start"})},600);return}  /* мост «JOY — мера доверия» (/pro-joy): сразу к «Моё доверие» */
