@@ -742,7 +742,7 @@ $("gs").onclick=()=>{const t=$("gt").value.trim();if(!t){$("ge").textContent="Н
 const by=$("gb").value&&$("gb").value>=today()?$("gb").value:(g&&g.by&&$("gb").value===g.by?g.by:null),wx=sky?wxOut(o,t,""):undefined;
 if(g){const c=cur();Object.assign(c,{t,why:$("gw").value.trim(),by});if(wx)c.wx=wx;else delete c.wx}else{const id="g"+Math.random().toString(36).slice(2,9);goals.push({id,t,why:$("gw").value.trim(),by,d:today(),...(wx?{wx}:{})});gSel(id)}done()};
 if(g){$("gd").onclick=()=>{goalEnd(g.id,"done");back()};$("gg").onclick=()=>goalAsk($("gd").parentElement,"Отпустить цель?","Да, отпустить","Оставить",()=>{goalEnd(g.id,"gone");back()},draw)}};draw()}
-function plant(){ev("seed_plant");const d=new Date().toISOString().slice(0,10);for(let k=0;k<GN();k++){const t=sit(k);if(st.s[k]===PASS)continue;ptPut(t,ptAns(t,st.s[k]));if(t.lv===0||t.th!=null)continue;seeds.push({c:t.c,q:t.q,r:opt(t,st.s[k]),z:Z(t,st.s[k]),d,life:null,mine:!!(st.mine&&st.mine[k])})}saveSeeds()}
+function plant(){ev("seed_plant");const d=new Date().toISOString().slice(0,10);for(let k=0;k<GN();k++){const t=sit(k);if(st.s[k]===PASS)continue;ptPut(t,ptAns(t,st.s[k]));if(t.lv===0||t.th!=null)continue;seeds.push({c:t.c,q:t.q,r:opt(t,st.s[k]),z:Z(t,st.s[k]),d,life:null,mine:!!(st.mine&&st.mine[k]),...(t.own&&st.join?{fromFriend:1}:{})})}saveSeeds()}
 /* фильтр сада. Первый ряд — вид цели, как в «Семенах намерений» (23.12): большие и маленькие видны всегда, остальные — когда есть семена.
 У больших целей ниже ряд с самими целями (gfg). Погода и срок (gfx) — уточнение, складывается с видом цели */
 let gf="all",gfg="",gfx="";const GF=[["all","Все"],["goal","🎯 Большие цели"],["own","🌱 Маленькие цели"],["friend","🤝 С другом"],["plot","📍 На участке"],["mine","Было со мной"]],
@@ -1344,7 +1344,7 @@ if(canSw){const b=document.createElement("button");b.className="n";b.id="swb";b.
 if(M!=="guess"&&!PR&&self&&s.th!=null)$("o").insertAdjacentHTML("beforeend",`<div class="zone">Ответ попадёт в твой портрет: «<span>${TH[s.th][2]}</span>». Его видят друзья, любую строку можно скрыть.</div>`);
 if(M!=="guess"&&!PR&&self&&(s.z||s.own)){st.mine=st.mine||[];const m=document.createElement("button");const paint=()=>{m.className=st.mine[i]?"p":"n";m.textContent=st.mine[i]?"Это было со мной ✓":"Это было со мной";m.setAttribute("aria-pressed",!!st.mine[i])};
 paint();m.style.alignSelf="flex-start";m.onclick=()=>{st.mine[i]=!st.mine[i];save();paint()};
-$("o").insertAdjacentHTML("beforeend",`<div class="zone">Было с тобой? Отметь — ситуация ляжет в сад семенем. Остальные ответы в сад не попадут, но всё равно сложатся в портрет острова.</div>`);$("o").appendChild(m)}}
+$("o").insertAdjacentHTML("beforeend",`<div class="zone">${s.own&&!st.join?"Было с тобой? Отметь — твой случай ляжет в сад и поможет вырасти новому рисунку на острове.":"Было с тобой? Отметь — ситуация ляжет в сад семенем. Остальные ответы в сад не попадут, но всё равно сложатся в портрет острова."}</div>`);$("o").appendChild(m)}}
 /* плитка «Свой ответ» последней в сетке; нажал — на её месте поле и картинки, «Готово» сразу выбирает этот ответ */
 function ownTile(r,get,done){const b=document.createElement("button");b.className="n swn";b.dataset.e="✏️";b.type="button";const name=()=>b.textContent=get()?"Изменить свой ответ":"Свой ответ";name();r.appendChild(b);
 b.onclick=()=>{const v={t:"",e:"💬",...(get()||{})},f=document.createElement("div");f.className="swo w on";b.hidden=true;b.style.display="none";
@@ -1731,7 +1731,7 @@ function shore(cx,cy,R,k,fl){let d="";for(let i=0;i<72;i++){const a=i/36*Math.PI
 const islPic=(k,on)=>`<canvas data-ip="${k}" width="112" height="112" aria-hidden="true" style="width:56px;height:56px;${on?"":"opacity:.35;filter:grayscale(1)"}"></canvas>`;
 function islPics(el){islSheet().then(im=>el.querySelectorAll("canvas[data-ip]").forEach(c=>{const q=ISL_S[c.dataset.ip];if(!q)return;const s=Math.min(112/q[2],112/q[3]),x=c.getContext("2d");x.clearRect(0,0,112,112);x.imageSmoothingQuality="high";
 x.drawImage(im,q[0],q[1],q[2],q[3],(112-q[2]*s)/2,112-q[3]*s,q[2]*s,q[3]*s)}),()=>{})}
-const ISL_T=()=>[["own","Свои дела",`<span>Сделай задуманное и отметь в саду:</span> «<span>${SAME()}</span>».`],["fr","Дела с друзьями","Задумайте дело вдвоём и отметьте его в саду."],["ex","Обмены","Обменяйтесь и отметьте обмен в саду."],
+const ISL_T=()=>[["own","Свои дела",`<span>Сделай задуманное и отметь в саду:</span> «<span>${SAME()}</span>». <span>Или расскажи случай из своей жизни.</span>`],["fr","Дела с друзьями","Задумайте дело вдвоём и отметьте его в саду."],["ex","Обмены","Обменяйтесь и отметьте обмен в саду."],
 ["hp","Помощь друзьям","Откликнись на просьбу друга на карте. Помощь отмечает тот, кому ты помог."],["go","Ты в гостях","Открой участок друга в его паспорте. За каждого друга — новая стрелка, до пяти."],["gu","Гости у тебя","Позови друзей на свой участок. Домик вырастет, когда заглянут пятеро."],
 ["pl","Свой участок","Четыре части: форма участка, постройка, посадки, дорожка или вода."],["gl","Большие цели","За каждую достигнутую цель — золотое яблоко, до семи."],["inv","Позвать друга","За каждого, кто пришёл по твоему приглашению, — лебедь, до трёх."],
 ["mt","Общие связи","Познакомь двух своих друзей."],["op","Опрос доверия","Ответь на любой вопрос опроса."]];
@@ -3540,7 +3540,8 @@ asks=((W.help||{}).asks||[]).filter(a=>!a.ans),M=F.filter(f=>meetO(f).length),ca
 A={own:()=>["Задумать дело",()=>{curFid=null;stepWeek()}],fr:()=>F.length?["Задумать дело вдвоём",who(F,f=>{curFid=f.id;stepWeek(f.name)})]:call,ex:()=>F.length?["Открыть обмен",who(F,f=>dealWith(f.id))]:call,go:()=>F.length?["Пойти в гости",who(F,f=>guestGo(f))]:call,
 hp:()=>asks.length?["Кому нужна помощь",()=>{w.innerHTML=asks.map(hAsk).join("");hWire(w)}]:F.length?null:call,gu:()=>["Позвать в гости",()=>pInvite()],pl:()=>["Открыть участок",()=>{guestExit();plotPick()}],gl:()=>["Открыть сад",()=>garden()],inv:()=>call,mt:()=>M.length?["Познакомить друзей",who(M,f=>meetPick(f.id))]:call,op:()=>["Открыть опрос",()=>{location.href="/opros"}]}[x.k]();
 if(A)put(A[0],A[1],1);else w.insertAdjacentHTML("beforeend",`<p class="note" style="margin:0;flex:1 1 100%">Сейчас никто не просит помощи. Новая просьба появится на карте сверху.</p>`);
-if(x.k==="own"&&seeds.some(s=>inGarden(s)&&!s.life))put("Отметить в саду",()=>garden());if(other)put("Выбрать другое",other);
+if(x.k==="own"){put("Рассказать свой случай",()=>onlyStory());if(seeds.some(s=>!s.life&&(s.step||s.pid||s.loc)))put("Отметить в саду",()=>garden())}  /* ответы на готовые вопросы рисунков не дают: _seed_kind в app/nunu.py */
+if(other)put("Выбрать другое",other);
 if(!x.v||!ISL_WHO[x.k])return;const d=$("isd");API("/isl/"+x.k).then(r=>{if($("isd")!==d)return;const L=r.items.slice(0,x.v>=x.n?x.n:99).reverse();if(!L.length)return;
 const row=i=>islRow(1,(i.t?`<span>${esc(i.t)}</span>`:"")+(i.w?`${i.t?" · ":""}<span translate="no">${esc(i.w)}</span>`:""),i.d?sd(i.d):"");
 d.innerHTML=`<b style="font-weight:500">${x.v<x.n&&(x.k==="own"||x.k==="fr")?"Уже сделано":ISL_WHO[x.k]}</b>${L.slice(0,3).map(row).join("")}${L.length>3?`<details><summary>Ещё: ${L.length-3}</summary>${L.slice(3).map(row).join("")}</details>`:""}`},()=>{})}
