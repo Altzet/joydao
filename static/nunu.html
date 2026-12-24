@@ -64,8 +64,8 @@ html.web body{padding-top:calc(24px + var(--hdr))}html.web body.on-map{padding-t
 #hdw{display:none}#hdw.on{display:flex;position:absolute;right:clamp(16px,3vw,48px);top:calc(100% + 8px);width:340px;margin:0}
 #mapw{position:relative;border-radius:16px;overflow:hidden;background:#6DB2C9;touch-action:none;user-select:none;-webkit-user-select:none;min-height:320px}
 #mapw>svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-/* карта островов: пальцами двигаем готовый слой (mapCtl), поэтому за краем экрана он тоже нарисован, а под ним — цвет моря */
-#mapw>svg.live{overflow:visible;will-change:transform;transform-origin:50% 50%}
+/* карта островов: видно холст (mapPaint), а сам svg прозрачен — он держит данные, нажатия и подпись для незрячих */
+#mapw>.mcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#mapw>svg.live{position:relative;opacity:0}svg.live *{animation:none!important}
 .mctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}
 .mctl button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,248,231,.72);color:#3B2F1A;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
 #sh{position:absolute;left:8px;right:8px;bottom:8px;max-height:46%;overflow:auto;gap:10px;padding-top:8px;box-shadow:0 -6px 24px rgba(0,0,0,.28)}
@@ -1777,14 +1777,14 @@ setInterval(()=>{if(document.querySelector(".fls,.ksea"))setSky()},6e4);document
 /* небо за горизонтом: стоит на дальнем краю моря. cx — середина карты, hy — линия горизонта */
 const artSky=(cx,hy,x,w)=>{let g=`<linearGradient id="kg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--k-s2)"/><stop offset="1" style="stop-color:var(--k-s1)"/></linearGradient>
 <radialGradient id="kw"><stop offset="0" stop-color="#FFD27A"/><stop offset=".35" stop-color="#FF9A62" stop-opacity=".75"/><stop offset="1" stop-color="#FF9A62" stop-opacity="0"/></radialGradient><radialGradient id="kd"><stop offset="0" stop-color="#FFF6D0"/><stop offset=".3" stop-color="#FFE9A0" stop-opacity=".55"/><stop offset="1" stop-color="#FFE9A0" stop-opacity="0"/></radialGradient>
-<rect x="${f1(x)}" y="${f1(hy-1500)}" width="${f1(w)}" height="1300" style="fill:var(--k-s1)"/><rect x="${f1(x)}" y="${f1(hy-201)}" width="${f1(w)}" height="202" fill="url(#kg)"/>`,q="";const r=rnd(77);
+<rect x="${f1(x)}" y="${f1(hy-4000)}" width="${f1(w)}" height="3800" style="fill:var(--k-s1)"/><rect x="${f1(x)}" y="${f1(hy-201)}" width="${f1(w)}" height="202" fill="url(#kg)"/>`,q="";const r=rnd(77);
 for(let i=0;i<70;i++)q+=`<circle cx="${f1(cx-420+r()*840)}" cy="${f1(hy-14-r()*330)}" r="${f1(.5+r()*.9)}" opacity="${f1(.4+r()*.6)}"/>`;
 return g+`<g fill="#fff" style="opacity:var(--k-st)">${q}</g><g style="opacity:var(--k-mo);transform:translate(var(--k-nx),var(--k-ny))"><circle cx="${f1(cx)}" cy="${f1(hy)}" r="24" fill="url(#kd)" opacity=".5"/><circle cx="${f1(cx)}" cy="${f1(hy)}" r="8.5" fill="#FDF6DC"/><circle cx="${f1(cx-2.5)}" cy="${f1(hy-2)}" r="1.8" fill="#E6DCBB"/><circle cx="${f1(cx+3)}" cy="${f1(hy+2.5)}" r="1.3" fill="#E6DCBB"/></g>
 <g style="transform:translate(var(--k-ux),var(--k-uy))"><circle cx="${f1(cx)}" cy="${f1(hy)}" r="150" fill="url(#kw)" style="opacity:var(--k-go)"/><circle cx="${f1(cx)}" cy="${f1(hy)}" r="34" fill="url(#kd)"/><circle cx="${f1(cx)}" cy="${f1(hy)}" r="11" fill="#FFF3C0"/></g>`},
 /* вода от горизонта вниз: солнечная дорожка под солнцем */
 artSun=(cx,hy)=>`<g style="transform:translateX(var(--k-ux));opacity:var(--k-go)" pointer-events="none"><clipPath id="kc"><rect x="${f1(cx-600)}" y="${f1(hy)}" width="1200" height="700"/></clipPath><g clip-path="url(#kc)"><ellipse cx="${f1(cx)}" cy="${f1(hy)}" rx="210" ry="120" fill="url(#kw)" opacity=".75"/><ellipse cx="${f1(cx)}" cy="${f1(hy)}" rx="26" ry="230" fill="url(#kw)" opacity=".8"/></g></g>`,
 /* ночь и закат ложатся на воду, острова и мосты разом; светлячки и подписи — поверх */
-artDusk=(x,y,w,h)=>`<g pointer-events="none"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="#0A1830" style="opacity:var(--k-nt)"/><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="#FF8A4C" style="opacity:var(--k-dk)"/></g>`,
+artDusk=(x,y,w,h)=>`<g class="dusk" pointer-events="none"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="#0A1830" style="opacity:var(--k-nt)"/><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="#FF8A4C" style="opacity:var(--k-dk)"/></g>`,
 /* светлячки: один JOY — один, после тридцати — один за каждые три, до сорока. Цвет у всех одинаковый: о настроении они молчат.
 Точка — отрезок нулевой длины с круглым концом: на остров девять путей, сколько бы светлячков ни было */
 flyN=j=>{j=Math.floor(Math.max(0,j||0)+1e-6);return Math.min(40,j<=30?j:30+Math.floor((j-30)/3))},
@@ -1910,7 +1910,7 @@ const va=[me,...pos,[...inv,34],[...bot,34]],vx=Math.min(...va.map(p=>p[0]-p[2]*
 const pw=Math.max(0,400-(x1-x0))/2,ph=Math.max(0,320-(y1-y0))/2;x0-=pw;x1+=pw;y0-=ph;y1+=ph;
 let g=`<svg viewBox="${f1(x0)} ${f1(y0)} ${f1(x1-x0)} ${f1(y1-y0)}" preserveAspectRatio="xMidYMid meet" data-v="${vw.map(f1).join(" ")}" role="img" aria-label="Карта: твой остров и острова друзей. Двигай пальцем, щипком приближай">
 <defs><pattern id="wv" width="92" height="58" patternUnits="userSpaceOnUse"><path d="M8 18q5-4 10 0t10 0" stroke="#fff" stroke-width="1.2" fill="none" opacity=".2"/><path d="M58 44q4-3 8 0" stroke="#fff" stroke-width="1" fill="none" opacity=".14"/></pattern></defs>
-${artSky(200,hy,x0-1500,x1-x0+3000)}<rect class="ksea" x="${f1(x0-1500)}" y="${f1(hy)}" width="${f1(x1-x0+3000)}" height="${f1(y1-hy+1500)}"/>${artSun(200,hy)}<rect class="wv" x="${f1(x0-1592)}" y="${f1(hy+4)}" width="${f1(x1-x0+3092)}" height="${f1(y1-hy+1496)}" fill="url(#wv)"/>`;
+${artSky(200,hy,x0-1500,x1-x0+3000)}<rect class="ksea" x="${f1(x0-1500)}" y="${f1(hy)}" width="${f1(x1-x0+3000)}" height="${f1(y1-hy+4000)}"/>${artSun(200,hy)}<rect class="wv" x="${f1(x0-1592)}" y="${f1(hy+4)}" width="${f1(x1-x0+3092)}" height="${f1(y1-hy+3996)}" fill="url(#wv)"/>`;
 fogP.forEach(([x,y,R,i])=>{const r=rnd(i*31+5),ph=[r()*6,r()*6,r()*6];g+=`<path d="${blob(x,y,R,ph,1.5)}" fill="#fff" opacity=".18"/><path d="${blob(x,y,R,ph,1)}" fill="#E8EEF0" opacity=".5"/>`});
 netP.forEach(([x,y,R,i,px,py])=>{const r=rnd(i*13+3),ph=[r()*6,r()*6,r()*6];g+=`<line x1="${f1(px)}" y1="${f1(py)}" x2="${f1(x)}" y2="${f1(y)}" stroke="#fff" stroke-width="1" stroke-dasharray="2 4" opacity=".45"/><path d="${blob(x,y,R,ph,1.5)}" fill="#fff" opacity=".2"/><path d="${blob(x,y,R,ph,1)}" fill="#E8EEF0" opacity=".55"/>`});
 [me,...pos].forEach((p,i)=>g+=artIsland(p[0],p[1],p[2],i?F[i-1].id:w.me.id,[0,0,0],"",null,"halo"));
@@ -1926,7 +1926,7 @@ F.forEach((f,i)=>{br(ME,PO[i],f.boards);Z.push([pos[i][1],()=>`<g data-i="${i+1}
 (w.links||[]).forEach(([a,b])=>{const i=F.findIndex(f=>f.id===a),j=F.findIndex(f=>f.id===b);if(i>=0&&j>=0)br(PO[i],PO[j],0)});  /* мосты пар, которых я познакомил */
 Z.sort((a,b)=>a[0]-b[0]).forEach(z=>g+=z[1]());
 [["bottle",bot,"butylka"],["inv",inv,"prichal"]].forEach(([k,p,f])=>g+=`<g data-i="${k}" style="cursor:pointer">${artIslet(p[0],p[1]-2,33,f)}</g>`);
-g+=artDusk(x0-1500,hy,x1-x0+3000,y1-hy+1500);g+=artFlies([me,...pos].map((p,i)=>[p[0],p[1],p[2],jy(i?F[i-1]:w.me)]));
+g+=artDusk(x0-1500,hy,x1-x0+3000,y1-hy+4000);g+=artFlies([me,...pos].map((p,i)=>[p[0],p[1],p[2],jy(i?F[i-1]:w.me)]));
 if(w.fog){const t=`в тумане ещё ${w.fog} ${pl(w.fog,["остров","острова","островов"])}`,tw=t.length*6.4+20;g+=`<rect x="${f1(200-tw/2)}" y="${f1(fy)}" width="${f1(tw)}" height="20" rx="10" fill="#fff" opacity=".35"/><text x="200" y="${f1(fy+14)}" text-anchor="middle" font-size="12" fill="#fff" font-family="Golos Text,system-ui">${t}</text>`}
 [me,...pos].forEach((p,i)=>g+=`<g data-i="${i}" style="cursor:pointer">${islLbl(p[0],p[1],p[2],i?F[i-1].name:"ты",sel===i)}</g>`);
 /* 24.12: друг просит помочь — красный знак на его острове */
@@ -3533,28 +3533,107 @@ const stage=b=>{const i=STG.filter(s=>b>=s[0]).length-1,nx=STG[i+1];return`Мо�
 let mv=null,mbase=null;
 function fitMap(){const w=$("mapw");if(!w)return;const nav=$("nav"),h=innerHeight-w.getBoundingClientRect().top-(nav?nav.offsetHeight:0)-10;w.style.height=Math.max(320,h)+"px"}
 addEventListener("resize",fitMap);try{TG&&TG.onEvent("viewportChanged",fitMap);TG&&TG.onEvent("fullscreenChanged",()=>setTimeout(fitMap,50))}catch(e){}
+/* ===== художник карты (24.12): телефон не держит в видеопамяти десятки слоёв svg — куски моря ложились поверх неба, острова пропадали.
+Здесь один холст. Порядок берём из svg (artWorld), как есть: небо, вода и сумерки рисуются каждый кадр (это несколько фигур), острова, мосты и подписи — снимками:
+lo — вся карта помягче, hi — то, что на экране, чётко. Поэтому на ходу дыр нет. Волны, ауры, светлячки и «твой ход» живут поверх снимков.
+Новое в artWorld: фигуры path, circle, ellipse, rect, line, text, image, g; стили — через CSS; анимацию добавлять здесь, а не в CSS ===== */
+const mpImg={};let mpTop=2.6;  /* предел чёткости; если телефон не успел, следующая карта сразу легче */
+function mapPaint(svg,base){const cv=document.createElement("canvas"),x=cv.getContext("2d");if(!x||!x.roundRect||!window.DOMMatrix)throw 0;
+cv.className="mcv";cv.setAttribute("aria-hidden","true");const still=matchMedia("(prefers-reduced-motion: reduce)").matches,B={x:base.x-20,y:base.y-20,w:base.w+40,h:base.h+40},
+n=(e,a)=>+e.getAttribute(a)||0,px=v=>parseFloat(v)||0,mk=(w,h)=>{const c=document.createElement("canvas");c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
+let W=1,H=1,pr=1,top=mpTop,parts=[],hiV=null,tmp=null,dirty=2,built=-1e9,last=0,moved=1,movedAt=-1e9,fadeTo=0,prev=0,slow=0;
+const img=u=>{let m=mpImg[u];if(!m){m=mpImg[u]=new Image();m.src=u;m.decode().then(()=>{m.ok=1;m.on.forEach(f=>f());m.on=[]},()=>{m.on=[]});m.on=[]}if(!m.ok)m.on.push(()=>{dirty=Math.max(dirty,1)});return m},
+/* краска: цвет или градиент в рамке фигуры */
+grad=id=>{const g=svg.querySelector("#"+id);if(!g)return null;const st=[...g.children].map(q=>{const c=getComputedStyle(q);return[px(q.getAttribute("offset")),c.stopColor,+c.stopOpacity]});
+return c=>{const q=g.tagName==="linearGradient"?c.createLinearGradient(n(g,"x1"),n(g,"y1"),n(g,"x2"),n(g,"y2")):c.createRadialGradient(.5,.5,0,.5,.5,.5);
+st.forEach(([o,k,a])=>{const m=k.match(/[\d.]+/g).map(Number);q.addColorStop(o,`rgba(${m[0]},${m[1]},${m[2]},${(m[3]??1)*a})`)});return q}},
+shape=e=>{const p=new Path2D(e.tagName==="path"?e.getAttribute("d"):undefined),t=e.tagName;
+if(t==="circle")p.arc(n(e,"cx"),n(e,"cy"),n(e,"r"),0,7);if(t==="ellipse")p.ellipse(n(e,"cx"),n(e,"cy"),n(e,"rx"),n(e,"ry"),0,0,7);
+if(t==="line"){p.moveTo(n(e,"x1"),n(e,"y1"));p.lineTo(n(e,"x2"),n(e,"y2"))}if(t==="rect"){const r=n(e,"rx");r?p.roundRect(n(e,"x"),n(e,"y"),n(e,"width"),n(e,"height"),r):p.rect(n(e,"x"),n(e,"y"),n(e,"width"),n(e,"height"))}return p},
+/* элемент svg → функция, которая его рисует; pulses собирает знаки «твой ход» */
+comp=(e,pulses)=>{const t=e.tagName;if(/^(defs|clipPath|linearGradient|radialGradient|pattern|title)$/.test(t))return null;
+if(e.classList.contains("pulse")){pulses&&pulses.push(e);return null}
+const cs=getComputedStyle(e),op=+cs.opacity;if(op===0||cs.display==="none")return null;
+let M=cs.transform!=="none"?new DOMMatrix(cs.transform):null;if(!M&&e.transform&&e.transform.baseVal.numberOfItems){const q=e.transform.baseVal.consolidate().matrix;M=new DOMMatrix([q.a,q.b,q.c,q.d,q.e,q.f])}
+const wrap=f=>M||op<1?c=>{c.save();if(M)c.transform(M.a,M.b,M.c,M.d,M.e,M.f);c.globalAlpha*=op;f(c);c.restore()}:f;
+if(t==="g"){const K=[...e.children].map(q=>comp(q,pulses)).filter(Boolean),cp=(e.getAttribute("clip-path")||"").match(/#([\w-]+)/),q=cp&&svg.querySelector("#"+cp[1]+">*"),clip=q&&shape(q);if(!K.length)return null;
+const all=c=>{if(clip){c.save();c.clip(clip)}K.forEach(f=>f(c));if(clip)c.restore()};
+if(op===1||K.length<2||M)return wrap(all);
+const b=e.getBBox();return c=>{if(!c.ex)return wrap(all)(c);  /* прозрачность у группы общая: сначала собрать, потом положить */
+const m=c.getTransform(),X=Math.max(0,Math.floor(b.x*m.a+m.e)-4),Y=Math.max(0,Math.floor(b.y*m.d+m.f)-4),w=Math.min(c.canvas.width,Math.ceil((b.x+b.width)*m.a+m.e)+4)-X,h=Math.min(c.canvas.height,Math.ceil((b.y+b.height)*m.d+m.f)+4)-Y;if(w<=0||h<=0)return;
+if(!tmp)tmp=mk(w,h);if(tmp.width<w)tmp.width=w;if(tmp.height<h)tmp.height=h;const y=tmp.getContext("2d");y.setTransform(1,0,0,1,0,0);y.clearRect(0,0,w,h);y.setTransform(m.a,0,0,m.d,m.e-X,m.f-Y);all(y);
+c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha*=op;c.drawImage(tmp,0,0,w,h,X,Y,w,h);c.restore()}}
+if(t==="image"){const u=e.getAttribute("href");if(!u)return null;const m=img(u),X=n(e,"x"),Y=n(e,"y"),w=n(e,"width"),h=n(e,"height");return wrap(c=>{if(m.ok)c.drawImage(m,X,Y,w,h)})}
+if(t==="text"){const f=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`,s=e.textContent,X=n(e,"x"),Y=n(e,"y"),al={middle:"center",end:"right"}[cs.textAnchor]||"left";return wrap(c=>{c.font=f;c.textAlign=al;c.fillStyle=cs.fill;c.fillText(s,X,Y)})}
+if(!/^(path|circle|ellipse|rect|line)$/.test(t))return null;
+const p=shape(e),F=cs.fill,S=cs.stroke,fo=+cs.fillOpacity,so=+cs.strokeOpacity,sw=px(cs.strokeWidth),cap=cs.strokeLinecap,ds=cs.strokeDasharray==="none"?[]:cs.strokeDasharray.split(/[ ,]+/).map(px),gi=F.match(/#([\w-]+)/),G=gi&&grad(gi[1]),b=G&&e.getBBox();
+return wrap(c=>{if(G){c.save();c.globalAlpha*=fo;c.clip(p);c.translate(b.x,b.y);c.scale(b.width,b.height);c.fillStyle=G(c);c.fillRect(0,0,1,1);c.restore()}
+else if(F!=="none"){const a=c.globalAlpha;c.globalAlpha=a*fo;c.fillStyle=F;c.fill(p);c.globalAlpha=a}
+if(S!=="none"&&sw){const a=c.globalAlpha;c.globalAlpha=a*so;c.strokeStyle=S;c.lineWidth=sw;c.lineCap=cap;c.setLineDash(ds);c.stroke(p);c.globalAlpha=a}})},
+snap=(c,ops,v,k)=>{const y=c.getContext("2d");y.ex=1;y.setTransform(1,0,0,1,0,0);y.clearRect(0,0,c.width,c.height);y.imageSmoothingQuality="high";y.setTransform(k,0,0,k,-v.x*k,-v.y*k);ops.forEach(f=>f(y))},
+/* разбор svg: подряд идущие неподвижные рисунки — один снимок */
+build=()=>{const old=parts.filter(p=>p.k==="s");parts=[];let sky=1;const st=()=>{let q=parts[parts.length-1];if(!q||q.k!=="s"){const o=old.shift();parts.push(q={k:"s",ops:[],pu:[],lo:o&&o.lo,hi:o&&o.hi})}return q};
+[...svg.children].forEach(e=>{const c=e.classList;
+if(c.contains("wv")){sky=0;const pt=svg.querySelector("#wv"),q=[...pt.children].map(k=>comp(k)).filter(Boolean);parts.push({k:"w",q,w:n(pt,"width"),h:n(pt,"height"),y:n(e,"y"),T:{}});return}
+if(c.contains("breathe")){const g=e.firstElementChild,b=g.getBBox();parts.push({k:"a",g,b,me:g.id==="aura-me"});return}
+if(c.contains("fls")){const o=+getComputedStyle(e).opacity;parts.push({k:"f",o,L:[...e.children].map(g=>[...g.children].filter((_,i)=>i%4===0).flatMap(p=>{const r=px(p.getAttribute("stroke-width"))/2;return[...p.getAttribute("d").matchAll(/M(-?[\d.]+) (-?[\d.]+)/g)].map(m=>[+m[1],+m[2],r])}))});return}
+if(sky||c.contains("dusk")){const f=comp(e);if(f)parts.push({k:"v",f});return}
+const q=st(),f=comp(e,q.pu);if(f)q.ops.push(f)});
+parts.forEach(p=>{if(p.pu)p.pu=p.pu.map(e=>[n(e,"cx"),n(e,"cy"),n(e,"r"),e.getAttribute("fill")])})},
+aura=p=>{const m=8,k=Math.min(vs()*pr,720/(p.b.width+m)),f=comp(p.g);p.c=p.c||mk(1,1);p.V={x:p.b.x-m/2,y:p.b.y-m/2,w:p.b.width+m,h:p.b.height+m};p.c.width=Math.ceil(p.V.w*k);p.c.height=Math.ceil(p.V.h*k);p.K=k;if(f)snap(p.c,[f],p.V,k)},
+vs=()=>Math.min(W/mv.w,H/mv.h),
+view=()=>{const s=vs();return{x:mv.x+mv.w/2-W/2/s,y:mv.y+mv.h/2-H/2/s,w:W/s,h:H/s}},
+lo=()=>{const k=Math.min(2.5,1100/Math.max(B.w,B.h));parts.forEach(p=>{if(p.k!=="s")return;const w=Math.ceil(B.w*k),h=Math.ceil(B.h*k);if(!p.lo||p.lo.width!==w||p.lo.height!==h)p.lo=mk(w,h);p.lk=k;snap(p.lo,p.ops,B,k)})},
+hi=()=>{hiV=view();const k=vs()*pr;parts.forEach(p=>{if(p.k==="s"){if(!p.hi||p.hi.width!==cv.width||p.hi.height!==cv.height)p.hi=mk(cv.width,cv.height);snap(p.hi,p.ops,hiV,k)}if(p.k==="a")aura(p)});moved=1},
+fit=()=>{const r=svg.parentNode.getBoundingClientRect();W=r.width||1;H=r.height||1;pr=Math.min(devicePixelRatio||1,top);const w=Math.round(W*pr),h=Math.round(H*pr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;return 1}},
+FS={},fly=d=>{const z=[24,48,96,192].find(q=>q>=d)||192;if(FS[z])return FS[z];const c=FS[z]=mk(z,z),y=c.getContext("2d");[["#FFD75E",4.6,.2],["#FFDF7A",2.7,.4],["#F0A81E",1.45,1],["#FFFBE0",1,1]].forEach(([f,m,a])=>{y.globalAlpha=a;y.fillStyle=f;y.beginPath();y.arc(z/2,z/2,z/2*m/4.6,0,7);y.fill()});return c},
+ez=(t,T)=>still?0:(1-Math.cos(t/T*2*Math.PI))/2,
+draw=t=>{const s=vs()*pr,V=view(),X=V.x,Y=V.y,world=()=>x.setTransform(s,0,0,s,-X*s,-Y*s);x.imageSmoothingQuality="medium";
+const one=hiV&&Math.abs(hiV.w-V.w)<1e-6&&Math.abs(hiV.x-X)<1e-6&&Math.abs(hiV.y-Y)<1e-6,inside=hiV&&hiV.x<=X+1e-6&&hiV.y<=Y+1e-6&&hiV.x+hiV.w>=X+V.w-1e-6&&hiV.y+hiV.h>=Y+V.h-1e-6;
+for(const p of parts){world();x.globalAlpha=1;
+if(p.k==="v")p.f(x);
+else if(p.k==="w"){const q=Math.max(1,Math.min(16,2**Math.ceil(Math.log2(s))));let P=p.T[q];if(!P){const c=mk(p.w*q,p.h*q);snap(c,p.q,{x:0,y:0},q);P=p.T[q]=x.createPattern(c,"repeat")}
+P.setTransform(new DOMMatrix([1/q,0,0,1/q,still?0:t/14000%1*p.w,0]));x.fillStyle=P;x.imageSmoothingQuality="low";const y=Math.max(Y,p.y);if(y<Y+V.h)x.fillRect(X,y,V.w,Y+V.h-y);x.imageSmoothingQuality="medium"}
+else if(p.k==="a"){if(t<fadeTo&&p.me)aura(p);if(!p.c)continue;const z=1+.035*ez(t,7000),a=p.b.x+p.b.width/2,b=p.b.y+p.b.height/2;x.drawImage(p.c,a+(p.V.x-a)*z,b+(p.V.y-b)*z,p.c.width/p.K*z,p.c.height/p.K*z)}
+else if(p.k==="f")p.L.forEach((L,i)=>{x.globalAlpha=p.o*(1-.6*ez(t+i*1300,3900));L.forEach(([a,b,r])=>{if(a+r>X&&a-r<X+V.w&&b+r>Y&&b-r<Y+V.h)x.drawImage(fly(2*r*s),a-r,b-r,2*r,2*r)})});
+else{if(!inside&&p.lo){x.save();if(hiV){x.beginPath();x.rect(X-9,Y-9,V.w+18,V.h+18);x.rect(hiV.x,hiV.y,hiV.w,hiV.h);x.clip("evenodd")}x.drawImage(p.lo,B.x,B.y,p.lo.width/p.lk,p.lo.height/p.lk);x.restore()}
+if(p.hi&&hiV){if(one){x.setTransform(1,0,0,1,0,0);x.drawImage(p.hi,0,0);world()}else x.drawImage(p.hi,hiV.x,hiV.y,hiV.w,hiV.h)}
+p.pu.forEach(([a,b,r,f])=>{x.globalAlpha=still?.4:.15+.55*ez(t,1800);x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,7);x.arc(a,b,10,0,7,true);x.fill()})}}},
+/* dirty: 2 — изменился сам svg или небо, 1 — догрузилась картинка */
+tick=t=>{if(!svg.isConnected){O.disconnect();R.disconnect();document.removeEventListener("visibilitychange",wake);return}requestAnimationFrame(tick);
+/* телефон не успевает за пальцами — рисуем с меньшим числом точек */
+if(t-movedAt<60&&t-prev>40&&t-built>1000){if(++slow>9&&top>1.5){mpTop=top*=.75;slow=0;fit();hi()}}else if(slow)slow-=.5;prev=t;
+
+if(dirty&&t-built>(t-movedAt<400?1500:250)){if(dirty>1)build();dirty=0;lo();hi();built=performance.now()}
+if(moved||t<fadeTo||!still&&t-last>30){moved=0;last=t;draw(t)}},
+wake=()=>{if(!document.hidden)dirty=2},
+O=new MutationObserver(L=>{if(L.some(m=>m.target!==svg||m.type==="childList"))dirty=2}),R=new ResizeObserver(()=>{if(fit()){hi();draw(performance.now())}});
+fit();build();lo();hi();draw(performance.now());built=performance.now();
+svg.before(cv);svg.classList.add("live");O.observe(svg,{subtree:true,attributes:true,childList:true,characterData:true});O.observe(document.documentElement,{attributes:true,attributeFilter:["style"]});R.observe(svg.parentNode);
+svg.addEventListener("transitionrun",()=>{fadeTo=performance.now()+2900});document.addEventListener("visibilitychange",wake);cv.addEventListener("contextrestored",wake);if(document.fonts)document.fonts.ready.then(wake);
+requestAnimationFrame(tick);
+return{move:()=>{moved=1;movedAt=performance.now();const k=hiV?hiV.w/view().w:1;if(k>3.2&&movedAt-built>500){built=movedAt;hi()}},sharp:()=>{hi()}}}
 function mapCtl(svg,sel,fly){const b=svg.viewBox.baseVal,base={x:b.x,y:b.y,w:b.width,h:b.height};
 if(!mv||!mbase||mbase.w!==base.w||mbase.h!==base.h||mbase.x!==base.x){const[x,y,w,h]=(svg.dataset.v||'').split(' ').map(Number),k=Math.max(w/base.w,h/base.h);mv=k<1?{x:x+w/2-base.w*k/2,y:y+h/2-base.h*k/2,w:base.w*k,h:base.h*k}:{...base}}mbase=base;
-/* плавность (24.12): на ходу карта не перерисовывается. shown — что нарисовано, mv — куда смотрим; разницу раз в кадр даёт transform готового слоя,
-а чёткая перерисовка (viewBox) — когда движение кончилось или слой растянули слишком сильно */
-svg.classList.add("live");svg.parentNode.style.background="var(--k-sea,#6DB2C9)";let shown=null,raf=0,idle=0,box=null;
+/* плавность (24.12): карту рисует холст, на ходу — готовыми снимками; чёткие снимки и viewBox (по нему ловятся нажатия) обновляются, когда движение кончилось */
+let idle=0,box=null,mp=null;
 const size=()=>box||(box=(r=>({x:r.left,y:r.top,w:r.width,h:r.height}))(svg.parentNode.getBoundingClientRect())),
 scale=v=>Math.min(size().w/v.w,size().h/v.h),
-sharp=()=>{clearTimeout(idle);cancelAnimationFrame(raf);raf=0;svg.style.transform="";if(shown&&shown.x===mv.x&&shown.y===mv.y&&shown.w===mv.w)return;shown=mv;svg.setAttribute("viewBox",[mv.x,mv.y,mv.w,mv.h].map(q=>q.toFixed(3)).join(" "))},
-rest=()=>{clearTimeout(idle);if(svg.isConnected)idle=setTimeout(()=>P.size||flying?rest():sharp(),160)},
-paint=()=>{raf=0;const s=scale(mv),k=s/scale(shown),dx=(shown.x+shown.w/2-mv.x-mv.w/2)*s,dy=(shown.y+shown.h/2-mv.y-mv.h/2)*s;
-if(k>3||k<.5||Math.abs(dx)>size().w*1.5||Math.abs(dy)>size().h*1.5)return sharp();svg.style.transform=`translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) scale(${k.toFixed(5)})`};
+sync=()=>svg.setAttribute("viewBox",[mv.x,mv.y,mv.w,mv.h].map(q=>q.toFixed(3)).join(" ")),
+sharp=()=>{clearTimeout(idle);sync();if(mp)mp.sharp()},
+rest=()=>{clearTimeout(idle);if(svg.isConnected)idle=setTimeout(()=>P.size||flying?rest():sharp(),160)};
 const set=v=>{const cx=Math.min(Math.max(v.x+v.w/2,base.x-base.w*.2),base.x+base.w*1.2),cy=Math.min(Math.max(v.y+v.h/2,base.y-base.h*.2),base.y+base.h*1.2);
-mv={x:cx-v.w/2,y:cy-v.h/2,w:v.w,h:v.h};if(!shown)return sharp();if(!raf)raf=requestAnimationFrame(paint);rest()};
+mv={x:cx-v.w/2,y:cy-v.h/2,w:v.w,h:v.h};if(!mp)return sync();mp.move();rest()};
 const toSvg=(x,y)=>{const b=size(),s=scale(mv);return{x:mv.x+mv.w/2+(x-b.x-b.w/2)/s,y:mv.y+mv.h/2+(y-b.y-b.h/2)/s}};
 const zoomAt=(px,py,k)=>{const w=Math.min(Math.max(mv.w/k,base.w/5),base.w*1.6);k=mv.w/w;set({x:px-(px-mv.x)/k,y:py-(py-mv.y)/k,w,h:mv.h/k})};
 const P=new Map();let anim=0,flying=0;const flyTo=(cx,cy,w)=>{box=null;const a={...mv},h=w*a.h/a.w,z={x:cx-w/2,y:cy-h/2,w,h},t0=performance.now(),D=matchMedia("(prefers-reduced-motion: reduce)").matches?0:420,id=++anim;flying=1;
 const step=n=>{if(id!==anim)return;const p=D?1:Math.max(0,Math.min(1,(n-t0)/D)),e=1-Math.pow(1-p,3);set({x:a.x+(z.x-a.x)*e,y:a.y+(z.y-a.y)*e,w:a.w+(z.w-a.w)*e,h:a.h+(z.h-a.h)*e});if(p===1)flying=0;if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
 const centerOf=i=>{const g=svg.querySelector(`[data-i="${i}"]`);if(!g)return null;const r=g.getBBox();return[r.x+r.width/2,r.y+r.height/2]};
 const focus=i=>{const c=centerOf(i);if(!c)return;const w=Math.min(mv.w,base.w*.6),h=w*mv.h/mv.w;flyTo(c[0],c[1]+h*.27,w)};
-set(mv);if(fly!=null)focus(fly);
+set(mv);try{mp=mapPaint(svg,base)}catch(e){}  /* без холста карта остаётся обычным svg */
+if(fly!=null)focus(fly);
 let start=null,moved=false,pd=0,lastTap=0;
-svg.onpointerdown=e=>{anim++;flying=0;box=null;clearTimeout(idle);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+svg.onpointerdown=e=>{anim++;flying=0;box=null;clearTimeout(idle);if(!P.size)sync();P.set(e.pointerId,{x:e.clientX,y:e.clientY});
 if(P.size===1){start={x:e.clientX,y:e.clientY};moved=false}if(P.size===2){const[a,c]=[...P.values()];pd=Math.hypot(a.x-c.x,a.y-c.y)}};
 svg.onpointermove=e=>{const prev=P.get(e.pointerId);if(!prev)return;const cur={x:e.clientX,y:e.clientY};
 if(P.size===1){if(!moved&&Math.hypot(cur.x-start.x,cur.y-start.y)>6){moved=true;try{svg.setPointerCapture(e.pointerId)}catch(x){}}if(moved){const a=toSvg(prev.x,prev.y),c=toSvg(cur.x,cur.y);set({...mv,x:mv.x-(c.x-a.x),y:mv.y-(c.y-a.y)})}P.set(e.pointerId,cur);return}
