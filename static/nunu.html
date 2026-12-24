@@ -237,7 +237,7 @@ body[data-scr=pass]{position:relative}body[data-scr=pass]::before{content:"";pos
 .tgo{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:12px;text-decoration:none;font-weight:500;align-self:flex-start}
 .aura{transition:fill 2.6s ease,opacity 2.6s ease}
 /* солнце и светлячки: переменные --k-* ставит setSky */
-.ksea{fill:var(--k-sea,#6DB2C9)}.ihalo{opacity:var(--k-ho,1)}.ish{fill:#0B2733;opacity:var(--k-so,0);transform:translate(calc(var(--k-sx,0)*var(--r)*1px),calc(var(--k-sy,0)*var(--r)*1px))}.fls{opacity:var(--k-fo,1)}
+.ksea{fill:var(--k-sea,#6DB2C9)}.ihalo{opacity:var(--k-ho,1)}.jf{width:1.35em;height:1.35em;vertical-align:-.3em;margin-right:.25em}.jf.off{opacity:.45}.ish{fill:#0B2733;opacity:var(--k-so,0);transform:translate(calc(var(--k-sx,0)*var(--r)*1px),calc(var(--k-sy,0)*var(--r)*1px))}.fls{opacity:var(--k-fo,1)}
 @media (prefers-reduced-motion:no-preference){.tw{animation:tw 3.9s ease-in-out infinite}@keyframes tw{50%{opacity:.4}}}
 @media (prefers-reduced-motion:no-preference){.breathe{animation:br 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .mill{animation:mill 9s linear infinite}@keyframes mill{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.mill{animation:none}}@keyframes br{50%{transform:scale(1.035)}}}
@@ -436,14 +436,14 @@ dark=prefs.theme==="dark"||prefs.theme==="auto"&&(TG&&TG.colorScheme?TG.colorSch
 r.dataset.theme=dark?"dark":"light";r.style.setProperty("--acc",dark?a[3]:a[1]);r.style.setProperty("--acc-fg",dark?a[4]:a[2]);r.style.setProperty("--fs",prefs.fs);
 try{TG&&TG.setHeaderColor&&TG.setHeaderColor(getComputedStyle(r).getPropertyValue("--bg").trim());TG&&TG.setBackgroundColor&&TG.setBackgroundColor(getComputedStyle(r).getPropertyValue("--bg").trim())}catch(e){}}
 applyPrefs();try{TG&&TG.onEvent("themeChanged",applyPrefs)}catch(e){}
-const trustCard=t=>t.hold?`<p style="margin:0">На проверке: по жалобам участников. Когда проверка закончится, JOY вернётся.</p>`:`<p style="margin:0;font-size:1.25rem"><b>${fJoy(t.joy)} JOY</b></p>
+const trustCard=t=>t.hold?`<p style="margin:0">На проверке: по жалобам участников. Когда проверка закончится, JOY вернётся.</p>`:`<p style="margin:0;font-size:1.25rem"><b>${joyF(t.joy)}${fJoy(t.joy)} JOY</b></p>
 <p style="margin:0">Сделано вместе: <b>${t.done} из ${t.total}</b> · разных людей: <b>${t.people}</b>${t.last?` · последнее дело: <b>${sd(t.last)}</b>`:""}</p>${trustBoards(t)}
 <p class="note" style="margin:0">Доверие растёт от общих дел и обменов, которые вы отметили оба: «Получилось». Больше всего — дела с новыми людьми. «Сорвалось» по своей причине убавляет JOY, обстоятельства его сохраняют. Сколько дел сделано, видят все. Число JOY и светлячков — ты и те, с кем у тебя мост или дело. JOY нельзя купить, передать или потратить.</p>`;
 /* 24.12: настройки компактно — список строк «название · что выбрано», всё свёрнуто при каждом входе. Раскрытое живёт, пока человек
    на экране (выбор перерисовывает настройки), и в аккаунт не пишется. setKeep — раздел, который открыть сразу (?to=trust) */
 let setUp=new Set(),setKeep=0,setTr=null;
 const sec=(k,t,v,body)=>`<details data-set="${k}"${setUp.has(k)?" open":""}><summary><h2>${t}</h2><span class="sv">${v||""}</span></summary><div class="sb">${body}</div></details>`,
-trustSum=t=>t.hold?"На проверке":`<b>${fJoy(t.joy)} JOY</b>`;
+trustSum=t=>t.hold?"На проверке":`<b>${joyF(t.joy)}${fJoy(t.joy)} JOY</b>`;
 document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.set;if(k)e.target.open?setUp.add(k):setUp.delete(k)},true);
 function settings(){if(!setKeep)setUp=new Set();setKeep=0;setNav("settings");
 if(API)API("/trust/0").then(t=>{setTr=t;const e=$("trc");if(e){e.querySelector(".sv").innerHTML=trustSum(t);e.querySelector(".sb").innerHTML=trustCard(t)}}).catch(()=>{});const b=(id,txt,on)=>`<button class="${on?"t":"n"}" id="${id}" aria-pressed="${on}">${txt}</button>`,i=FS.indexOf(prefs.fs);
@@ -460,7 +460,7 @@ ${sec("fs","Размер текста",`${Math.round(prefs.fs*100)}%`,`<div clas
 <b style="font-weight:500;min-width:64px;text-align:center">${Math.round(prefs.fs*100)}%</b><button class="n" id="fs+" aria-label="Крупнее" ${i>=FS.length-1?"disabled":""}>А+</button></div>
 <p style="margin:0">Так будет выглядеть текст в приложении: карточки, ответы и сад.</p><p class="note" style="margin:0">Подписи на карте приближаются жестами: щипком или кнопкой «+».</p>`)}
 ${sec("mood","Цвет вокруг острова",`${moodOpen()?"Видят друзья":"Только я"}`,`<p style="margin:0">Аура вокруг твоего острова окрашивается цветом того, как ты себя чувствуешь (ты ${gMe("отметил","отметила","отмечаешь")} на карте, под своим островом), а сила света растёт вместе с JOY. Если долго не отмечать настроение, свет понемногу гаснет, а JOY остаётся.</p>
-<p class="note" style="margin:0">Светлячки вокруг острова — твой JOY: один JOY — один светлячок, после тридцати они прибавляются реже. Их видят друзья.</p>
+<p class="note" style="margin:0">${joyF(1)}<span>Светлячки вокруг острова — твой JOY: один JOY — один светлячок, после тридцати они прибавляются реже. Их видят друзья.</span></p>
 <div class="zone">Показывать друзьям</div><div class="row">${b("ms-on","Да",moodOpen())}${b("ms-off","Нет, только мне",!moodOpen())}</div>
 <p class="note" style="margin:0">Друзья — те, с кем у тебя есть мост. Больше цвет никто не видит.</p>
 <div class="zone">Спрашивать в Telegram</div><div class="row">${b("ma-on","Да",prefs.moodAsk!==false)}${b("ma-off","Не надо",prefs.moodAsk===false)}</div>
@@ -772,11 +772,13 @@ noteIn=id=>`<div class="row" style="flex-wrap:nowrap;gap:6px"><input id="${id}" 
 const WHYT={life:"сорвалось: обстоятельства",me:"сорвалось из-за меня",you:"сорвалось из-за партнёра"};
 function askWhy(b,x,go){if(!(x&&x.pid&&x.fid))return go("");const r=b.parentElement;r.innerHTML=`<span class="note" style="width:100%">Что помешало?</span><button class="n" data-w="life">Обстоятельства</button><button class="n" data-w="me">Из-за меня</button><button class="n" data-w="you">Из-за ${esc(x.with||"партнёра")}</button>`;r.querySelectorAll("[data-w]").forEach(w=>w.onclick=()=>go(w.dataset.w))}
 /* доверие показывают доски «12 из 13» (trustBoards) и число JOY; ступеней с 24.12 нет */
+/* 24.12: светлячок у числа JOY — тот же, что летает вокруг острова; пока нет целого JOY, он бледный */
+const joyF=j=>`<svg class="jf${j>=1?"":" off"}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9.5" fill="#FFD75E" opacity=".35"/><circle cx="10" cy="10" r="6.6" fill="#FFCF4A" opacity=".55"/><circle cx="10" cy="10" r="4.2" fill="#F0A81E"/><circle cx="10" cy="10" r="2.6" fill="#FFFBE0"/></svg>`;
 const fJoy=n=>String(+(+n||0).toFixed(2)).replace(".",","),
 trustBoards=t=>{if(!t||t.hold||!t.total)return"";const n=Math.min(t.total,20),ok=Math.round(n*t.done/t.total);let h="";for(let i=0;i<n;i++)h+=i<ok?`<i style="flex:1;max-width:14px;height:22px;border-radius:3px;background:#C9904A;box-shadow:inset 0 -3px #8B6B3E"></i>`:`<i style="flex:1;max-width:14px;height:22px;border-radius:3px;background:repeating-linear-gradient(135deg,#D9A9A0 0 4px,#C97B6E 4px 6px);opacity:.8"></i>`;
 return`<div style="display:flex;gap:3px;align-items:flex-end" role="img" aria-label="Сделано ${t.done} из ${t.total}">${h}</div>`};
 const trustT=t=>t.total?`сделано ${t.done} из ${t.total} ${pl(t.total,["дела","дел","дел"])} · с ${t.people} ${t.people===1?"человеком":"людьми"}`:"общих дел пока нет",
-trustH=t=>!t?"":t.hold?`<p class="note" style="margin:0">Доверие на проверке</p>`:`<p class="note" style="margin:0">${t.joy!=null?`<b style="font-weight:500">${fJoy(t.joy)} JOY</b> · `:""}${trustT(t)}</p>${trustBoards(t)}`;
+trustH=t=>!t?"":t.hold?`<p class="note" style="margin:0">Доверие на проверке</p>`:`<p class="note" style="margin:0">${t.joy!=null?`<b style="font-weight:500">${joyF(t.joy)}${fJoy(t.joy)} JOY</b> · `:""}${trustT(t)}</p>${trustBoards(t)}`;
 function markSeed(k,same,note,why){ev("seed_mark",{same:!!same});const x=seeds[k];addNote(k,note);x.life={same,note:!same&&why?WHYT[why]:"",d:new Date().toISOString().slice(0,10)};
 if(!same&&why&&x.fid&&x.pid&&API)API("/friend/"+x.fid+"/outcome","POST",{pid:x.pid,res:"fail",why}).catch(()=>{});
 if(x.with&&same&&!x.bridged){const b=x.fid?"id:"+x.fid:x.with;bridges[b]=(bridges[b]||0)+3;if(x.fid&&API)API("/friend/"+x.fid+"/deed","POST",{pid:x.pid||null}).catch(()=>{});x.bridged=1;ls.set("nunu-bridges",bridges)}saveSeeds()}
@@ -3602,7 +3604,7 @@ st=(k,n,w,c)=>`<div style="color:var(${c})"${n?"":' class="z"'}><div>${pic(k,22)
 tile=(id,k,h,s,bg,c,n)=>`<button id="${id}"><i style="background:var(${bg});color:var(${c})">${pic(k)}</i><span><b>${h}</b><small>${s}</small></span>${n?`<em>${n}</em>`:""}</button>`;
 app.innerHTML=`${pHead("Паспорт друга","На карту")}
 <section class="card pas"><div class="pt"><div class="ppic"><svg viewBox="-62 -76 124 146" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-54 -58q5-5 10 0t10 0M22 -62q5-5 10 0t10 0M-50 56q5-5 10 0t10 0M20 60q5-5 10 0t10 0" fill="none" stroke="#fff" stroke-width="1.5" opacity=".6"/>${islArt(0,6,46,f)}</svg></div>
-<div class="pf2"><h1 translate="no"${f.name.length>9?' class="lg"':""}>${fn}</h1><div><div class="pl">Доверие</div>${!t||t.hold?`<div class="pv">На проверке</div>`:`<div class="pv">${fJoy(t.joy)} JOY</div>${t.total?`<div class="pl">сделано ${t.done} из ${t.total} ${pl(t.total,["дела","дел","дел"])}</div>`:""}`}</div>${t&&!t.hold&&t.total?`<div aria-hidden="true">${trustBoards({...t,total:Math.min(t.total,10),done:t.done*Math.min(t.total,10)/t.total})}</div>`:""}
+<div class="pf2"><h1 translate="no"${f.name.length>9?' class="lg"':""}>${fn}</h1><div><div class="pl">Доверие</div>${!t||t.hold?`<div class="pv">На проверке</div>`:`<div class="pv">${joyF(t.joy)}${fJoy(t.joy)} JOY</div>${t.total?`<div class="pl">сделано ${t.done} из ${t.total} ${pl(t.total,["дела","дел","дел"])}</div>`:""}`}</div>${t&&!t.hold&&t.total?`<div aria-hidden="true">${trustBoards({...t,total:Math.min(t.total,10),done:t.done*Math.min(t.total,10)/t.total})}</div>`:""}
 <div><div class="pl">Наш мост</div><div class="pv"><span>${cap1(STG[i][1])}</span>, ${half(f.boards)} <span>${pl(Math.floor(f.boards),["доска","доски","досок"])}</span></div>${nx?`<div class="pl">Ещё ${half(nx[0]-f.boards)} до ${nx[1].replace(/[ыо]й$/,"ого")}</div>`:""}</div></div></div>
 <div class="pst">${st("cards",g,["партия","партии","партий"],"--acc")}${st("sprout",d,["дело","дела","дел"],"--sand-fg")}${st("deal",x,["обмен","обмена","обменов"],"--sad-fg")}</div></section>
 ${((W.help||{}).asks||[]).filter(a=>a.by===f.id).map(hAsk).join("")}${frTurn(f)}${frActs(f,"wbtn")}
@@ -3620,7 +3622,7 @@ st=(k,c,v,w)=>`<div style="color:var(${c})"${v?"":' class="z"'}><div>${pic(k,15)
 tile=(id,k,h,bg,c)=>`<button id="${id}"><i style="background:var(${bg});color:var(${c})">${pic(k)}</i><span>${h}</span></button>`;
 app.innerHTML=`${pHead("Паспорт острова","На карту")}
 <section class="card pas imy"><div class="isc"><svg viewBox="-84 -49 168 104" role="img" aria-label="Твой остров"><path d="M-78 -38q4-4 8 0t8 0M58 -42q4-4 8 0t8 0M-74 46q4-4 8 0t8 0" fill="none" stroke="#fff" stroke-width="1" opacity=".6"/>${islArt(0,4,50)}</svg><button id="lv">Рассмотреть</button></div>
-<div class="pt"><h1 translate="no">${esc(nm)}</h1><div><div class="pl">Доверие</div>${!t||t.hold?`<div class="pv">На проверке</div>`:`<div class="pv">${fJoy(t.joy)} JOY</div><div class="pl">${t.total?`сделано ${t.done} из ${t.total} ${pl(t.total,["дела","дел","дел"])}`:"Растёт, когда вы с другом делаете то, о чём договорились."}</div>`}</div>${t&&!t.hold&&t.total?`<div aria-hidden="true">${trustBoards({...t,total:Math.min(t.total,10),done:t.done*Math.min(t.total,10)/t.total})}</div>`:""}</div>
+<div class="pt"><h1 translate="no">${esc(nm)}</h1><div><div class="pl">Доверие</div>${!t||t.hold?`<div class="pv">На проверке</div>`:`<div class="pv">${joyF(t.joy)}${fJoy(t.joy)} JOY</div><div class="pl">${t.total?`сделано ${t.done} из ${t.total} ${pl(t.total,["дела","дел","дел"])}`:"Растёт, когда вы с другом делаете то, о чём договорились."}</div>`}</div>${t&&!t.hold&&t.total?`<div aria-hidden="true">${trustBoards({...t,total:Math.min(t.total,10),done:t.done*Math.min(t.total,10)/t.total})}</div>`:""}</div>
 <div class="pst">${st("sprout","--sand-fg",m.own||0,pl(m.own||0,["своё","своих","своих"]))}${st("two","--acc",m.fr||0,"вместе")}${st("deal","--sad-fg",m.ex||0,pl(m.ex||0,["обмен","обмена","обменов"]))}${st("hands","--les-fg",m.hp||0,pl(m.hp||0,["помощь","помощи","помощи"]))}</div></section>
 <div class="itl">${tile("pl","plot","Мой участок","--grass","--fg")}${tile("ptm","face","Как меня понять","--les","--les-fg")}${tile("mopen","aura","Моё настроение","--sea","--fg")}${tile("pp","cards","Сыграть","--sk","--sk-fg")}${tile("iv","plus","Позвать друга","--sand","--sand-fg")}${tile("shr","share","Показать остров","--sad","--sad-fg")}</div>
 ${N.length?fold("isn",1,`<b>${n?"Скоро вырастет":"Первый рисунок"}</b>`,`<p class="note" style="margin:0">${n?"Выбери, что ближе тебе сегодня.":"Начни с того, что проще."}</p><div>${N.map(x=>`<button class="inx" data-p="${x.p}">${islPic(x.p,0)}<span><span class="itx"><b>${x.t}</b><span class="note">${x.v} из ${x.n}</span></span><small>${ISL_HOW[x.k]}</small>${islBar(x.v,x.n)}</span>${pic("next",18)}</button>`).join("")}</div>`):""}
