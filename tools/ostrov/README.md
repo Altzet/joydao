@@ -7,3 +7,9 @@
 3. Один лист: `python atlas.py` → `ostrov-1.webp` и `isl.json` (координаты для `ISL_S` в nunu.html)
 
 Новый лист класть в `static/img` под новым именем: браузер держит картинки 7 дней.
+
+## Островки «бутылка» и «позвать»
+
+Сцена — `ostrovki.py`, её запускает `isl.py` (скопировать в `/tmp/m/dio.py`):
+`python isl.py mode=dio stage=5 it=bottle w=720 h=600 spp=28 out=/tmp/m/bottle.png` (второй — `it=inv`).
+Готовые картинки — `static/img/ostrovok-butylka.webp` и `ostrovok-prichal.webp`, на карту их ставит `artIslet` в nunu.html.
