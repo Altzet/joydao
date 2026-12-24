@@ -5162,5 +5162,13 @@
 "Оставить": "Keep it",
 "Это был шаг к цели": "This was a step towards the goal",
 "Зачем:": "Why:",
-"Сделано шагов: {}": "Steps done: {}"
+"Сделано шагов: {}": "Steps done: {}",
+"Нажми на цель — откроется её паспорт.": "Tap a goal to open its passport.",
+"Срок": "Deadline",
+"Посажена": "Planted",
+"Шаги": "Steps",
+"Зачем": "Why",
+"Заметки": "Notes",
+"Новая заметка": "New note",
+"Заметка": "Note"
 }
