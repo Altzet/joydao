@@ -1,7 +1,7 @@
 # JoyDao (старый слой, LEGACY=1) ✨
 
 **Сообщество людей, которым интересно, что скрывает дата рождения.**
-Telegram-бот [@JOYDAO_bot](https://t.me/JOYDAO_bot) + Mini App · канал [@joydao](https://t.me/joydao) · чат [@joydao_club](https://t.me/joydao_club)
+Telegram-бот [@JOYDAO_bot](https://t.me/JOYDAO_bot) + Mini App · канал [@joydao](https://t.me/joydao)
 
 *English below.*
 

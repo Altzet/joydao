@@ -30,7 +30,6 @@ BOT_USERNAME = os.environ.get("BOT_USERNAME", "JOYDAO_bot")
 # 17.12: предупреждения о свете — отдельный бот (app/svet.py). Пусто — свет живёт в @JOYDAO_bot, как раньше
 SVET_BOT_TOKEN = os.environ.get("SVET_BOT_TOKEN", "")
 SVET_BOT_USERNAME = os.environ.get("SVET_BOT_USERNAME", "")
-COMMUNITY_CHAT_URL = os.environ.get("COMMUNITY_CHAT_URL", "https://t.me/joydao_club")  # общий чат сообщества
 
 NUNU_APP = os.environ.get("NUNU_APP", "mosty")  # короткое имя Mini App в @BotFather: с 04.12 «mosty» (t.me/JOYDAO_bot/mosty); старое «nunu» тоже открывает игру
 LEGACY = os.environ.get("LEGACY", "") == "1"  # 1 — старый JoyDao (знакомства, нумерология, рассылки); иначе бот JoyDAO, см. app/pause.py

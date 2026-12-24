@@ -54,9 +54,9 @@ TEXTS = {
            "Start simple: invite a friend, it takes a couple of minutes.\n\n"
            "Tap “Open JoyDAO” 👇"),
 }
-BTN = {"ru": ("🌱 Открыть JoyDAO", "📢 Канал", "💬 Общий чат", "Открыть", "💡 Предупреждать об отключениях света"),
-       "uk": ("🌱 Відкрити JoyDAO", "📢 Канал", "💬 Спільний чат", "Відкрити", "💡 Попереджати про відключення світла"),
-       "en": ("🌱 Open JoyDAO", "📢 Channel", "💬 Group chat", "Open", "💡 Power outage alerts")}
+BTN = {"ru": ("🌱 Открыть JoyDAO", "📢 Канал", "Открыть", "💡 Предупреждать об отключениях света"),
+       "uk": ("🌱 Відкрити JoyDAO", "📢 Канал", "Відкрити", "💡 Попереджати про відключення світла"),
+       "en": ("🌱 Open JoyDAO", "📢 Channel", "Open", "💡 Power outage alerts")}
 
 
 def lang_of(code: str | None) -> str:
@@ -69,9 +69,8 @@ def kb(lang: str = "ru") -> InlineKeyboardMarkup:
     b = BTN[lang]
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text=b[0], url=GAME_URL)],
-        *([] if svet.solo() else [[InlineKeyboardButton(text=b[4], callback_data="sv:start")]]),  # свет — app/svet.py (с 17.12 свой бот)
+        *([] if svet.solo() else [[InlineKeyboardButton(text=b[3], callback_data="sv:start")]]),  # свет — app/svet.py (с 17.12 свой бот)
         [InlineKeyboardButton(text=b[1], url=CHANNEL_URL)],
-        [InlineKeyboardButton(text=b[2], url=config.COMMUNITY_CHAT_URL)],
     ])
 
 
@@ -86,7 +85,7 @@ async def hello(msg: Message) -> None:
         try:
             u = urlsplit(config.WEBAPP_URL)
             await msg.bot.set_chat_menu_button(chat_id=msg.chat.id, menu_button=MenuButtonWebApp(
-                text=BTN[lang][3], web_app=WebAppInfo(url=f"{u.scheme}://{u.netloc}/nunu")))
+                text=BTN[lang][2], web_app=WebAppInfo(url=f"{u.scheme}://{u.netloc}/nunu")))
         except Exception:
             pass
 
@@ -320,7 +319,6 @@ app.include_router(mir.router)  # мир поселений /mir
 app.include_router(opros.router)  # Опрос доверия: опросы /opros
 app.include_router(opros.admin)
 app.include_router(admin_more.admin)  # админка: обмен, люди, рассылка, напоминания, страницы, копия базы
-CHAT_URL = config.COMMUNITY_CHAT_URL
 # Страница Mini App: светлая карточка в стиле промо, не зависит от темы Telegram.
 # Ссылки t.me открываем через Telegram.WebApp — иначе WebView грузит их внутри себя.
 PAGE = f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
@@ -350,7 +348,6 @@ a.btn:active{{transform:scale(.97)}}
 <p>Мы ненадолго поставили бот на паузу и перестраиваем всё вокруг главного — живой игры.</p>
 <p>Подпишись на канал — там первыми узнают о запуске 👇</p>
 <a class="btn main" href="{html.escape(CHANNEL_URL)}">📢 Подписаться на канал</a>
-<a class="btn sec" href="{html.escape(CHAT_URL)}">💬 Общий чат</a>
 </div><script>
 var tg=window.Telegram&&Telegram.WebApp;
 if(tg){{tg.ready();tg.expand();try{{tg.setHeaderColor("#FFF7FA");tg.setBackgroundColor("#FFF7FA")}}catch(e){{}}

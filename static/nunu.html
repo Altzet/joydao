@@ -3738,8 +3738,8 @@ const isPage=(k,t,h,p,rest)=>{setNav("pass");app.innerHTML=`${pHead(t,"На ка
 isTile=(id,k,h,s,bg,c)=>`<button id="${id}"><i style="background:var(${bg});color:var(${c})">${pic(k)}</i><span><b>${h}</b><small>${s}</small></span></button>`;
 function bottlePage(){isPage("butylka","Бутылка в море","Записка для знакомства","Через неё знакомятся с сообществом JoyDAO. Внутри ответы человека, которого ты ещё не знаешь.",`<button class="main-btn wbtn" id="bc">Выловить бутылку</button>
 <div class="card" style="gap:10px">${["Попробуй понять её хозяина.","Посмотри, что у вас общего.","Захотите оба, и появится мост."].map((t,i)=>`<div class="stp"><i>${i+1}</i><span>${t}</span></div>`).join("")}</div>
-<div class="ptiles">${isTile("bt","note","Бросить свою","Записка о тебе","--sand","--sand-fg")}${isTile("bk","chat","Клуб JoyDAO","Общий чат","--sea","--fg")}</div>`);
-$("bc").onclick=()=>catchBottle();$("bt").onclick=()=>bottleNew();$("bk").onclick=()=>{const u="https://t.me/joydao_club";try{if(TG&&TG.openTelegramLink)return TG.openTelegramLink(u)}catch(e){}window.open(u,"_blank","noopener")};ev1("bottle_page")}
+<div class="ptiles" style="grid-template-columns:1fr">${isTile("bt","note","Бросить свою","Записка о тебе","--sand","--sand-fg")}</div>`);
+$("bc").onclick=()=>catchBottle();$("bt").onclick=()=>bottleNew();ev1("bottle_page")}
 function invPage(){isPage("prichal","Позвать друга","Здесь будет остров друга","Друг откроет твою ссылку, его остров встанет рядом с твоим, и вы начнёте строить мост.",`<button class="main-btn wbtn" id="iv">Позвать друга</button>
 <div class="ptiles">${isTile("ih","two","Компания","Ссылка или QR на всех","--les","--les-fg")}${isTile("os","note","Случай из жизни","Как понял бы друг","--sand","--sand-fg")}</div>
 <p class="note" style="margin:0">За каждого, кто пришёл по твоему приглашению, у тебя на острове поселится лебедь, до трёх.</p>`);
