@@ -27,7 +27,7 @@ def test_rules(tmp_path, monkeypatch):
     assert 'location.replace("/rules?m=1"' in p.text  # старые ссылки уводят на /rules, мимо запомненного браузером 301
     assert c.get("/rules?m=1").status_code == 200
     assert "window.NUNU_RULES=" in c.get("/nunu").text
-    assert 'href="/manifest"' in c.get("/").text and 'href="/rules"' not in c.get("/").text
+    assert 'href="/manifest"' in c.get("/o-joydao").text and 'href="/rules"' not in c.get("/o-joydao").text
 
     c.put("/nunu/api/state", json={"data": {"nunu-prefs": {"rules": {"v": rules.RULES_V}}}}, headers=init_data(1, "Принял"))
     c.put("/nunu/api/state", json={"data": {"nunu-prefs": {}}}, headers=init_data(2, "Старый"))
@@ -48,7 +48,7 @@ def test_seo(tmp_path, monkeypatch):
     r = c.get("/robots.txt").text
     assert "Disallow: /nunu" in r and "sitemap.xml" in r
     assert "/manifest</loc>" in c.get("/sitemap.xml").text and "/rules</loc>" in c.get("/sitemap.xml").text
-    h = c.get("/").text
+    h = c.get("/o-joydao").text
     assert 'rel="canonical"' in h and '"@type": "Organization"' in h and '"FAQPage"' in h
     assert c.get("/chto-ugodno").status_code == 404 and c.get("/").status_code == 200
     assert 'name="robots" content="noindex"' in c.get("/nunu").text

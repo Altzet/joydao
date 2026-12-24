@@ -85,7 +85,7 @@ def lang_of(data: dict | None) -> str:
 
 # ---------- страницы сайта на украинском и английском для поисковиков: /uk/…, /en/… ----------
 # Тот же словарь, что у static/i18n.js, но перевод делает сервер: поисковик сразу видит текст, заголовок и описание на языке.
-LOC = ("/", "/obmen", "/uchastok", "/esli-to", "/manifest", "/ot-avtora", "/rules", "/ugadai", "/blizhe", "/sad", "/pro-ugadai", "/pro-blizhe", "/pro-sad", "/pro-obmen", "/pro-uchastok", "/svet", "/pro-tech", "/pro-joy")
+LOC = ("/", "/o-joydao", "/obmen", "/uchastok", "/esli-to", "/manifest", "/ot-avtora", "/rules", "/ugadai", "/blizhe", "/sad", "/pro-ugadai", "/pro-blizhe", "/pro-sad", "/pro-obmen", "/pro-uchastok", "/svet", "/pro-tech", "/pro-joy")
 OG = {"ru": "ru_RU", "uk": "uk_UA", "en": "en_GB"}
 _ATTR = re.compile(r'(\s(?:content|alt|title|placeholder|aria-label)=")([^"]*[А-Яа-яЁё][^"]*)(")')
 _HREF = re.compile(r'href="(/[a-z0-9/.-]*)(#[\w-]*)?"(?! data-lang)')  # точка — номер очереди: /svet/kyiv/1.1

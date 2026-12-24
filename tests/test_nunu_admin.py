@@ -62,7 +62,7 @@ def test_landing(tmp_path, monkeypatch):
         nunu_admin._cache.pop(k, None)
     nunu_admin._fails.clear()
     c = TestClient(pause.app)
-    home = c.get("/").text
+    home = c.get("/o-joydao").text  # прежняя главная: на / теперь море (tests/test_more.py)
     assert "Ценность создают" in home and "Наши инструменты" in home and "От автора" in home and "грандиозное" not in home  # вместо старого объявления
     d = c.get("/nunu/admin/api/content", headers=K).json()
     w = d["live"]
@@ -79,5 +79,5 @@ def test_landing(tmp_path, monkeypatch):
     w["LP"]["off"] = ["faq"]
     c.put("/nunu/admin/api/draft", json=w, headers=K)
     assert c.post("/nunu/admin/api/publish", json={}, headers=K).status_code == 200
-    home = c.get("/").text
+    home = c.get("/o-joydao").text  # прежняя главная: на / теперь море (tests/test_more.py)
     assert "Привет &lt;b&gt;" in home and url in home and 'id="faq"' not in home and "https://t.me/x/y" in home
