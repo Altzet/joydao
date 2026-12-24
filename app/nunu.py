@@ -875,7 +875,7 @@ def invite(plot: int = 0, x_init_data: str | None = Header(default=None)):
 
 @router.get("/invite/{iid}")
 def invite_info(iid: str, x_init_data: str | None = Header(default=None)):
-    """18.12 Кто зовёт — для экрана согласия перед мостом: имя, ступень доверия, уже ли мост."""
+    """18.12 Кто зовёт — для экрана согласия перед мостом: имя, доверие, уже ли мост."""
     from . import doverie
     u = _user(x_init_data)
     with closing(_db()) as c:
@@ -1709,7 +1709,7 @@ async def share(body: ShareIn, x_init_data: str | None = Header(default=None)):
         if not STORY_ID.fullmatch(body.pic) or not (_story_dir() / f"{body.pic}.jpg").is_file():
             raise HTTPException(422, "Картинки уже нет")
         pic, w, h = f"{config.WEBAPP_URL or 'https://joydao.org'}/nunu/api/story/{body.pic}.jpg", 1080, 1920
-    else:  # 18.12 личное приглашение: фото, имя и ступень доверия того, кто зовёт; ссылка — в кнопке, без голого адреса
+    else:  # 18.12 личное приглашение: фото, имя и счёт дел того, кто зовёт; ссылка — в кнопке, без голого адреса
         try:
             sid = await _invite_pic(bot, u, lang, "startapp=i" in body.url and body.url.endswith("p"))
             pic = f"{config.WEBAPP_URL or 'https://joydao.org'}/nunu/api/story/{sid}.jpg"
@@ -1732,7 +1732,7 @@ async def share(body: ShareIn, x_init_data: str | None = Header(default=None)):
 
 
 async def _card(bot, uid: int, first: str, lang: str, plot: bool) -> bytes:
-    """Личная карточка-приглашение (app/invite_card.py): фото, имя и ступень доверия того, кто зовёт."""
+    """Личная карточка-приглашение (app/invite_card.py): фото, имя и счёт дел того, кто зовёт."""
     import asyncio
     import io
     from . import doverie, invite_card
@@ -1741,7 +1741,6 @@ async def _card(bot, uid: int, first: str, lang: str, plot: bool) -> bytes:
         r = c.execute("SELECT name FROM users WHERE tg_id=?", (uid,)).fetchone()
         t = doverie.trust(c, uid)
     name = (r["name"] if r and r["name"] else first) or ""
-    step = "" if t.get("hold") else i18n.tr(t["name"].split(" ", 1)[-1], lang)
     photo = None
     try:  # фото профиля, если человек открыл его боту; нет — первая буква имени
         ph = await asyncio.wait_for(bot.get_user_profile_photos(uid, limit=1), 4)
@@ -1751,7 +1750,7 @@ async def _card(bot, uid: int, first: str, lang: str, plot: bool) -> bytes:
             photo = buf.getvalue()
     except Exception as e:
         log.info("invite photo: %s", e)
-    return invite_card.draw(name, lang, step, t.get("done", 0), t.get("total", 0), photo, plot, t.get("lv", 0))
+    return invite_card.draw(name, lang, t.get("done", 0), t.get("total", 0), photo, plot)
 
 
 async def _invite_pic(bot, u, lang: str, plot: bool) -> str:

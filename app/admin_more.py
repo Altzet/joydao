@@ -37,7 +37,7 @@ DEFAULTS = {
     "pages": {},  # slug → {title, desc, h1, body}, «pro-…» → {t, lead, pts, go, img}; пусто — текст из кода
     "menu": {"items": []},  # [[адрес, название], …] — меню сайта; пусто — landing.MENU
     "me": {"uid": 0},  # куда слать пробную рассылку
-    "trust": {"steps": [1, 3, 7, 15, 30], "new": 1.0, "again": 0.25, "again_max": 4, "me": 1.0, "you": 3.0,
+    "trust": {"new": 1.0, "again": 0.25, "again_max": 4, "me": 1.0, "you": 3.0,
               "wait_ok": 14, "wait_blame": 7},  # уровень доверия (app/doverie.py)
     "garden": {"order": ["stats", "ins", "goals", "how", "list", "scene"]},  # порядок разделов экрана «Сад добрых дел»
 }
@@ -362,9 +362,8 @@ async def trust_put(req: Request, x_admin_key: str | None = Header(default=None)
     _a(req, x_admin_key)
     b, d = await req.json(), DEFAULTS["trust"]
     try:
-        steps = sorted(max(0.25, min(1000.0, float(x))) for x in b.get("steps", d["steps"]))[:5]
         num = lambda k, lo, hi: max(lo, min(hi, float(b.get(k, d[k]))))  # noqa: E731
-        v = {"steps": steps if len(steps) == 5 else d["steps"], "new": num("new", 0.1, 10), "again": num("again", 0, 10),
+        v = {"new": num("new", 0.1, 10), "again": num("again", 0, 10),
              "again_max": int(num("again_max", 0, 50)), "me": num("me", 0, 50), "you": num("you", 0, 50),
              "wait_ok": int(num("wait_ok", 1, 90)), "wait_blame": int(num("wait_blame", 1, 90))}
     except (TypeError, ValueError):

@@ -1,4 +1,4 @@
-"""Уровень доверия к человеку (10.12.2026): ступень + «сделано 12 из 13 дел».
+"""Доверие к человеку (10.12.2026): число JOY + «сделано 12 из 13 дел». Ступеней с названиями с 24.12 нет.
 
 Исход общего дела (и обмена — он тоже общее дело) отмечают оба: «Получилось» или «Сорвалось».
 - Оба «Получилось» — дело подтверждено. Отметил один, второй молчит wait_ok дней (дело было принято) — тоже.
@@ -6,7 +6,8 @@
   Партнёр, у которого дела только со мной (замкнутая пара), весит ×0,5.
 - «Сорвалось»: обстоятельства — 0; «из-за меня» — −me; «из-за партнёра» — партнёру приходит «Так и было / Было иначе»:
   согласился или молчит wait_blame дней — ему −you; «Было иначе» — спор, баллы никому.
-- Ступени по баллам: steps. Жалобы ступени 2+ (nunu_reports) прячут уровень до проверки.
+- JOY убавляется только за срыв по вине: от времени и затишья он прежний (решение 24.12).
+- Жалобы ступени 2+ (nunu_reports) прячут доверие до проверки.
 Числа — в админке «Доверие» (admin_kv x:trust).
 """
 import sqlite3
@@ -19,7 +20,6 @@ from pydantic import BaseModel
 from . import nunu
 
 router = APIRouter(prefix="/nunu/api")
-NAMES = ("🌱 Новый", "👣 Тропинка", "🪵 Мостик", "🌉 Мост", "🏗 Крепкий мост", "⛰ Опора")
 WHY = ("", "life", "me", "you", "agree", "dispute")  # agree/dispute — ответ того, на кого указали
 
 
@@ -50,7 +50,7 @@ def _old(at: str | None, days: int) -> bool:
 
 
 def trust(c: sqlite3.Connection, uid: int, k: dict | None = None) -> dict:
-    """{lv, name, done, total, people, pts, next} — или {hold: True}, пока жалобы на проверке.
+    """{done, total, people, pts, joy, last} — или {hold: True}, пока жалобы на проверке.
     ponytail: считается на лету из outcomes; кэш, когда дел станут тысячи."""
     if nunu._level(c, uid) >= 2:
         return {"hold": True, "name": "На проверке"}
@@ -84,16 +84,14 @@ def trust(c: sqlite3.Connection, uid: int, k: dict | None = None) -> dict:
                               (p, uid, p)).fetchone()
         pts += (k["new"] + k["again"] * min(n - 1, k["again_max"])) * (0.5 if alone else 1)
     pts -= pen
-    steps = k["steps"]
-    lv = sum(1 for s in steps if pts >= s)
     done = sum(n_with.values())
-    return {"lv": lv, "name": NAMES[lv], "done": done, "total": done + int(fails), "people": len(n_with),
-            "pts": round(pts, 3), "joy": round(pts, 2), "last": last, "next": steps[lv] if lv < len(steps) else None}
+    return {"done": done, "total": done + int(fails), "people": len(n_with),
+            "pts": round(pts, 3), "joy": round(pts, 2), "last": last}
 
 
 def public(t: dict) -> dict:
-    """18.12: ступень видна всем, число JOY — только себе и тому, с кем идёт дело (друг по мосту, партнёр по делу)."""
-    return {k: v for k, v in t.items() if k not in ("pts", "joy", "next")}
+    """18.12: счёт дел виден всем, число JOY — только себе и тому, с кем идёт дело (друг по мосту, партнёр по делу)."""
+    return {k: v for k, v in t.items() if k not in ("pts", "joy")}
 
 
 def joy(x: float) -> str:
@@ -101,14 +99,14 @@ def joy(x: float) -> str:
 
 
 def line(t: dict) -> str:
-    """Строчка для бота — её получает партнёр по делу, поэтому с JOY: «🌉 Мост · 9 JOY · 12 из 13 дел · с 8 людьми»."""
+    """Строчка для бота — её получает партнёр по делу, поэтому с JOY: «12 из 13 дел · с 8 людьми · 8 JOY»."""
     if t.get("hold"):
         return "доверие на проверке"
     if not t["total"]:
-        return t["name"]
+        return "общих дел пока нет"
     n, p = t["total"], t["people"]
-    return (f"{t['name']} · {joy(t['joy'])} JOY · {t['done']} из {n} {'дела' if n % 10 == 1 and n % 100 != 11 else 'дел'}"
-            f" · с {p} {'человеком' if p % 10 == 1 and p % 100 != 11 else 'людьми'}")
+    return (f"{t['done']} из {n} {'дела' if n % 10 == 1 and n % 100 != 11 else 'дел'}"
+            f" · с {p} {'человеком' if p % 10 == 1 and p % 100 != 11 else 'людьми'} · {joy(t['joy'])} JOY")
 
 
 def of(uid: int) -> str:

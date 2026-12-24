@@ -26,7 +26,8 @@ def test_trust_rules(tmp_path, monkeypatch):
             _deed(c, f"p{i}", a, b)
         c.executemany("INSERT INTO users(tg_id, name) VALUES(?, ?)", [(1, "Аня"), (2, "Олег"), (6, "Петя"), (7, "Боря")])
 
-    assert _tr(1) == {"lv": 0, "name": "🌱 Новый", "done": 0, "total": 0, "people": 0, "pts": 0, "joy": 0, "last": "", "next": 1}
+    assert _tr(1) == {"done": 0, "total": 0, "people": 0, "pts": 0, "joy": 0, "last": ""}
+    assert doverie.line(_tr(1)) == "общих дел пока нет"
     doverie.mark(1, 2, "p0", "ok")
     assert _tr(1)["done"] == 0  # отметил один — ждём второго
     with closing(nunu._db()) as c, c:  # второй молчит 14 дней, а дело он принимал — значит, получилось
@@ -40,8 +41,8 @@ def test_trust_rules(tmp_path, monkeypatch):
                       ("p4", 4, 5), ("p4", 5, 4)]:
         doverie.mark(a, b, pid, "ok")
     t = _tr(1)  # Олег: (1 + 0,25) × 0,5; Боб(3) — замкнутый ×0,5; Дина(4) делала дела и с 5 — полный балл
-    assert (t["done"], t["total"], t["people"], t["pts"], t["lv"]) == (4, 4, 3, 2.125, 1)
-    assert doverie.line(t) == "👣 Тропинка · 2,12 JOY · 4 из 4 дел · с 3 людьми"
+    assert (t["done"], t["total"], t["people"], t["pts"]) == (4, 4, 3, 2.125)
+    assert doverie.line(t) == "4 из 4 дел · с 3 людьми · 2,12 JOY"
 
     # «Сорвалось из-за Пети»: Пете вопрос, согласился — ему −3; «Было иначе» у Бори — спор, баллы никому
     _, out = doverie.mark(1, 6, "p5", "fail", "you")
@@ -80,7 +81,7 @@ def test_old_deeds_and_api(tmp_path, monkeypatch):
     r = c.post("/nunu/api/friend/1/outcome", json={"pid": "q1", "res": "fail", "why": "me"}, headers=evgen).json()
     assert "честность" in r["text"] and _tr(2)["total"] == 3
     assert c.get("/nunu/api/trust/2", headers=anton).json()["done"] == 2
-    # 18.12: число JOY видно только себе (и партнёрам — через /world и бота), чужим — только ступень
+    # 18.12: число JOY видно только себе (и партнёрам — через /world и бота), чужим — только счёт дел
     assert "joy" not in c.get("/nunu/api/trust/2", headers=anton).json()
     me = c.get("/nunu/api/trust/0", headers=evgen).json()
     assert me["joy"] == round(me["pts"], 2) and me["last"] and "JOY" in doverie.line(me)
