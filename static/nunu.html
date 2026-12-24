@@ -1753,28 +1753,103 @@ ${bg("f",0,"Большой цветок","До следующего цветка
 function islWire(z){islPics(app);app.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>islOne(b.dataset.p));app.querySelectorAll("[data-big]").forEach(b=>b.onclick=()=>{const[k,i,v]=b.dataset.big.split("|"),L=((prefs.big||{})[k]||[]).slice();for(let j=0;j<+i;j++)L[j]=L[j]||BIG_N[k][0][0];L[+i]=v;
 prefs.big={...(prefs.big||{}),[k]:L};ls.set("nunu-prefs",prefs);b.parentElement.querySelectorAll("button").forEach(x=>{const on=x===b;x.setAttribute("aria-pressed",on);x.style.boxShadow=on?"0 0 0 2px var(--acc)":""});
 const im=document.querySelector("image[data-mine]");if(im)islURL(islD(z,W.me.bloom||[0,0,0],W.me.isl,1),1).then(u=>im.setAttribute("href",u),()=>{})})}
+/* подпись острова; на карте рисуется последней, чтобы мост её не закрыл */
+function islLbl(cx,cy,R,name,on){const w=name.length*7+16,ty=cy+R*.88+12;return `<rect x="${f1(cx-w/2)}" y="${f1(ty-10)}" width="${w}" height="20" rx="10" fill="#FFF8E7" stroke="${on?"#1D7A5C":"#D9C9A3"}" stroke-width="${on?2:1}"/><text x="${f1(cx)}" y="${f1(ty+4)}" text-anchor="middle" font-size="12" fill="#3B2F1A" font-family="Golos Text,system-ui">${esc(name)}</text>`}
 /* растения из ответов: сад — цветы (к людям), лес — деревья (пауза), скалы — камни (на своём) */
 function artIsland(cx,cy,R,id,z,name,badge,on,bl=[0,0,0],mine,m){const fl=!mine&&id%2===1,B=(k,dy=0)=>shore(cx,cy+dy,R,k,fl);  /* у соседних островов берег отражён: не все на одно лицо */
-if(on==="halo")return`<path d="${B(1.6)}" fill="#86C3D4"/><path d="${B(1.3)}" fill="#A9DBE4"/><path d="${B(1.14)}" fill="#C9ECEF"/>`;
+if(on==="halo")return`<path d="${B(1.6)}" fill="#86C3D4"/><path d="${B(1.3)}" fill="#A9DBE4"/><path d="${B(1.14)}" fill="#C9ECEF"/><path d="${B(1.09)}" fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"/>`;
 if(on==="aura")return`<g class="breathe"><path class="aura"${mine?` id="aura-me"`:""} d="${B(1.62)}" style="fill:${bl.c};opacity:${bl.o}"/></g>`;
 const k=R/500,iid="isl"+(++islK);islJ[iid]=[islD(z,bl,m,mine),mine?1:.5];queueMicrotask(islFill);
-let g=`<path d="${B(1.09)}" fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"/><path d="${B(1)}" fill="#EBD9AE"/><path d="${B(.88,-R*.09)}" fill="#8CBB55"/>
+let g=`<path d="${B(1)}" fill="#EBD9AE"/><path d="${B(.88,-R*.09)}" fill="#8CBB55"/>
 <image id="${iid}"${mine?' data-mine="1"':""} x="${f1(cx-700*k)}" y="${f1(cy-618*k)}" width="${f1(1400*k)}" height="${f1(1190*k)}" pointer-events="none"${fl?` transform="translate(${f1(2*cx)} 0) scale(-1 1)"`:""}/>`;
-const w=name.length*7+16,ty=cy+R*.88+12;
-if(name)g+=`<rect x="${f1(cx-w/2)}" y="${f1(ty-10)}" width="${w}" height="20" rx="10" fill="#FFF8E7" stroke="${on?"#1D7A5C":"#D9C9A3"}" stroke-width="${on?2:1}"/><text x="${f1(cx)}" y="${f1(ty+4)}" text-anchor="middle" font-size="12" fill="#3B2F1A" font-family="Golos Text,system-ui">${esc(name)}</text>`;
+if(name)g+=islLbl(cx,cy,R,name,on);
 if(badge==="me")g+=`<g class="pulse"><circle cx="${f1(cx+R*.85)}" cy="${f1(cy-R*.55)}" r="9" fill="#D85A30" stroke="#fff" stroke-width="2"/><text x="${f1(cx+R*.85)}" y="${f1(cy-R*.55+4)}" text-anchor="middle" font-size="12" fill="#fff" font-family="Golos Text,system-ui">!</text></g>`;
 if(badge==="them")g+=`<circle cx="${f1(cx+R*.85)}" cy="${f1(cy-R*.55)}" r="9" fill="#fff" stroke="#9DADA6"/><text x="${f1(cx+R*.85)}" y="${f1(cy-R*.55+3)}" text-anchor="middle" font-size="12" fill="#5D6B65">…</text>`;
 return g}
-/* мост по стадиям Холла: канатный → подвесной → дощатый → каменный */
-function artBridge(a,b,boards){const i=STG.filter(s=>boards>=s[0]).length-1,dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,
-x1=a[0]+ux*a[2]*.9,y1=a[1]+uy*a[2]*.66,x2=b[0]-ux*b[2]*.9,y2=b[1]-uy*b[2]*.66,sl=Math.hypot(x2-x1,y2-y1),nx=(y1-y2)/sl,ny=(x2-x1)/sl,
-line=(o,c,w,da="")=>`<line x1="${f1(x1+nx*o)}" y1="${f1(y1+ny*o)}" x2="${f1(x2+nx*o)}" y2="${f1(y2+ny*o)}" stroke="${c}" stroke-width="${w}" ${da||'stroke-linecap="round"'}/>`;
-if(i===0){const mx=(x1+x2)/2,my=(y1+y2)/2+8,k=Math.floor(boards),q=u=>[(1-u)*(1-u)*x1+2*(1-u)*u*mx+u*u*x2,(1-u)*(1-u)*y1+2*(1-u)*u*my+u*u*y2];
-let g=`<path d="M${f1(x1)} ${f1(y1)}Q${f1(mx)} ${f1(my)} ${f1(x2)} ${f1(y2)}" stroke="#8B6B3E" stroke-width="1.6" fill="none"/>`;
-for(let j=1;j<=k;j++){const[px,py]=q(j/(k+1));g+=`<line x1="${f1(px-nx*4)}" y1="${f1(py-ny*4)}" x2="${f1(px+nx*4)}" y2="${f1(py+ny*4)}" stroke="#B98544" stroke-width="3" stroke-linecap="round"/>`}return g}
-if(i===1)return line(0,"#B98544",8,'stroke-dasharray="3.5 9" stroke-linecap="butt"')+line(-4,"#8B6B3E",1.2)+line(4,"#8B6B3E",1.2);
-if(i===2)return line(0,"#6E5230",11)+line(0,"#C9904A",9,'stroke-dasharray="4 1.6" stroke-linecap="butt"')+line(-5.5,"#5B4225",1.4)+line(5.5,"#5B4225",1.4);
-return line(0,"#8E8A80",14)+line(0,"#B4B0A6",10,'stroke-dasharray="7 2" stroke-linecap="butt"')+line(-7,"#6F6B62",1.5)+line(7,"#6F6B62",1.5)}
+/* ===== мосты (24.12): канатный → подвесной → дощатый → каменный. Маленький 3D-чертёжник на холсте: та же камера (38° над водой)
+и то же солнце (спереди слева), что у рисунков острова. Точка — [x, g, z]: g — вдоль моря к нам, z — вверх. Холст собирается один раз на каждый вид моста. ===== */
+const BR_G=Math.sin(38*Math.PI/180),BR_Z=Math.cos(38*Math.PI/180),BR_L=[-.585,.457,.669],BR_K=6,BRC={},
+BR_W=[190,132,82],BR_R=[214,180,126],BR_S=[218,205,184];  /* дерево, верёвка, камень */
+let brJ={},brN=0;
+const brFill=()=>{const J=brJ;brJ={};const L=Object.keys(J),go=()=>{const id=L.shift();if(!id)return;const e=document.getElementById(id);if(!e)return go();  /* по одному, чтобы карта не замирала */
+brURL(...J[id]).then(u=>{e.setAttribute("href",u);setTimeout(go)},go)};go()};
+/* край луга в сторону другого острова: форма та же, что у берега */
+function brEnd(p,q){const a=Math.atan2(-(q[1]-p[1])/.616,(q[0]-p[0])*(p[3]?-1:1)),r=p[2]*.85*(1+.085*Math.sin(3*a+2.3)+.055*Math.sin(5*a+4)+.05*Math.sin(2*a+.4));
+return[p[0]+(p[3]?-1:1)*r*Math.cos(a),(p[1]-r*.616*Math.sin(a))/BR_G,p[2]*.1]}
+/* a, b — [x, y, радиус, берег отражён] */
+function artBridge(a,b,boards){const A=brEnd(a,b),B=brEnd(b,a),x0=Math.min(A[0],B[0])-16,y0=Math.min(A[1],B[1])*BR_G-24,w=Math.abs(A[0]-B[0])+36,h=Math.abs(A[1]-B[1])*BR_G+42,id="br"+(++brN);
+const o=p=>[+(p[0]-x0).toFixed(1),+(p[1]-y0/BR_G).toFixed(1),+p[2].toFixed(1)];brJ[id]=[o(A),o(B),Math.min(Math.floor(boards),60),Math.ceil(w),Math.ceil(h)];queueMicrotask(brFill);
+return`<image id="${id}" x="${x0.toFixed(2)}" y="${y0.toFixed(2)}" width="${Math.ceil(w)}" height="${Math.ceil(h)}" pointer-events="none"/>`}
+function brURL(...J){const key=JSON.stringify(J);return BRC[key]||(BRC[key]=new Promise(ok=>{const c=brDraw(...J);c.toBlob(b=>{ok(b?URL.createObjectURL(b):c.toDataURL());c.width=0},"image/webp",.92)}))}
+function brDraw(A,B,n,w,h){const K=BR_K,c=document.createElement("canvas");c.width=w*K;c.height=h*K;const x=c.getContext("2d"),R=rnd(n*7+w*31+h),
+st=STG.filter(s=>n>=s[0]).length-1,dx=B[0]-A[0],dg=B[1]-A[1],L=Math.hypot(dx,dg),ux=dx/L,ug=dg/L,near=ux>=0?1:-1,
+hw=[3.1,4,4.6,5.2][st],bow=[-Math.min(L*.07,3.6),-Math.min(L*.06,3.2),Math.min(L*.03,2),Math.min(L*.09,6)][st],
+zd=t=>A[2]+(B[2]-A[2])*t+4*bow*t*(1-t),pt=(t,o,z=0)=>[A[0]+dx*t-ug*o*near,A[1]+dg*t+ux*o*near,zd(t)+z],  /* o>0 — сторона, что ближе к нам */
+S=p=>[p[0]*K,(p[1]*BR_G-p[2]*BR_Z)*K],T=[],dep=p=>p[1]*BR_Z+p[2]*BR_G,add=(d,f,sh)=>T.push([d,f,sh]),
+mid=P=>P.reduce((m,p)=>[m[0]+p[0]/P.length,m[1]+p[1]/P.length,m[2]+p[2]/P.length],[0,0,0]),
+lit=(C,d,v=1)=>{const k=.5+.62*Math.max(0,d);return`rgb(${C.map((q,i)=>Math.round(Math.min(255,q*v*(k+[.02,.02,.08][i]*(1-d)))))})`},
+poly=(P,f,q=x)=>{q.beginPath();P.forEach((p,i)=>{const s=S(p);i?q.lineTo(s[0],s[1]):q.moveTo(s[0],s[1])});q.closePath();q.fillStyle=f;q.fill()},
+nrm=(a,b,c)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],m=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...m)||1;return m.map(q=>q/l)},
+/* брусок: 4 угла одного торца и 4 другого; видны только грани, повёрнутые к нам. wood — волокна вдоль */
+box=(P,Q,C,v=1,wood=1,bias=0)=>{const o=mid([...P,...Q]),F=[[P[0],P[1],P[2],P[3]],[Q[0],Q[1],Q[2],Q[3]]];for(let i=0;i<4;i++)F.push([P[i],Q[i],Q[(i+1)%4],P[(i+1)%4]]);
+const V=F.map((f,i)=>{let m=nrm(f[0],f[1],f[2]),c=mid(f);if((c[0]-o[0])*m[0]+(c[1]-o[1])*m[1]+(c[2]-o[2])*m[2]<0)m=m.map(q=>-q);return[f,m[0]*BR_L[0]+m[1]*BR_L[1]+m[2]*BR_L[2],m[1]*BR_Z+m[2]*BR_G,i]}).filter(f=>f[2]>.01),sd=R();
+add(dep(o)+bias,()=>{V.forEach(([f,d,,i])=>{const col=lit(C,d,v);poly(f,col);x.strokeStyle=col;x.lineWidth=.7;x.stroke();
+if(wood&&i>1){const r=rnd(sd*1e6|0);for(let j=0;j<3;j++){const q=.15+r()*.7,e=r()*.25,l=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],s1=S(l(l(f[0],f[1],e),l(f[3],f[2],e),q)),s2=S(l(l(f[0],f[1],1-r()*.25),l(f[3],f[2],1),q));
+x.beginPath();x.moveTo(...s1);x.lineTo(...s2);x.strokeStyle=j?"rgba(70,36,12,.24)":"rgba(255,226,180,.3)";x.lineWidth=.9;x.stroke()}}
+if(d>.45&&i>1){const e=S(f[0]),g=S(f[1]);x.beginPath();x.moveTo(...e);x.lineTo(...g);x.strokeStyle="rgba(255,238,205,.35)";x.lineWidth=1;x.stroke()}})},[P,Q])},
+/* брусок по мосту: от t0 до t1, поперёк o0…o1, по высоте z0…z1 над настилом */
+bar=(t0,t1,o0,o1,z0,z1,C,v,wood,bias)=>box([pt(t0,o0,z1),pt(t0,o1,z1),pt(t0,o1,z0),pt(t0,o0,z0)],[pt(t1,o0,z1),pt(t1,o1,z1),pt(t1,o1,z0),pt(t1,o0,z0)],C,v,wood,bias),
+/* доска поперёк моста: волокна идут вдоль доски */
+plank=(t,o,wd,v,z=0,sk=0)=>{const d=wd/2/L,k=sk/L,a=t-d,b=t+d;box([pt(a-k,-o,z+.35),pt(b-k,-o,z+.35),pt(b-k,-o,z-.45),pt(a-k,-o,z-.45)],[pt(a+k,o,z+.35),pt(b+k,o,z+.35),pt(b+k,o,z-.45),pt(a+k,o,z-.45)],BR_W,v)},
+line=(P,Q,wd,col,ox=0,oy=0)=>{const s=S(P),e=S(Q);x.beginPath();x.moveTo(s[0]+ox,s[1]+oy);x.lineTo(e[0]+ox,e[1]+oy);x.strokeStyle=col;x.lineWidth=wd*K;x.lineCap="round";x.stroke()},
+/* верёвка: тёмный низ, светлый верх, косые витки */
+rope=(f,N,r,bias=0)=>{for(let i=0;i<N;i++){const P=f(i/N),Q=f((i+1)/N),c=mid([P,Q]);add(dep(c)+bias,()=>{line(P,Q,r*2,"#6E4F2B");line(P,Q,r*1.45,`rgb(${BR_R})`,-r*.15*K,-r*.3*K);
+if(r>.3){const s=S(P),e=S(Q),l=Math.hypot(e[0]-s[0],e[1]-s[1]),q=[(e[0]-s[0])/l,(e[1]-s[1])/l],m=Math.max(1,Math.round(l/(r*1.7*K)));x.lineCap="butt";x.lineWidth=.16*K;x.strokeStyle="rgba(94,62,28,.75)";
+for(let j=0;j<m;j++){const u=(j+.5)/m*l,X=s[0]+q[0]*u,Y=s[1]+q[1]*u,z=r*.75*K;x.beginPath();x.moveTo(X-q[0]*z*.7-q[1]*z,Y-q[1]*z*.7+q[0]*z);x.lineTo(X+q[0]*z*.7+q[1]*z,Y+q[1]*z*.7-q[0]*z);x.stroke()}}},[[P,r],[Q,r]])}},
+/* круглый столб: свет слева, тень справа, сверху спил */
+post=(P,z,r,C=BR_W,cap=1,bias=0)=>{const Q=[P[0],P[1],P[2]+z];add(dep(mid([P,Q]))+bias,()=>{const s=S(P),e=S(Q),w=r*K,g=x.createLinearGradient(s[0]-w,0,s[0]+w,0);g.addColorStop(0,lit(C,.55));g.addColorStop(.3,lit(C,.95));g.addColorStop(1,lit(C,-.1,.72));
+x.fillStyle=g;x.beginPath();x.ellipse(s[0],s[1],w,w*BR_G,0,0,Math.PI);x.lineTo(e[0]-w,e[1]);x.lineTo(e[0]+w,e[1]);x.closePath();x.fill();
+x.beginPath();x.ellipse(e[0],e[1],w,w*BR_G,0,0,7);x.fillStyle=lit(C,.75,cap?1.22:1);x.fill();if(cap){x.beginPath();x.ellipse(e[0],e[1],w*.5,w*.5*BR_G,0,0,7);x.strokeStyle="rgba(90,52,20,.45)";x.lineWidth=.8;x.stroke()}},[[P,r],[Q,r]])},
+wrap=(P,z,r)=>{for(let i=0;i<3;i++){const q=[P[0],P[1],P[2]+z-i*.55];add(dep(q)+3,()=>{const s=S(q),w=r*K*1.12;x.beginPath();x.ellipse(s[0],s[1],w,w*BR_G,0,0,Math.PI);x.strokeStyle="#7A5830";x.lineWidth=.62*K;x.stroke();x.strokeStyle=`rgb(${BR_R})`;x.lineWidth=.38*K;x.stroke()})}},
+/* фонарь: тёплый свет, как у фонарей на острове */
+lamp=P=>{post(P,3.6,.24,[70,62,56],0,2);const q=[P[0],P[1],P[2]+4.3];add(dep(q)+4,()=>{const s=S(q),g=x.createRadialGradient(s[0],s[1],0,s[0],s[1],3.4*K);g.addColorStop(0,"rgba(255,224,140,.75)");g.addColorStop(1,"rgba(255,214,120,0)");x.fillStyle=g;x.fillRect(s[0]-4*K,s[1]-4*K,8*K,8*K);
+x.fillStyle="#FFF4CF";x.fillRect(s[0]-.6*K,s[1]-.75*K,1.2*K,1.5*K);x.fillStyle="#4A423B";x.fillRect(s[0]-.8*K,s[1]+.7*K,1.6*K,.35*K);x.beginPath();x.moveTo(s[0]-1*K,s[1]-.7*K);x.lineTo(s[0],s[1]-1.6*K);x.lineTo(s[0]+1*K,s[1]-.7*K);x.fill()})},
+/* пена там, где опора входит в воду */
+foam=(P,r)=>add(-1e6,()=>{const s=S([P[0],P[1],0]);x.strokeStyle="rgba(255,255,255,.6)";x.lineWidth=.35*K;x.beginPath();x.ellipse(s[0],s[1],r*K,r*K*BR_G,0,0,7);x.stroke();x.fillStyle="rgba(255,255,255,.18)";x.fill()});
+if(st<2){const F=t=>5+(st?3.4:3)*(2*t-1)**2,N=Math.max(8,Math.round(L/3));
+[0,1].forEach(t=>[-1,1].forEach(o=>{const P=pt(t,o*(hw+.5),-1.6);post(P,F(t)+2.8,st?.95:.8);wrap(P,F(t)+1.6,st?.95:.8)}));
+[-1,1].forEach(o=>{rope(t=>pt(t,o*(hw+.3),F(t)),N*2,st?.42:.36,o>0?1:0);rope(t=>pt(t,o*hw*.72,-.5),N*2,st?.42:.4,-1);
+const m=Math.max(3,Math.round(L/(st?4.2:6)));for(let i=1;i<m;i++){const t=i/m;const a=pt(t,o*(hw+.3),F(t)),b=pt(t,o*hw*.8,-.3),z=pt(t+.5/m,o*hw*.8,-.3);
+add(dep(mid([a,b]))+(o>0?.8:0),()=>{(st?[b]:[b,z]).forEach(q=>{line(a,q,.42,"#6E4F2B");line(a,q,.22,`rgb(${BR_R})`)});const s=S(a);x.beginPath();x.arc(s[0],s[1],.6*K,0,7);x.fillStyle="#8A6536";x.fill()},[[a,.2],[b,.2]])}});
+if(st){const pit=3.9-(n-10)/20*.7,m=Math.round(L/pit);for(let i=0;i<=m;i++)plank(i/m,hw,pit*.74,.88+R()*.26,.1,(R()-.5)*.5)}  /* чем больше досок, тем плотнее настил */
+else for(let j=1;j<=n;j++)plank(j/(n+1),hw,Math.min(3.6,L/(n+1)*.7),1.02+R()*.26,.1,(R()-.5)*.7)}
+else if(st===2){const m=Math.round(L/2.35),q=Math.max(2,Math.round(L/11));
+for(let i=0;i<=m;i++)plank(i/m,hw,L/m*.9,.86+R()*.28,.1,(R()-.5)*.2);
+[-1,1].forEach(o=>{for(let i=0;i<m;i++)bar(i/m,(i+1)/m,o*hw*.8-.5,o*hw*.8+.5,-1.9,-.5,BR_W,.8,0,-2);
+for(let i=0;i<=q;i++){const t=i/q,P=pt(t,o*(hw-.2)),end=i%q===0,dn=end?1.5:P[2]+.6;if(!end)foam(P,1.9);post([P[0],P[1],P[2]-dn],dn+5.4,end?.95:.75,BR_W,1,o>0?1.5:0);if(end)lamp([P[0],P[1],P[2]+5.3])
+if(i<q){const u=(i+1)/q,s=4;[[4.3,.5],[2.3,.36]].forEach(([z,r])=>{for(let j=0;j<s;j++)bar(t+(u-t)*j/s,t+(u-t)*(j+1)/s,o*(hw-.2)-r*.7,o*(hw-.2)+r*.7,z-r,z+r,BR_W,1.06,0,o>0?1.4:0)})}}})}
+else{const sp=Math.max(1,Math.round(L/32)),pr=1.7/L,m=Math.max(6,Math.round(L/2.2)),row=1.75,
+/* низ арки: z под настилом; между арками — опоры до воды */
+arc=t=>{const k=Math.min(sp-1,Math.floor(t*sp)),u=(t*sp-k-.5)*2,e=1-pr*sp*1.4,q=Math.abs(u)/e;return q>=1?-1:(zd((k+.5)/sp)-2.2)*Math.sqrt(1-q*q)-.2};
+for(let i=0;i<=sp;i++){const t=i/sp,a=Math.max(0,t-pr*.7),b=Math.min(1,t+pr*.7);if(i&&i<sp){bar(a,b,-hw,hw,-zd(t)-.5,-1.5,BR_S,.72,0,-6);foam(pt(t,hw*.6),3.4)}}
+for(let i=0;i<m;i++)for(let j=0;j<5;j++){const s=(j%2)*.5/m,a=Math.max(0,i/m-s),b=Math.min(1,(i+1)/m-s),o=-hw+j*hw*.4;bar(a+.0,b-.12/L,o+.05,o+hw*.4-.05,-1,.1+R()*.12,BR_S,.86+R()*.2,0,-3)}  /* мощёная дорога */
+const cols=Math.round(L/2.7);for(let r=-1;r<8;r++)for(let i=-1;i<cols;i++){const s=(r&1)*.5,a=Math.max(0,(i+s)/cols),b=Math.min(1,(i+1+s)/cols);if(b<=a)continue;const g=.1/L,zt=r<0?.6:-r*row+.5,zb=-(r+1)*row+.62,lo=t=>Math.max(zb,arc(t)-zd(t),-zd(t)-.4),V=.84+R()*.26,P=[],nn=4;
+let any=0;for(let k=0;k<=nn;k++){const t=a+g+(b-a-2*g)*k/nn;P.push(pt(t,hw,Math.max(zt,lo(t))))}for(let k=nn;k>=0;k--){const t=a+g+(b-a-2*g)*k/nn,l=lo(t);if(l<zt-.1)any=1;P.push(pt(t,hw,Math.min(zt,l)))}
+if(any&&r>=0)add(dep(mid(P))+3,()=>{const l=Math.abs(ux)*BR_L[1]+(-ug*near)*BR_L[0];poly(P,lit(BR_S,l,V))},[P.slice(0,nn+1),P.slice(nn+1)])}
+add(-1e5,()=>{const P=[];for(let k=0;k<=60;k++)P.push(pt(k/60,hw-.05,.5));for(let k=60;k>=0;k--){const t=k/60;P.push(pt(t,hw-.05,Math.max(arc(t)-zd(t),-zd(t)-.4)))}poly(P,"#7d7264")});  /* швы кладки */
+for(let k=0;k<sp;k++){const e=1-pr*sp*1.4,H=zd((k+.5)/sp)-2.2,V=Math.max(9,Math.round(L/sp/2.4)),at=(a,g)=>{const t=(k+.5+Math.cos(a)*e/2*(1+g/(L/sp/2)))/sp;return pt(t,hw+.12,(H*(1+g/Math.max(H,2)))*Math.sin(a)-.2-zd(t))};  /* клинчатые камни над аркой */
+for(let i=0;i<V;i++){const a=(i+.06)/V*Math.PI,b=(i+.94)/V*Math.PI,P=[at(a,0),at(b,0),at(b,1.35),at(a,1.35)],v=.98+R()*.18;add(dep(mid(P))+5,()=>poly(P,lit(BR_S,Math.abs(ux)*BR_L[1]+(-ug*near)*BR_L[0],v)))}}
+[-1,1].forEach(o=>{const c=Math.round(L/2.9),q=Math.max(1,Math.round(L/15));for(let i=0;i<c;i++){bar(i/c,(i+1)/c-.1/L,o*hw-.55,o*hw+.55,0,2.2,BR_S,.9+R()*.18,0,o>0?4:0);bar(i/c,(i+1)/c,o*hw-.8,o*hw+.8,2.2,2.85,BR_S,1.1,0,o>0?4.6:.6)}
+for(let i=0;i<=q;i++){const t=i/q,d=1.05/L;bar(t-d,t+d,o*hw-1.05,o*hw+1.05,-.6,3.9,BR_S,1.04,0,o>0?5:1);bar(t-d*1.25,t+d*1.25,o*hw-1.3,o*hw+1.3,3.9,4.4,BR_S,1.16,0,o>0?5.6:1.6);lamp(pt(t,o*hw,4.4))
+if(i<q&&o>0)for(let j=0;j<9;j++){const P=pt(t+(.25+R()*.5)/q,o*hw+.7,2.9-R()*1.7),v=R(),z=.45+R()*.35;add(dep(P)+7,()=>{const s=S(P);x.fillStyle=v<.6?["#5E9A3A","#3F7A2C","#7DB24A"][j%3]:["#F2A3B8","#FFFFFF","#E8566B"][j%3];x.beginPath();x.arc(s[0],s[1],z*K*(v<.6?1.1:.75),0,7);x.fill()})}}})}
+/* тень на воде: сквозь уменьшенный холст, чтобы край был мягким */
+const q=4,c2=document.createElement("canvas");c2.width=Math.ceil(w*K/q);c2.height=Math.ceil(h*K/q);const y=c2.getContext("2d");y.scale(1/q,1/q);y.lineCap="round";y.fillStyle=y.strokeStyle="#123F55";
+const G=p=>[p[0]+p[2]*.875,p[1]-p[2]*.684,0];
+T.forEach(([,,sh])=>{if(!sh)return;if(typeof sh[0][1]==="number"){const a=S(G(sh[0][0])),b=S(G(sh[1][0]));y.lineWidth=sh[0][1]*2*K;y.beginPath();y.moveTo(...a);y.lineTo(...b);y.stroke()}
+else{const P=[...sh[0],...sh[1]].map(p=>S(G(p))).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),hf=Q=>{const H=[];Q.forEach(p=>{while(H.length>1&&cr(H[H.length-2],H[H.length-1],p)<=0)H.pop();H.push(p)});H.pop();return H},H=[...hf(P),...hf(P.slice().reverse())];
+y.beginPath();H.forEach((p,i)=>i?y.lineTo(...p):y.moveTo(...p));y.closePath();y.fill()}});
+x.imageSmoothingQuality="high";x.globalAlpha=.3;x.drawImage(c2,0,0,w*K,h*K);x.globalAlpha=1;
+T.sort((a,b)=>a[0]-b[0]).forEach(t=>t[1]());return c}
 /* бутылка в море: стекло, пробка, записка внутри; качается на волне */
 const artBottle=(x,y)=>`<g transform="rotate(-25 ${f1(x)} ${f1(y)})"><ellipse cx="${f1(x)}" cy="${f1(y+17)}" rx="26" ry="5" fill="#fff" opacity=".35"/><rect x="${f1(x-10)}" y="${f1(y-14)}" width="20" height="31" rx="8" fill="#CFE9D8" stroke="#fff" stroke-width="1.5"/><rect x="${f1(x-4.5)}" y="${f1(y-25)}" width="9" height="13" rx="2" fill="#CFE9D8" stroke="#fff" stroke-width="1.5"/><rect x="${f1(x-5)}" y="${f1(y-30)}" width="10" height="6" rx="1.5" fill="#A0703F"/><rect x="${f1(x-5.5)}" y="${f1(y-8)}" width="11" height="17" rx="1.5" fill="#FFF3D6"/><path d="M${f1(x-3)} ${f1(y-4)}h6M${f1(x-3)} ${f1(y)}h6M${f1(x-3)} ${f1(y+4)}h4" stroke="#B9A57A" stroke-width="1"/></g>`;
 /* раскладка: я в центре, друзья по кругу; чем крепче мост, тем ближе (круги близости Данбара) */
@@ -1804,10 +1879,14 @@ if(w.fog){const t=`в тумане ещё ${w.fog} ${pl(w.fog,["остров","�
 [me,...pos].forEach((p,i)=>g+=artIsland(p[0],p[1],p[2],i?F[i-1].id:w.me.id,[0,0,0],"",null,"halo"));
 {const am=aura(myMood(),myAct());if(am)g+=artIsland(me[0],me[1],me[2],w.me.id,0,"",null,"aura",am,1);
 F.forEach((f,i)=>{const a=f.mood&&aura(f.mood,f.act||[0,0]);if(a)g+=artIsland(pos[i][0],pos[i][1],pos[i][2],f.id,0,"",null,"aura",a)})}
-F.forEach((f,i)=>g+=artBridge(me,pos[i],f.boards));
-(w.links||[]).forEach(([a,b])=>{const i=F.findIndex(f=>f.id===a),j=F.findIndex(f=>f.id===b);if(i>=0&&j>=0)g+=artBridge(pos[i],pos[j],0)});  /* мосты пар, которых я познакомил */
-g+=`<g data-i="0" style="cursor:pointer">${artIsland(me[0],me[1],me[2],w.me.id,w.me.island,"ты",null,sel===0,w.me.bloom,1,w.me.isl)}</g>`;
-F.forEach((f,i)=>g+=`<g data-i="${i+1}" style="cursor:pointer">${artIsland(pos[i][0],pos[i][1],pos[i][2],f.id,f.island,f.name,f.turn,sel===i+1,f.bloom,0,f.isl)}</g>`);
+/* порядок по глубине: дальний остров, мост к нему, ближний остров — мост выходит из-за одного и ложится на край другого */
+const ME=[...me,0],PO=pos.map((p,i)=>[...p,F[i].id%2]),Z=[[me[1],()=>`<g data-i="0" style="cursor:pointer">${artIsland(me[0],me[1],me[2],w.me.id,w.me.island,"",null,sel===0,w.me.bloom,1,w.me.isl)}</g>`]],br=(a,b,n)=>{let y=(a[1]+b[1])/2;
+PO.forEach(p=>{if(p===a||p===b)return;const X=b[0]-a[0],Y=(b[1]-a[1])/.72,u=p[0]-a[0],v=(p[1]-a[1])/.72,t=Math.max(0,Math.min(1,(u*X+v*Y)/(X*X+Y*Y)));if(Math.hypot(u-t*X,v-t*Y)<p[2]*1.05)y=Math.min(y,p[1]-.1)});  /* мост к дальнему другу проходит позади чужого острова, а не по нему */
+Z.push([y,()=>artBridge(a,b,n)])};
+F.forEach((f,i)=>{br(ME,PO[i],f.boards);Z.push([pos[i][1],()=>`<g data-i="${i+1}" style="cursor:pointer">${artIsland(pos[i][0],pos[i][1],pos[i][2],f.id,f.island,"",f.turn,sel===i+1,f.bloom,0,f.isl)}</g>`])});
+(w.links||[]).forEach(([a,b])=>{const i=F.findIndex(f=>f.id===a),j=F.findIndex(f=>f.id===b);if(i>=0&&j>=0)br(PO[i],PO[j],0)});  /* мосты пар, которых я познакомил */
+Z.sort((a,b)=>a[0]-b[0]).forEach(z=>g+=z[1]());
+[me,...pos].forEach((p,i)=>g+=`<g data-i="${i}" style="cursor:pointer">${islLbl(p[0],p[1],p[2],i?F[i-1].name:"ты",sel===i)}</g>`);
 /* 10.12: фонарики доверия на дальнем берегу — сколько ступень (1–5); свечение вокруг острова занято аурой */
 [me,...pos].forEach((p,i)=>{const t=(i?F[i-1]:w.me).trust,lv=t&&!t.hold?t.lv:0;if(!lv)return;let h="";for(let k=0;k<lv;k++){const a=-Math.PI/2+(k-(lv-1)/2)*.42,x=p[0]+p[2]*.92*Math.cos(a),y=p[1]+p[2]*.62*Math.sin(a)-2;
 h+=`<circle cx="${f1(x)}" cy="${f1(y-7)}" r="6" fill="#FFD27A" opacity=".45"/><line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x)}" y2="${f1(y-6)}" stroke="#5B4225" stroke-width="1.3"/><circle cx="${f1(x)}" cy="${f1(y-7)}" r="2.3" fill="#FFE9A8" stroke="#C9904A" stroke-width=".6"/>`}
