@@ -177,6 +177,17 @@ body[data-scr=pass]{position:relative}body[data-scr=pass]::before{content:"";pos
 .ofp{position:relative;height:184px;border-radius:18px;background:var(--sand) center/cover;color:var(--sand-fg);display:flex;align-items:center;justify-content:center}.ofp label{background:var(--card);color:var(--fg);border-radius:22px;min-height:44px;padding:0 16px}.ofp.on label{position:absolute;right:12px;bottom:12px}
 .odi{height:min(88vw,400px);border-radius:20px;background:url(/img/most-korziny-780.webp) 50% 40%/cover}.odx{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.odx>span{flex:1 1 7rem;min-width:0;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:14 5 5}.odx b{display:block;font-weight:500}
 /* 23.12 крупный текст (140% на 360 px): когда словам тесно, вниз уходит блок целиком (flex-wrap), а слова остаются целыми */
+/* 24.12 «Нужна помощь»: кнопка и просьбы на карте, экраны просьбы */
+#hb{position:absolute;left:8px;right:8px;bottom:calc(2.2rem + 46px);width:auto;box-shadow:0 4px 16px rgba(0,0,0,.2)}#hbn{position:absolute;left:8px;right:62px;top:10px;display:flex;flex-direction:column;gap:6px;max-height:56%;overflow:auto}
+.hrow{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:7px 12px 7px 8px;border:0;border-radius:16px;background:var(--card);color:var(--fg);text-align:left;line-height:1.3;box-shadow:0 2px 10px rgba(0,0,0,.14)}.hrow.on{box-shadow:inset 0 0 0 2px var(--acc),0 2px 10px rgba(0,0,0,.14)}
+.hrow>span,.hp>span,.hpk span{min-width:0;flex:1}.hrow b,.hp b,.hpk b{display:block;font-weight:500;overflow-wrap:break-word}.hrow small{display:block;font-size:.8125rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hp small,.hpk small{display:block;font-size:.875rem;color:var(--muted);line-height:1.35}.hp small.ok{color:var(--acc)}
+.hav{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:500 1.0625rem/1 var(--body);font-style:normal;color:#2B231B}.hmore{align-self:flex-start;border:0;border-radius:14px;background:var(--card);color:var(--fg);min-height:40px;padding:6px 16px}
+.hp{display:flex;flex-direction:row;align-items:center;gap:12px;line-height:1.35}.card.hp{padding:12px 14px}.hpk{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:2px 14px}.hpk button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--fg);text-align:left;line-height:1.3}.hpk button:first-child{border-top:0}
+.hpk u{flex:none;width:30px;height:30px;border:2px solid var(--muted);border-radius:9px;display:flex;align-items:center;justify-content:center;color:transparent}.hpk [aria-checked=true] u{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
+.htop{background:var(--sand);border-color:transparent;gap:6px}.htop h2{font:500 1.125rem/1.35 var(--body);overflow-wrap:anywhere}.htop .note,.hlk{display:flex;align-items:center;gap:6px;font-size:.875rem;margin:0}.hlk{align-items:flex-start;gap:10px}
+.hwn{flex-wrap:wrap}.hwn button{flex:1 1 auto;padding:6px 10px;overflow-wrap:normal}@media(min-width:700px){#hb{right:auto;width:320px}#hbn{right:auto;width:420px}}
+.hrp{display:flex;flex-wrap:wrap;justify-content:flex-end}.hy{border:2px solid var(--acc)}.hq{background:var(--les);color:var(--les-fg);border-radius:14px;padding:10px 14px;line-height:1.4;overflow-wrap:anywhere}.hsay{display:flex;flex-direction:column;gap:8px}.hsos{border:2px solid #B4431F;gap:2px;line-height:1.45}.hsos b{font-weight:500}.hsos a{color:inherit;font-weight:500}
+.hfh{display:flex;align-items:center;gap:10px;margin:0;font:500 1.0625rem/1.3 var(--body)}.hfh svg{color:var(--acc)}.hnm{display:flex;align-items:center;gap:10px;min-height:44px}.hnm input{width:22px;height:22px;flex:none;accent-color:var(--acc)}.hpl{width:100%;border-radius:18px;background:#6DB2C9;display:block}
 /* план по шагам: крупные заметные кнопки — старшим так понятнее, куда нажимать */
 /* 09.12: выбор цели — кнопки-семена: картина в форме семени, росток сверху, подпись ниже */
 .kpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
@@ -1723,6 +1734,8 @@ F.forEach((f,i)=>g+=`<g data-i="${i+1}" style="cursor:pointer">${artIsland(pos[i
 [me,...pos].forEach((p,i)=>{const t=(i?F[i-1]:w.me).trust,lv=t&&!t.hold?t.lv:0;if(!lv)return;let h="";for(let k=0;k<lv;k++){const a=-Math.PI/2+(k-(lv-1)/2)*.42,x=p[0]+p[2]*.92*Math.cos(a),y=p[1]+p[2]*.62*Math.sin(a)-2;
 h+=`<circle cx="${f1(x)}" cy="${f1(y-7)}" r="6" fill="#FFD27A" opacity=".45"/><line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x)}" y2="${f1(y-6)}" stroke="#5B4225" stroke-width="1.3"/><circle cx="${f1(x)}" cy="${f1(y-7)}" r="2.3" fill="#FFE9A8" stroke="#C9904A" stroke-width=".6"/>`}
 g+=`<g pointer-events="none" class="lamps"><title>Доверие: ${esc(t.name)}</title>${h}</g>`});
+/* 24.12: друг просит помочь — красный знак на его острове */
+F.forEach((f,i)=>{if(!((w.help||{}).asks||[]).some(a=>a.by===f.id&&!a.ans))return;const x=pos[i][0]+pos[i][2]*.62,y=pos[i][1]-pos[i][2]*.62;g+=`<g pointer-events="none" class="hsig"><circle cx="${f1(x)}" cy="${f1(y)}" r="12" fill="#B4431F" stroke="#fff" stroke-width="2"/><path d="M${f1(x)} ${f1(y-5.5)}v6.5M${f1(x)} ${f1(y+5)}v.1" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>`});
 g+=`<g data-i="bottle" style="cursor:pointer"><g class="bob">${artBottle(bot[0],bot[1])}</g><rect x="${f1(bot[0]-36)}" y="${f1(bot[1]+28)}" width="72" height="20" rx="10" fill="#FFF8E7" stroke="${sel==="bottle"?"#1D7A5C":"#D9C9A3"}" stroke-width="${sel==="bottle"?2:1}"/><text x="${f1(bot[0])}" y="${f1(bot[1]+42)}" text-anchor="middle" font-size="12" fill="#3B2F1A" font-family="Golos Text,system-ui">бутылка</text></g>
 <g data-i="inv" style="cursor:pointer"><circle cx="${f1(inv[0])}" cy="${f1(inv[1])}" r="22" fill="#A9D7E3" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><text x="${f1(inv[0])}" y="${f1(inv[1]+8)}" text-anchor="middle" font-size="24" fill="#fff" font-family="Golos Text,system-ui">+</text>
 <rect x="${f1(inv[0]-34)}" y="${f1(inv[1]+28)}" width="68" height="20" rx="10" fill="#FFF8E7" stroke="#D9C9A3"/><text x="${f1(inv[0])}" y="${f1(inv[1]+42)}" text-anchor="middle" font-size="12" fill="#3B2F1A" font-family="Golos Text,system-ui">позвать</text></g>`;
@@ -3276,7 +3289,7 @@ a=a.map(x=>typeof x!=="function"?x:function(){hist=snap[0].slice();hNow=snap[1];
 if(!hIn){if(root)hist=[];else{const k=hist.findIndex(x=>x.n===n);if(k>=0)hist.length=k;else if(hNow&&hNow.n!==n&&!hNow.root)hist.push(hNow)}}
 hNow={n,a,root};hIn++;try{return f.apply(this,a)}finally{hIn--;hSync()}}}
 ["world","drawW","home"].forEach(n=>hScreen(n,1));
-["go","settings","garden","stepWeek","moodScreen","goalEdit","subForm","wxEdit","proMe","portrait","plotHome","plotSec","plotPick","plotMap","plot3d","pairWho","catchBottle","bottleNew","invite","storyWrite","storyGuess","swapWrite","passport","meetPick","dealWith","dealForm","dealDone"].forEach(n=>hScreen(n));
+["go","settings","garden","stepWeek","moodScreen","goalEdit","subForm","wxEdit","proMe","portrait","plotHome","plotSec","plotPick","plotMap","plot3d","pairWho","catchBottle","bottleNew","invite","storyWrite","storyGuess","swapWrite","passport","meetPick","dealWith","dealForm","dealDone","helpNew","helpOpen","helpMore"].forEach(n=>hScreen(n));
 const canBack=()=>!!(nav.back||hist.length||API&&(nav.cur!=="map"||hNow&&!hNow.root));
 function hSync(){try{canBack()?TG.BackButton.show():TG.BackButton.hide()}catch(e){}if(!TG&&!hArmed&&canBack()){history.pushState({nunu:1},"");hArmed=true}}
 function goBack(){const f=nav.back;nav.back=null;if(f){f();return hSync()}const p=hist.pop();
@@ -3358,8 +3371,11 @@ $("zm").onclick=()=>focus(0)}
 function world(pick){pick=typeof pick==="string"?pick:null;busy("Плыву к твоему острову…");API("/world").then(w=>{W=w;w.friends.forEach(f=>bridges["id:"+f.id]=f.boards);ls.set("nunu-bridges",bridges);const fi=focus?W.friends.findIndex(f=>f.id===focus):-1;focus=null;if(pick)return drawW(pick);const s=(fi>=0?fi:W.friends.findIndex(f=>f.turn==="me"||f.mark))+1;drawW(s,s?String(s):undefined)},()=>oops(world))}
 function drawW(sel,fly){setNav("map");document.body.classList.add("on-map");const z=W.me.island,fs=TG&&TG.requestFullscreen&&TG.isVersionAtLeast&&TG.isVersionAtLeast("8.0");
 app.innerHTML=`<div id="mapw">${artWorld(W,sel)}<div class="mctl"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button><button id="zm" aria-label="К моему острову">◎</button><button id="mpl" aria-label="Мой участок" title="Мой участок">🏡</button>${fs?`<button id="fs" aria-label="Во весь экран">⛶</button>`:""}</div>
+<div id="hbn">${hBan()}</div><button class="main-btn wbtn" id="hb">${pic("hands",24)}<span>Нужна помощь</span></button>
 <div class="card" id="sh"><button id="grab" aria-label="Свернуть или развернуть"></button><div id="pn" style="display:flex;flex-direction:column;gap:12px"></div></div></div>`;
 if(sel===0&&fly==null)$("sh").classList.add("min");  /* открыли карту: видно всё море, карточка свёрнута */
+$("hb").onclick=()=>helpNew();{const hs=()=>{const h=$("sh"),b=$("hb");if(h&&b)b.style.bottom=h.offsetHeight+16+"px"};hs();try{new ResizeObserver(hs).observe($("sh"))}catch(e){}  /* кнопка помощи всегда над карточкой, какой бы высоты та ни была */
+const bw=all=>{const b=$("hbn");b.innerHTML=hBan(all);hWire(b);const m=b.querySelector(".hmore");if(m)m.onclick=()=>bw(1)};bw()}
 {const el=$("aura-me"),nw=el&&{c:el.style.fill,o:el.style.opacity},from=auraPrev||(nw&&{c:nw.c,o:"0"});  /* цвет перетекает от прошлого к новому */
 if(el&&from&&(from.c!==nw.c||from.o!==nw.o)){el.style.transition="none";el.style.fill=from.c;el.style.opacity=from.o;el.getBoundingClientRect();el.style.transition="";requestAnimationFrame(()=>{el.style.fill=nw.c;el.style.opacity=nw.o})}
 auraPrev=nw||null}
@@ -3407,10 +3423,10 @@ app.innerHTML=`${pHead("Паспорт друга","На карту")}
 <div class="pf2"><h1 translate="no"${f.name.length>9?' class="lg"':""}>${fn}</h1><div><div class="pl">Доверие</div>${!t||t.hold?`<div class="pv">На проверке</div>`:`<div class="pv">${trustIco(t)}<span>${esc(tName(t))}</span>${t.joy!=null?` · ${fJoy(t.joy)} JOY`:""}</div>${t.total?`<div class="pl">сделано ${t.done} из ${t.total} ${pl(t.total,["дела","дел","дел"])}</div>`:""}`}</div>${t&&!t.hold&&t.total?`<div aria-hidden="true">${trustBoards({...t,total:Math.min(t.total,10),done:t.done*Math.min(t.total,10)/t.total})}</div>`:""}
 <div><div class="pl">Наш мост</div><div class="pv"><span>${cap1(STG[i][1])}</span>, ${half(f.boards)} <span>${pl(Math.floor(f.boards),["доска","доски","досок"])}</span></div>${nx?`<div class="pl">Ещё ${half(nx[0]-f.boards)} до ${nx[1].replace(/[ыо]й$/,"ого")}</div>`:""}</div></div></div>
 <div class="pst">${st("cards",g,["партия","партии","партий"],"--acc")}${st("sprout",d,["дело","дела","дел"],"--sand-fg")}${st("deal",x,["обмен","обмена","обменов"],"--sad-fg")}</div></section>
-${frTurn(f)}${frActs(f,"wbtn")}
+${((W.help||{}).asks||[]).filter(a=>a.by===f.id).map(hAsk).join("")}${frTurn(f)}${frActs(f,"wbtn")}
 <div class="ptiles">${tile("ob","deal","Обмен",ob.new?"Есть новое":ob.n?"Можно взять":"Отдать и взять","--sad","--sad-fg",ob.new)}${tile("dd","sprout","Дело вместе","+3 доски мосту","--sand","--sand-fg")}${tile("vs","house","В гости","На участок","--grass","--fg")}${meetO(f).length?tile("mt","links","Общие связи","Свести друзей","--sea","--fg"):""}${tile("ptf","face","Портрет","Как понять","--les","--les-fg")}${f.last?tile("ls","cards","Прошлая партия","Ваши ответы","--sk","--sk-fg"):""}</div>
 ${N?`<p class="note" style="margin:0">В тумане вокруг — ${N} ${pl(N,["остров","острова","островов"])}. Это те, кого ${fn} ${gF(f.gn,"позвал","позвала","позвал(а)")} в JoyDAO, и кого позвали они. Кто это, не видно. Познакомиться можно только через бутылку.</p>`:""}`;
-frWire(f);$("ob").onclick=()=>dealWith(f.id);$("dd").onclick=()=>{curFid=f.id;stepWeek(f.name)};$("vs").onclick=()=>guestGo(f);$("ptf").onclick=()=>portrait(f);if($("mt"))$("mt").onclick=()=>meetPick(f.id);
+hWire(app);frWire(f);$("ob").onclick=()=>dealWith(f.id);$("dd").onclick=()=>{curFid=f.id;stepWeek(f.name)};$("vs").onclick=()=>guestGo(f);$("ptf").onclick=()=>portrait(f);if($("mt"))$("mt").onclick=()=>meetPick(f.id);
 $("pbk").onclick=goBack;nav.back=()=>drawW(0);hSync();ev1("passport")})}
 /* позвать двух своих друзей друг к другу: у двоих с общим другом больше шансов сойтись (Granovetter 1973).
 Мост между ними — только когда приглашение открыли оба; были ли они уже знакомы, сервер не говорит */
@@ -3418,6 +3434,105 @@ function meetPick(fid){withFr(fid,f=>{setNav("deal");const fn=esc(f.name),O=meet
 app.innerHTML=`<div class="card"><span class="who">Общие связи · ${fn}</span><h2>С кем?</h2><p class="note" style="margin:0">Оба получат приглашение от бота с твоим именем. Мост между их островами появится, когда его откроют оба.</p><div class="row col">${O.map(x=>`<button class="n" data-o="${x.id}">${esc(x.name)}</button>`).join("")}<button class="n" id="mtb">← Назад</button></div></div>`;
 nav.back=back;hSync();$("mtb").onclick=goBack;  /* каждый шаг «Общих связей» — с «← Назад» (18.12) */
 app.querySelectorAll("button[data-o]").forEach(b=>b.onclick=()=>{const o=W.friends.find(x=>x.id===+b.dataset.o);b.disabled=true;API("/friend/"+f.id+"/meet","POST",{other:o.id}).then(()=>{(W.paired=W.paired||[]).push([f.id,o.id].sort((p,q)=>p-q));app.innerHTML=`<div class="card"><span class="who">Общие связи</span><h2>Приглашение ушло</h2><p style="margin:0">Позвал: ${fn} и ${esc(o.name)}. Если они ещё не знакомы в игре, бот написал обоим.</p><div class="row"><button class="n" id="mtb">← Назад</button></div></div>`;nav.back=O.length>1?()=>meetPick(fid):back;hSync();$("mtb").onclick=goBack},()=>oops(world))})})}
+/* ---------- «Нужна помощь» (24.12, макет утвердил пользователь): просьба своим друзьям; данные и правила — app/pomosh.py ---------- */
+Object.assign(PI,{hands:'<path d="M8.5 13.5l3.2-3.2a2 2 0 0 1 2.8 0l4.2 4.2M2.5 11l4.5-5 5 1.5 5-1.5 4.5 5-3 4-5 4.5a2 2 0 0 1-2.8 0L5.5 14z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'});
+const HW={now:"Сейчас",today:"Сегодня",week:"На этой неделе"},HAV=["#F6CFD9","#CFE6EE","#DDEBC6","#F3DDB3","#D9D3F0"],
+hAv=(n,id)=>`<i class="hav" style="background:${HAV[Math.abs(id||0)%5]}" aria-hidden="true" translate="no">${esc((n||"?")[0].toUpperCase())}</i>`,
+hQ=t=>`<span translate="no">${esc(t)}</span>`,
+HP=(p,d)=>API("/help"+p,d?"POST":"GET",d),
+HE=e=>e===409?"Просьба уже закрыта.":e===403?"Пока нельзя: ограничение по жалобам участников":e===429?"На сегодня хватит — продолжим завтра":"Не получилось. Попробуй ещё раз.",
+hEr=b=>e=>{if(b)b.disabled=false;if($("er"))$("er").textContent=HE(e)},
+withW=next=>{if(W)return next();busy("Плыву к твоему острову…");API("/world").then(w=>{W=w;next()},()=>oops(()=>withW(next)))},
+/* строки просьб: на карте сверху и в паспорте друга */
+hRow=(id,av,h,t,w,on)=>`<button class="hrow${on?" on":""}" data-h="${id}">${av}<span><b>${h}</b><small><span>${HW[w]}</span> · ${hQ(t)}</small></span></button>`,
+hAsk=a=>{const n=esc(a.name||a.via);return hRow(a.id,hAv(a.name||a.via,a.by),a.ans==="y"?a.name?`Ты помогаешь: ${n}`:"Ты помогаешь другу друга":a.ans==="k"?`Спроси своих: ${n} ищет помощь`:a.via?`${esc(a.via)} спрашивает: кто поможет?`:`${n} просит помочь`,a.text,a.when,!a.ans)},
+hMy=a=>hRow(a.id,`<i class="hav" style="background:var(--les);color:var(--les-fg)">${pic("hands",22)}</i>`,a.yes.length===1?`${esc(a.yes[0])} поможет`:a.yes.length?`Готовы помочь: ${a.yes.length}`:a.none?"Пока никто не смог":"Твоя просьба",a.text,a.when,a.yes.length),
+hList=()=>{const h=W.help||{asks:[],mine:[]};return[...h.asks.filter(a=>!a.ans).map(hAsk),...h.mine.map(hMy),...h.asks.filter(a=>a.ans).map(hAsk)]},
+hBan=all=>{const L=hList();return L.slice(0,all?99:2).join("")+(L.length>2&&!all?`<button class="hmore">Ещё ${L.length-2}</button>`:"")},
+hWire=r=>r.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>helpOpen(b.dataset.h)),
+/* друзья галочками */
+hPick=(F,on)=>`<div class="hpk">${F.map(f=>{const i=STG.filter(s=>f.boards>=s[0]).length-1;return`<button role="checkbox" aria-checked="${on.has(f.id)}" data-f="${f.id}">${hAv(f.name,f.id)}<span><b translate="no">${esc(f.name)}</b><small><span>${cap1(STG[i][1])}</span>, ${half(f.boards)} <span>${pl(Math.floor(f.boards),["доска","доски","досок"])}</span></small></span><u>${pic("ok",18)}</u></button>`}).join("")}</div>`,
+hPickW=(on,cb)=>app.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{const f=+b.dataset.f;on.has(f)?on.delete(f):on.add(f);b.setAttribute("aria-checked",on.has(f));cb()}),
+hCnt=n=>n===0?"Выбери хотя бы одного друга":n===1?"Попросить одного друга":n===2?"Попросить двух друзей":n===3?"Попросить троих друзей":`Попросить друзей: ${n}`,
+hSos=`<div class="card hsos"><b>Есть угроза жизни?</b><span>Не жди ответа друзей, звони <a href="tel:112">112</a>.</span></div>`,
+/* написать человеку: ник есть — личный чат; нет — пара слов через бота */
+hSay=(id,o,name,to)=>`${o.note?`<div class="hq">${to?"":"<small>Ты: </small>"}${hQ(o.note)}</div>${to?`<div class="hrp">${repBtn("help",id+":"+to)}</div>`:""}`:""}${o.reply?`<div class="hq">${to?"<small>Ты: </small>":""}${hQ(o.reply)}</div>`:""}${/^\w{4,32}$/.test(o.username||"")?`<a class="main-btn wbtn" href="https://t.me/${o.username}" target="_blank" rel="noopener">Написать: ${esc(name)}</a>`:`<div class="hsay"><textarea maxlength="300" rows="2" aria-label="Пара слов" placeholder="${to?"Например: спасибо! Запиши адрес":"Например: буду к пяти. Где забрать?"}"></textarea><button class="${o.note&&o.reply?"n":"main-btn"} wbtn" data-say="${to||0}">Отправить через бота</button></div>`}`,
+hSayW=id=>app.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{const t=b.previousElementSibling.value.trim();if(!t){$("er").textContent="Напиши пару слов";return}b.disabled=true;HP("/"+id+"/say",{text:t,...(+b.dataset.say?{to:+b.dataset.say}:{})}).then(r=>helpShow(r),hEr(b))});
+let HN=null;
+function helpNew(){withW(()=>{setNav("deal");const F=W.friends;ev1("help_new");
+if(!F.length){app.innerHTML=`${pHead("Нужна помощь","На карту")}<div class="card"><h2>Сначала позови друга</h2><p style="margin:0">Просьбу получат твои друзья. Позови первого: его остров появится рядом, и вы сможете помогать друг другу.</p><button class="main-btn wbtn" id="iv">Позвать друга</button></div>${hSos}`;
+$("iv").onclick=invite;$("pbk").onclick=goBack;nav.back=()=>drawW(0);return hSync()}
+HN=HN||{text:"",when:"today",to:new Set(F.length===1?[F[0].id]:[])};
+app.innerHTML=`${pHead("Нужна помощь","На карту")}<h2>Что нужно?</h2>
+<textarea id="ht" maxlength="300" rows="2" aria-label="Что нужно" placeholder="Напиши одной фразой, как сказал бы другу">${esc(HN.text)}</textarea>
+<div class="of"><b>Когда</b><div class="och hwn" role="group" aria-label="Когда">${[["now","Сейчас"],["today","Сегодня"],["week","На неделе"]].map(([k,l])=>`<button data-w="${k}" aria-pressed="${HN.when===k}">${l}</button>`).join("")}</div></div>
+<div id="hs"${HN.when==="now"?"":" hidden"}>${hSos}</div>
+<div class="of"><b>Кого попросить</b>${hPick(F,HN.to)}</div>
+<p class="note hlk">${pic("lock",20)}<span>Просьбу увидят только они. Адрес напишешь тому, кто откликнется.</span></p>
+<div class="err" id="er"></div><button class="main-btn wbtn" id="hgo"></button>`;
+const upd=()=>{$("hgo").textContent=hCnt(HN.to.size);$("hgo").disabled=!HN.to.size};upd();hPickW(HN.to,upd);
+$("ht").oninput=()=>{HN.text=$("ht").value;$("er").textContent=""};
+app.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{HN.when=b.dataset.w;app.querySelectorAll("[data-w]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("hs").hidden=HN.when!=="now"});
+$("hgo").onclick=()=>{const t=HN.text.trim();if(!t){$("er").textContent="Напиши, что нужно";$("ht").focus();return}const b=$("hgo");b.disabled=true;
+HP("",{text:t,when:HN.when,to:[...HN.to]}).then(r=>{ev("help_ask",{when:HN.when,n:HN.to.size});HN=null;helpShow(r)},e=>{b.disabled=false;$("er").textContent=e===409?"Открыто уже три просьбы. Закрой одну из них — и можно просить дальше.":HE(e)})};
+$("pbk").onclick=goBack;nav.back=()=>drawW(0);hSync()})}
+function helpOpen(id){busy("Открываю просьбу…");HP("/"+id).then(r=>withW(()=>helpShow(r)),e=>e===404?world():oops(()=>helpOpen(id)))}
+/* просьба уже загружена: своя или друга. Карта после неё берётся заново — ответы меняются */
+function helpShow(r){hist=hist.filter(x=>!/^help/.test(x.n));hNow={n:"helpOpen",a:[r.id]};
+setNav("deal");(r.role==="me"?helpMine:helpFor)(r);$("pbk").onclick=goBack;nav.back=hist.length?null:()=>world();hSync();hSayW(r.id)}
+const hTop=r=>`<section class="card htop"><h2 translate="no">${esc(r.text)}</h2><p class="note" style="margin:0">${pic("clock",16)}<span>${HW[r.when]}</span></p></section>`,
+hDo=(id,p,d,b)=>HP("/"+id+p,d||{}).then(helpShow,hEr(b));
+function helpMine(r){const C=r.calls,Y=C.filter(k=>k.ans==="y"),K=C.filter(k=>k.ans==="k"),N=C.filter(k=>k.ans==="n"),U=C.filter(k=>!k.ans),none=!Y.length&&!K.length&&!U.length,
+left=W.friends.filter(f=>!C.some(k=>k.id===f.id));
+if(r.status==="done")return helpThanks(r);
+if(r.status==="off"){app.innerHTML=`${pHead("Твоя просьба","На карту")}${hTop(r)}<div class="card"><p style="margin:0">Просьба закрыта.</p></div>`;return}
+const mini=(k,t)=>`<div class="card hp">${hAv(k.name,k.id)}<span><b translate="no">${esc(k.name)}</b><small>${t}</small></span></div>`;
+app.innerHTML=`${pHead("Твоя просьба","На карту")}${hTop(r)}
+${none?`<h2>Пока никто не смог</h2><p style="margin:0">Так бывает: у всех свой день. Можно пойти дальше по мостам.</p>`:""}
+${Y.map(k=>`<article class="card hy"><div class="hp">${hAv(k.name,k.id)}<span><b translate="no">${esc(k.name)}</b><small class="ok">${k.via?`Поможет. Вас связывает ${esc(k.via)}`:"Поможет"}</small></span></div>${hSay(r.id,k,k.name,k.id)}</article>`).join("")}
+${K.map(k=>mini(k,r.fof?"Спрашивает своих друзей":"Знает, кто может помочь")).join("")}
+${U.map(k=>mini(k,"Ещё нет ответа")).join("")}${none?"":N.map(k=>mini(k,"Сейчас не может")).join("")}
+${none?left.slice(0,3).map(f=>`<div class="card"><div class="hp">${hAv(f.name,f.id)}<span><b translate="no">${esc(f.name)}</b><small>Ещё не спрашивали</small></span></div><button class="main-btn wbtn" data-one="${f.id}">Попросить: ${esc(f.name)}</button></div>`).join(""):""}
+${r.fof?`<p class="note" style="margin:0">${r.fof===2?"Друзья спрашивают тех, кому доверяют, и могут назвать твоё имя.":"Друзья спрашивают тех, кому доверяют. Твоё имя не называют."}${r.far?` Уже спросили: ${r.far}.`:""}</p>`:K.length||none?`<div class="card"><h3 class="hfh">${pic("links",24)}Друзья друзей</h3><p class="note" style="margin:0">Твои друзья спросят тех, кому доверяют сами. Твоё имя они назовут, только если ты разрешишь.</p><label class="hnm"><input type="checkbox" id="hnm"> <span>Можно назвать моё имя</span></label><button class="${none?"n":"main-btn"} wbtn" id="hff">Попросить друзей спросить</button></div>`:""}
+${none?hSos:""}<div class="err" id="er"></div>
+<button class="n wbtn" id="hdn">${pic("ok",20)}<span>Уже помогли</span></button>${left.length&&!(none&&left.length<=3)?`<button class="n wbtn" id="hmr">Попросить ещё кого-то</button>`:""}<button class="g" id="hof" style="align-self:center">Больше не нужно</button>`;
+app.querySelectorAll("[data-one]").forEach(b=>b.onclick=()=>{b.disabled=true;hDo(r.id,"/more",{to:[+b.dataset.one]},b)});
+if($("hff"))$("hff").onclick=()=>{$("hff").disabled=true;hDo(r.id,"/fof",{name:$("hnm").checked},$("hff"))};
+if($("hmr"))$("hmr").onclick=()=>helpMore(r.id);
+$("hdn").onclick=()=>helpWho(r,Y);
+$("hof").onclick=()=>{const b=$("hof");if(!b.dataset.s){b.dataset.s=1;b.textContent="Да, закрыть просьбу";return}b.disabled=true;HP("/"+r.id+"/off",{}).then(()=>world(),hEr(b))}}
+/* кто помог: отмечает автор — от этого зависят доски */
+function helpWho(r,Y){const on=new Set(Y.length===1?[Y[0].id]:[]);
+app.innerHTML=`${pHead("Уже помогли","Просьба")}<h2>Кто помог?</h2>${Y.length?`<div class="hpk">${Y.map(k=>`<button role="checkbox" aria-checked="${on.has(k.id)}" data-f="${k.id}">${hAv(k.name,k.id)}<span><b translate="no">${esc(k.name)}</b><small>+3 доски мосту</small></span><u>${pic("ok",18)}</u></button>`).join("")}</div>`:""}
+<div class="err" id="er"></div><button class="main-btn wbtn" id="hok"></button>`;
+const upd=()=>{$("hok").textContent=on.size?"Готово":"Другой человек"};upd();hPickW(on,upd);
+$("hok").onclick=()=>{$("hok").disabled=true;HP("/"+r.id+"/done",{who:[...on]}).then(x=>{ev("help_done",{n:on.size});helpShow(x)},hEr($("hok")))};
+$("pbk").onclick=goBack;nav.back=()=>helpShow(r);hSync()}
+function helpThanks(r){const H=r.calls.filter(k=>k.helped),n=H.map(k=>k.name).join(", "),near=H.filter(k=>k.friend),said=H.length&&H.every(k=>k.thanks);
+const pk=Array.from({length:11},(_,i)=>{const x=24+i*27.2,y=16+34*(1-((x-160)/150)**2);return`<path d="M${f1(x)} ${f1(y)}v12" stroke="#7A5024" stroke-width="2"/><rect x="${f1(x-10)}" y="${f1(y+12)}" width="20" height="28" rx="4" fill="${i>7?"#1D7A5C":"#C9904A"}"/>`}).join("");
+app.innerHTML=`${pHead("Твоя просьба","На карту")}${hTop(r)}<h2>${H.length?"Тебе помогли":"Хорошо, что всё решилось"}</h2>
+${H.length?`<p style="margin:0">${near.length===1&&H.length===1?`Помощь пришла: ${esc(n)}. Мост между вами стал крепче на 3 доски.`:near.length?`Помощь пришла: ${esc(n)}. Каждый ваш мост стал крепче на 3 доски.`:`Помощь пришла: ${esc(n)}. Бот предложил вам познакомиться: примете оба, и между островами появится мост.`}</p>
+${near.length?`<svg class="hpl" viewBox="0 0 320 118" role="img" aria-label="Мост стал крепче на 3 доски"><path d="M4 8Q160 92 316 8" fill="none" stroke="#7A5024" stroke-width="3"/>${pk}</svg>`:""}
+<div class="card">${said?`<p style="margin:0">Спасибо отправлено.</p><div class="hq">${hQ(H[0].thanks)}</div>`:`<b style="font-weight:500">Скажи спасибо своими словами</b><textarea id="hth" maxlength="300" rows="2" aria-label="Скажи спасибо своими словами" placeholder="Например: мама спокойна, и я тоже. Спасибо тебе!"></textarea><button class="main-btn wbtn" id="hts">Отправить</button>`}</div>`:""}
+<div class="err" id="er"></div><button class="n wbtn" id="hmp">На карту</button>`;
+$("hmp").onclick=()=>world();
+if($("hts"))$("hts").onclick=()=>{const t=$("hth").value.trim();if(!t){$("er").textContent="Напиши пару слов";return}$("hts").disabled=true;HP("/"+r.id+"/thanks",{text:t}).then(()=>helpOpen(r.id),hEr($("hts")))}}
+/* просьба ко мне */
+function helpFor(r){const n=esc(r.name||""),who=r.name?`${n} просит помочь`:"Другу друга нужна помощь",st=r.status!=="open"||!r.live;
+app.innerHTML=`${pHead("Просьба","На карту")}<h2>${who}</h2>${r.via?`<p class="note" style="margin:0">Тебя спрашивает ${esc(r.via)}</p>`:""}${hTop(r)}
+${st?`<div class="card"><p style="margin:0">${r.helped?"Помощь пришла благодаря тебе. Спасибо!":"Просьба уже закрыта. Спасибо, что отзываешься."}</p>${r.thanks?`<div class="hq">${hQ(r.thanks)}</div>`:""}</div>`
+:r.ans==="y"?`<article class="card hy"><p style="margin:0">${r.name?`${n} уже знает, что ты поможешь. Можно сразу написать.`:"Кто просил, уже знает, что ты поможешь. Тебе напишут, чтобы договориться."}</p>${hSay(r.id,r,r.name||"")}</article><button class="n wbtn" data-an="n">Всё-таки не смогу</button>`
+:r.ans==="k"?`${r.fof?`<p style="margin:0">${r.fof===2?`Можно рассказать о просьбе тем, кому ты доверяешь, и назвать имя: ${n}.`:"Можно рассказать о просьбе тем, кому ты доверяешь. Имя пока не называем."}</p><button class="main-btn wbtn" id="hps">Выбрать, кого спросить</button>${r.asked.map(k=>`<div class="card hp">${hAv(k.name,k.id)}<span><b translate="no">${esc(k.name)}</b><small>${k.ans==="y"?"Поможет":k.ans==="n"?"Сейчас не может":"Ещё нет ответа"}</small></span></div>`).join("")}`:`<div class="card"><p style="margin:0">Сначала спросим разрешения: ${n} решает, рассказывать ли о просьбе дальше. Бот напишет тебе.</p></div>`}<button class="n wbtn" data-an="y">Помогу</button><button class="n wbtn" data-an="n">Сейчас не могу</button>`
+:r.ans==="n"?`<div class="card"><p style="margin:0">${r.name?`${n} видит только «сейчас не может».`:"Так и передали: сейчас не получается."} Причину объяснять не нужно, и на мост это не влияет.</p></div><button class="n wbtn" data-an="y">Всё-таки помогу</button>`
+:`<button class="main-btn wbtn" data-an="y">Помогу</button>${r.via?"":`<button class="n wbtn" data-an="k">Знаю, кто поможет</button>`}<button class="n wbtn" data-an="n">Сейчас не могу</button>`}
+<div class="err" id="er"></div><div class="hrp">${repBtn("help",r.id)}</div>`;
+app.querySelectorAll("[data-an]").forEach(b=>b.onclick=()=>{b.disabled=true;ev("help_answer",{a:b.dataset.an});hDo(r.id,"/answer",{ans:b.dataset.an},b)});
+if($("hps"))$("hps").onclick=()=>helpMore(r.id)}
+/* автор просит ещё друзей; друг автора — спрашивает своих */
+function helpMore(id){busy("Открываю просьбу…");HP("/"+id).then(r=>withW(()=>{setNav("deal");const me=r.role==="me",was=new Set((me?r.calls:r.asked).map(k=>k.id)),F=W.friends.filter(f=>!was.has(f.id)&&f.id!==r.by),on=new Set();
+app.innerHTML=`${pHead("Кого спросить","Просьба")}${hTop(r)}${F.length?hPick(F,on):`<div class="card"><p style="margin:0">Все твои друзья уже знают об этой просьбе.</p></div>`}<div class="err" id="er"></div>${F.length?`<button class="main-btn wbtn" id="hgo"></button>`:""}`;
+if(F.length){const upd=()=>{$("hgo").textContent=hCnt(on.size);$("hgo").disabled=!on.size};upd();hPickW(on,upd);$("hgo").onclick=()=>{$("hgo").disabled=true;hDo(id,me?"/more":"/pass",{to:[...on]},$("hgo"))}}
+$("pbk").onclick=goBack;nav.back=()=>helpShow(r);hSync()}),e=>e===404?world():oops(()=>helpMore(id)))}
 /* обмен с одним другом. Данные и правила — app/obmen.py: отклик = общее дело, +3 доски, когда оба отметили */
 const OB=(p,d,raw)=>fetch("/obmen/api"+p,{method:d||raw?"POST":"GET",headers:{"X-Init-Data":AUTH,...(raw?{}:{"Content-Type":"application/json"})},body:raw||(d?JSON.stringify(d):undefined)}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw{s:r.status,t:typeof j.detail==="string"?j.detail:"Не получилось. Попробуй ещё раз."};return j}),
 OTAG=o=>o.kind==="seek"?"Ищу":o.kind==="skill"?"Умею":{swap:"Меняю",hours:"Часами",gift:"Дарю"}[o.how],
@@ -3593,6 +3708,7 @@ if(/^ob\d+$/.test(sp||"")){let d;try{d=sessionStorage.getItem("nunu-"+sp);sessio
 if(sp==="garden")return garden();if(sp==="plot")return SITE?plotMap():plotPick();  /* ссылки бота: напоминания — в сад, гости и общее дело на участке — на участок */
 const meetGo=async id=>{const r=await API("/meet/"+id+"/accept","POST");if(r.bridge){focus=r.friend.id;return world()}
 card(`<h2>Приглашение принято</h2><p style="margin:0">Мост появится, когда ${esc(r.friend.name)} тоже откроет приглашение. Бот напишет тебе.</p><button class="main-btn" id="mp">На карту</button>`);$("mp").onclick=world};
+if(/^h[0-9a-f]{8}$/.test(sp||""))return helpOpen(sp);  /* бот: просьба о помощи */
 if(sp&&sp[0]==="m")return meetGo(sp);
 /* знакомство без ссылки (открыли игру из меню) — спрашиваем при входе, пока не примет */
 if(!sp&&r.meets&&r.meets.length){const m=r.meets[0];card(`<h2>Тебя знакомят 🏝</h2><p style="margin:0">${esc(m.by)} зовёт вас друг к другу: ты и ${esc(m.other)}. Примете оба — между островами появится мост.</p>

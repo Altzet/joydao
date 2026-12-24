@@ -20,7 +20,7 @@ log = logging.getLogger(__name__)
 router = APIRouter(prefix="/nunu/api/report")
 admin = APIRouter(prefix="/nunu/admin/api/reports")
 DEF = {"min": 2, "aud": 5, "p1": 20, "p2": 40, "p3": 60, "days": 180}
-KINDS = ("comment", "story", "guess", "bottle", "sub", "plan", "offer", "swap", "real", "portrait")
+KINDS = ("comment", "story", "guess", "bottle", "sub", "plan", "offer", "swap", "real", "portrait", "help")
 LEVEL = {1: "убраны нарушения", 2: "нельзя предлагать ситуации и комментировать", 3: "доступ закрыт"}
 
 
@@ -78,6 +78,16 @@ def _target(c, uid: int, kind: str, ref: str) -> tuple[int, str]:
             t = nunu._portrait(c, fid).get(k, {}).get("t")
             if t:
                 return fid, t
+    elif kind == "help":  # просьба о помощи — тем, кого спросили; «просьба:помощник» — его слова автору
+        from . import pomosh
+        hid, _, pid = ref.partition(":")
+        c.executescript(pomosh.SCHEMA)
+        a = c.execute("SELECT by, text FROM help_asks WHERE id=?", (hid,)).fetchone()
+        k = c.execute("SELECT note, reply FROM help_calls WHERE id=? AND to_id=?", (hid, int(pid) if pid.isdigit() else uid)).fetchone()
+        if a and k and pid and a["by"] == uid and k["note"]:
+            return int(pid), k["note"]
+        if a and k and not pid:
+            return a["by"], f"{a['text']} — {k['reply']}" if k["reply"] else a["text"]
     elif kind == "guess":
         gid, _, pid = ref.partition(":")
         r = c.execute("SELECT p.player, p.guess FROM plays p JOIN games g ON g.id=p.game_id "
@@ -153,6 +163,12 @@ async def _clean(uid: int) -> list[str]:
                 elif k == "guess":
                     gid, _, pid = ref.partition(":")
                     c.execute("UPDATE plays SET guess=NULL WHERE game_id=? AND player=?", (gid, int(pid)))
+                elif k == "help":
+                    hid, _, pid = ref.partition(":")
+                    if pid:
+                        c.execute("UPDATE help_calls SET note='' WHERE id=? AND to_id=?", (hid, int(pid)))
+                    else:
+                        c.execute("UPDATE help_asks SET status='off' WHERE id=?", (hid,))
                 elif k == "offer":
                     c.execute("UPDATE offers SET closed=1 WHERE id=?", (int(ref),))
                 elif k == "sub":
