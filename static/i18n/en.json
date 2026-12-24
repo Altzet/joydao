@@ -5153,5 +5153,14 @@
 "Выключены": "Off",
 "Участок открыт": "Plot is open",
 "Участок закрыт": "Plot is closed",
-"Приняты": "Accepted"
+"Приняты": "Accepted",
+"Цель достигнута?": "Goal reached?",
+"Да, достигнута": "Yes, reached",
+"Ещё иду к ней": "Still on my way",
+"Отпустить цель?": "Let go of the goal?",
+"Да, отпустить": "Yes, let go",
+"Оставить": "Keep it",
+"Это был шаг к цели": "This was a step towards the goal",
+"Зачем:": "Why:",
+"Сделано шагов: {}": "Steps done: {}"
 }
