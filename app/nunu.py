@@ -353,6 +353,7 @@ FORGET = ("DELETE FROM state WHERE tg_id=:u", "DELETE FROM users WHERE tg_id=:u"
           "DELETE FROM deeds WHERE a=:u OR b=:u", "DELETE FROM deed_calls WHERE by=:u OR to_id=:u",
           "DELETE FROM plot_comments WHERE owner=:u OR author=:u", "DELETE FROM plot_visits WHERE owner=:u OR guest=:u",
           "DELETE FROM inbox WHERE tg_id=:u", "DELETE FROM meets WHERE by=:u OR a=:u OR b=:u",
+          "DELETE FROM help_calls WHERE to_id=:u OR via=:u OR id IN (SELECT id FROM help_asks WHERE by=:u)", "DELETE FROM help_asks WHERE by=:u",
           "DELETE FROM reminders WHERE tg_id=:u", "DELETE FROM reports WHERE by=:u",
           "DELETE FROM invited WHERE guest=:u OR inviter=:u",
           "DELETE FROM offer_replies WHERE by=:u OR offer IN (SELECT id FROM offers WHERE owner=:u)",
@@ -927,22 +928,30 @@ async def meet(fid: int, body: MeetIn, x_init_data: str | None = Header(default=
     with closing(_db()) as c:
         if a == b or u.id in (a, b) or not (_friends(c, u.id, a) and _friends(c, u.id, b)):
             raise HTTPException(404, "Друг не найден")
-        mid, new = "m" + secrets.token_hex(4), 0
-        if not _friends(c, a, b):
-            with c:
-                new = c.execute("INSERT OR IGNORE INTO meets(id, by, a, b) VALUES(?,?,?,?)", (mid, u.id, a, b)).rowcount
-        names = {r["tg_id"]: r["name"] for r in c.execute("SELECT tg_id, name FROM users WHERE tg_id IN (?, ?)", (a, b))}
+        with c:
+            notes = meet_call(c, u.id, u.first_name, a, b)
         _seen(c, u)
-    if new:
-        by = html.escape(u.first_name)
-        for me, other in ((a, b), (b, a)):
-            n = html.escape(names.get(other, "Друг"))
-            _bg(_notify(me, f"🌉 <b>{by} знакомит вас: ты и {n}.</b>\n\n"
-                            f"{by} дружит с вами обоими в JoyDAO и думает, что вам будет интересно вместе.\n\n"
-                            f"Нажми «Принять знакомство». Когда {n} тоже примет, между вашими островами появится мост — "
-                            "сможете понимать друг друга и делать дела вместе.", link(mid), html=True, pic="meet",
-                        btns=[("🤝 Принять знакомство", f"mt:y:{mid}"), ("Позже", f"mt:n:{mid}")]))
+    for to, text, kw in notes:
+        _bg(_notify(to, text, kw.pop("url"), **kw))
     return {"ok": True}
+
+
+def meet_call(c: sqlite3.Connection, by_id: int, by_name: str, a: int, b: int) -> list:
+    """Приглашение познакомиться двоим (a < b): вести для _notify — (кому, текст, kw с url). Уже друзья или уже звали — пусто."""
+    mid = "m" + secrets.token_hex(4)
+    if _friends(c, a, b) or not c.execute("INSERT OR IGNORE INTO meets(id, by, a, b) VALUES(?,?,?,?)", (mid, by_id, a, b)).rowcount:
+        return []
+    names = {r["tg_id"]: r["name"] for r in c.execute("SELECT tg_id, name FROM users WHERE tg_id IN (?, ?)", (a, b))}
+    by, out = html.escape(by_name), []
+    for me, other in ((a, b), (b, a)):
+        n = html.escape(names.get(other, "Друг"))
+        out.append((me, f"🌉 <b>{by} знакомит вас: ты и {n}.</b>\n\n"
+                        f"{by} дружит с вами обоими в JoyDAO и думает, что вам будет интересно вместе.\n\n"
+                        f"Нажми «Принять знакомство». Когда {n} тоже примет, между вашими островами появится мост — "
+                        "сможете понимать друг друга и делать дела вместе.",
+                    {"url": link(mid), "html": True, "pic": "meet",
+                     "btns": [("🤝 Принять знакомство", f"mt:y:{mid}"), ("Позже", f"mt:n:{mid}")]}))
+    return out
 
 
 def meet_ok(mid: str, uid: int, first_name: str) -> tuple[dict | None, list]:
@@ -1346,7 +1355,7 @@ def world(x_init_data: str | None = Header(default=None)):
             other = r["b"] if r["a"] == u.id else r["a"]
             fr.setdefault(other, {"id": other, "boards": 0.0, "turn": None, "gid": None, "last": None, "mark": None,
                                   "t": ""})
-        from . import doverie, obmen
+        from . import doverie, obmen, pomosh
         tk, ob = doverie.cfg(), obmen.fresh(u.id, fr)
         for f in fr.values():
             a, b = sorted((u.id, f["id"]))
@@ -1385,7 +1394,7 @@ def world(x_init_data: str | None = Header(default=None)):
             (*ids, *ids, u.id, *ids, *ids))] if len(ids) > 1 else []
         return {"me": {"id": u.id, "name": u.first_name, **_island(c, u.id), "trust": doverie.trust(c, u.id, tk)},
                 "friends": sorted(fr.values(), key=lambda f: -f["boards"]), "fog": max(0, fog), "links": links,
-                "paired": paired}
+                "paired": paired, "help": pomosh.for_map(c, u.id)}
 
 
 _DAY: dict = {}
@@ -1745,15 +1754,17 @@ def user_tr(uid: int):
 
 
 async def _notify(tg_id: int, text: str, url: str, html: bool = False, pic: "str | Path | None" = "note",
-                  btns: list[tuple[str, str]] | None = None, open: str = "Открыть JoyDAO") -> None:
+                  btns: list[tuple[str, str]] | None = None, open: str = "Открыть JoyDAO",
+                  rows: bool = False) -> None:
     """Сообщение игроку от бота, с картинкой: pic — вид (имя файла в static/img/bot), путь к фото игрока или None.
-    btns — кнопки-ответы (текст, callback_data) строкой над «Открыть».
+    btns — кнопки-ответы (текст, callback_data) строкой над «Открыть»; rows — каждая на своей строке (длинные подписи).
     Не написал боту /start — Telegram не пустит, это не ошибка игры."""
     from aiogram import Bot
     from aiogram.types import FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup
     bot, t_ = Bot(token=config.BOT_TOKEN), user_tr(tg_id)
     text = t_(text)
-    kb = InlineKeyboardMarkup(inline_keyboard=([[InlineKeyboardButton(text=t_(t), callback_data=d) for t, d in btns]] if btns else [])
+    kb = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=t_(t), callback_data=d) for t, d in r]
+                                               for r in ([[b] for b in btns] if rows else [btns]) if btns]
                               + [[InlineKeyboardButton(text=t_(open), url=url)]])
     f = pic if isinstance(pic, Path) else pic_file(pic) if pic else None
     try:

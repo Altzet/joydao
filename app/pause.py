@@ -20,7 +20,7 @@ from aiogram.types import (BotCommand, CallbackQuery, InlineKeyboardButton, Inli
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
-from . import admin_more, config, db, doverie, i18n_web, landing, mir, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, opros, pages, rules, svet, svet_karta
+from . import admin_more, config, db, doverie, i18n_web, landing, mir, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, opros, pages, pomosh, rules, svet, svet_karta
 from .nunu import remind_loop  # имя nunu ниже занято маршрутом /nunu
 mimetypes.add_type("image/webp", ".webp")  # в Python 3.10 .webp не знает: FileResponse отдавал octet-stream
 
@@ -200,6 +200,23 @@ async def trust_button(cb: CallbackQuery):
         await game._notify(to, t, game.link("garden"), pic="joint", btns=btns or None)
 
 
+@router.callback_query(F.data.startswith("hp:"))
+async def help_button(cb: CallbackQuery):
+    """Просьба о помощи: «Помогу» / «Знаю, кто поможет» / «Сейчас не могу»; автору — можно ли спросить дальше."""
+    from . import nunu as game
+    await cb.answer()
+    text, notes = await asyncio.to_thread(pomosh.button, cb.data, cb.from_user.id, cb.from_user.username or "")
+    if cb.message:
+        try:
+            rows = cb.message.reply_markup.inline_keyboard if cb.message.reply_markup else []
+            await cb.message.edit_reply_markup(reply_markup=InlineKeyboardMarkup(inline_keyboard=rows[-1:]) if rows else None)
+        except Exception:
+            pass
+        await cb.message.answer(_ut(cb)(text), parse_mode="HTML")
+    for to, t, kw in notes:
+        await game._notify(to, t, kw.pop("url"), **({"pic": "joint"} | kw))
+
+
 @router.callback_query(F.data.startswith("mt:"))
 async def meet_button(cb: CallbackQuery):
     """Приглашение познакомиться: «🤝 Принять знакомство» / «Позже». Кнопки ответа убираем, «Открыть» оставляем."""
@@ -297,6 +314,7 @@ app.include_router(nunu_reports.admin)
 app.include_router(nunu_mood.admin)  # опыт «Как ты сейчас?»
 app.include_router(rules.admin)  # рассылка о правилах
 app.include_router(obmen.router)  # обмен /obmen
+app.include_router(pomosh.router)  # «Нужна помощь»: просьбы друзьям
 app.include_router(doverie.router)  # уровень доверия
 app.include_router(mir.router)  # мир поселений /mir
 app.include_router(opros.router)  # Опрос доверия: опросы /opros
