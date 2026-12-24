@@ -1109,33 +1109,39 @@ def _plot_done(p: dict) -> list[int]:
     return [int(form), int(bool(k & PLOT_B)), int(bool(k & PLOT_G)), int(bool(k & PLOT_W))]
 
 
-def _merits(c: sqlite3.Connection, uid: int, d: dict) -> dict:
-    """За что на острове появляются рисунки (решение 24.12: у каждого действия своё место).
-    own — свои дела («Так и сделал» в саду без друга), fr — дела с друзьями, ex — обмены, hp — помощь друзьям;
-    go — у скольких друзей был на участке, gu — сколько друзей заглянули; pl — четверти участка; gl — большие цели;
-    inv — пришли по приглашению, mt — познакомил, op — ответил в «Опросе доверия», big — выбранные цветы и деревья.
-    Одно дело — один раз (по pid). «Не сейчас» и своё «Сорвалось» не считаются; просьба о помощи — заслуга того, кто помог."""
-    rows = c.execute("""SELECT k.pid, k.text, k.pid GLOB 'h????????-*' AS help, k.by = :u AS mine FROM deed_calls k
+def _deeds(c: sqlite3.Connection, uid: int, d: dict) -> dict[str, dict]:
+    """Сделанное по видам: own — свои дела («Так и сделал» в саду без друга), fr — дела с друзьями, ex — обмены, hp — помощь друзьям.
+    Ключ — pid или место в саду, значение — строка deed_calls или семя: одно дело — один раз.
+    «Не сейчас» и своё «Сорвалось» не считаются; просьба о помощи — заслуга того, кто помог."""
+    rows = c.execute("""SELECT k.pid, k.text, k.pid GLOB 'h????????-*' AS help, k.by = :u AS mine,
+        CASE WHEN k.by = :u THEN k.to_id ELSE k.by END AS other FROM deed_calls k
         JOIN deed_ids i ON i.pid = k.pid WHERE (k.by = :u OR k.to_id = :u) AND k.ans IS NOT 'n'
-        AND NOT EXISTS (SELECT 1 FROM outcomes o WHERE o.pid = k.pid AND o.uid = :u AND o.res = 'fail')""", {"u": uid}).fetchall()
-    ex = {r["pid"] for r in rows if r["pid"][0] == "o" and r["text"].startswith("Обмен: ")}
-    hp = {r["pid"] for r in rows if r["help"] and not r["mine"]}
-    asked = {r["pid"] for r in rows if r["help"] and r["mine"]}
-    own, fr = 0, {r["pid"] for r in rows}
+        AND NOT EXISTS (SELECT 1 FROM outcomes o WHERE o.pid = k.pid AND o.uid = :u AND o.res = 'fail') ORDER BY k.rowid""", {"u": uid}).fetchall()
+    out: dict[str, dict] = {"own": {}, "fr": {}, "ex": {}, "hp": {}}
+    seen = {r["pid"] for r in rows}
+    for r in rows:
+        k = "ex" if r["pid"][0] == "o" and r["text"].startswith("Обмен: ") else "fr" if not r["help"] else None if r["mine"] else "hp"
+        if k:
+            out[k].setdefault(r["pid"], r)
     for i, s in enumerate(d.get("nunu-seeds") or []):
-        if not (isinstance(s, dict) and isinstance(s.get("life"), dict) and s["life"].get("same")):
+        if not (isinstance(s, dict) and isinstance(s.get("life"), dict) and s["life"].get("same")) or str(s.get("pid")) in seen:
             continue
-        if s.get("with") or s.get("fid"):
-            fr.add(str(s.get("pid") or f"#{i}"))
-        elif s.get("pid") not in fr:
-            own += 1
+        shared = s.get("with") or s.get("fid")
+        out["fr" if shared else "own"].setdefault(str(shared and s.get("pid") or f"#{i}"), s)
+    return out
+
+
+def _merits(c: sqlite3.Connection, uid: int, d: dict) -> dict:
+    """За что на острове появляются рисунки (решение 24.12: у каждого действия своё место). own, fr, ex, hp — см. _deeds;
+    go — у скольких друзей был на участке, gu — сколько друзей заглянули; pl — четверти участка; gl — большие цели;
+    inv — пришли по приглашению, mt — познакомил, op — ответил в «Опросе доверия», big — выбранные цветы и деревья."""
     one = lambda q: c.execute(q, {"u": uid}).fetchone()[0]
     votes = c.execute("SELECT 1 FROM sqlite_master WHERE name = 'opros_golos'").fetchone()  # таблицу заводит app/opros.py
     p = d.get("nunu-prefs") if isinstance(d.get("nunu-prefs"), dict) else {}
     big = p.get("big") if isinstance(p.get("big"), dict) else {}
     pick = lambda k, ok: [x if x in ok else ok[0] for x in (big.get(k) if isinstance(big.get(k), list) else [])[:4]]
     plot = d.get("nunu-plot")
-    return {"own": own, "fr": len(fr - ex - hp - asked), "ex": len(ex), "hp": len(hp),
+    return {**{k: len(v) for k, v in _deeds(c, uid, d).items()},
             "go": one("SELECT COUNT(*) FROM plot_visits WHERE guest = :u AND owner != :u"),
             "gu": one("SELECT COUNT(*) FROM plot_visits WHERE owner = :u AND guest != :u"),
             "pl": _plot_done(plot if isinstance(plot, dict) else {}),
@@ -1144,6 +1150,40 @@ def _merits(c: sqlite3.Connection, uid: int, d: dict) -> dict:
             "mt": one("SELECT COUNT(*) FROM meets WHERE by = :u AND ok_a AND ok_b"),
             "op": int(bool(votes and c.execute("SELECT 1 FROM opros_golos WHERE uid = ? LIMIT 1", (uid,)).fetchone())),
             "big": {"f": pick("f", BIG_F), "t": pick("t", BIG_T)}}
+
+
+@router.get("/isl/{k}")
+def isl_deeds(k: str, x_init_data: str | None = Header(default=None)):
+    """За что вырос рисунок на моём острове: дела, обмены, помощь, гости — от первых к последним.
+    Видит только хозяин острова. t — что сделано (слова людей), w — с кем, d — дата, если она известна."""
+    u = _user(x_init_data)
+    with closing(_db()) as c:
+        r = c.execute("SELECT data FROM state WHERE tg_id=?", (u.id,)).fetchone()
+        d = json.loads(r["data"]) if r else {}
+        name = lambda i: (n["name"] if (n := c.execute("SELECT name FROM users WHERE tg_id=?", (i,)).fetchone()) else None) or "Друг"
+        if k in ("own", "fr", "ex", "hp"):
+            seeds = {s["pid"]: s for s in d.get("nunu-seeds") or [] if isinstance(s, dict) and isinstance(s.get("pid"), str)}
+            at = {o["pid"]: str(o["at"] or "")[:10] for o in c.execute(
+                "SELECT pid, MIN(at) AS at FROM outcomes WHERE (uid = :u OR partner = :u) AND res != 'fail' GROUP BY pid", {"u": u.id})}
+            L = []
+            for pid, x in _deeds(c, u.id, d)[k].items():
+                s = x if isinstance(x, dict) else seeds.get(pid) or {}
+                life = s.get("life") if isinstance(s.get("life"), dict) else {}
+                text = str(s.get("r") or s.get("q") or "") if s is x else x["text"].removeprefix("Обмен: ")
+                L.append({"t": text[:160], "w": str(s.get("with") or "")[:30] if s is x else name(x["other"]),
+                          "d": str(life.get("d") or at.get(pid) or "")[:10]})
+            return {"items": sorted(L, key=lambda x: x["d"] or "0")[:100]}  # без даты — старые, они первые
+        if k == "gl":
+            return {"items": [{"t": str(g.get("t") or "")[:160], "w": "", "d": ""} for g in d.get("nunu-goals") or []
+                              if isinstance(g, dict) and g.get("done") and not g.get("gone")]}
+        q = {"go": "SELECT owner AS a, NULL AS b, at FROM plot_visits WHERE guest = :u AND owner != :u ORDER BY at",
+             "gu": "SELECT guest AS a, NULL AS b, at FROM plot_visits WHERE owner = :u AND guest != :u ORDER BY at",
+             "inv": "SELECT guest AS a, NULL AS b, '' AS at FROM invited WHERE inviter = :u ORDER BY rowid",
+             "mt": "SELECT a, b, '' AS at FROM meets WHERE by = :u AND ok_a AND ok_b ORDER BY rowid"}.get(k)
+        if not q:
+            raise HTTPException(404)
+        return {"items": [{"t": "", "w": name(r["a"]) + (" · " + name(r["b"]) if r["b"] else ""), "d": str(r["at"] or "")[:10]}
+                          for r in c.execute(q, {"u": u.id}).fetchmany(100)]}
 
 
 def _merits_seen(m: dict) -> dict:
