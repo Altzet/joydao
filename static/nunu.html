@@ -1679,40 +1679,69 @@ const f1=x=>x.toFixed(1);
 function blob(cx,cy,R,ph,k){const n=24,p=[];for(let i=0;i<n;i++){const a=i/n*2*Math.PI,q=R*k*(1+.13*Math.sin(3*a+ph[0])+.08*Math.sin(5*a+ph[1])+.05*Math.sin(2*a+ph[2]));p.push([cx+q*Math.cos(a),cy+q*.72*Math.sin(a)])}
 let d=`M${f1(p[0][0])} ${f1(p[0][1])}`;for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n];
 d+=`C${f1(b[0]+(c[0]-a[0])/6)} ${f1(b[1]+(c[1]-a[1])/6)} ${f1(c[0]-(e[0]-b[0])/6)} ${f1(c[1]-(e[1]-b[1])/6)} ${f1(c[0])} ${f1(c[1])}`}return d+"Z"}
-const artFlower=(x,y,s)=>`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x)}" y2="${f1(y+6*s)}" stroke="#4E8A2E" stroke-width="${f1(1.4*s)}"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(3.4*s)}" fill="#E0709A"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(1.4*s)}" fill="#FAD27A"/>`;
-const artTree=(x,y,s)=>`<ellipse cx="${f1(x+2*s)}" cy="${f1(y+7*s)}" rx="${f1(5*s)}" ry="${f1(1.8*s)}" fill="#5E8F45" opacity=".5"/><rect x="${f1(x-1*s)}" y="${f1(y+3*s)}" width="${f1(2*s)}" height="${f1(4*s)}" fill="#7A5230"/><polygon points="${f1(x)},${f1(y-9*s)} ${f1(x-6*s)},${f1(y+4*s)} ${f1(x+6*s)},${f1(y+4*s)}" fill="#2E7D5B"/><polygon points="${f1(x)},${f1(y-9*s)} ${f1(x-3.5*s)},${f1(y-1*s)} ${f1(x+1*s)},${f1(y-1*s)}" fill="#47A077"/>`;
-const artRock=(x,y,s)=>`<polygon points="${f1(x-7*s)},${f1(y+5*s)} ${f1(x-3*s)},${f1(y-4*s)} ${f1(x+2*s)},${f1(y-6*s)} ${f1(x+7*s)},${f1(y+5*s)}" fill="#9A978E"/><polygon points="${f1(x-3*s)},${f1(y-4*s)} ${f1(x+2*s)},${f1(y-6*s)} ${f1(x)},${f1(y+1*s)}" fill="#C8C5BC"/>`;
-const artFlowerB=(x,y,s)=>`<line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x)}" y2="${f1(y+7*s)}" stroke="#4E8A2E" stroke-width="${f1(1.5*s)}"/>${[0,1,2,3,4].map(k=>{const a=k*1.2566-1.57;return`<circle cx="${f1(x+3.2*s*Math.cos(a))}" cy="${f1(y+3.2*s*Math.sin(a))}" r="${f1(2.6*s)}" fill="#E0709A"/>`}).join("")}<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(2.1*s)}" fill="#FAD27A"/>`;
-const artTreeB=(x,y,s)=>artTree(x,y,s)+[[-2.6,0],[2.4,-1.4],[0,-4.6]].map(([dx,dy])=>`<circle cx="${f1(x+dx*s)}" cy="${f1(y+dy*s)}" r="${f1(1.4*s)}" fill="#F08A3C"/>`).join("");
-const artRockB=(x,y,s)=>artRock(x,y,s)+`<line x1="${f1(x+1*s)}" y1="${f1(y-6*s)}" x2="${f1(x+1*s)}" y2="${f1(y-3*s)}" stroke="#4E8A2E" stroke-width="${f1(1*s)}"/><circle cx="${f1(x+1*s)}" cy="${f1(y-7*s)}" r="${f1(2*s)}" fill="#E0709A"/><circle cx="${f1(x+1*s)}" cy="${f1(y-7*s)}" r="${f1(.8*s)}" fill="#FAD27A"/>`;
-const artTuft=(x,y,s)=>`<path d="M${f1(x-3*s)} ${f1(y+2*s)}q${f1(1*s)} ${f1(-4*s)} ${f1(2*s)} ${f1(-5*s)}M${f1(x)} ${f1(y+2*s)}v${f1(-6*s)}M${f1(x+3*s)} ${f1(y+2*s)}q${f1(-1*s)} ${f1(-4*s)} ${f1(-2*s)} ${f1(-5*s)}" stroke="#6FA34A" stroke-width="${f1(1.2*s)}" fill="none" stroke-linecap="round"/>`;
-/* остров на скале (29.11): срез берега — земля и камень, чтобы карта читалась как острова в море, а не пятна */
-const cliffs=(cx,cy,R,ph)=>{let d="";for(let i=0;i<9;i++){const a=(.12+i*.095)*Math.PI,q=R*(1+.13*Math.sin(3*a+ph[0])+.08*Math.sin(5*a+ph[1])+.05*Math.sin(2*a+ph[2])),x=cx+q*Math.cos(a)*.96,y=cy+q*.72*Math.sin(a);
-d+=`M${f1(x)} ${f1(y+R*.03)}v${f1(R*.1*(.6+.4*Math.sin(i*2.1)))}`}return`<path d="${d}" stroke="#7A5A38" stroke-width="1.2" opacity=".6" stroke-linecap="round"/>`};
-/* дом растёт от сделанного в жизни (взошедших семян): 1 — хижина, 5 — дом, 15 — дом с мельницей */
-const artHouse=(x,y,s,lv)=>{const w=(lv>1?11:8)*s,h=(lv>1?8:6)*s,rf=lv>1?"#B5482A":"#A0703F";
-let g=`<ellipse cx="${f1(x)}" cy="${f1(y+h*.5+1.5*s)}" rx="${f1(w*.75)}" ry="${f1(2.2*s)}" fill="#5E8F45" opacity=".45"/><rect x="${f1(x-w/2)}" y="${f1(y-h/2)}" width="${f1(w)}" height="${f1(h)}" fill="#F4E4C1" stroke="#8A6440" stroke-width=".8"/>
-<polygon points="${f1(x-w/2-2*s)},${f1(y-h/2)} ${f1(x)},${f1(y-h/2-(lv>1?7:5.5)*s)} ${f1(x+w/2+2*s)},${f1(y-h/2)}" fill="${rf}"/><rect x="${f1(x-1.4*s)}" y="${f1(y+h/2-4*s)}" width="${f1(2.8*s)}" height="${f1(4*s)}" fill="#7A4E2A"/>`;
-if(lv>1)g+=`<rect x="${f1(x+w/2-3.6*s)}" y="${f1(y-h/2+1.6*s)}" width="${f1(2.4*s)}" height="${f1(2.2*s)}" fill="#86C3D4"/><rect x="${f1(x+w/4)}" y="${f1(y-h/2-6*s)}" width="${f1(1.6*s)}" height="${f1(3.5*s)}" fill="#8A6440"/>`;
-if(lv>2){const mx=x-w/2-5*s,my=y-h/2;g+=`<polygon points="${f1(mx-2.4*s)},${f1(y+h/2)} ${f1(mx-1.2*s)},${f1(my-5*s)} ${f1(mx+1.2*s)},${f1(my-5*s)} ${f1(mx+2.4*s)},${f1(y+h/2)}" fill="#E9DCC0" stroke="#8A6440" stroke-width=".7"/>
-<g class="mill" style="transform-origin:${f1(mx)}px ${f1(my-5*s)}px">${[0,90,180,270].map(a=>`<rect x="${f1(mx-.8*s)}" y="${f1(my-5*s-8*s)}" width="${f1(1.6*s)}" height="${f1(8*s)}" fill="#FFF8E7" stroke="#8A6440" stroke-width=".5" transform="rotate(${a} ${f1(mx)} ${f1(my-5*s)})"/>`).join("")}</g>`}
-return g};
+/* ===== остров из объёмных рисунков (24.12, макет утвердил пользователь): у каждого действия своё место.
+Все предметы сняты одной камерой (Blender, исходники в tools/ostrov) и лежат на одном листе /img/ostrov-1.webp.
+ISL_S: имя → [x,y,w,h на листе, x,y на кадре 1400×1190]; кадр собирается на холсте один раз на каждый вид острова.
+Новую версию листа класть под новым именем: кэш браузера 7 дней. ===== */
+const ISL_S={"base":[0,0,1151,709,137,229],"falls":[1153,0,386,293,640,105],"manor":[0,711,369,270,595,240],"treehouse":[371,711,239,269,998,303],"bridge5":[612,711,643,264,326,784],"balloon":[1257,711,323,254,160,143],"light":[0,983,161,226,910,226],"house":[163,983,318,182,626,318],"b_oak":[483,983,324,180,623,446],"mill":[809,983,309,180,376,293],"b_sak":[1120,983,324,179,624,447],"gazebo":[0,1211,286,176,956,506],"pier":[288,1211,332,171,637,847],"shop":[622,1211,211,160,423,486],"green":[835,1211,209,136,276,476],"golden":[1046,1211,201,134,521,363],"swing":[1249,1211,207,129,401,632],"t01":[0,1389,144,124,659,488],"hut":[146,1389,208,121,653,366],"arch":[356,1389,177,117,609,674],"t00":[535,1389,176,113,643,487],"b_sunf":[713,1389,158,111,648,500],"fountain":[873,1389,131,111,722,647],"b_peony":[1006,1389,153,106,650,505],"b_mum":[1161,1389,145,104,652,507],"b_rose":[1308,1389,151,102,651,509],"table":[0,1515,149,101,268,599],"bird":[151,1515,108,100,511,428],"t03":[261,1515,144,100,656,496],"well":[407,1515,129,99,581,484],"sign1":[538,1515,130,98,713,523],"sign2":[670,1515,166,98,677,523],"sign3":[838,1515,166,98,677,523],"sign4":[1006,1515,166,98,677,523],"sign5":[1174,1515,166,98,677,523],"t02":[1342,1515,147,97,652,499],"garden":[0,1618,204,96,530,598],"t1":[206,1618,133,84,656,514],"fire":[341,1618,140,83,743,602],"bench":[483,1618,119,71,526,704],"f10":[604,1618,80,66,675,541],"f14":[686,1618,82,66,673,540],"f00":[770,1618,70,63,678,544],"f04":[842,1618,69,63,679,543],"f11":[913,1618,82,62,673,543],"f01":[997,1618,65,61,677,545],"f12":[1064,1618,88,60,672,547],"f13":[1154,1618,85,60,672,546],"r12":[1241,1618,92,60,665,549],"r01":[1335,1618,95,59,663,550],"r11":[1432,1618,95,59,663,550],"r02":[0,1716,92,58,665,549],"f02":[94,1716,76,57,677,550],"f03":[172,1716,71,57,679,549],"r00":[245,1716,91,56,665,553],"r10":[338,1716,91,56,665,553],"swan2":[431,1716,64,46,902,522],"swan1":[497,1716,81,45,865,535],"swan3":[580,1716,51,45,919,553],"apple":[633,1716,81,41,537,434]},
+ISL_P={"F":[[100,-14],[208,101],[-279,95],[358,-24]],"T":[[-346,-94],[183,-138],[-92,-196]],"t":[[-142,-251],[-275,-198],[325,-220],[-204,-228],[446,-9],[-362,-75],[-62,-245],[283,-87],[-433,-4]],"f":[[60,88],[158,25],[-158,-34],[146,-87],[-296,34],[267,104],[-62,119],[-275,-66],[275,-121]],"r":[[-446,34],[408,85],[-329,119],[167,158],[479,0],[-329,-112],[267,-221],[-462,23],[146,225]]},  /* места растений: F, T — большой цветок и дерево, f, t, r — маленькие */
+ISL_A=[[0,0],[24,-8],[52,22],[77,-13],[93,-4],[47,-29],[29,25]],  /* яблоки на золотой яблоне */
+ISL_Y={"hut":456,"garden":680,"mill":446,"shop":606,"well":570,"fire":651,"light":420,"falls":372,"treehouse":503,"gazebo":651,"table":670,"bench":766,"arch":777,"green":584,"fountain":729,"golden":492,"swing":734,"bird":522,"swan1":579,"swan2":571,"swan3":604,"sign":612,"house":456,"manor":456,"apple":493,"pier":900,"bridge5":900,"balloon":999},  /* кто ближе к нам, рисуется позже */
+/* ступени: [что, сколько, картинка, название]; те же числа — ISL_STEPS в app/nunu.py */
+ISL_L={own:[[1,"hut","Хижина"],[5,"house","Дом"],[10,"garden","Огород"],[15,"mill","Мельница"],[50,"manor","Усадьба"]],fr:[[1,"bench","Скамейка на двоих"],[3,"table","Накрытый стол"],[7,"gazebo","Беседка"]],
+ex:[[1,"shop","Лавка"],[3,"pier","Причал с лодкой"],[7,"balloon","Воздушный шар"],[30,"bridge5","Мост с фонарями"]],hp:[[1,"well","Колодец"],[3,"fire","Костёр"],[7,"light","Маяк"]],
+go:[[1,"sign5","Указатель"]],gu:[[5,"treehouse","Домик на дереве"]],pl:[[1,"arch","Арка из роз"],[2,"green","Теплица"],[4,"fountain","Фонтан"]],
+gl:[[1,"golden","Золотая яблоня"]],inv:[[1,"swan1","Лебедь на пруду"]],mt:[[1,"swing","Качели"]],op:[[1,"bird","Скворечник"]]},
+BIG_N={f:[["rose","Роза"],["peony","Пион"],["mum","Хризантема"],["sunf","Подсолнух"]],t:[["oak","Старый дуб"],["sak","Сакура"]]},
+islV=(m,k)=>k==="pl"?(m.pl||[]).reduce((a,b)=>a+b,0):m[k]||0,islHas=(m,k)=>m?ISL_L[k].filter(x=>islV(m,k)>=x[0]):[],
+islN=m=>m?Object.keys(ISL_L).reduce((n,k)=>n+islHas(m,k).length,0):0,bigOf=(m,mine)=>(mine?prefs.big:m&&m.big)||{};
+/* что стоит на острове: [картинка, сдвиг x, сдвиг y, глубина] */
+function islD(z,bl,m,mine){const D=[],on=(k,x=0,y=0,d)=>D.push([k,x,y,d==null?ISL_Y[k.replace(/^sign\d/,"sign")]:d]);m=m||{};
+const h=k=>islHas(m,k).map(x=>x[1]),own=h("own"),ex=h("ex"),big=bigOf(m,mine);
+if(own.length)on(own.includes("manor")?"manor":own.includes("house")?"house":"hut");["garden","mill"].forEach(k=>own.includes(k)&&on(k));
+["shop","balloon"].forEach(k=>ex.includes(k)&&on(k));if(ex.includes("pier"))on(ex.includes("bridge5")?"bridge5":"pier");  /* десять причалов стали мостом */
+["fr","hp","gu","pl","mt","op"].forEach(g=>h(g).forEach(k=>on(k)));
+if(m.go)on("sign"+Math.min(m.go,5));for(let i=0;i<Math.min(m.inv||0,3);i++)on("swan"+(i+1));
+if(m.gl){on("golden");ISL_A.slice(0,m.gl).forEach(a=>on("apple",a[0],a[1]))}
+/* десять одинаковых становятся одним большим; остаток растёт рядом. Распустившиеся (сделано в жизни) — первыми */
+[["f","F",4,5],["t","T",3,4],["r","",0,3]].forEach(([k,K,mx,kinds],j)=>{const n=z[j]||0,tens=Math.floor(n/10),b=Math.min(tens,mx),small=n%10,open=Math.min(bl[j]||0,small);
+if(k==="r"&&tens)on("falls");for(let i=0;i<b;i++){const p=ISL_P[K][i],w=(big[k]||[])[i],q=BIG_N[k].some(x=>x[0]===w)?w:BIG_N[k][0][0];on("b_"+q,p[0],p[1],590+p[1])}
+for(let i=0;i<small;i++){const p=ISL_P[k][i];on(k+(i<open?"1":"0")+(k==="t"&&i<open?"":i%kinds),p[0],p[1],590+p[1])}});
+return D.sort((a,b)=>a[3]-b[3])}
+let ISLI=null;const ISLC={},islSheet=()=>ISLI||(ISLI=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{ISLI=null;no()};i.src="/img/ostrov-1.webp"}));
+function islURL(D,k){const key=k+JSON.stringify(D);return ISLC[key]||(ISLC[key]=islSheet().then(im=>new Promise(ok=>{const c=document.createElement("canvas");c.width=1400*k;c.height=1190*k;const x=c.getContext("2d");x.scale(k,k);
+[["base",0,0],...D].forEach(([n,dx,dy])=>{const q=ISL_S[n];if(q)x.drawImage(im,q[0],q[1],q[2],q[3],q[4]+dx,q[5]+dy,q[2],q[3])});c.toBlob(b=>{ok(b?URL.createObjectURL(b):c.toDataURL());c.width=0},"image/webp",.9)})).catch(e=>{delete ISLC[key];throw e}))}
+let islJ={},islK=0;  /* картинка приходит чуть позже карты: до неё виден простой берег */
+const islFill=()=>{const J=islJ;islJ={};Object.keys(J).forEach(id=>islURL(...J[id]).then(u=>{const e=document.getElementById(id);if(e)e.setAttribute("href",u)},()=>{}))};
+/* берег той же формы, что на картинке */
+function shore(cx,cy,R,k,fl){let d="";for(let i=0;i<72;i++){const a=i/36*Math.PI,q=R*k*(1+.085*Math.sin(3*a+2.3)+.055*Math.sin(5*a+4)+.05*Math.sin(2*a+.4));d+=(i?"L":"M")+f1(cx+(fl?-1:1)*q*Math.cos(a))+" "+f1(cy-q*.616*Math.sin(a))}return d+"Z"}
+/* подсказка на карточке «Твой остров»: что за что вырастает и сколько осталось */
+const islPic=(k,on)=>`<canvas data-ip="${k}" width="112" height="112" aria-hidden="true" style="width:56px;height:56px;${on?"":"opacity:.35;filter:grayscale(1)"}"></canvas>`;
+function islPics(el){islSheet().then(im=>el.querySelectorAll("canvas[data-ip]").forEach(c=>{const q=ISL_S[c.dataset.ip];if(!q)return;const s=Math.min(112/q[2],112/q[3]),x=c.getContext("2d");x.clearRect(0,0,112,112);x.imageSmoothingQuality="high";
+x.drawImage(im,q[0],q[1],q[2],q[3],(112-q[2]*s)/2,112-q[3]*s,q[2]*s,q[3]*s)}),()=>{})}
+const ISL_T=()=>[["own","Свои дела",`<span>Сделай задуманное и отметь в саду:</span> «<span>${SAME()}</span>».`],["fr","Дела с друзьями","Задумайте дело вдвоём и отметьте его в саду."],["ex","Обмены","Обменяйтесь и отметьте обмен в саду."],
+["hp","Помощь друзьям","Откликнись на просьбу друга на карте. Помощь отмечает тот, кому ты помог."],["go","Ты в гостях","Открой участок друга в его паспорте. За каждого друга — новая стрелка, до пяти."],["gu","Гости у тебя","Позови друзей на свой участок. Домик вырастет, когда заглянут пятеро."],
+["pl","Свой участок","Четыре части: форма участка, постройка, посадки, дорожка или вода."],["gl","Большие цели","За каждую достигнутую цель — золотое яблоко, до семи."],["inv","Позвать друга","За каждого, кто пришёл по твоему приглашению, — лебедь, до трёх."],
+["mt","Общие связи","Познакомь двух своих друзей."],["op","Опрос доверия","Ответь на любой вопрос опроса."]];
+function islH(z,m){if(!m)return"";const bg=(k,j,t,nx)=>{const n=z[j]||0,mx=k==="f"?4:3,L=(prefs.big||{})[k]||[],c=Math.min(Math.floor(n/10)+1,mx);return`<div><b style="font-weight:500">${t}</b><p class="note" style="margin:2px 0 0">${n<10*mx?`<span>${nx}</span> <span>${n%10} из 10</span>`:"Все большие уже выросли."}</p>
+${Array.from({length:c},(_,i)=>`<div class="row" role="group" aria-label="${t}" style="flex-wrap:nowrap;gap:6px;margin-top:6px">${BIG_N[k].map(([v,nm],q)=>`<button class="n" data-big="${k}|${i}|${v}" aria-pressed="${(L[i]||BIG_N[k][0][0])===v}" style="flex:1 1 0;min-width:0;max-width:96px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:.75rem${(L[i]||BIG_N[k][0][0])===v?";box-shadow:0 0 0 2px var(--acc)":""}">${islPic("b_"+v,(i+1)*10<=n)}<span>${nm}</span></button>`).join("")}</div>`).join("")}</div>`};
+return`<details class="fold" id="islh" data-fold="isl" style="padding:0"${foldOpen("isl",0)?" open":""}><summary style="font-weight:500">Что и за что растёт на острове</summary>
+<div style="display:flex;flex-direction:column;gap:16px;padding-top:4px">${ISL_T().map(([k,t,how])=>{const v=islV(m,k),one=ISL_L[k].length===1,cell=([n,p,nm])=>`<div style="width:78px;flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:.8125rem;line-height:1.2">${islPic(p,v>=n)}<span>${nm}</span>${v>=n?"":`<span class="note" style="font-size:.75rem">${v} из ${n}</span>`}</div>`;
+return`<div${one?' style="display:flex;gap:12px;align-items:flex-start"':""}>${one?cell(ISL_L[k][0]):""}<div style="flex:1;min-width:0"><div style="display:flex;gap:8px"><b style="font-weight:500">${t}</b><span class="note" style="margin-left:auto">${k==="pl"?`${v} из 4`:v}</span></div>
+<p class="note" style="margin:2px 0 0">${how}</p>${one?"":`<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px">${ISL_L[k].map(cell).join("")}</div>`}</div></div>`}).join("")}
+<div><b style="font-weight:500">Десять становятся одним</b><p class="note" style="margin:2px 0 0">Когда цветов, деревьев или скал набирается десять, они превращаются в один большой рисунок. Цветок и дерево выбираешь ты.</p></div>
+${bg("f",0,"Большой цветок","До следующего цветка:")}${bg("t",1,"Большое дерево","До следующего дерева:")}
+<div><b style="font-weight:500">Водопад</b><p class="note" style="margin:2px 0 0">${(z[2]||0)>=10?"Водопад уже шумит.":`<span>До водопада скал:</span> <span>${z[2]||0} из 10</span>`}</p>${islPic("falls",(z[2]||0)>=10)}</div></div></details>`}
+function islWire(z){const el=$("islh");if(!el)return;islPics(el);el.querySelectorAll("[data-big]").forEach(b=>b.onclick=()=>{const[k,i,v]=b.dataset.big.split("|"),L=((prefs.big||{})[k]||[]).slice();for(let j=0;j<+i;j++)L[j]=L[j]||BIG_N[k][0][0];L[+i]=v;
+prefs.big={...(prefs.big||{}),[k]:L};ls.set("nunu-prefs",prefs);b.parentElement.querySelectorAll("button").forEach(x=>{const on=x===b;x.setAttribute("aria-pressed",on);x.style.boxShadow=on?"0 0 0 2px var(--acc)":""});
+const im=document.querySelector("image[data-mine]");if(im)islURL(islD(z,W.me.bloom||[0,0,0],W.me.isl,1),1).then(u=>im.setAttribute("href",u),()=>{})})}
 /* растения из ответов: сад — цветы (к людям), лес — деревья (пауза), скалы — камни (на своём) */
-function artIsland(cx,cy,R,id,z,name,badge,on,bl=[0,0,0],mine){const r=rnd(id*7919+13),ph=[r()*6,r()*6,r()*6],B=(k,dy=0)=>blob(cx,cy+dy,R,ph,k),s=Math.max(1,Math.min(R/40,1.2))*1.25,col=mine?["#F6DFA0","#A9D872","#93C955"]:["#E8DDBF","#A9C692","#9ABA83"];
-if(on==="halo")return`<path d="${B(1.75)}" fill="#86C3D4"/><path d="${B(1.34)}" fill="#BCE4EC"/>`;
+function artIsland(cx,cy,R,id,z,name,badge,on,bl=[0,0,0],mine,m){const fl=!mine&&id%2===1,B=(k,dy=0)=>shore(cx,cy+dy,R,k,fl);  /* у соседних островов берег отражён: не все на одно лицо */
+if(on==="halo")return`<path d="${B(1.6)}" fill="#86C3D4"/><path d="${B(1.3)}" fill="#A9DBE4"/><path d="${B(1.14)}" fill="#C9ECEF"/>`;
 if(on==="aura")return`<g class="breathe"><path class="aura"${mine?` id="aura-me"`:""} d="${B(1.62)}" style="fill:${bl.c};opacity:${bl.o}"/></g>`;
-let g=`<path d="${B(1.04,R*.2+4)}" fill="#4F8FA3" opacity=".3"/><path d="${B(1.08,R*.1)}" fill="none" stroke="#fff" stroke-width="1.6" opacity=".75"/>
-<path d="${B(.99,R*.16)}" fill="#8C6A44"/><path d="${B(.995,R*.08)}" fill="#B08A5C"/>${cliffs(cx,cy,R,ph)}
-<path d="${B(1)}" fill="${col[0]}"/><path d="${B(.84,-1)}" fill="${col[1]}"/><path d="${blob(cx,cy-R*.1,R,ph,.5)}" fill="${col[2]}"/>`;
-/* первые bl[k] растений каждого вида — взошедшие в жизни («так и сделал») */
-/* остров растёт с садом: растений помещается больше — площадь растёт как R² */
-const cap=k=>Math.min(z[k],Math.max(1,Math.floor(3*(R/46)**2))),kinds=[0,1,2].flatMap(k=>Array.from({length:cap(k)},(_,j)=>j<Math.min(bl[k]||0,cap(k))?k+4:k)),pts=[];
-if(!kinds.length)for(let i=0;i<3;i++)kinds.push(3);
-const done=(bl[0]||0)+(bl[1]||0)+(bl[2]||0),hl=done>=15?3:done>=5?2:done?1:0,hx=cx+R*.12,hy=cy-R*.12;if(hl)pts.push([hx,hy,-1],[hx+8*s,hy+2*s,-1]);  /* место под дом */
-kinds.forEach(k=>{for(let t=0;t<40;t++){const a=r()*2*Math.PI,q=Math.sqrt(r())*.68,x=cx+q*R*Math.cos(a),y=cy+q*R*.5*Math.sin(a);
-if(pts.every(p=>Math.hypot(p[0]-x,(p[1]-y)*1.4)>10*s)){pts.push([x,y,k]);break}}});
-if(hl)g+=`<path d="M${f1(cx)} ${f1(cy+R*.66)} Q${f1(cx-R*.25)} ${f1(cy+R*.3)} ${f1(hx)} ${f1(hy+6*s)}" stroke="#E9D3A0" stroke-width="${f1(2.6*s)}" fill="none" stroke-linecap="round" opacity=".9"/>`;  /* тропинка от причала к дому */
-pts.sort((a,b)=>a[1]-b[1]).forEach(([x,y,k])=>{if(k===-1){if(x===hx)g+=artHouse(x,y,s,hl);return}g+=[artFlower,artTree,artRock,artTuft,artFlowerB,artTreeB,artRockB][k](x,y,s)});
+const k=R/500,iid="isl"+(++islK);islJ[iid]=[islD(z,bl,m,mine),mine?1:.5];queueMicrotask(islFill);
+let g=`<path d="${B(1.09)}" fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"/><path d="${B(1)}" fill="#EBD9AE"/><path d="${B(.88,-R*.09)}" fill="#8CBB55"/>
+<image id="${iid}"${mine?' data-mine="1"':""} x="${f1(cx-700*k)}" y="${f1(cy-618*k)}" width="${f1(1400*k)}" height="${f1(1190*k)}" pointer-events="none"${fl?` transform="translate(${f1(2*cx)} 0) scale(-1 1)"`:""}/>`;
 const w=name.length*7+16,ty=cy+R*.88+12;
 if(name)g+=`<rect x="${f1(cx-w/2)}" y="${f1(ty-10)}" width="${w}" height="20" rx="10" fill="#FFF8E7" stroke="${on?"#1D7A5C":"#D9C9A3"}" stroke-width="${on?2:1}"/><text x="${f1(cx)}" y="${f1(ty+4)}" text-anchor="middle" font-size="12" fill="#3B2F1A" font-family="Golos Text,system-ui">${esc(name)}</text>`;
 if(badge==="me")g+=`<g class="pulse"><circle cx="${f1(cx+R*.85)}" cy="${f1(cy-R*.55)}" r="9" fill="#D85A30" stroke="#fff" stroke-width="2"/><text x="${f1(cx+R*.85)}" y="${f1(cy-R*.55+4)}" text-anchor="middle" font-size="12" fill="#fff" font-family="Golos Text,system-ui">!</text></g>`;
@@ -1732,10 +1761,10 @@ return line(0,"#8E8A80",14)+line(0,"#B4B0A6",10,'stroke-dasharray="7 2" stroke-l
 const artBottle=(x,y)=>`<g transform="rotate(-25 ${f1(x)} ${f1(y)})"><ellipse cx="${f1(x)}" cy="${f1(y+17)}" rx="26" ry="5" fill="#fff" opacity=".35"/><rect x="${f1(x-10)}" y="${f1(y-14)}" width="20" height="31" rx="8" fill="#CFE9D8" stroke="#fff" stroke-width="1.5"/><rect x="${f1(x-4.5)}" y="${f1(y-25)}" width="9" height="13" rx="2" fill="#CFE9D8" stroke="#fff" stroke-width="1.5"/><rect x="${f1(x-5)}" y="${f1(y-30)}" width="10" height="6" rx="1.5" fill="#A0703F"/><rect x="${f1(x-5.5)}" y="${f1(y-8)}" width="11" height="17" rx="1.5" fill="#FFF3D6"/><path d="M${f1(x-3)} ${f1(y-4)}h6M${f1(x-3)} ${f1(y)}h6M${f1(x-3)} ${f1(y+4)}h4" stroke="#B9A57A" stroke-width="1"/></g>`;
 /* раскладка: я в центре, друзья по кругу; чем крепче мост, тем ближе (круги близости Данбара) */
 /* ponytail: размер острова — корень из числа семян (площадь ∝ саду), потолок ×2.2, чтобы карта не разъехалась */
-const isR=(z,b)=>Math.min(b+(b/9)*Math.sqrt((z[0]||0)+(z[1]||0)+(z[2]||0)),b*2.2);
-function artWorld(w,sel){const F=w.friends,n=F.length,slots=n+2,pos=[],me=[200,190,isR(w.me.island,46)];
+const isR=(z,b,m)=>Math.min(b+(b/12)*Math.sqrt((z[0]||0)+(z[1]||0)+(z[2]||0)+3*islN(m)),b*2);
+function artWorld(w,sel){const F=w.friends,n=F.length,slots=n+2,pos=[],me=[200,190,isR(w.me.island,64,w.me.isl)];
 F.forEach((f,i)=>{const ring=i<8?0:1,k=ring?i-8:i,m=ring?n-8:Math.min(slots,10),a=-Math.PI/2+(k+(ring?.5:0))/m*2*Math.PI,d=(ring?215:150)-Math.min(f.boards,60)*.9,t=f.island[0]+f.island[1]+f.island[2];
-const R=isR(f.island,28),D=me[2]+R+(ring?110:0)+150-108*Math.sqrt(Math.min(f.boards,60)/60);pos.push([200+D*Math.cos(a),190+D*.82*Math.sin(a),R])});
+const R=isR(f.island,38,f.isl),D=me[2]+R+(ring?110:0)+150-108*Math.sqrt(Math.min(f.boards,60)/60);pos.push([200+D*Math.cos(a),190+D*.82*Math.sin(a),R])});
 const at=k=>-Math.PI/2+k/Math.min(slots,10)*2*Math.PI,DI=me[2]+125,ai=at(Math.min(n,8)),inv=[200+DI*Math.cos(ai),190+DI*.82*Math.sin(ai)],bi=at(Math.min(n,8)+1),bot=[200+DI*Math.cos(bi),190+DI*.82*Math.sin(bi)];
 /* сеть приглашений: кого позвал друг (и кого позвали они) — силуэты в тумане вокруг его острова, на верёвочке к нему.
 Кто это — не видно; знакомятся только через бутылку. ponytail: до 12 позванных у друга и до 6 у каждого из них */
@@ -1746,8 +1775,9 @@ for(let k=0;k<M;k++){const b=a+(k-(M-1)/2)*.55;netP.push([cx+24*Math.cos(b),cy+2
 const nf=Math.min(w.fog||0,40),fr0=Math.max(...[...pos,...netP,inv,bot].map(p=>Math.hypot(p[0]-200,(p[1]-190)/.82)),DI)+70,fogP=Array.from({length:nf},(_,i)=>{const r=rnd(i*104729+7),a=i*2.39996+r()*.5,d=fr0+(i%3)*34+r()*20;return[200+d*Math.cos(a),190+d*.82*Math.sin(a),14+r()*10,i]});
 const all=[me,...pos,[...inv,30],[...bot,30],...fogP,...netP];let x0=Math.min(...all.map(p=>p[0]-p[2]*1.4))-6,x1=Math.max(...all.map(p=>p[0]+p[2]*1.4))+6,y0=Math.min(...all.map(p=>p[1]-p[2]))-14,y1=Math.max(...all.map(p=>p[1]+p[2]*.9+30));
 const fy=y1+6;if(w.fog)y1+=26;  /* подпись тумана — под всей картой */
+const va=[me,...pos,[...inv,34],[...bot,34]],vx=Math.min(...va.map(p=>p[0]-p[2]*1.3))-4,vX=Math.max(...va.map(p=>p[0]+p[2]*1.3))+4,vy=Math.min(...va.map(p=>p[1]-p[2]*1.1))-4,vY=Math.max(...va.map(p=>p[1]+p[2]*.9+30)),vw=[vx,vy,vX-vx,vY-vy];  /* первый взгляд: я и друзья, без тумана по краям */
 const pw=Math.max(0,400-(x1-x0))/2,ph=Math.max(0,320-(y1-y0))/2;x0-=pw;x1+=pw;y0-=ph;y1+=ph;
-let g=`<svg viewBox="${f1(x0)} ${f1(y0)} ${f1(x1-x0)} ${f1(y1-y0)}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Карта: твой остров и острова друзей. Двигай пальцем, щипком приближай">
+let g=`<svg viewBox="${f1(x0)} ${f1(y0)} ${f1(x1-x0)} ${f1(y1-y0)}" preserveAspectRatio="xMidYMid meet" data-v="${vw.map(f1).join(" ")}" role="img" aria-label="Карта: твой остров и острова друзей. Двигай пальцем, щипком приближай">
 <defs><pattern id="wv" width="92" height="58" patternUnits="userSpaceOnUse"><path d="M8 18q5-4 10 0t10 0" stroke="#fff" stroke-width="1.2" fill="none" opacity=".2"/><path d="M58 44q4-3 8 0" stroke="#fff" stroke-width="1" fill="none" opacity=".14"/></pattern></defs>
 <rect x="${f1(x0-1500)}" y="${f1(y0-1500)}" width="${f1(x1-x0+3000)}" height="${f1(y1-y0+3000)}" fill="#6DB2C9"/><rect class="wv" x="${f1(x0-1592)}" y="${f1(y0-1500)}" width="${f1(x1-x0+3092)}" height="${f1(y1-y0+3000)}" fill="url(#wv)"/>`;
 fogP.forEach(([x,y,R,i])=>{const r=rnd(i*31+5),ph=[r()*6,r()*6,r()*6];g+=`<path d="${blob(x,y,R,ph,1.5)}" fill="#fff" opacity=".18"/><path d="${blob(x,y,R,ph,1)}" fill="#E8EEF0" opacity=".5"/>`});
@@ -1758,8 +1788,8 @@ if(w.fog){const t=`в тумане ещё ${w.fog} ${pl(w.fog,["остров","�
 F.forEach((f,i)=>{const a=f.mood&&aura(f.mood,f.act||[0,0]);if(a)g+=artIsland(pos[i][0],pos[i][1],pos[i][2],f.id,0,"",null,"aura",a)})}
 F.forEach((f,i)=>g+=artBridge(me,pos[i],f.boards));
 (w.links||[]).forEach(([a,b])=>{const i=F.findIndex(f=>f.id===a),j=F.findIndex(f=>f.id===b);if(i>=0&&j>=0)g+=artBridge(pos[i],pos[j],0)});  /* мосты пар, которых я познакомил */
-g+=`<g data-i="0" style="cursor:pointer">${artIsland(me[0],me[1],me[2],w.me.id,w.me.island,"ты",null,sel===0,w.me.bloom,1)}</g>`;
-F.forEach((f,i)=>g+=`<g data-i="${i+1}" style="cursor:pointer">${artIsland(pos[i][0],pos[i][1],pos[i][2],f.id,f.island,f.name,f.turn,sel===i+1,f.bloom)}</g>`);
+g+=`<g data-i="0" style="cursor:pointer">${artIsland(me[0],me[1],me[2],w.me.id,w.me.island,"ты",null,sel===0,w.me.bloom,1,w.me.isl)}</g>`;
+F.forEach((f,i)=>g+=`<g data-i="${i+1}" style="cursor:pointer">${artIsland(pos[i][0],pos[i][1],pos[i][2],f.id,f.island,f.name,f.turn,sel===i+1,f.bloom,0,f.isl)}</g>`);
 /* 10.12: фонарики доверия на дальнем берегу — сколько ступень (1–5); свечение вокруг острова занято аурой */
 [me,...pos].forEach((p,i)=>{const t=(i?F[i-1]:w.me).trust,lv=t&&!t.hold?t.lv:0;if(!lv)return;let h="";for(let k=0;k<lv;k++){const a=-Math.PI/2+(k-(lv-1)/2)*.42,x=p[0]+p[2]*.92*Math.cos(a),y=p[1]+p[2]*.62*Math.sin(a)-2;
 h+=`<circle cx="${f1(x)}" cy="${f1(y-7)}" r="6" fill="#FFD27A" opacity=".45"/><line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x)}" y2="${f1(y-6)}" stroke="#5B4225" stroke-width="1.3"/><circle cx="${f1(x)}" cy="${f1(y-7)}" r="2.3" fill="#FFE9A8" stroke="#C9904A" stroke-width=".6"/>`}
@@ -3370,7 +3400,7 @@ let mv=null,mbase=null;
 function fitMap(){const w=$("mapw");if(!w)return;const nav=$("nav"),h=innerHeight-w.getBoundingClientRect().top-(nav?nav.offsetHeight:0)-10;w.style.height=Math.max(320,h)+"px"}
 addEventListener("resize",fitMap);try{TG&&TG.onEvent("viewportChanged",fitMap);TG&&TG.onEvent("fullscreenChanged",()=>setTimeout(fitMap,50))}catch(e){}
 function mapCtl(svg,sel,fly){const b=svg.viewBox.baseVal,base={x:b.x,y:b.y,w:b.width,h:b.height};
-if(!mv||!mbase||mbase.w!==base.w||mbase.h!==base.h||mbase.x!==base.x)mv={...base};mbase=base;
+if(!mv||!mbase||mbase.w!==base.w||mbase.h!==base.h||mbase.x!==base.x){const[x,y,w,h]=(svg.dataset.v||'').split(' ').map(Number),k=Math.max(w/base.w,h/base.h);mv=k<1?{x:x+w/2-base.w*k/2,y:y+h/2-base.h*k/2,w:base.w*k,h:base.h*k}:{...base}}mbase=base;
 const set=v=>{const cx=Math.min(Math.max(v.x+v.w/2,base.x-base.w*.2),base.x+base.w*1.2),cy=Math.min(Math.max(v.y+v.h/2,base.y-base.h*.2),base.y+base.h*1.2);
 mv={x:cx-v.w/2,y:cy-v.h/2,w:v.w,h:v.h};svg.setAttribute("viewBox",`${f1(mv.x)} ${f1(mv.y)} ${f1(mv.w)} ${f1(mv.h)}`)};
 const toSvg=(x,y)=>new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse());
@@ -3421,9 +3451,9 @@ $("iv").onclick=invite;$("ih").onclick=pairAll;$("os").onclick=()=>onlyStory();r
 if(!f){pn.innerHTML=`<h2>Твой остров</h2>${trustH(W&&W.me&&W.me.trust)}${moodRow()}
 <p class="note" style="margin:0">${moodNote()}</p>
 <p style="margin:0">Цветы ${z[0]} · деревья ${z[1]} · скалы ${z[2]}. ${W.friends.length?"Нажми на остров друга, чтобы сыграть с ним.":gMe("Пока ты один в море.","Пока ты одна в море.","Пока в море только твой остров.")+" Позови первого друга."}</p>
-<p class="note" style="margin:0">Море — общее и нейтральное. Цветы растут, когда идёшь к людям, деревья — когда берёшь паузу, камни — когда стоишь на своём.</p>
+<p class="note" style="margin:0">Море — общее и нейтральное. Цветы растут, когда идёшь к людям, деревья — когда берёшь паузу, камни — когда стоишь на своём.</p>${islH(z,W.me.isl)}
 <div class="row">${btn("iv","Позвать друга",1)}${btn("ih","Компания: поймите меня")}${btn("os","Уже случилось")}${btn("so","Играть одному")}${btn("ptm","🪞 Как меня понять")}${btn("pl","🏡 Мой участок")}</div>`;
-$("mopen").onclick=moodScreen;$("ptm").onclick=()=>portrait();
+$("mopen").onclick=moodScreen;islWire(z);$("ptm").onclick=()=>portrait();
 $("iv").onclick=invite;$("ih").onclick=pairAll;$("os").onclick=()=>onlyStory();$("so").onclick=()=>fresh("solo");$("pl").onclick=()=>{guestExit();plotPick()};return}  /* участок — с карточки своего острова, не из меню (22.11) */
 /* друг: здесь коротко — чей ход; всё остальное в паспорте (нажатие на остров открывает его сразу) */
 pn.innerHTML=`<h2 translate="no">${esc(f.name)}</h2>${frTurn(f)||`<p class="note" style="margin:0">${stage(f.boards)}</p>`}<div class="row">${frActs(f)}${btn("pas","Паспорт друга")}</div>`;
@@ -3449,7 +3479,7 @@ function passport(fid){withFr(fid,f=>{setNav("pass");const fn=esc(f.name),t=f.tr
 st=(k,n,w,c)=>`<div style="color:var(${c})"${n?"":' class="z"'}><div>${pic(k,22)}<div><span>${n}</span> <span>${pl(n,w)}</span></div></div></div>`,
 tile=(id,k,h,s,bg,c,n)=>`<button id="${id}"><i style="background:var(${bg});color:var(${c})">${pic(k)}</i><span><b>${h}</b><small>${s}</small></span>${n?`<em>${n}</em>`:""}</button>`;
 app.innerHTML=`${pHead("Паспорт друга","На карту")}
-<section class="card pas"><div class="pt"><div class="ppic"><svg viewBox="-62 -76 124 146" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-54 -58q5-5 10 0t10 0M22 -62q5-5 10 0t10 0M-50 56q5-5 10 0t10 0M20 60q5-5 10 0t10 0" fill="none" stroke="#fff" stroke-width="1.5" opacity=".6"/>${artIsland(0,2,46,f.id,f.island,"",null,false,f.bloom)}</svg></div>
+<section class="card pas"><div class="pt"><div class="ppic"><svg viewBox="-62 -76 124 146" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-54 -58q5-5 10 0t10 0M22 -62q5-5 10 0t10 0M-50 56q5-5 10 0t10 0M20 60q5-5 10 0t10 0" fill="none" stroke="#fff" stroke-width="1.5" opacity=".6"/>${artIsland(0,6,46,f.id,f.island,"",null,false,f.bloom,0,f.isl)}</svg></div>
 <div class="pf2"><h1 translate="no"${f.name.length>9?' class="lg"':""}>${fn}</h1><div><div class="pl">Доверие</div>${!t||t.hold?`<div class="pv">На проверке</div>`:`<div class="pv">${trustIco(t)}<span>${esc(tName(t))}</span>${t.joy!=null?` · ${fJoy(t.joy)} JOY`:""}</div>${t.total?`<div class="pl">сделано ${t.done} из ${t.total} ${pl(t.total,["дела","дел","дел"])}</div>`:""}`}</div>${t&&!t.hold&&t.total?`<div aria-hidden="true">${trustBoards({...t,total:Math.min(t.total,10),done:t.done*Math.min(t.total,10)/t.total})}</div>`:""}
 <div><div class="pl">Наш мост</div><div class="pv"><span>${cap1(STG[i][1])}</span>, ${half(f.boards)} <span>${pl(Math.floor(f.boards),["доска","доски","досок"])}</span></div>${nx?`<div class="pl">Ещё ${half(nx[0]-f.boards)} до ${nx[1].replace(/[ыо]й$/,"ого")}</div>`:""}</div></div></div>
 <div class="pst">${st("cards",g,["партия","партии","партий"],"--acc")}${st("sprout",d,["дело","дела","дел"],"--sand-fg")}${st("deal",x,["обмен","обмена","обменов"],"--sad-fg")}</div></section>
