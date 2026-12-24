@@ -95,6 +95,7 @@ def test_page_and_switch(tmp_path, monkeypatch):
 
 def test_translated():
     s = re.sub(r"(?m)(?<![:'\"])//.*$", "", (ROOT / "static" / "more" / "index.html").read_text(encoding="utf-8"))
+    s = re.sub(r'<details class="pick".*?</details>', "", s)  # названия языков не переводим
     for lang in ("en", "uk"):
         d = _dict(lang)
         assert not (m := sorted(p for p in _phrases(s) if p not in d)), m[:10]
