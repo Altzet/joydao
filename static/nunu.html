@@ -162,7 +162,7 @@ body.guest #pmode,body.guest #pu,body.guest #pvw,body.guest .pslope{display:none
 body[data-scr=pass]{position:relative}body[data-scr=pass]::before{content:"";position:absolute;z-index:-1;left:-8px;right:-8px;top:-8px;height:calc(170px + var(--hdr,0px) + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));background:var(--pas-sea,#6FB1CB)}
 :root[data-theme="dark"]{--pas-sea:#123642}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--pas-sea:#123642}}
 .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:500}.ph>span{text-align:right}.ph .pb{white-space:nowrap;flex:none;border:0;border-radius:22px;background:var(--card);color:var(--fg);min-height:44px;padding:0 16px 0 10px;display:flex;align-items:center;gap:4px;font-weight:500}
-.pas{padding:0;gap:0;border-radius:20px}.pas .pt{display:flex;gap:16px;padding:16px}.pas .ppic{flex:none;width:min(138px,34vw);align-self:stretch;min-height:150px;border-radius:12px;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);background:#6DB2C9;overflow:hidden}.pas .ppic svg{width:100%;height:100%;display:block}
+.pas{padding:0;gap:0;border-radius:20px}.pas .pt{display:flex;gap:16px;padding:16px}.pas .ppic{flex:none;width:min(138px,34vw);align-self:stretch;min-height:150px;border-radius:12px;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);background:var(--k-sea,#6DB2C9);overflow:hidden}.pas .ppic svg{width:100%;height:100%;display:block}
 .pas h1{font-size:min(1.625rem,5.4vw);line-height:1.15;overflow-wrap:anywhere}.pas .pf2{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1}.pas .pl{font-size:.8125rem;line-height:1.3;color:var(--muted)}.pas .pv{font-weight:500;line-height:1.35}.pas h1.lg{font-size:min(1.0625rem,4.7vw)}
 .pst{border-top:2px dashed var(--line);padding:12px 16px 14px;display:flex;justify-content:space-around;gap:6px}.pst>div{width:min(84px,25vw);height:min(84px,25vw);flex:none;border:2px solid;border-radius:50%;padding:3px;transform:rotate(-6deg)}.pst>div:nth-child(2){transform:rotate(5deg)}.pst>div:nth-child(3){transform:rotate(-4deg)}
 .pst>div>div{height:100%;border:1px dashed;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:min(.8125rem,3.7vw);line-height:1.2;font-weight:500}.pst>div>div>div{text-align:center}.pst .z{opacity:.45}
@@ -177,7 +177,7 @@ body[data-scr=pass]{position:relative}body[data-scr=pass]::before{content:"";pos
 .ofp{position:relative;height:184px;border-radius:18px;background:var(--sand) center/cover;color:var(--sand-fg);display:flex;align-items:center;justify-content:center}.ofp label{background:var(--card);color:var(--fg);border-radius:22px;min-height:44px;padding:0 16px}.ofp.on label{position:absolute;right:12px;bottom:12px}
 .odi{height:min(88vw,400px);border-radius:20px;background:url(/img/most-korziny-780.webp) 50% 40%/cover}.odx{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.odx>span{flex:1 1 7rem;min-width:0;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:14 5 5}.odx b{display:block;font-weight:500}
 /* 24.12 паспорт своего острова: тот же вид, что у паспорта друга; разделы сворачиваются */
-.isc{position:relative;margin:8px 8px 0;border-radius:14px;overflow:hidden;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);background:#6DB2C9}.isc svg{display:block;width:100%;height:auto}.isc button{position:absolute;right:8px;bottom:8px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--card);color:var(--fg);font-weight:500}
+.isc{position:relative;margin:8px 8px 0;border-radius:14px;overflow:hidden;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);background:var(--k-sea,#6DB2C9)}.isc svg{display:block;width:100%;height:auto}.isc button{position:absolute;right:8px;bottom:8px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--card);color:var(--fg);font-weight:500}
 .imy .pt{flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:6px 16px;padding:10px 16px 12px}.imy h1{flex:1 1 100%}.imy .pt>div:last-child:not(:nth-child(2)){flex:0 1 150px}.imy .pst{padding:10px 6px 12px;gap:3px}.imy .pst>div{width:min(76px,19.4vw);height:min(76px,19.4vw)}.imy .pst>div:nth-child(4){transform:rotate(6deg)}.imy .pst>div>div{font-size:min(.75rem,2.8vw);line-height:1.05}.imy .pst b{display:block;font-weight:500;font-size:1.4em}
 [data-fold^=is]>summary{min-height:32px}[data-fold^=is]>summary::after{margin-left:0}[data-fold^=is]>summary>b{font:500 min(1.0625rem,5vw)/1.3 var(--disp);flex:1;min-width:0}[data-fold^=is]>summary>span{color:var(--muted);font-size:.875rem;white-space:nowrap}
 .inx{display:flex;align-items:center;gap:12px;width:100%;padding:8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--fg);text-align:left;line-height:1.3}.inx>span{flex:1;min-width:0}.inx b{font-weight:500}.inx .itx{display:flex;flex-wrap:wrap;gap:0 8px;justify-content:space-between}.inx .itx .note{white-space:nowrap}.inx small{display:block;font-size:.875rem;color:var(--muted)}.inx canvas{flex:none}
@@ -235,6 +235,9 @@ body[data-scr=pass]{position:relative}body[data-scr=pass]::before{content:"";pos
 .note{font-size:0.8125rem;color:var(--muted)}.ptl{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}.ptl>i{font-style:normal;font-size:1.375rem;line-height:1.3}.ptl>div,.ptl details>div{display:flex;flex-direction:column;gap:2px;min-width:0}.ptl details>div{padding-top:8px}.ptl small{color:var(--muted);font-size:.8125rem}.ptl strong{font-weight:600;line-height:1.3;overflow-wrap:anywhere}.ptl summary{cursor:pointer;font-size:.8125rem;color:var(--muted);padding:6px 0}.ptl>.pth{font-size:.8125rem;min-height:44px;margin:-10px -8px 0 0;padding:0 8px;border:0;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px}.ptl.off>div,.ptl.off>i{opacity:.45}
 .tgo{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:12px;text-decoration:none;font-weight:500;align-self:flex-start}
 .aura{transition:fill 2.6s ease,opacity 2.6s ease}
+/* солнце и светлячки: переменные --k-* ставит setSky */
+.ksea{fill:var(--k-sea,#6DB2C9)}.ihalo{opacity:var(--k-ho,1)}.ish{fill:#0B2733;opacity:var(--k-so,0);transform:translate(calc(var(--k-sx,0)*var(--r)*1px),calc(var(--k-sy,0)*var(--r)*1px))}.fls{opacity:var(--k-fo,1)}
+@media (prefers-reduced-motion:no-preference){.tw{animation:tw 3.9s ease-in-out infinite}@keyframes tw{50%{opacity:.4}}}
 @media (prefers-reduced-motion:no-preference){.breathe{animation:br 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .mill{animation:mill 9s linear infinite}@keyframes mill{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.mill{animation:none}}@keyframes br{50%{transform:scale(1.035)}}}
 @media (prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out}@keyframes in{from{transform:translateY(6px)}to{transform:none}}
@@ -432,16 +435,14 @@ dark=prefs.theme==="dark"||prefs.theme==="auto"&&(TG&&TG.colorScheme?TG.colorSch
 r.dataset.theme=dark?"dark":"light";r.style.setProperty("--acc",dark?a[3]:a[1]);r.style.setProperty("--acc-fg",dark?a[4]:a[2]);r.style.setProperty("--fs",prefs.fs);
 try{TG&&TG.setHeaderColor&&TG.setHeaderColor(getComputedStyle(r).getPropertyValue("--bg").trim());TG&&TG.setBackgroundColor&&TG.setBackgroundColor(getComputedStyle(r).getPropertyValue("--bg").trim())}catch(e){}}
 applyPrefs();try{TG&&TG.onEvent("themeChanged",applyPrefs)}catch(e){}
-const trustCard=t=>t.hold?`<p style="margin:0">На проверке: по жалобам участников. Когда проверка закончится, ступень вернётся.</p>`:`<p style="margin:0;font-size:1.25rem">${trustIco(t).replace('width="28" height="18"','width="56" height="36"')} ${esc(tName(t))}${t.lv?" · ступень "+t.lv:""}</p>
-<p style="margin:0;font-size:1.25rem"><b>${fJoy(t.joy)} JOY</b></p>
-${t.next?`<div style="height:8px;border-radius:9px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${Math.max(4,Math.min(100,Math.round(100*Math.max(0,t.pts)/t.next)))}%;background:var(--acc)"></i></div><p class="note" style="margin:0">До следующей ступени — ещё ${Math.max(1,Math.ceil(t.next-t.pts))} ${pl(Math.max(1,Math.ceil(t.next-t.pts)),["дело","дела","дел"])} с новыми людьми</p>`:""}
+const trustCard=t=>t.hold?`<p style="margin:0">На проверке: по жалобам участников. Когда проверка закончится, JOY вернётся.</p>`:`<p style="margin:0;font-size:1.25rem"><b>${fJoy(t.joy)} JOY</b></p>
 <p style="margin:0">Сделано вместе: <b>${t.done} из ${t.total}</b> · разных людей: <b>${t.people}</b>${t.last?` · последнее дело: <b>${sd(t.last)}</b>`:""}</p>${trustBoards(t)}
-<p class="note" style="margin:0">Доверие растёт от общих дел и обменов, которые вы отметили оба: «Получилось». Больше всего — дела с новыми людьми. «Сорвалось» по своей причине снижает доверие, обстоятельства его сохраняют. Ступень видят все. Число JOY — ты и те, с кем у тебя мост или дело. JOY — мера доверия: его нельзя купить, передать или потратить.</p>`;
+<p class="note" style="margin:0">Доверие растёт от общих дел и обменов, которые вы отметили оба: «Получилось». Больше всего — дела с новыми людьми. «Сорвалось» по своей причине убавляет JOY, обстоятельства его сохраняют. Сколько дел сделано, видят все. Число JOY и светлячков — ты и те, с кем у тебя мост или дело. JOY нельзя купить, передать или потратить.</p>`;
 /* 24.12: настройки компактно — список строк «название · что выбрано», всё свёрнуто при каждом входе. Раскрытое живёт, пока человек
    на экране (выбор перерисовывает настройки), и в аккаунт не пишется. setKeep — раздел, который открыть сразу (?to=trust) */
 let setUp=new Set(),setKeep=0,setTr=null;
 const sec=(k,t,v,body)=>`<details data-set="${k}"${setUp.has(k)?" open":""}><summary><h2>${t}</h2><span class="sv">${v||""}</span></summary><div class="sb">${body}</div></details>`,
-trustSum=t=>t.hold?"На проверке":`${trustIco(t)} <b>${fJoy(t.joy)} JOY</b>`;
+trustSum=t=>t.hold?"На проверке":`<b>${fJoy(t.joy)} JOY</b>`;
 document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.set;if(k)e.target.open?setUp.add(k):setUp.delete(k)},true);
 function settings(){if(!setKeep)setUp=new Set();setKeep=0;setNav("settings");
 if(API)API("/trust/0").then(t=>{setTr=t;const e=$("trc");if(e){e.querySelector(".sv").innerHTML=trustSum(t);e.querySelector(".sb").innerHTML=trustCard(t)}}).catch(()=>{});const b=(id,txt,on)=>`<button class="${on?"t":"n"}" id="${id}" aria-pressed="${on}">${txt}</button>`,i=FS.indexOf(prefs.fs);
@@ -457,7 +458,8 @@ ${sec("acc","Цвет",`<i class="sdot"></i>${ACC[prefs.acc][0]}`,`<div class="r
 ${sec("fs","Размер текста",`${Math.round(prefs.fs*100)}%`,`<div class="row" style="align-items:center"><button class="n" id="fs-" aria-label="Мельче" ${i<=0?"disabled":""}>А−</button>
 <b style="font-weight:500;min-width:64px;text-align:center">${Math.round(prefs.fs*100)}%</b><button class="n" id="fs+" aria-label="Крупнее" ${i>=FS.length-1?"disabled":""}>А+</button></div>
 <p style="margin:0">Так будет выглядеть текст в приложении: карточки, ответы и сад.</p><p class="note" style="margin:0">Подписи на карте приближаются жестами: щипком или кнопкой «+».</p>`)}
-${sec("mood","Цвет вокруг острова",`${moodOpen()?"Видят друзья":"Только я"}`,`<p style="margin:0">Аура вокруг твоего острова окрашивается цветом того, как ты себя чувствуешь (ты ${gMe("отметил","отметила","отмечаешь")} на карте, под своим островом), и становится ярче от сделанных дел.</p>
+${sec("mood","Цвет вокруг острова",`${moodOpen()?"Видят друзья":"Только я"}`,`<p style="margin:0">Аура вокруг твоего острова окрашивается цветом того, как ты себя чувствуешь (ты ${gMe("отметил","отметила","отмечаешь")} на карте, под своим островом), а сила света растёт вместе с JOY. Если долго не отмечать настроение, свет понемногу гаснет, а JOY остаётся.</p>
+<p class="note" style="margin:0">Светлячки вокруг острова — твой JOY: один JOY — один светлячок, после тридцати они прибавляются реже. Их видят друзья.</p>
 <div class="zone">Показывать друзьям</div><div class="row">${b("ms-on","Да",moodOpen())}${b("ms-off","Нет, только мне",!moodOpen())}</div>
 <p class="note" style="margin:0">Друзья — те, с кем у тебя есть мост. Больше цвет никто не видит.</p>
 <div class="zone">Спрашивать в Telegram</div><div class="row">${b("ma-on","Да",prefs.moodAsk!==false)}${b("ma-off","Не надо",prefs.moodAsk===false)}</div>
@@ -671,13 +673,16 @@ const MFIG=[
 '<g class="mf3"><circle cx="35" cy="22" r="7" fill="C"/><path d="M30 28q-3 8-1 16M30 31q-4 7-7 14M30 31q2 7 2 14M29 44l-5 11M29 44l5 11"/></g>'],
 mfig=q=>`<svg class="mfig" viewBox="0 0 60 58" width="84" height="80" aria-hidden="true" fill="none" stroke="var(--fg)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${MFIG[q].replace("C",MOOD[q][1])}</svg>`;
 let moods=ls.get("nunu-mood")||[];
-function aura(mood,act){const m=(mood||[]).filter(([q,a])=>MOOD[q]&&a>=0&&a<72).sort((x,y)=>x[1]-y[1])[0];if(!m)return null;  /* оттенок — последняя отметка (смешанные оттенки мутнеют) */
-const e=Math.min(1,.35+.15*(act[0]||0)+.07*(act[1]||0));return{c:MOOD[m[0]][1],o:+(Math.exp(-m[1]/36)*(.3+.45*e)).toFixed(2)}}
-const myMood=()=>moods.map(m=>[m.q,(Date.now()-Date.parse(m.t))/36e5]),
-myAct=()=>{const d=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);return[seeds.filter(x=>x.life&&x.life.same&&(x.life.d||"")>=d(14)).length,seeds.filter(x=>(x.d||"")>=d(7)).length]};
+/* 24.12: цвет — настроение (последняя отметка: смешанные оттенки мутнеют), сила и размах — JOY. Свет гаснет, если давно не отмечать настроение;
+сам JOY при этом прежний. Нет отметки или она закрыта — одинаковый тёплый свет: по нему не узнать, скрыл человек настроение или не отмечал */
+const joyL=j=>1-Math.exp(-Math.max(0,j||0)/14);
+function aura(mood,joy){const m=(mood||[]).filter(([q,a])=>MOOD[q]&&a>=0&&a<72).sort((x,y)=>x[1]-y[1])[0],L=joyL(joy),lo=L?.12+.25*L:0;if(!m&&!L)return null;
+return{c:m?MOOD[m[0]][1]:"#FFE3A0",o:+(m?Math.max(lo,Math.exp(-m[1]/36)*(.5+.45*L)):lo).toFixed(2),k:+(1.5+.45*L).toFixed(3)}}
+const myMood=(L=moods)=>L.map(m=>[m.q,(Date.now()-Date.parse(m.t))/36e5]);
 /* 23.12: друзья видят цвет по умолчанию; false — «только мне». Старые отметки сделаны под словами «видишь только ты»,
 поэтому по умолчанию видны лишь новые, с пометкой v (сервер: nunu._mood); явное «Да» (1) открывает все */
-const moodOpen=()=>prefs.moodShare!==false&&prefs.moodShare!==0;
+const moodOpen=()=>prefs.moodShare!==false&&prefs.moodShare!==0,
+moodSeen=()=>moodOpen()?myMood(prefs.moodShare?moods:moods.filter(m=>m.v)):[];  /* 24.12: отметки, которые видны другим, — для картинки «Показать остров» */
 function markMood(q){moods=[...moods.filter(m=>Date.now()-Date.parse(m.t)<14*864e5),{id:"m"+Date.now(),t:new Date().toISOString(),q,src:"app",...(moodOpen()?{v:1}:{})}].slice(-60);ls.set("nunu-mood",moods)}
 function moodPick(){const m=moods[moods.length-1],cur=m&&(Date.now()-Date.parse(m.t))/36e5<72?m.q:-1;
 return`<div class="mgrid" id="md">${MOOD.map(([l,c],q)=>`<button class="n" data-q="${q}"${q===cur?' aria-pressed="true"':""} style="--mc:${c}">${mfig(q)}<span>${l}</span></button>`).join("")}</div>`}
@@ -765,17 +770,12 @@ noteIn=id=>`<div class="row" style="flex-wrap:nowrap;gap:6px"><input id="${id}" 
 /* 10.12: уровень доверия — общее дело «Сорвалось» спрашивает причину (app/doverie.py) */
 const WHYT={life:"сорвалось: обстоятельства",me:"сорвалось из-за меня",you:"сорвалось из-за партнёра"};
 function askWhy(b,x,go){if(!(x&&x.pid&&x.fid))return go("");const r=b.parentElement;r.innerHTML=`<span class="note" style="width:100%">Что помешало?</span><button class="n" data-w="life">Обстоятельства</button><button class="n" data-w="me">Из-за меня</button><button class="n" data-w="you">Из-за ${esc(x.with||"партнёра")}</button>`;r.querySelectorAll("[data-w]").forEach(w=>w.onclick=()=>go(w.dataset.w))}
-/* 10.12: визуализация доверия — значок-мостик ступени (trustIco), полоса досок «12 из 13» (trustBoards) */
-const TICO=['<circle cx="14" cy="11" r="3" fill="#8FBF6A"/><path d="M14 8v-3" stroke="#5E9A4A" stroke-width="1.6"/>',
-'<path d="M2 14q12-5 24 0" stroke="#B98544" stroke-width="2" fill="none" stroke-dasharray="2 2.5"/>',
-'<path d="M2 12h24" stroke="#B98544" stroke-width="3.2" stroke-dasharray="3 1.3"/><path d="M2 14.5h24" stroke="#8B6B3E" stroke-width="1"/>',
-'<path d="M2 13q12-11 24 0" stroke="#8B6B3E" stroke-width="1.4" fill="none"/><path d="M2 13h24" stroke="#C9904A" stroke-width="3.2" stroke-dasharray="3 1.3"/>',
-'<path d="M2 14q12-12 24 0" stroke="#6F6B62" stroke-width="1.6" fill="none"/><path d="M8 14V8M14 14V5.5M20 14V8" stroke="#6F6B62" stroke-width="1.3"/><path d="M2 14h24" stroke="#B4B0A6" stroke-width="3.6"/>',
-'<path d="M3 16L9 7l4 4 3-6 4 5 5 6z" fill="#9C978C"/><path d="M16 5l2 3" stroke="#fff" stroke-width="1.2"/><circle cx="22" cy="4" r="2.2" fill="#E8A33D"/>'],
-fJoy=n=>String(+(+n||0).toFixed(2)).replace(".",","),tName=t=>String(t.name||"").replace(/^\S+\s/,""),trustIco=t=>t&&!t.hold?`<svg viewBox="0 0 28 18" width="28" height="18" style="vertical-align:-4px;margin-right:4px" aria-hidden="true">${TICO[t.lv]||TICO[0]}</svg>`:"",
+/* доверие показывают доски «12 из 13» (trustBoards) и число JOY; ступеней с 24.12 нет */
+const fJoy=n=>String(+(+n||0).toFixed(2)).replace(".",","),
 trustBoards=t=>{if(!t||t.hold||!t.total)return"";const n=Math.min(t.total,20),ok=Math.round(n*t.done/t.total);let h="";for(let i=0;i<n;i++)h+=i<ok?`<i style="flex:1;max-width:14px;height:22px;border-radius:3px;background:#C9904A;box-shadow:inset 0 -3px #8B6B3E"></i>`:`<i style="flex:1;max-width:14px;height:22px;border-radius:3px;background:repeating-linear-gradient(135deg,#D9A9A0 0 4px,#C97B6E 4px 6px);opacity:.8"></i>`;
 return`<div style="display:flex;gap:3px;align-items:flex-end" role="img" aria-label="Сделано ${t.done} из ${t.total}">${h}</div>`};
-const trustH=t=>!t?"":t.hold?`<p class="note" style="margin:0">Доверие на проверке</p>`:`<p class="note" style="margin:0">${trustIco(t)}<b style="font-weight:500">Доверие: ${esc(tName(t)+(t.joy!=null?" · "+fJoy(t.joy)+" JOY":""))}</b>${t.total?` · сделано ${t.done} из ${t.total} ${pl(t.total,["дела","дел","дел"])} · с ${t.people} ${t.people===1?"человеком":"людьми"}`:""}</p>${trustBoards(t)}`;
+const trustT=t=>t.total?`сделано ${t.done} из ${t.total} ${pl(t.total,["дела","дел","дел"])} · с ${t.people} ${t.people===1?"человеком":"людьми"}`:"общих дел пока нет",
+trustH=t=>!t?"":t.hold?`<p class="note" style="margin:0">Доверие на проверке</p>`:`<p class="note" style="margin:0">${t.joy!=null?`<b style="font-weight:500">${fJoy(t.joy)} JOY</b> · `:""}${trustT(t)}</p>${trustBoards(t)}`;
 function markSeed(k,same,note,why){ev("seed_mark",{same:!!same});const x=seeds[k];addNote(k,note);x.life={same,note:!same&&why?WHYT[why]:"",d:new Date().toISOString().slice(0,10)};
 if(!same&&why&&x.fid&&x.pid&&API)API("/friend/"+x.fid+"/outcome","POST",{pid:x.pid,res:"fail",why}).catch(()=>{});
 if(x.with&&same&&!x.bridged){const b=x.fid?"id:"+x.fid:x.with;bridges[b]=(bridges[b]||0)+3;if(x.fid&&API)API("/friend/"+x.fid+"/deed","POST",{pid:x.pid||null}).catch(()=>{});x.bridged=1;ls.set("nunu-bridges",bridges)}saveSeeds()}
@@ -1181,7 +1181,7 @@ if(new URLSearchParams(location.search).get("startapp")==="plot")return plotMap(
 const dr=doorNow();if(dr)return pairWho(dr);  /* двери «Понимание» и «Узнай ближе»: за кого отвечаешь — и сразу карточки */
 if(/^\/(?:en\/|uk\/)?sad/.test(location.pathname))return seeds.some(inGarden)?garden():stepWeek("");  /* дверь «Сад намерений»: гость сразу сажает первое семя */
 if(new URLSearchParams(location.search).get("to")==="trust"){  /* 23.12 «Посмотреть свой JOY» без входа: JOY живёт в аккаунте; после входа тот же адрес открывает «Моё доверие» */
-app.innerHTML=`<h1>JOY — мера доверия</h1><div class="card"><p style="margin:0">JOY и ступень доверия хранятся в твоём аккаунте. Войди через Telegram, и увидишь, из каких дел они сложились.</p>
+app.innerHTML=`<h1>JOY — мера доверия</h1><div class="card"><p style="margin:0">JOY хранится в твоём аккаунте. Войди через Telegram, и увидишь, из каких дел он сложился.</p>
 <div id="tgw"></div><a class="n tgo" href="https://t.me/JOYDAO_bot/mosty?startapp=d-trust-site">Открыть JoyDAO в Telegram</a></div><a class="n tgo" href="/pro-joy">Что такое JOY</a>`;
 return tgWidget("tgw")}
 if(st.started&&st.seed>=0&&st.g.length<GN())return go();  /* гость перезагрузил страницу посреди партии — продолжаем */
@@ -1755,10 +1755,40 @@ prefs.big={...(prefs.big||{}),[k]:L};ls.set("nunu-prefs",prefs);b.parentElement.
 const im=document.querySelector("image[data-mine]");if(im)islURL(islD(z,W.me.bloom||[0,0,0],W.me.isl,1),1).then(u=>im.setAttribute("href",u),()=>{})})}
 /* подпись острова; на карте рисуется последней, чтобы мост её не закрыл */
 function islLbl(cx,cy,R,name,on){const w=name.length*7+16,ty=cy+R*.88+12;return `<rect x="${f1(cx-w/2)}" y="${f1(ty-10)}" width="${w}" height="20" rx="10" fill="#FFF8E7" stroke="${on?"#1D7A5C":"#D9C9A3"}" stroke-width="${on?2:1}"/><text x="${f1(cx)}" y="${f1(ty+4)}" text-anchor="middle" font-size="12" fill="#3B2F1A" font-family="Golos Text,system-ui">${esc(name)}</text>`}
+/* ===== солнце над островами (24.12, решение пользователя: меняется само, кнопки нет). Час — по часам человека, дата и широта — как у 3D-участка.
+setSky ставит переменные CSS раз в минуту; карту при этом не перерисовываем ===== */
+const sunAt=(h,f,doy)=>{const R=Math.PI/180,D=23.44*Math.sin(2*Math.PI*(284+doy)/365)*R,H=15*(h-12)*R;f*=R;
+return{el:Math.asin(Math.sin(f)*Math.sin(D)+Math.cos(f)*Math.cos(D)*Math.cos(H))/R,x:-Math.cos(D)*Math.sin(H),y:Math.sin(f)*Math.cos(D)*Math.cos(H)-Math.cos(f)*Math.sin(D)}},
+skyNow=()=>{const d=new Date(),y=d.getFullYear(),o=m=>new Date(y,m,1).getTimezoneOffset(),dst=(Math.max(o(0),o(6))-d.getTimezoneOffset())/60;  /* летнее время сдвигает полдень на час */
+return sunAt(d.getHours()+d.getMinutes()/60-dst,pLat()??48.4,Math.floor((d-new Date(y,0,0))/864e5))};
+function setSky(s=skyNow()){const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},mx=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),rgb=a=>`rgb(${a})`,
+d=sm(-9,9,s.el),w=Math.exp(-((s.el-1)**2)/50),l=Math.min(.36,.1/Math.tan(Math.max(6,s.el)*Math.PI/180)),n=Math.hypot(s.x,s.y)||1,dn=s.el<-3;
+const V={nt:.42*(1-d),dk:.07*w,ho:.25+.75*d,sea:rgb(mx(mx([30,66,92],[109,178,201],d),[84,104,172],w*.6)),s1:rgb(mx(mx([9,22,42],[126,190,220],d),[92,100,164],w*.7)),s2:rgb(mx(mx([34,62,92],[214,238,242],d),[255,176,104],w*.9)),
+fo:1-.2*d*(1-w),so:.24*sm(-1,4,s.el),sx:-s.x/n*l,sy:-s.y/n*l*.616,go:w*.95,st:1-sm(-12,-3,s.el),
+ux:(s.x*150).toFixed(1)+"px",uy:(-s.el*3.2).toFixed(1)+"px",mo:dn?1:0,nx:(-s.x*110).toFixed(1)+"px",ny:(-Math.min(62,-s.el*1.6)).toFixed(1)+"px"};
+for(const k in V)document.documentElement.style.setProperty("--k-"+k,typeof V[k]==="number"?V[k].toFixed(3):V[k])}
+setInterval(()=>{if(document.querySelector(".fls,.ksea"))setSky()},6e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setSky()});
+/* небо за горизонтом: стоит на дальнем краю моря. cx — середина карты, hy — линия горизонта */
+const artSky=(cx,hy,x,w)=>{let g=`<linearGradient id="kg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--k-s2)"/><stop offset="1" style="stop-color:var(--k-s1)"/></linearGradient>
+<radialGradient id="kw"><stop offset="0" stop-color="#FFD27A"/><stop offset=".35" stop-color="#FF9A62" stop-opacity=".75"/><stop offset="1" stop-color="#FF9A62" stop-opacity="0"/></radialGradient><radialGradient id="kd"><stop offset="0" stop-color="#FFF6D0"/><stop offset=".3" stop-color="#FFE9A0" stop-opacity=".55"/><stop offset="1" stop-color="#FFE9A0" stop-opacity="0"/></radialGradient>
+<rect x="${f1(x)}" y="${f1(hy-1500)}" width="${f1(w)}" height="1300" style="fill:var(--k-s1)"/><rect x="${f1(x)}" y="${f1(hy-201)}" width="${f1(w)}" height="202" fill="url(#kg)"/>`,q="";const r=rnd(77);
+for(let i=0;i<70;i++)q+=`<circle cx="${f1(cx-420+r()*840)}" cy="${f1(hy-14-r()*330)}" r="${f1(.5+r()*.9)}" opacity="${f1(.4+r()*.6)}"/>`;
+return g+`<g fill="#fff" style="opacity:var(--k-st)">${q}</g><g style="opacity:var(--k-mo);transform:translate(var(--k-nx),var(--k-ny))"><circle cx="${f1(cx)}" cy="${f1(hy)}" r="24" fill="url(#kd)" opacity=".5"/><circle cx="${f1(cx)}" cy="${f1(hy)}" r="8.5" fill="#FDF6DC"/><circle cx="${f1(cx-2.5)}" cy="${f1(hy-2)}" r="1.8" fill="#E6DCBB"/><circle cx="${f1(cx+3)}" cy="${f1(hy+2.5)}" r="1.3" fill="#E6DCBB"/></g>
+<g style="transform:translate(var(--k-ux),var(--k-uy))"><circle cx="${f1(cx)}" cy="${f1(hy)}" r="150" fill="url(#kw)" style="opacity:var(--k-go)"/><circle cx="${f1(cx)}" cy="${f1(hy)}" r="34" fill="url(#kd)"/><circle cx="${f1(cx)}" cy="${f1(hy)}" r="11" fill="#FFF3C0"/></g>`},
+/* вода от горизонта вниз: солнечная дорожка под солнцем */
+artSun=(cx,hy)=>`<g style="transform:translateX(var(--k-ux));opacity:var(--k-go)" pointer-events="none"><clipPath id="kc"><rect x="${f1(cx-600)}" y="${f1(hy)}" width="1200" height="700"/></clipPath><g clip-path="url(#kc)"><ellipse cx="${f1(cx)}" cy="${f1(hy)}" rx="210" ry="120" fill="url(#kw)" opacity=".75"/><ellipse cx="${f1(cx)}" cy="${f1(hy)}" rx="26" ry="230" fill="url(#kw)" opacity=".8"/></g></g>`,
+/* ночь и закат ложатся на воду, острова и мосты разом; светлячки и подписи — поверх */
+artDusk=(x,y,w,h)=>`<g pointer-events="none"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="#0A1830" style="opacity:var(--k-nt)"/><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="#FF8A4C" style="opacity:var(--k-dk)"/></g>`,
+/* светлячки: один JOY — один, после тридцати — один за каждые три, до сорока. Цвет у всех одинаковый: о настроении они молчат.
+Точка — отрезок нулевой длины с круглым концом: на остров девять путей, сколько бы светлячков ни было */
+flyN=j=>{j=Math.floor(Math.max(0,j||0)+1e-6);return Math.min(40,j<=30?j:30+Math.floor((j-30)/3))},
+artFlies=(cx,cy,R,joy)=>{const n=flyN(joy),G=["","",""];if(!n)return"";for(let i=0;i<n;i++){const a=i*2.39996+.6,k=1.02+.5*((i*.618)%1);G[i%3]+=`M${f1(cx+R*k*Math.cos(a))} ${f1(cy-R*.62*k*Math.sin(a)-R*.1)}h.01`}
+return`<g class="fls" pointer-events="none" fill="none" stroke-linecap="round">${G.map((d,i)=>{const w=Math.max(2.2,R*.042)*(1+.18*i),p=(c,m,o)=>`<path d="${d}" stroke="${c}" stroke-width="${f1(w*m)}" stroke-opacity="${o}"/>`;return d?`<g class="tw" style="animation-delay:-${(i*1.3).toFixed(1)}s">${p("#FFD75E",4.6,.2)+p("#FFDF7A",2.7,.4)+p("#F0A81E",1.45,1)+p("#FFFBE0",1,1)}</g>`:""}).join("")}</g>`};
 /* растения из ответов: сад — цветы (к людям), лес — деревья (пауза), скалы — камни (на своём) */
 function artIsland(cx,cy,R,id,z,name,badge,on,bl=[0,0,0],mine,m){const fl=!mine&&id%2===1,B=(k,dy=0)=>shore(cx,cy+dy,R,k,fl);  /* у соседних островов берег отражён: не все на одно лицо */
-if(on==="halo")return`<path d="${B(1.6)}" fill="#86C3D4"/><path d="${B(1.3)}" fill="#A9DBE4"/><path d="${B(1.14)}" fill="#C9ECEF"/><path d="${B(1.09)}" fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"/>`;
-if(on==="aura")return`<g class="breathe"><path class="aura"${mine?` id="aura-me"`:""} d="${B(1.62)}" style="fill:${bl.c};opacity:${bl.o}"/></g>`;
+if(on==="halo")return`<g class="ihalo"><path d="${B(1.6)}" fill="#86C3D4"/><path d="${B(1.3)}" fill="#A9DBE4"/><path d="${B(1.14)}" fill="#C9ECEF"/><path d="${B(1.09)}" fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"/></g>`;
+if(on==="aura")return`<g class="breathe"><g class="aura"${mine?` id="aura-me"`:""} style="fill:${bl.c};opacity:${bl.o}">${[0,1,2,3].map(i=>`<path d="${B(bl.k-(bl.k-1.08)*i/4)}" opacity=".4"/>`).join("")}</g></g>`;
+if(on==="shade")return`<path class="ish" style="--r:${f1(R)}" d="${B(1.02)}"/>`;
 const k=R/500,iid="isl"+(++islK);islJ[iid]=[islD(z,bl,m,mine),mine?1:.5];queueMicrotask(islFill);
 let g=`<path d="${B(1)}" fill="#EBD9AE"/><path d="${B(.88,-R*.09)}" fill="#8CBB55"/>
 <image id="${iid}"${mine?' data-mine="1"':""} x="${f1(cx-700*k)}" y="${f1(cy-618*k)}" width="${f1(1400*k)}" height="${f1(1190*k)}" pointer-events="none"${fl?` transform="translate(${f1(2*cx)} 0) scale(-1 1)"`:""}/>`;
@@ -1867,18 +1897,19 @@ for(let k=0;k<M;k++){const b=a+(k-(M-1)/2)*.55;netP.push([cx+24*Math.cos(b),cy+2
 /* туман: чужие острова — бледные силуэты по краю моря, без имён; ponytail: рисуем до 40, число в подписи — настоящее */
 const nf=Math.min(w.fog||0,40),fr0=Math.max(...[...pos,...netP,inv,bot].map(p=>Math.hypot(p[0]-200,(p[1]-190)/.82)),DI)+70,fogP=Array.from({length:nf},(_,i)=>{const r=rnd(i*104729+7),a=i*2.39996+r()*.5,d=fr0+(i%3)*34+r()*20;return[200+d*Math.cos(a),190+d*.82*Math.sin(a),14+r()*10,i]});
 const all=[me,...pos,[...inv,30],[...bot,30],...fogP,...netP];let x0=Math.min(...all.map(p=>p[0]-p[2]*1.4))-6,x1=Math.max(...all.map(p=>p[0]+p[2]*1.4))+6,y0=Math.min(...all.map(p=>p[1]-p[2]))-14,y1=Math.max(...all.map(p=>p[1]+p[2]*.9+30));
-const fy=y1+6;if(w.fog)y1+=26;  /* подпись тумана — под всей картой */
-const va=[me,...pos,[...inv,34],[...bot,34]],vx=Math.min(...va.map(p=>p[0]-p[2]*1.3))-4,vX=Math.max(...va.map(p=>p[0]+p[2]*1.3))+4,vy=Math.min(...va.map(p=>p[1]-p[2]*1.1))-4,vY=Math.max(...va.map(p=>p[1]+p[2]*.9+30)),vw=[vx,vy,vX-vx,vY-vy];  /* первый взгляд: я и друзья, без тумана по краям */
+const hy=y0-26,fy=y1+6;y0-=112;if(w.fog)y1+=26;  /* подпись тумана — под всей картой */
+const va=[me,...pos,[...inv,34],[...bot,34]],vx=Math.min(...va.map(p=>p[0]-p[2]*1.3))-4,vX=Math.max(...va.map(p=>p[0]+p[2]*1.3))+4,vy=Math.min(innerWidth>innerHeight?hy-64:1/0,...va.map(p=>p[1]-p[2]*1.1-4)),vY=Math.max(...va.map(p=>p[1]+p[2]*.9+30)),vw=[vx,vy,vX-vx,vY-vy];  /* первый взгляд: я, друзья и полоска неба (на высоком экране она видна и так), без тумана по краям */
 const pw=Math.max(0,400-(x1-x0))/2,ph=Math.max(0,320-(y1-y0))/2;x0-=pw;x1+=pw;y0-=ph;y1+=ph;
 let g=`<svg viewBox="${f1(x0)} ${f1(y0)} ${f1(x1-x0)} ${f1(y1-y0)}" preserveAspectRatio="xMidYMid meet" data-v="${vw.map(f1).join(" ")}" role="img" aria-label="Карта: твой остров и острова друзей. Двигай пальцем, щипком приближай">
 <defs><pattern id="wv" width="92" height="58" patternUnits="userSpaceOnUse"><path d="M8 18q5-4 10 0t10 0" stroke="#fff" stroke-width="1.2" fill="none" opacity=".2"/><path d="M58 44q4-3 8 0" stroke="#fff" stroke-width="1" fill="none" opacity=".14"/></pattern></defs>
-<rect x="${f1(x0-1500)}" y="${f1(y0-1500)}" width="${f1(x1-x0+3000)}" height="${f1(y1-y0+3000)}" fill="#6DB2C9"/><rect class="wv" x="${f1(x0-1592)}" y="${f1(y0-1500)}" width="${f1(x1-x0+3092)}" height="${f1(y1-y0+3000)}" fill="url(#wv)"/>`;
+${artSky(200,hy,x0-1500,x1-x0+3000)}<rect class="ksea" x="${f1(x0-1500)}" y="${f1(hy)}" width="${f1(x1-x0+3000)}" height="${f1(y1-hy+1500)}"/>${artSun(200,hy)}<rect class="wv" x="${f1(x0-1592)}" y="${f1(hy+4)}" width="${f1(x1-x0+3092)}" height="${f1(y1-hy+1496)}" fill="url(#wv)"/>`;
 fogP.forEach(([x,y,R,i])=>{const r=rnd(i*31+5),ph=[r()*6,r()*6,r()*6];g+=`<path d="${blob(x,y,R,ph,1.5)}" fill="#fff" opacity=".18"/><path d="${blob(x,y,R,ph,1)}" fill="#E8EEF0" opacity=".5"/>`});
 netP.forEach(([x,y,R,i,px,py])=>{const r=rnd(i*13+3),ph=[r()*6,r()*6,r()*6];g+=`<line x1="${f1(px)}" y1="${f1(py)}" x2="${f1(x)}" y2="${f1(y)}" stroke="#fff" stroke-width="1" stroke-dasharray="2 4" opacity=".45"/><path d="${blob(x,y,R,ph,1.5)}" fill="#fff" opacity=".2"/><path d="${blob(x,y,R,ph,1)}" fill="#E8EEF0" opacity=".55"/>`});
-if(w.fog){const t=`в тумане ещё ${w.fog} ${pl(w.fog,["остров","острова","островов"])}`,tw=t.length*6.4+20;g+=`<rect x="${f1(200-tw/2)}" y="${f1(fy)}" width="${f1(tw)}" height="20" rx="10" fill="#fff" opacity=".35"/><text x="200" y="${f1(fy+14)}" text-anchor="middle" font-size="12" fill="#fff" font-family="Golos Text,system-ui">${t}</text>`}
 [me,...pos].forEach((p,i)=>g+=artIsland(p[0],p[1],p[2],i?F[i-1].id:w.me.id,[0,0,0],"",null,"halo"));
-{const am=aura(myMood(),myAct());if(am)g+=artIsland(me[0],me[1],me[2],w.me.id,0,"",null,"aura",am,1);
-F.forEach((f,i)=>{const a=f.mood&&aura(f.mood,f.act||[0,0]);if(a)g+=artIsland(pos[i][0],pos[i][1],pos[i][2],f.id,0,"",null,"aura",a)})}
+const jy=p=>p.trust&&!p.trust.hold?p.trust.joy:0;
+{const am=aura(myMood(),jy(w.me));if(am)g+=artIsland(me[0],me[1],me[2],w.me.id,0,"",null,"aura",am,1);
+F.forEach((f,i)=>{const a=aura(f.mood,jy(f));if(a)g+=artIsland(pos[i][0],pos[i][1],pos[i][2],f.id,0,"",null,"aura",a)})}
+[me,...pos].forEach((p,i)=>g+=artIsland(p[0],p[1],p[2],i?F[i-1].id:w.me.id,0,"",null,"shade",0,!i));
 /* порядок по глубине: дальний остров, мост к нему, ближний остров — мост выходит из-за одного и ложится на край другого */
 const ME=[...me,0],PO=pos.map((p,i)=>[...p,F[i].id%2]),Z=[[me[1],()=>`<g data-i="0" style="cursor:pointer">${artIsland(me[0],me[1],me[2],w.me.id,w.me.island,"",null,sel===0,w.me.bloom,1,w.me.isl)}</g>`]],br=(a,b,n)=>{let y=(a[1]+b[1])/2;
 PO.forEach(p=>{if(p===a||p===b)return;const X=b[0]-a[0],Y=(b[1]-a[1])/.72,u=p[0]-a[0],v=(p[1]-a[1])/.72,t=Math.max(0,Math.min(1,(u*X+v*Y)/(X*X+Y*Y)));if(Math.hypot(u-t*X,v-t*Y)<p[2]*1.05)y=Math.min(y,p[1]-.1)});  /* мост к дальнему другу проходит позади чужого острова, а не по нему */
@@ -1886,11 +1917,9 @@ Z.push([y,()=>artBridge(a,b,n)])};
 F.forEach((f,i)=>{br(ME,PO[i],f.boards);Z.push([pos[i][1],()=>`<g data-i="${i+1}" style="cursor:pointer">${artIsland(pos[i][0],pos[i][1],pos[i][2],f.id,f.island,"",f.turn,sel===i+1,f.bloom,0,f.isl)}</g>`])});
 (w.links||[]).forEach(([a,b])=>{const i=F.findIndex(f=>f.id===a),j=F.findIndex(f=>f.id===b);if(i>=0&&j>=0)br(PO[i],PO[j],0)});  /* мосты пар, которых я познакомил */
 Z.sort((a,b)=>a[0]-b[0]).forEach(z=>g+=z[1]());
+g+=artDusk(x0-1500,hy,x1-x0+3000,y1-hy+1500);[me,...pos].forEach((p,i)=>g+=artFlies(p[0],p[1],p[2],jy(i?F[i-1]:w.me)));
+if(w.fog){const t=`в тумане ещё ${w.fog} ${pl(w.fog,["остров","острова","островов"])}`,tw=t.length*6.4+20;g+=`<rect x="${f1(200-tw/2)}" y="${f1(fy)}" width="${f1(tw)}" height="20" rx="10" fill="#fff" opacity=".35"/><text x="200" y="${f1(fy+14)}" text-anchor="middle" font-size="12" fill="#fff" font-family="Golos Text,system-ui">${t}</text>`}
 [me,...pos].forEach((p,i)=>g+=`<g data-i="${i}" style="cursor:pointer">${islLbl(p[0],p[1],p[2],i?F[i-1].name:"ты",sel===i)}</g>`);
-/* 10.12: фонарики доверия на дальнем берегу — сколько ступень (1–5); свечение вокруг острова занято аурой */
-[me,...pos].forEach((p,i)=>{const t=(i?F[i-1]:w.me).trust,lv=t&&!t.hold?t.lv:0;if(!lv)return;let h="";for(let k=0;k<lv;k++){const a=-Math.PI/2+(k-(lv-1)/2)*.42,x=p[0]+p[2]*.92*Math.cos(a),y=p[1]+p[2]*.62*Math.sin(a)-2;
-h+=`<circle cx="${f1(x)}" cy="${f1(y-7)}" r="6" fill="#FFD27A" opacity=".45"/><line x1="${f1(x)}" y1="${f1(y)}" x2="${f1(x)}" y2="${f1(y-6)}" stroke="#5B4225" stroke-width="1.3"/><circle cx="${f1(x)}" cy="${f1(y-7)}" r="2.3" fill="#FFE9A8" stroke="#C9904A" stroke-width=".6"/>`}
-g+=`<g pointer-events="none" class="lamps"><title>Доверие: ${esc(t.name)}</title>${h}</g>`});
 /* 24.12: друг просит помочь — красный знак на его острове */
 F.forEach((f,i)=>{if(!((w.help||{}).asks||[]).some(a=>a.by===f.id&&!a.ans))return;const x=pos[i][0]+pos[i][2]*.62,y=pos[i][1]-pos[i][2]*.62;g+=`<g pointer-events="none" class="hsig"><circle cx="${f1(x)}" cy="${f1(y)}" r="12" fill="#B4431F" stroke="#fff" stroke-width="2"/><path d="M${f1(x)} ${f1(y-5.5)}v6.5M${f1(x)} ${f1(y+5)}v.1" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>`});
 g+=`<g data-i="bottle" style="cursor:pointer"><g class="bob">${artBottle(bot[0],bot[1])}</g><rect x="${f1(bot[0]-36)}" y="${f1(bot[1]+28)}" width="72" height="20" rx="10" fill="#FFF8E7" stroke="${sel==="bottle"?"#1D7A5C":"#D9C9A3"}" stroke-width="${sel==="bottle"?2:1}"/><text x="${f1(bot[0])}" y="${f1(bot[1]+42)}" text-anchor="middle" font-size="12" fill="#3B2F1A" font-family="Golos Text,system-ui">бутылка</text></g>
@@ -3527,7 +3556,7 @@ const mid=()=>[mv.x+mv.w/2,mv.y+mv.h/2];
 $("zi").onclick=()=>{const[c,d]=mid();flyTo(c,d,Math.max(mv.w/1.6,base.w/5))};$("zo").onclick=()=>{const[c,d]=mid();flyTo(c,d,Math.min(mv.w*1.6,base.w*1.6))};
 $("zm").onclick=()=>focus(0)}
 function world(pick){pick=typeof pick==="string"?pick:null;busy("Плыву к твоему острову…");API("/world").then(w=>{W=w;w.friends.forEach(f=>bridges["id:"+f.id]=f.boards);ls.set("nunu-bridges",bridges);const fi=focus?W.friends.findIndex(f=>f.id===focus):-1;focus=null;if(pick)return drawW(pick);const s=(fi>=0?fi:W.friends.findIndex(f=>f.turn==="me"||f.mark))+1;drawW(s,s?String(s):undefined)},()=>oops(world))}
-function drawW(sel,fly){setNav("map");document.body.classList.add("on-map");const z=W.me.island,fs=TG&&TG.requestFullscreen&&TG.isVersionAtLeast&&TG.isVersionAtLeast("8.0");
+function drawW(sel,fly){setNav("map");setSky();document.body.classList.add("on-map");const z=W.me.island,fs=TG&&TG.requestFullscreen&&TG.isVersionAtLeast&&TG.isVersionAtLeast("8.0");
 app.innerHTML=`<div id="mapw">${artWorld(W,sel)}<div class="mctl"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button><button id="zm" aria-label="К моему острову">◎</button><button id="mpl" aria-label="Мой участок" title="Мой участок">🏡</button>${fs?`<button id="fs" aria-label="Во весь экран">⛶</button>`:""}</div>
 <div id="hbn">${hBan()}</div><button class="main-btn wbtn" id="hb">${pic("hands",24)}<span>Нужна помощь</span></button>
 <div class="card" id="sh"><button id="grab" aria-label="Свернуть или развернуть"></button><div id="pn" style="display:flex;flex-direction:column;gap:12px"></div></div></div>`;
@@ -3574,8 +3603,8 @@ function passport(fid){withFr(fid,f=>{setNav("pass");const fn=esc(f.name),t=f.tr
 st=(k,n,w,c)=>`<div style="color:var(${c})"${n?"":' class="z"'}><div>${pic(k,22)}<div><span>${n}</span> <span>${pl(n,w)}</span></div></div></div>`,
 tile=(id,k,h,s,bg,c,n)=>`<button id="${id}"><i style="background:var(${bg});color:var(${c})">${pic(k)}</i><span><b>${h}</b><small>${s}</small></span>${n?`<em>${n}</em>`:""}</button>`;
 app.innerHTML=`${pHead("Паспорт друга","На карту")}
-<section class="card pas"><div class="pt"><div class="ppic"><svg viewBox="-62 -76 124 146" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-54 -58q5-5 10 0t10 0M22 -62q5-5 10 0t10 0M-50 56q5-5 10 0t10 0M20 60q5-5 10 0t10 0" fill="none" stroke="#fff" stroke-width="1.5" opacity=".6"/>${artIsland(0,6,46,f.id,f.island,"",null,false,f.bloom,0,f.isl)}</svg></div>
-<div class="pf2"><h1 translate="no"${f.name.length>9?' class="lg"':""}>${fn}</h1><div><div class="pl">Доверие</div>${!t||t.hold?`<div class="pv">На проверке</div>`:`<div class="pv">${trustIco(t)}<span>${esc(tName(t))}</span>${t.joy!=null?` · ${fJoy(t.joy)} JOY`:""}</div>${t.total?`<div class="pl">сделано ${t.done} из ${t.total} ${pl(t.total,["дела","дел","дел"])}</div>`:""}`}</div>${t&&!t.hold&&t.total?`<div aria-hidden="true">${trustBoards({...t,total:Math.min(t.total,10),done:t.done*Math.min(t.total,10)/t.total})}</div>`:""}
+<section class="card pas"><div class="pt"><div class="ppic"><svg viewBox="-62 -76 124 146" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-54 -58q5-5 10 0t10 0M22 -62q5-5 10 0t10 0M-50 56q5-5 10 0t10 0M20 60q5-5 10 0t10 0" fill="none" stroke="#fff" stroke-width="1.5" opacity=".6"/>${islArt(0,6,46,f)}</svg></div>
+<div class="pf2"><h1 translate="no"${f.name.length>9?' class="lg"':""}>${fn}</h1><div><div class="pl">Доверие</div>${!t||t.hold?`<div class="pv">На проверке</div>`:`<div class="pv">${fJoy(t.joy)} JOY</div>${t.total?`<div class="pl">сделано ${t.done} из ${t.total} ${pl(t.total,["дела","дел","дел"])}</div>`:""}`}</div>${t&&!t.hold&&t.total?`<div aria-hidden="true">${trustBoards({...t,total:Math.min(t.total,10),done:t.done*Math.min(t.total,10)/t.total})}</div>`:""}
 <div><div class="pl">Наш мост</div><div class="pv"><span>${cap1(STG[i][1])}</span>, ${half(f.boards)} <span>${pl(Math.floor(f.boards),["доска","доски","досок"])}</span></div>${nx?`<div class="pl">Ещё ${half(nx[0]-f.boards)} до ${nx[1].replace(/[ыо]й$/,"ого")}</div>`:""}</div></div></div>
 <div class="pst">${st("cards",g,["партия","партии","партий"],"--acc")}${st("sprout",d,["дело","дела","дел"],"--sand-fg")}${st("deal",x,["обмен","обмена","обменов"],"--sad-fg")}</div></section>
 ${((W.help||{}).asks||[]).filter(a=>a.by===f.id).map(hAsk).join("")}${frTurn(f)}${frActs(f,"wbtn")}
@@ -3587,13 +3616,13 @@ $("pbk").onclick=goBack;nav.back=()=>drawW(0);hSync();ev1("passport")})}
 Компактно: главное видно сразу, остальное в разделах, которые сворачиваются ---------- */
 Object.assign(PI,{two:'<circle cx="8.5" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2.8 19c.4-4 2.7-6 5.7-6s5.300 2 5.700 6M15.500 14c3 0 5 1.600 5.500 5"/>',plot:NI.plot,share:'<path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v7.500h14V12"/>',next:'<path d="M9 5l7 7-7 7"/>',
 aura:'<circle cx="12" cy="12" r="3.5"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'});
-const islArt=(cx,cy,R)=>{const am=aura(myMood(),myAct());return artIsland(cx,cy,R,W.me.id,[0,0,0],"",null,"halo",0,1)+(am?artIsland(cx,cy,R,W.me.id,0,"",null,"aura",am,1):"")+artIsland(cx,cy,R,W.me.id,W.me.island,"",null,false,W.me.bloom,1,W.me.isl)};
+const islArt=(cx,cy,R,p=W.me)=>{const mine=+(p===W.me),t=p.trust,joy=t&&!t.hold?t.joy:0,am=aura(mine?myMood():p.mood,joy),S=R*12,L=(on,bl)=>artIsland(cx,cy,R,p.id,0,"",null,on,bl,mine);setSky();return L("halo",0)+(am?L("aura",am):"")+L("shade",0)+artIsland(cx,cy,R,p.id,p.island,"",null,false,p.bloom,mine,p.isl)+artDusk(cx-S,cy-S,2*S,2*S)+artFlies(cx,cy,R,joy)};
 function myPass(){withW(()=>{setNav("pass");const me=W.me,m=me.isl||{},t=me.trust,n=islN(me.isl),all=Object.values(ISL_L).flat().length,N=islNext(),nm=me.name||tgName||"",z=me.island,
 st=(k,c,v,w)=>`<div style="color:var(${c})"${v?"":' class="z"'}><div>${pic(k,15)}<div><b>${v}</b><span>${w}</span></div></div></div>`,
 tile=(id,k,h,bg,c)=>`<button id="${id}"><i style="background:var(${bg});color:var(${c})">${pic(k)}</i><span>${h}</span></button>`;
 app.innerHTML=`${pHead("Паспорт острова","На карту")}
 <section class="card pas imy"><div class="isc"><svg viewBox="-84 -49 168 104" role="img" aria-label="Твой остров"><path d="M-78 -38q4-4 8 0t8 0M58 -42q4-4 8 0t8 0M-74 46q4-4 8 0t8 0" fill="none" stroke="#fff" stroke-width="1" opacity=".6"/>${islArt(0,4,50)}</svg><button id="lv">Рассмотреть</button></div>
-<div class="pt"><h1 translate="no">${esc(nm)}</h1><div><div class="pl">Доверие</div>${!t||t.hold?`<div class="pv">На проверке</div>`:`<div class="pv">${trustIco(t)}<span>${esc(tName(t))}</span>${t.joy!=null?` · ${fJoy(t.joy)} JOY`:""}</div><div class="pl">${t.total?`сделано ${t.done} из ${t.total} ${pl(t.total,["дела","дел","дел"])}`:"Растёт, когда вы с другом делаете то, о чём договорились."}</div>`}</div>${t&&!t.hold&&t.total?`<div aria-hidden="true">${trustBoards({...t,total:Math.min(t.total,10),done:t.done*Math.min(t.total,10)/t.total})}</div>`:""}</div>
+<div class="pt"><h1 translate="no">${esc(nm)}</h1><div><div class="pl">Доверие</div>${!t||t.hold?`<div class="pv">На проверке</div>`:`<div class="pv">${fJoy(t.joy)} JOY</div><div class="pl">${t.total?`сделано ${t.done} из ${t.total} ${pl(t.total,["дела","дел","дел"])}`:"Растёт, когда вы с другом делаете то, о чём договорились."}</div>`}</div>${t&&!t.hold&&t.total?`<div aria-hidden="true">${trustBoards({...t,total:Math.min(t.total,10),done:t.done*Math.min(t.total,10)/t.total})}</div>`:""}</div>
 <div class="pst">${st("sprout","--sand-fg",m.own||0,pl(m.own||0,["своё","своих","своих"]))}${st("two","--acc",m.fr||0,"вместе")}${st("deal","--sad-fg",m.ex||0,pl(m.ex||0,["обмен","обмена","обменов"]))}${st("hands","--les-fg",m.hp||0,pl(m.hp||0,["помощь","помощи","помощи"]))}</div></section>
 <div class="itl">${tile("pl","plot","Мой участок","--grass","--fg")}${tile("ptm","face","Как меня понять","--les","--les-fg")}${tile("mopen","aura","Моё настроение","--sea","--fg")}${tile("pp","cards","Сыграть","--sk","--sk-fg")}${tile("iv","plus","Позвать друга","--sand","--sand-fg")}${tile("shr","share","Показать остров","--sad","--sad-fg")}</div>
 ${N.length?fold("isn",1,`<b>${n?"Скоро вырастет":"Первый рисунок"}</b>`,`<p class="note" style="margin:0">${n?"Выбери, что ближе тебе сегодня.":"Начни с того, что проще."}</p><div>${N.map(x=>`<button class="inx" data-p="${x.p}">${islPic(x.p,0)}<span><span class="itx"><b>${x.t}</b><span class="note">${x.v} из ${x.n}</span></span><small>${ISL_HOW[x.k]}</small>${islBar(x.v,x.n)}</span>${pic("next",18)}</button>`).join("")}</div>`):""}
@@ -3664,7 +3693,8 @@ async function islStory(){const c=document.createElement("canvas");c.width=STW;c
 await Promise.all(["500 40px Unbounded","400 40px 'Golos Text'"].map(f=>document.fonts.load(f).catch(()=>0)));
 const[isl,z,q]=await Promise.all([islURL(islD(me.island,me.bloom||[0,0,0],me.isl,1),1).then(sImg),sImg("/img/znak.svg"),sImg("/img/qr-storis-tg.svg")]);
 const g=x.createLinearGradient(0,0,0,STH);[[0,"#3F8CA6"],[.2,"#6DB2C9"],[.6,"#6DB2C9"],[.8,"#123642"],[1,"#17120E"]].forEach(([o,k])=>g.addColorStop(o,k));x.fillStyle=g;x.fillRect(0,0,STW,STH);
-const am=aura(myMood(),myAct()),sea=(k,col,a)=>{x.globalAlpha=a;x.fillStyle=col;x.fill(new Path2D(shore(540,760,390,k)));x.globalAlpha=1};if(am)sea(1.62,am.c,am.o);sea(1.45,"#86C3D4",am?.6:1);sea(1.26,"#A9DBE4",1);sea(1.12,"#C9ECEF",1);
+const am=aura(moodSeen(),12),sea=(k,col,a)=>{x.globalAlpha=a;x.fillStyle=col;x.fill(new Path2D(shore(540,760,390,k)));x.globalAlpha=1};if(am)sea(1.62,am.c,am.o);  /* сила света у всех одна: картинку видят и чужие, JOY она не выдаёт */
+sea(1.45,"#86C3D4",am?.6:1);sea(1.26,"#A9DBE4",1);sea(1.12,"#C9ECEF",1);
 const k=390/500;x.drawImage(isl,540-700*k,760-618*k,1400*k,1190*k);sLogo(x,z,540,90,true,"#D8F0A8");
 x.textAlign="center";x.fillStyle="#FBF3E6";x.font=`400 42px ${G}`;x.fillText(sT("Мой остров"),540,1300);sFit(x,me.name||"",920,76,500,U);x.fillText(me.name||"",540,1390);
 if(n){x.fillStyle="#E8A33D";sFit(x,sT(`Выросло: ${n}`),900,52,500,U);x.fillText(sT(`Выросло: ${n}`),540,1475)}

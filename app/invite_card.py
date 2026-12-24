@@ -1,4 +1,4 @@
-"""Личная карточка-приглашение (18.12): фото, имя и ступень доверия того, кто зовёт, поверх картины «Построим мост?».
+"""Личная карточка-приглашение (18.12): фото, имя и счёт дел того, кто зовёт, поверх картины «Построим мост?».
 Друг в чате видит знакомого человека, а не общую рекламу. Рисует сервер (Pillow), шрифты бренда — static/fonts."""
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ ROOT = Path(__file__).resolve().parent.parent / "static"
 W, H = 1200, 675
 CREAM, INK, MUTED, ORANGE, GREEN = (251, 243, 230), (42, 31, 23), (91, 74, 60), (201, 122, 30), (31, 122, 90)
 TX = {  # заголовок (имя — отдельно, не склоняем), вторая строка: обычное приглашение / в гости; что будет; слоган
-    "ru": ("зовёт тебя", "на мост доверия", "в гости на участок", "Пара минут · вход через Telegram", "JoyDAO — мосты доверия", "Доверие «{}» · {} из {} дел"),
-    "uk": ("кличе тебе", "на міст довіри", "в гості на ділянку", "Пара хвилин · вхід через Telegram", "JoyDAO — мости довіри", "Довіра «{}» · {} з {} справ"),
-    "en": ("invites you", "to a bridge of trust", "to visit their plot", "A couple of minutes · sign in with Telegram", "JoyDAO — bridges of trust", "Trust: {} · {} of {} deeds"),
+    "ru": ("зовёт тебя", "на мост доверия", "в гости на участок", "Пара минут · вход через Telegram", "JoyDAO — мосты доверия", "Сделано {} из {} дел"),
+    "uk": ("кличе тебе", "на міст довіри", "в гості на ділянку", "Пара хвилин · вхід через Telegram", "JoyDAO — мости довіри", "Зроблено {} з {} справ"),
+    "en": ("invites you", "to a bridge of trust", "to visit their plot", "A couple of minutes · sign in with Telegram", "JoyDAO — bridges of trust", "{} of {} deeds done"),
 }
 
 
@@ -41,9 +41,9 @@ def _light(f: float) -> tuple:
     return tuple(round(x + (y - x) * k) for x, y in zip(a, b))
 
 
-def draw(name: str, lang: str = "ru", step: str = "", done: int = 0, total: int = 0,
-         photo: bytes | None = None, plot: bool = False, lv: int = 0) -> bytes:
-    """JPEG 1200×675. step — название ступени без значка («Мост»); пусто — строку доверия не рисуем."""
+def draw(name: str, lang: str = "ru", done: int = 0, total: int = 0,
+         photo: bytes | None = None, plot: bool = False) -> bytes:
+    """JPEG 1200×675. total — сколько дел с отметкой; ноль — строку доверия не рисуем."""
     t = TX.get(lang, TX["ru"])
     im = Image.open(ROOT / "img" / "priglashenie-ru.jpg").convert("RGB").resize((W, H))
     # слева — светлое поле под текст, плавно уходит в картину
@@ -87,18 +87,18 @@ def draw(name: str, lang: str = "ru", step: str = "", done: int = 0, total: int 
     y += f1.size + 14
     d.text((x0, y), l2, font=f2, fill=ORANGE)
     y += f2.size + 34
-    if step and total:
-        pill = t[5].format(step, done, total)
+    if total:
+        pill = t[5].format(done, total)
         fp = _f("Golos.ttf", 28, b"Medium")
         pw = d.textlength(pill, font=fp)
-        # плашка + шкала светофора: градиент красный → зелёный, кружок — ступень (0…5)
+        # плашка + шкала светофора: градиент красный → зелёный, кружок — доля сделанных дел
         x1 = x0 + int(max(pw + 40, 360))
         d.rounded_rectangle((x0, y, x1, y + 80), radius=26, fill=(255, 255, 255))
         d.text((x0 + 20, y + 28), pill, font=fp, fill=INK, anchor="lm")
         tx0, tx1, ty = x0 + 20, x1 - 20, y + 60
         for x in range(tx0, tx1):
             d.line((x, ty - 4, x, ty + 4), fill=_light((x - tx0) / (tx1 - tx0)))
-        f = max(0, min(lv, 5)) / 5
+        f = max(0, min(done / total, 1))
         cx = tx0 + 8 + f * (tx1 - tx0 - 16)
         d.ellipse((cx - 11, ty - 11, cx + 11, ty + 11), fill=(255, 255, 255), outline=_light(f), width=6)
         y += 104
@@ -110,8 +110,8 @@ def draw(name: str, lang: str = "ru", step: str = "", done: int = 0, total: int 
 
 
 if __name__ == "__main__":  # проверка: python3 -m app.invite_card → /tmp/inv-*.jpg
-    for i, kw in enumerate([dict(name="Антон", step="Мост", done=12, total=13, lv=3), dict(name="Олександра-Марія Коваленко", lang="uk", plot=True),
-                            dict(name="Kate", lang="en", step="Footpath", done=1, total=1, lv=1)]):
+    for i, kw in enumerate([dict(name="Антон", done=12, total=13), dict(name="Олександра-Марія Коваленко", lang="uk", plot=True),
+                            dict(name="Kate", lang="en", done=1, total=1)]):
         b = draw(**kw)
         assert b[:2] == b"\xff\xd8"
         Path(f"/tmp/inv-{i}.jpg").write_bytes(b)
