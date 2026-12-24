@@ -1092,6 +1092,68 @@ async def report(gid: str, x_init_data: str | None = Header(default=None)):
     return {"ok": True}
 
 
+PLOT_B = {"house", "gazebo", "oven", "shed", "workshop", "greenhouse", "canopy", "wc", "garage"}
+PLOT_G = {"bed", "warmbed", "raised", "flowers", "rockery", "compost", "tree", "fruit", "bush", "garden", "lawn", "planter", "pot"}
+PLOT_W = {"path", "tiles", "gravel", "footbridge", "stream", "pond", "well", "barrel", "pipe", "gallery"}
+BIG_F, BIG_T = ("rose", "peony", "mum", "sunf"), ("oak", "sak")  # что вырастает из десяти цветов и десяти деревьев
+# другу отдаём вид острова, а не точный счёт: ступени те же, что у ISL_L в static/nunu.html
+ISL_STEPS = {"own": (1, 5, 10, 15, 50), "fr": (1, 3, 7), "ex": (1, 3, 7, 30), "hp": (1, 3, 7), "gu": (5,)}
+
+
+def _plot_done(p: dict) -> list[int]:
+    """Чем заполнен участок (четыре четверти): форма, постройка, посадки, дорожка или вода."""
+    m = p.get("map") if isinstance(p.get("map"), dict) else {}
+    k = {o.get("k") for o in m.get("objs") or [] if isinstance(o, dict)}
+    sides = p.get("sides") if isinstance(p.get("sides"), dict) else {}
+    form = any(isinstance(v, dict) and str(v.get("l") or "").strip() for v in sides.values())
+    return [int(form), int(bool(k & PLOT_B)), int(bool(k & PLOT_G)), int(bool(k & PLOT_W))]
+
+
+def _merits(c: sqlite3.Connection, uid: int, d: dict) -> dict:
+    """За что на острове появляются рисунки (решение 24.12: у каждого действия своё место).
+    own — свои дела («Так и сделал» в саду без друга), fr — дела с друзьями, ex — обмены, hp — помощь друзьям;
+    go — у скольких друзей был на участке, gu — сколько друзей заглянули; pl — четверти участка; gl — большие цели;
+    inv — пришли по приглашению, mt — познакомил, op — ответил в «Опросе доверия», big — выбранные цветы и деревья.
+    Одно дело — один раз (по pid). «Не сейчас» и своё «Сорвалось» не считаются; просьба о помощи — заслуга того, кто помог."""
+    rows = c.execute("""SELECT k.pid, k.text, k.pid GLOB 'h????????-*' AS help, k.by = :u AS mine FROM deed_calls k
+        JOIN deed_ids i ON i.pid = k.pid WHERE (k.by = :u OR k.to_id = :u) AND k.ans IS NOT 'n'
+        AND NOT EXISTS (SELECT 1 FROM outcomes o WHERE o.pid = k.pid AND o.uid = :u AND o.res = 'fail')""", {"u": uid}).fetchall()
+    ex = {r["pid"] for r in rows if r["pid"][0] == "o" and r["text"].startswith("Обмен: ")}
+    hp = {r["pid"] for r in rows if r["help"] and not r["mine"]}
+    asked = {r["pid"] for r in rows if r["help"] and r["mine"]}
+    own, fr = 0, {r["pid"] for r in rows}
+    for i, s in enumerate(d.get("nunu-seeds") or []):
+        if not (isinstance(s, dict) and isinstance(s.get("life"), dict) and s["life"].get("same")):
+            continue
+        if s.get("with") or s.get("fid"):
+            fr.add(str(s.get("pid") or f"#{i}"))
+        elif s.get("pid") not in fr:
+            own += 1
+    one = lambda q: c.execute(q, {"u": uid}).fetchone()[0]
+    votes = c.execute("SELECT 1 FROM sqlite_master WHERE name = 'opros_golos'").fetchone()  # таблицу заводит app/opros.py
+    p = d.get("nunu-prefs") if isinstance(d.get("nunu-prefs"), dict) else {}
+    big = p.get("big") if isinstance(p.get("big"), dict) else {}
+    pick = lambda k, ok: [x if x in ok else ok[0] for x in (big.get(k) if isinstance(big.get(k), list) else [])[:4]]
+    plot = d.get("nunu-plot")
+    return {"own": own, "fr": len(fr - ex - hp - asked), "ex": len(ex), "hp": len(hp),
+            "go": one("SELECT COUNT(*) FROM plot_visits WHERE guest = :u AND owner != :u"),
+            "gu": one("SELECT COUNT(*) FROM plot_visits WHERE owner = :u AND guest != :u"),
+            "pl": _plot_done(plot if isinstance(plot, dict) else {}),
+            "gl": sum(1 for g in d.get("nunu-goals") or [] if isinstance(g, dict) and g.get("done") and not g.get("gone")),
+            "inv": one("SELECT COUNT(*) FROM invited WHERE inviter = :u"),
+            "mt": one("SELECT COUNT(*) FROM meets WHERE by = :u AND ok_a AND ok_b"),
+            "op": int(bool(votes and c.execute("SELECT 1 FROM opros_golos WHERE uid = ? LIMIT 1", (uid,)).fetchone())),
+            "big": {"f": pick("f", BIG_F), "t": pick("t", BIG_T)}}
+
+
+def _merits_seen(m: dict) -> dict:
+    """Тот же остров глазами друга: вместо счёта — последняя пройденная ступень."""
+    out = {**m, **{k: max((x for x in st if x <= m[k]), default=0) for k, st in ISL_STEPS.items()}}
+    n = sum(m["pl"])
+    out["pl"] = [int(i < n) for i in range(4)]  # без подробностей, чего именно на участке нет
+    return out | {"go": min(m["go"], 5), "gl": min(m["gl"], 7), "inv": min(m["inv"], 3), "mt": min(m["mt"], 1)}
+
+
 def _island(c: sqlite3.Connection, uid: int) -> dict:
     """Сад, лес, скалы: сколько семян в каждой зоне и сколько из них взошло в жизни («так и сделал»)."""
     r = c.execute("SELECT data FROM state WHERE tg_id=?", (uid,)).fetchone()
@@ -1102,7 +1164,7 @@ def _island(c: sqlite3.Connection, uid: int) -> dict:
             z[s["z"]] += 1
             if isinstance(s.get("life"), dict) and s["life"].get("same"):
                 b[s["z"]] += 1
-    out = {"island": z, "bloom": b, "gn": g if (g := (d.get("nunu-prefs") or {}).get("gn")) in ("m", "f", "n") else ""}
+    out = {"island": z, "bloom": b, "isl": _merits(c, uid, d), "gn": g if (g := (d.get("nunu-prefs") or {}).get("gn")) in ("m", "f", "n") else ""}
     share = p.get("moodShare") if isinstance(p := d.get("nunu-prefs"), dict) else None
     if share or share is None:  # цвет вокруг острова друзья видят по умолчанию (23.12); False — «только мне»
         m = _mood(d, told_only=share is None)
@@ -1368,6 +1430,7 @@ def world(x_init_data: str | None = Header(default=None)):
             n = c.execute("SELECT name FROM users WHERE tg_id=?", (f["id"],)).fetchone()
             f["name"] = n["name"] if n else "Друг"
             f |= _island(c, f["id"])
+            f["isl"] = _merits_seen(f["isl"])
             f["trust"] = doverie.trust(c, f["id"], tk)
             del f["t"]
         # сеть приглашений в тумане: кого позвал друг и кого позвали они — только числа, без имён и id.

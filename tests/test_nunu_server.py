@@ -75,7 +75,7 @@ def test_world_map(tmp_path, monkeypatch):
                                        "to": 2}, headers=anton).json()
     assert quiet.sent[0] == 2  # Евгену сразу сообщение
     w = c.get("/nunu/api/world", headers=evgen).json()
-    assert {k: v for k, v in w["friends"][0].items() if k not in ("trust", "st", "ob")} == {"id": 1, "name": "Антон", "boards": 0, "turn": "me", "gid": g["id"],
+    assert {k: v for k, v in w["friends"][0].items() if k not in ("trust", "st", "ob", "isl")} == {"id": 1, "name": "Антон", "boards": 0, "turn": "me", "gid": g["id"],
                                     "last": None, "mark": None, "island": [0, 0, 0], "bloom": [0, 0, 0], "gn": "", "net": []}
     c.post(f"/nunu/api/game/{g['id']}/play", json={"name": "Евген", "s": [2] * 10, "g": [0] * 10}, headers=evgen)
     assert c.post(f"/nunu/api/game/{g['id']}/boards", json={"friend": 1, "n": 5.5}, headers=evgen).json()["total"] == 5.5
@@ -803,3 +803,32 @@ def test_pair(tmp_path, monkeypatch):
     # партия другу с карты: по пересланной ссылке чужой не сыграет
     g = c.post("/nunu/api/game", json={"name": "Антон", "seed": 3, "mode": "pair", "s": [], "g": [0, 0, 0], "lv": 0, "to": 2}, headers=a).json()
     assert c.get(f"/nunu/api/game/{g['id']}", headers=x).json()["taken"] and "taken" not in c.get(f"/nunu/api/game/{g['id']}", headers=b).json()
+
+
+def test_island_merits(tmp_path, monkeypatch):
+    """24.12: у каждого действия своё место на острове; одно дело — один раз, свои дела и дела с друзьями — отдельно."""
+    from contextlib import closing
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    ok = {"life": {"same": True}}
+    d = {"nunu-seeds": [{"z": 0, **ok}, {"z": -1, "pid": "s1", **ok}, {"z": -1, "life": {"same": False}}, {"z": 1},  # ситуация и «Удиви себя» — свои
+                        {"z": -1, "pid": "o1", "fid": 2, **ok}, {"z": -1, "pid": "w1", "fid": 2, "with": "Евген", **ok}],  # обмен — один раз; общее дело
+         "nunu-goals": [{"id": "g1", "done": 1}, {"id": "g2"}, {"id": "g3", "done": 1, "gone": 1}],
+         "nunu-prefs": {"big": {"f": ["peony", "<b>"], "t": "oak"}},
+         "nunu-plot": {"sides": {"1": {"l": "20"}}, "map": {"objs": [{"k": "house"}, {"k": "fence"}]}}}
+    with closing(nunu._db()) as c, c:
+        c.executemany("INSERT INTO deed_calls(pid, by, to_id, text, ans) VALUES(?,?,?,?,?)", [
+            ("o1", 1, 2, "Обмен: «Яблоки»", "y"), ("o2", 1, 2, "Обмен: «Груши»", None), ("m1", 2, 1, "Возьмусь: «Забор»", "y"),
+            ("m2", 1, 2, "Полить", "n"), ("m3", 2, 1, "Покрасить", "y"), ("h12345678-0", 2, 1, "Подвези", "y")])
+        c.executemany("INSERT INTO deed_ids(pid) VALUES(?)", [("o1",), ("m1",), ("m2",), ("m3",), ("h12345678-0",)])
+        c.execute("INSERT INTO outcomes(pid, uid, partner, res, why) VALUES('m3', 1, 2, 'fail', 'life')")
+        c.executemany("INSERT INTO plot_visits(owner, guest, at) VALUES(?,?,'x')", [(2, 1), (3, 1), (1, 2)])
+        c.execute("INSERT INTO invited(guest, inviter) VALUES(2, 1)")
+        c.executemany("INSERT INTO meets(id, by, a, b, ok_a, ok_b) VALUES(?,1,?,?,1,?)", [("a", 2, 3, 1), ("b", 2, 4, 0)])
+        m = nunu._merits(c, 1, d)
+        assert m == {"own": 2, "fr": 2, "ex": 1, "hp": 1, "go": 2, "gu": 1, "pl": [1, 1, 0, 0], "gl": 1, "inv": 1, "mt": 1, "op": 0,
+                     "big": {"f": ["peony", "rose"], "t": []}}
+        n = nunu._merits(c, 2, {})  # помощь засчитана тому, кто помог, а m2 друг не принимал
+        assert (n["own"], n["fr"], n["ex"], n["hp"]) == (0, 2, 1, 0)
+        assert nunu._merits(c, 1, {"nunu-plot": [], "nunu-prefs": {"big": 5}})["pl"] == [0, 0, 0, 0]
+    seen = nunu._merits_seen({**m, "own": 12, "fr": 2, "gu": 4, "go": 9})
+    assert (seen["own"], seen["fr"], seen["gu"], seen["go"], seen["pl"]) == (10, 1, 0, 5, [1, 1, 0, 0])  # другу — ступени, не счёт
