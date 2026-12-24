@@ -830,5 +830,13 @@ def test_island_merits(tmp_path, monkeypatch):
         n = nunu._merits(c, 2, {})  # помощь засчитана тому, кто помог, а m2 друг не принимал
         assert (n["own"], n["fr"], n["ex"], n["hp"]) == (0, 2, 1, 0)
         assert nunu._merits(c, 1, {"nunu-plot": [], "nunu-prefs": {"big": 5}})["pl"] == [0, 0, 0, 0]
+    # паспорт острова: за какие дела вырос рисунок — столько же строк, сколько в счёте
+    api, me = TestClient(pause.app), init_data(1, "Антон")
+    d["nunu-seeds"][1] |= {"r": "Прибить полку", "life": {"same": True, "d": "2026-12-02"}}
+    api.put("/nunu/api/state", json={"data": d}, headers=me)
+    got = {k: api.get(f"/nunu/api/isl/{k}", headers=me).json()["items"] for k in ("own", "fr", "ex", "hp", "go", "gu", "gl", "inv", "mt")}
+    assert {k: len(v) for k, v in got.items()} == {k: m[k] for k in got}
+    assert got["own"][-1] == {"t": "Прибить полку", "w": "", "d": "2026-12-02"} and got["ex"][0]["t"] == "«Яблоки»"
+    assert api.get("/nunu/api/isl/zz", headers=me).status_code == 404 and api.get("/nunu/api/isl/own").status_code == 401
     seen = nunu._merits_seen({**m, "own": 12, "fr": 2, "gu": 4, "go": 9})
     assert (seen["own"], seen["fr"], seen["gu"], seen["go"], seen["pl"]) == (10, 1, 0, 5, [1, 1, 0, 0])  # другу — ступени, не счёт
