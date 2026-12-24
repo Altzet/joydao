@@ -5147,5 +5147,11 @@
 "{}: помощь уже не нужна. Спасибо, что отзываешься": "{}: help is no longer needed. Thank you for being there",
 "Помощь уже не нужна. Спасибо, что отзываешься": "Help is no longer needed. Thank you for being there",
 "{} отмечает: помощь пришла": "{} says the help came",
-"{} говорит тебе спасибо:": "{} says thank you:"
+"{} говорит тебе спасибо:": "{} says thank you:",
+"Видят друзья": "Friends can see",
+"Включены": "On",
+"Выключены": "Off",
+"Участок открыт": "Plot is open",
+"Участок закрыт": "Plot is closed",
+"Приняты": "Accepted"
 }
