@@ -673,11 +673,12 @@ mfig=q=>`<svg class="mfig" viewBox="0 0 60 58" width="84" height="80" aria-hidde
 let moods=ls.get("nunu-mood")||[];
 function aura(mood,act){const m=(mood||[]).filter(([q,a])=>MOOD[q]&&a>=0&&a<72).sort((x,y)=>x[1]-y[1])[0];if(!m)return null;  /* оттенок — последняя отметка (смешанные оттенки мутнеют) */
 const e=Math.min(1,.35+.15*(act[0]||0)+.07*(act[1]||0));return{c:MOOD[m[0]][1],o:+(Math.exp(-m[1]/36)*(.3+.45*e)).toFixed(2)}}
-const myMood=()=>moods.map(m=>[m.q,(Date.now()-Date.parse(m.t))/36e5]),
+const myMood=(L=moods)=>L.map(m=>[m.q,(Date.now()-Date.parse(m.t))/36e5]),
 myAct=()=>{const d=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);return[seeds.filter(x=>x.life&&x.life.same&&(x.life.d||"")>=d(14)).length,seeds.filter(x=>(x.d||"")>=d(7)).length]};
 /* 23.12: друзья видят цвет по умолчанию; false — «только мне». Старые отметки сделаны под словами «видишь только ты»,
 поэтому по умолчанию видны лишь новые, с пометкой v (сервер: nunu._mood); явное «Да» (1) открывает все */
-const moodOpen=()=>prefs.moodShare!==false&&prefs.moodShare!==0;
+const moodOpen=()=>prefs.moodShare!==false&&prefs.moodShare!==0,
+moodSeen=()=>moodOpen()?myMood(prefs.moodShare?moods:moods.filter(m=>m.v)):[];  /* 24.12: отметки, которые видны другим, — для картинки «Показать остров» */
 function markMood(q){moods=[...moods.filter(m=>Date.now()-Date.parse(m.t)<14*864e5),{id:"m"+Date.now(),t:new Date().toISOString(),q,src:"app",...(moodOpen()?{v:1}:{})}].slice(-60);ls.set("nunu-mood",moods)}
 function moodPick(){const m=moods[moods.length-1],cur=m&&(Date.now()-Date.parse(m.t))/36e5<72?m.q:-1;
 return`<div class="mgrid" id="md">${MOOD.map(([l,c],q)=>`<button class="n" data-q="${q}"${q===cur?' aria-pressed="true"':""} style="--mc:${c}">${mfig(q)}<span>${l}</span></button>`).join("")}</div>`}
@@ -3664,7 +3665,7 @@ async function islStory(){const c=document.createElement("canvas");c.width=STW;c
 await Promise.all(["500 40px Unbounded","400 40px 'Golos Text'"].map(f=>document.fonts.load(f).catch(()=>0)));
 const[isl,z,q]=await Promise.all([islURL(islD(me.island,me.bloom||[0,0,0],me.isl,1),1).then(sImg),sImg("/img/znak.svg"),sImg("/img/qr-storis-tg.svg")]);
 const g=x.createLinearGradient(0,0,0,STH);[[0,"#3F8CA6"],[.2,"#6DB2C9"],[.6,"#6DB2C9"],[.8,"#123642"],[1,"#17120E"]].forEach(([o,k])=>g.addColorStop(o,k));x.fillStyle=g;x.fillRect(0,0,STW,STH);
-const am=aura(myMood(),myAct()),sea=(k,col,a)=>{x.globalAlpha=a;x.fillStyle=col;x.fill(new Path2D(shore(540,760,390,k)));x.globalAlpha=1};if(am)sea(1.62,am.c,am.o);sea(1.45,"#86C3D4",am?.6:1);sea(1.26,"#A9DBE4",1);sea(1.12,"#C9ECEF",1);
+const am=aura(moodSeen(),myAct()),sea=(k,col,a)=>{x.globalAlpha=a;x.fillStyle=col;x.fill(new Path2D(shore(540,760,390,k)));x.globalAlpha=1};if(am)sea(1.62,am.c,am.o);sea(1.45,"#86C3D4",am?.6:1);sea(1.26,"#A9DBE4",1);sea(1.12,"#C9ECEF",1);
 const k=390/500;x.drawImage(isl,540-700*k,760-618*k,1400*k,1190*k);sLogo(x,z,540,90,true,"#D8F0A8");
 x.textAlign="center";x.fillStyle="#FBF3E6";x.font=`400 42px ${G}`;x.fillText(sT("Мой остров"),540,1300);sFit(x,me.name||"",920,76,500,U);x.fillText(me.name||"",540,1390);
 if(n){x.fillStyle="#E8A33D";sFit(x,sT(`Выросло: ${n}`),900,52,500,U);x.fillText(sT(`Выросло: ${n}`),540,1475)}
