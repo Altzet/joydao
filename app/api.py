@@ -97,7 +97,6 @@ async def me(x_init_data: str | None = Header(default=None)):
             "today": {**mailing.day_parts(birth, today, lang), "date": today.strftime("%d.%m.%Y"),
                       "matrix": suisai.matrix(today)},
             "is_dating": db.is_dating(user), "bot": config.BOT_USERNAME,
-            "community_chat": config.COMMUNITY_CHAT_URL,
             "settings": {"name": user["name"], "birth": birth.isoformat(), "gender": user["gender"],
                          "seek": user["seek"], "city": user["city"] or "", "bio": user["bio"] or "",
                          "daily": bool(user["daily_opt"]), "visible": bool(user["active"]),

@@ -2,7 +2,7 @@
 
 # JoyDAO — мосты доверия
 
-**Сайт: [joydao.org](https://joydao.org)** · Telegram: [@JOYDAO_bot](https://t.me/JOYDAO_bot) · канал [@joydao](https://t.me/joydao) · чат [@joydao_club](https://t.me/joydao_club)
+**Сайт: [joydao.org](https://joydao.org)** · Telegram: [@JOYDAO_bot](https://t.me/JOYDAO_bot) · канал [@joydao](https://t.me/joydao)
 
 JoyDAO — площадка в Telegram и на сайте [joydao.org](https://joydao.org), где люди лучше понимают друг друга, сажают сад намерений и делятся достатком без денег. Путь JoyDAO — от дефицита к изобилию: понимаем друг друга, делимся достатком, строим жизнь на ресурсах.
 

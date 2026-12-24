@@ -637,12 +637,10 @@ function renderToday(){
     <div class="card"><div class="body">
       <div class="h2">${T('👥 Сообщество JoyDao')}</div>
       <div class="txt muted">${T('Люди, которым интересно, что скрывает дата рождения: разборы, челленджи, совместимость в любви, дружбе и бизнесе.')}</div>
-      ${ME.community_chat ? `<div class="btns"><button class="btn" id="tChat">${T('💬 Общий чат сообщества')}</button></div>` : ''}
       <div class="btns"><button class="btn ghost" id="tCommunity">${T('📣 Канал сообщества')}</button></div>
     </div></div>
     <div class="disclaimer">${T('Цифровая нумерология — игра и повод для рефлексии, а не научный вердикт 🙂')}</div>`;
   $('tCommunity').onclick = () => { haptic('light'); tg.openTelegramLink('https://t.me/joydao'); };
-  if (ME.community_chat) $('tChat').onclick = () => { haptic('light'); tg.openTelegramLink(ME.community_chat); };
   $('tShare').onclick = () => share(ME.ref_link, T('Давай проверим нашу совместимость по коду души 💞'));
   $('tCheck').onclick = () => { haptic('sel'); go('check'); };
   loadJoy(); loadTour(); loadRating('week');
