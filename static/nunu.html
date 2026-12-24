@@ -189,14 +189,15 @@ body[data-scr=pass]{position:relative}body[data-scr=pass]::before{content:"";pos
 .ph.lvh{position:absolute;left:10px;top:10px}.mctl.lvz{top:10px}
 /* 23.12 крупный текст (140% на 360 px): когда словам тесно, вниз уходит блок целиком (flex-wrap), а слова остаются целыми */
 /* 24.12 «Нужна помощь»: кнопка и просьбы на карте, экраны просьбы */
-#hb{position:absolute;left:8px;right:8px;bottom:calc(2.2rem + 46px);width:auto;box-shadow:0 4px 16px rgba(0,0,0,.2)}#hbn{position:absolute;left:8px;right:62px;top:10px;display:flex;flex-direction:column;gap:6px;max-height:56%;overflow:auto}
+.stp{display:flex;gap:12px;line-height:1.4}.stp i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--les);color:var(--les-fg);display:flex;align-items:center;justify-content:center;font:500 .9375rem/1 var(--body)}.stp span{flex:1;min-width:0;padding-top:2px}.pin{padding:12px 16px 16px;display:flex;flex-direction:column;gap:6px}.pin h1{font-size:min(1.375rem,6vw)}.pin p{margin:0}
+#hb{position:absolute;right:10px;bottom:calc(2.2rem + 46px);width:52px;height:52px;padding:0;border:0;border-radius:14px;background:rgba(255,248,231,.72);color:#3B2F1A;display:flex;align-items:center;justify-content:center;gap:8px}#hb.nw{width:auto;padding:0 10px 0 16px;background:#FFF8E7;font:500 1rem/1 var(--body);box-shadow:0 3px 12px rgba(0,0,0,.18)}#hbn{position:absolute;left:8px;right:62px;top:10px;display:flex;flex-direction:column;gap:6px;max-height:56%;overflow:auto}
 .hrow{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:7px 12px 7px 8px;border:0;border-radius:16px;background:var(--card);color:var(--fg);text-align:left;line-height:1.3;box-shadow:0 2px 10px rgba(0,0,0,.14)}.hrow.on{box-shadow:inset 0 0 0 2px var(--acc),0 2px 10px rgba(0,0,0,.14)}
 .hrow>span,.hp>span,.hpk span{min-width:0;flex:1}.hrow b,.hp b,.hpk b{display:block;font-weight:500;overflow-wrap:break-word}.hrow small{display:block;font-size:.8125rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hp small,.hpk small{display:block;font-size:.875rem;color:var(--muted);line-height:1.35}.hp small.ok{color:var(--acc)}
 .hav{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:500 1.0625rem/1 var(--body);font-style:normal;color:#2B231B}.hmore{align-self:flex-start;border:0;border-radius:14px;background:var(--card);color:var(--fg);min-height:40px;padding:6px 16px}
 .hp{display:flex;flex-direction:row;align-items:center;gap:12px;line-height:1.35}.card.hp{padding:12px 14px}.hpk{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:2px 14px}.hpk button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--fg);text-align:left;line-height:1.3}.hpk button:first-child{border-top:0}
 .hpk u{flex:none;width:30px;height:30px;border:2px solid var(--muted);border-radius:9px;display:flex;align-items:center;justify-content:center;color:transparent}.hpk [aria-checked=true] u{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}
 .htop{background:var(--sand);border-color:transparent;gap:6px}.htop h2{font:500 1.125rem/1.35 var(--body);overflow-wrap:anywhere}.htop .note,.hlk{display:flex;align-items:center;gap:6px;font-size:.875rem;margin:0}.hlk{align-items:flex-start;gap:10px}
-.hwn{flex-wrap:wrap}.hwn button{flex:1 1 auto;padding:6px 10px;overflow-wrap:normal}@media(min-width:700px){#hb{right:auto;width:320px}#hbn{right:auto;width:420px}}
+.hwn{flex-wrap:wrap}.hwn button{flex:1 1 auto;padding:6px 10px;overflow-wrap:normal}@media(min-width:700px){#hbn{right:auto;width:420px}}
 .hrp{display:flex;flex-wrap:wrap;justify-content:flex-end}.hy{border:2px solid var(--acc)}.hq{background:var(--les);color:var(--les-fg);border-radius:14px;padding:10px 14px;line-height:1.4;overflow-wrap:anywhere}.hsay{display:flex;flex-direction:column;gap:8px}.hsos{border:2px solid #B4431F;gap:2px;line-height:1.45}.hsos b{font-weight:500}.hsos a{color:inherit;font-weight:500}
 .hfh{display:flex;align-items:center;gap:10px;margin:0;font:500 1.0625rem/1.3 var(--body)}.hfh svg{color:var(--acc)}.hnm{display:flex;align-items:center;gap:10px;min-height:44px}.hnm input{width:22px;height:22px;flex:none;accent-color:var(--acc)}.hpl{width:100%;border-radius:18px;background:#6DB2C9;display:block}
 /* план по шагам: крупные заметные кнопки — старшим так понятнее, куда нажимать */
@@ -1880,8 +1881,8 @@ else{const P=[...sh[0],...sh[1]].map(p=>S(G(p))).sort((a,b)=>a[0]-b[0]||a[1]-b[1
 y.beginPath();H.forEach((p,i)=>i?y.lineTo(...p):y.moveTo(...p));y.closePath();y.fill()}});
 x.imageSmoothingQuality="high";x.globalAlpha=.3;x.drawImage(c2,0,0,w*K,h*K);x.globalAlpha=1;
 T.sort((a,b)=>a[0]-b[0]).forEach(t=>t[1]());return c}
-/* бутылка в море: стекло, пробка, записка внутри; качается на волне */
-const artBottle=(x,y)=>`<g transform="rotate(-25 ${f1(x)} ${f1(y)})"><ellipse cx="${f1(x)}" cy="${f1(y+17)}" rx="26" ry="5" fill="#fff" opacity=".35"/><rect x="${f1(x-10)}" y="${f1(y-14)}" width="20" height="31" rx="8" fill="#CFE9D8" stroke="#fff" stroke-width="1.5"/><rect x="${f1(x-4.5)}" y="${f1(y-25)}" width="9" height="13" rx="2" fill="#CFE9D8" stroke="#fff" stroke-width="1.5"/><rect x="${f1(x-5)}" y="${f1(y-30)}" width="10" height="6" rx="1.5" fill="#A0703F"/><rect x="${f1(x-5.5)}" y="${f1(y-8)}" width="11" height="17" rx="1.5" fill="#FFF3D6"/><path d="M${f1(x-3)} ${f1(y-4)}h6M${f1(x-3)} ${f1(y)}h6M${f1(x-3)} ${f1(y+4)}h4" stroke="#B9A57A" stroke-width="1"/></g>`;
+/* островки «бутылка» и «позвать» (24.12): песок той же формы, что берег острова; картинки — tools/ostrov/ostrovki.py, середина островка в точке 360, 347 */
+const artIslet=(cx,cy,R,k)=>{const q=R/256,B=m=>shore(cx,cy,R,m);return`<g class="ihalo"><path d="${B(1.5)}" fill="#86C3D4"/><path d="${B(1.28)}" fill="#A9DBE4"/><path d="${B(1.14)}" fill="#C9ECEF"/><path d="${B(1.08)}" fill="none" stroke="#fff" stroke-width="1.2" opacity=".8"/></g><path d="${B(1)}" fill="#EBD9AE"/><image href="/img/ostrovok-${k}.webp" x="${f1(cx-360*q)}" y="${f1(cy-347*q)}" width="${f1(720*q)}" height="${f1(600*q)}"/>`};
 /* раскладка: я в центре, друзья по кругу; чем крепче мост, тем ближе (круги близости Данбара) */
 /* ponytail: размер острова — корень из числа семян (площадь ∝ саду), потолок ×2.2, чтобы карта не разъехалась */
 const isR=(z,b,m)=>Math.min(b+(b/12)*Math.sqrt((z[0]||0)+(z[1]||0)+(z[2]||0)+3*islN(m)),b*2);
@@ -1917,14 +1918,13 @@ Z.push([y,()=>artBridge(a,b,n)])};
 F.forEach((f,i)=>{br(ME,PO[i],f.boards);Z.push([pos[i][1],()=>`<g data-i="${i+1}" style="cursor:pointer">${artIsland(pos[i][0],pos[i][1],pos[i][2],f.id,f.island,"",f.turn,sel===i+1,f.bloom,0,f.isl)}</g>`])});
 (w.links||[]).forEach(([a,b])=>{const i=F.findIndex(f=>f.id===a),j=F.findIndex(f=>f.id===b);if(i>=0&&j>=0)br(PO[i],PO[j],0)});  /* мосты пар, которых я познакомил */
 Z.sort((a,b)=>a[0]-b[0]).forEach(z=>g+=z[1]());
+[["bottle",bot,"butylka"],["inv",inv,"prichal"]].forEach(([k,p,f])=>g+=`<g data-i="${k}" style="cursor:pointer">${artIslet(p[0],p[1]-2,33,f)}</g>`);
 g+=artDusk(x0-1500,hy,x1-x0+3000,y1-hy+1500);[me,...pos].forEach((p,i)=>g+=artFlies(p[0],p[1],p[2],jy(i?F[i-1]:w.me)));
 if(w.fog){const t=`в тумане ещё ${w.fog} ${pl(w.fog,["остров","острова","островов"])}`,tw=t.length*6.4+20;g+=`<rect x="${f1(200-tw/2)}" y="${f1(fy)}" width="${f1(tw)}" height="20" rx="10" fill="#fff" opacity=".35"/><text x="200" y="${f1(fy+14)}" text-anchor="middle" font-size="12" fill="#fff" font-family="Golos Text,system-ui">${t}</text>`}
 [me,...pos].forEach((p,i)=>g+=`<g data-i="${i}" style="cursor:pointer">${islLbl(p[0],p[1],p[2],i?F[i-1].name:"ты",sel===i)}</g>`);
 /* 24.12: друг просит помочь — красный знак на его острове */
 F.forEach((f,i)=>{if(!((w.help||{}).asks||[]).some(a=>a.by===f.id&&!a.ans))return;const x=pos[i][0]+pos[i][2]*.62,y=pos[i][1]-pos[i][2]*.62;g+=`<g pointer-events="none" class="hsig"><circle cx="${f1(x)}" cy="${f1(y)}" r="12" fill="#B4431F" stroke="#fff" stroke-width="2"/><path d="M${f1(x)} ${f1(y-5.5)}v6.5M${f1(x)} ${f1(y+5)}v.1" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>`});
-g+=`<g data-i="bottle" style="cursor:pointer"><g class="bob">${artBottle(bot[0],bot[1])}</g><rect x="${f1(bot[0]-36)}" y="${f1(bot[1]+28)}" width="72" height="20" rx="10" fill="#FFF8E7" stroke="${sel==="bottle"?"#1D7A5C":"#D9C9A3"}" stroke-width="${sel==="bottle"?2:1}"/><text x="${f1(bot[0])}" y="${f1(bot[1]+42)}" text-anchor="middle" font-size="12" fill="#3B2F1A" font-family="Golos Text,system-ui">бутылка</text></g>
-<g data-i="inv" style="cursor:pointer"><circle cx="${f1(inv[0])}" cy="${f1(inv[1])}" r="22" fill="#A9D7E3" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><text x="${f1(inv[0])}" y="${f1(inv[1]+8)}" text-anchor="middle" font-size="24" fill="#fff" font-family="Golos Text,system-ui">+</text>
-<rect x="${f1(inv[0]-34)}" y="${f1(inv[1]+28)}" width="68" height="20" rx="10" fill="#FFF8E7" stroke="#D9C9A3"/><text x="${f1(inv[0])}" y="${f1(inv[1]+42)}" text-anchor="middle" font-size="12" fill="#3B2F1A" font-family="Golos Text,system-ui">позвать</text></g>`;
+[["bottle",bot,"бутылка"],["inv",inv,"позвать"]].forEach(([k,p,t])=>g+=`<g data-i="${k}" style="cursor:pointer">${islLbl(p[0],p[1]+4,33,t)}</g>`);
 return g+`</svg>`}
 /* ===== механика карты ===== */
 let W=null,curFid=null,focus=null;const netN=f=>(f.net||[]).reduce((a,b)=>a+1+b,0);const W0=()=>W;
@@ -3476,7 +3476,7 @@ if(!hIn){nav.back=null;if(document.body.dataset.scr==="pass")document.body.datas
 if(root)hist=[];else{const k=hist.findIndex(x=>x.n===n);if(k>=0)hist.length=k;else if(hNow&&hNow.n!==n&&!hNow.root)hist.push(hNow)}}
 hNow={n,a,root};hIn++;try{return f.apply(this,a)}finally{hIn--;hSync()}}}
 ["world","drawW","home"].forEach(n=>hScreen(n,1));
-["go","settings","garden","stepWeek","moodScreen","goalEdit","subForm","wxEdit","proMe","portrait","plotHome","plotSec","plotPick","plotMap","plot3d","pairWho","catchBottle","bottleNew","invite","storyWrite","storyGuess","swapWrite","passport","myPass","islOne","islLive","playPick","meetPick","dealWith","dealForm","dealDone","helpNew","helpOpen","helpMore"].forEach(n=>hScreen(n));
+["go","settings","garden","stepWeek","moodScreen","goalEdit","subForm","wxEdit","proMe","portrait","plotHome","plotSec","plotPick","plotMap","plot3d","pairWho","catchBottle","bottleNew","invite","storyWrite","storyGuess","swapWrite","passport","myPass","islOne","islLive","playPick","meetPick","dealWith","dealForm","dealDone","helpHome","helpNew","helpOpen","helpMore","bottlePage","invPage"].forEach(n=>hScreen(n));
 const canBack=()=>!!(nav.back||hist.length||API&&(nav.cur!=="map"||hNow&&!hNow.root));
 function hSync(){try{canBack()?TG.BackButton.show():TG.BackButton.hide()}catch(e){}if(!TG&&!hArmed&&canBack()){history.pushState({nunu:1},"");hArmed=true}}
 function goBack(){const f=nav.back;nav.back=null;if(f){f();return hSync()}const p=hist.pop();
@@ -3549,32 +3549,30 @@ const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size===1){
 svg.onpointerup=up;svg.onpointercancel=e=>{P.delete(e.pointerId)};
 /* тап (клик без перетаскивания): остров — подлететь и открыть; море — свернуть карточку; два тапа — приблизить */
 svg.onclick=e=>{if(dragged){dragged=false;return}const g=e.target.closest&&e.target.closest("[data-i]");
-if(g){const i=g.dataset.i;return i==="0"?myPass():+i>0?passport(W.friends[i-1].id):drawW(i,i)}
+if(g){const i=g.dataset.i;return mapGo(i)}
 const now=Date.now();if(now-lastTap<320){const p=toSvg(e.clientX,e.clientY);zoomAt(p.x,p.y,1.8);lastTap=0;return}lastTap=now;$("sh").classList.add("min")};
 svg.addEventListener("wheel",e=>{e.preventDefault();const p=toSvg(e.clientX,e.clientY);zoomAt(p.x,p.y,Math.exp(-e.deltaY*.0015))},{passive:false});
 const mid=()=>[mv.x+mv.w/2,mv.y+mv.h/2];
 $("zi").onclick=()=>{const[c,d]=mid();flyTo(c,d,Math.max(mv.w/1.6,base.w/5))};$("zo").onclick=()=>{const[c,d]=mid();flyTo(c,d,Math.min(mv.w*1.6,base.w*1.6))};
 $("zm").onclick=()=>focus(0)}
 function world(pick){pick=typeof pick==="string"?pick:null;busy("Плыву к твоему острову…");API("/world").then(w=>{W=w;w.friends.forEach(f=>bridges["id:"+f.id]=f.boards);ls.set("nunu-bridges",bridges);const fi=focus?W.friends.findIndex(f=>f.id===focus):-1;focus=null;if(pick)return drawW(pick);const s=(fi>=0?fi:W.friends.findIndex(f=>f.turn==="me"||f.mark))+1;drawW(s,s?String(s):undefined)},()=>oops(world))}
+const mapGo=i=>i==="0"?myPass():i==="bottle"?bottlePage():i==="inv"?invPage():passport(W.friends[i-1].id);
+/* первые три захода у кнопки помощи есть подпись: по одной иконке новичок не поймёт, что это */
+let hbN=-1;const hbNew=()=>{if(hbN<0){hbN=0;try{hbN=+localStorage.getItem("nunu-hb")||0;localStorage.setItem("nunu-hb",hbN+1)}catch(e){}}return hbN<3};
 function drawW(sel,fly){setNav("map");setSky();document.body.classList.add("on-map");const z=W.me.island,fs=TG&&TG.requestFullscreen&&TG.isVersionAtLeast&&TG.isVersionAtLeast("8.0");
 app.innerHTML=`<div id="mapw">${artWorld(W,sel)}<div class="mctl"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button><button id="zm" aria-label="К моему острову">◎</button><button id="mpl" aria-label="Мой участок" title="Мой участок">🏡</button>${fs?`<button id="fs" aria-label="Во весь экран">⛶</button>`:""}</div>
-<div id="hbn">${hBan()}</div><button class="main-btn wbtn" id="hb">${pic("hands",24)}<span>Нужна помощь</span></button>
+<div id="hbn">${hBan()}</div><button id="hb" aria-label="Помощь друзей" title="Помощь друзей"${hbNew()?' class="nw"':""}>${hbNew()?"<span>Помощь друзей</span>":""}${pic("palm",30)}</button>
 <div class="card" id="sh"><button id="grab" aria-label="Свернуть или развернуть"></button><div id="pn" style="display:flex;flex-direction:column;gap:12px"></div></div></div>`;
 if(sel===0&&fly==null)$("sh").classList.add("min");  /* открыли карту: видно всё море, карточка свёрнута */
-$("hb").onclick=()=>helpNew();{const hs=()=>{const h=$("sh"),b=$("hb");if(h&&b)b.style.bottom=h.offsetHeight+16+"px"};hs();try{new ResizeObserver(hs).observe($("sh"))}catch(e){}  /* кнопка помощи всегда над карточкой, какой бы высоты та ни была */
+$("hb").onclick=()=>helpHome();{const hs=()=>{const h=$("sh"),b=$("hb");if(h&&b)b.style.bottom=h.offsetHeight+16+"px"};hs();try{new ResizeObserver(hs).observe($("sh"))}catch(e){}  /* кнопка помощи всегда над карточкой, какой бы высоты та ни была */
 const bw=all=>{const b=$("hbn");b.innerHTML=hBan(all);hWire(b);const m=b.querySelector(".hmore");if(m)m.onclick=()=>bw(1)};bw()}
 {const el=$("aura-me"),nw=el&&{c:el.style.fill,o:el.style.opacity},from=auraPrev||(nw&&{c:nw.c,o:"0"});  /* цвет перетекает от прошлого к новому */
 if(el&&from&&(from.c!==nw.c||from.o!==nw.o)){el.style.transition="none";el.style.fill=from.c;el.style.opacity=from.o;el.getBoundingClientRect();el.style.transition="";requestAnimationFrame(()=>{el.style.fill=nw.c;el.style.opacity=nw.o})}
 auraPrev=nw||null}
 fitMap();const sv=app.querySelector("#mapw>svg");try{mapCtl(sv,sel,fly)}catch(e){}$("mpl").onclick=()=>{guestExit();plotPick()};  /* нет жестов — острова всё равно нажимаются */
-if(!sv.onclick)sv.onclick=e=>{const g=e.target.closest("[data-i]");if(g){const i=g.dataset.i;i==="0"?myPass():+i>0?passport(W.friends[i-1].id):drawW(i)}};
+if(!sv.onclick)sv.onclick=e=>{const g=e.target.closest("[data-i]");if(g){mapGo(g.dataset.i)}};
 $("grab").onclick=()=>$("sh").classList.toggle("min");if(fs)$("fs").onclick=()=>{try{TG.isFullscreen?TG.exitFullscreen():TG.requestFullscreen()}catch(e){}};
 const pn=$("pn"),btn=(id,t,main)=>`<button class="${main?"main-btn":"n"}" id="${id}">${t}</button>`,f=sel>0?W.friends[sel-1]:null;
-if(sel==="bottle"){pn.innerHTML=`<h2>Бутылка в море</h2><p style="margin:0">Незнакомцы бросают в море бутылки с ответами о себе. Выловишь — попробуешь понять человека, которого ты никогда не видел.</p>
-<p class="note" style="margin:0">Мост строится, только если вы оба захотите. Поболтать можно в клубе <a href="https://t.me/joydao_club">@joydao_club</a>.</p><div class="row">${btn("bc","Выловить бутылку",1)}${btn("bt","Бросить свою")}</div>`;
-$("bc").onclick=catchBottle;$("bt").onclick=()=>bottleNew();return}
-if(sel==="inv"){pn.innerHTML=`<h2>Позвать друга</h2><p style="margin:0">Telegram предложит выбрать, кому отправить приглашение. Друг откроет ссылку, его остров появится рядом с твоим, и вы сыграете.</p><p class="note" style="margin:0">Режим компании: одна ссылка или QR-код на всех. Каждый отвечает за тебя, а ты открываешь, что о тебе думают.</p><div class="row">${btn("iv","Позвать друга",1)}${btn("ih","Компания: поймите меня")}${btn("os","Уже случилось")}</div>`;
-$("iv").onclick=invite;$("ih").onclick=pairAll;$("os").onclick=()=>onlyStory();return}
 /* свой остров: здесь коротко, всё остальное — в паспорте острова (24.12) */
 if(!f){pn.innerHTML=`<h2>Твой остров</h2>${trustH(W.me.trust)}${moodRow()}${W.friends.length?"":`<p style="margin:0">${gMe("Пока ты один в море.","Пока ты одна в море.","Пока в море только твой остров.")+" Позови первого друга."}</p>`}
 <div class="row">${btn("pas","Паспорт острова",1)}${btn("iv","Позвать друга")}</div>`;
@@ -3706,7 +3704,7 @@ app.innerHTML=`<div class="card"><span class="who">Общие связи · ${fn
 nav.back=back;hSync();$("mtb").onclick=goBack;  /* каждый шаг «Общих связей» — с «← Назад» (18.12) */
 app.querySelectorAll("button[data-o]").forEach(b=>b.onclick=()=>{const o=W.friends.find(x=>x.id===+b.dataset.o);b.disabled=true;API("/friend/"+f.id+"/meet","POST",{other:o.id}).then(()=>{(W.paired=W.paired||[]).push([f.id,o.id].sort((p,q)=>p-q));app.innerHTML=`<div class="card"><span class="who">Общие связи</span><h2>Приглашение ушло</h2><p style="margin:0">Позвал: ${fn} и ${esc(o.name)}. Если они ещё не знакомы в игре, бот написал обоим.</p><div class="row"><button class="n" id="mtb">← Назад</button></div></div>`;nav.back=O.length>1?()=>meetPick(fid):back;hSync();$("mtb").onclick=goBack},()=>oops(world))})})}
 /* ---------- «Нужна помощь» (24.12, макет утвердил пользователь): просьба своим друзьям; данные и правила — app/pomosh.py ---------- */
-Object.assign(PI,{hands:'<path d="M8.5 13.5l3.2-3.2a2 2 0 0 1 2.8 0l4.2 4.2M2.5 11l4.5-5 5 1.5 5-1.5 4.5 5-3 4-5 4.5a2 2 0 0 1-2.8 0L5.5 14z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'});
+Object.assign(PI,{palm:'<path d="M12 11.2C9.9 9.7 8.3 8.4 8.3 6.6a2 2 0 0 1 3.7-1.1 2 2 0 0 1 3.7 1.1c0 1.8-1.6 3.1-3.700 4.600z" fill="#D8553A" stroke="#D8553A"/><path d="M2.800 13.200h2.700c1.100 0 2 .3 2.900.9l1.300.9h3.600a1.400 1.400 0 0 1 0 2.800H9.800M13.900 16.400l4.600-2.300a1.600 1.600 0 0 1 1.600 2.800l-5 3.200c-.8.5-1.600.7-2.500.6l-5.300-.6H2.800"/>',note:'<path d="M6 3.500h9l4 4v13H6zM15 3.500v4h4M9 12h7M9 16h5"/>',chat:'<path d="M4 5h16v11H11l-4 4v-4H4z"/>',hands:'<path d="M8.5 13.5l3.2-3.2a2 2 0 0 1 2.8 0l4.2 4.2M2.5 11l4.5-5 5 1.5 5-1.5 4.5 5-3 4-5 4.5a2 2 0 0 1-2.8 0L5.5 14z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'});
 const HW={now:"Сейчас",today:"Сегодня",week:"На этой неделе"},HAV=["#F6CFD9","#CFE6EE","#DDEBC6","#F3DDB3","#D9D3F0"],
 hAv=(n,id)=>`<i class="hav" style="background:${HAV[Math.abs(id||0)%5]}" aria-hidden="true" translate="no">${esc((n||"?")[0].toUpperCase())}</i>`,
 hQ=t=>`<span translate="no">${esc(t)}</span>`,
@@ -3730,11 +3728,27 @@ hSos=`<div class="card hsos"><b>Есть угроза жизни?</b><span>Не 
 hSay=(id,o,name,to)=>`${o.note?`<div class="hq">${to?"":"<small>Ты: </small>"}${hQ(o.note)}</div>${to?`<div class="hrp">${repBtn("help",id+":"+to)}</div>`:""}`:""}${o.reply?`<div class="hq">${to?"<small>Ты: </small>":""}${hQ(o.reply)}</div>`:""}${/^\w{4,32}$/.test(o.username||"")?`<a class="main-btn wbtn" href="https://t.me/${o.username}" target="_blank" rel="noopener">Написать: ${esc(name)}</a>`:`<div class="hsay"><textarea maxlength="300" rows="2" aria-label="Пара слов" placeholder="${to?"Например: спасибо! Запиши адрес":"Например: буду к пяти. Где забрать?"}"></textarea><button class="${o.note&&o.reply?"n":"main-btn"} wbtn" data-say="${to||0}">Отправить через бота</button></div>`}`,
 hSayW=id=>app.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{const t=b.previousElementSibling.value.trim();if(!t){$("er").textContent="Напиши пару слов";return}b.disabled=true;HP("/"+id+"/say",{text:t,...(+b.dataset.say?{to:+b.dataset.say}:{})}).then(r=>helpShow(r),hEr(b))});
 let HN=null;
+/* 24.12: ладонь на карте → страничка: попросить самому или увидеть, кому нужна помощь. Просьбы берём свежие */
+function helpHome(){busy("Плыву к твоему острову…");API("/world").then(w=>{W=w;setNav("pass");const L=hList();
+app.innerHTML=`${pHead("Помощь друзей","На карту")}<div class="card"><div class="hlk" style="font-size:inherit;align-items:center;gap:12px"><i class="hav" style="background:var(--les);color:var(--les-fg);width:56px;height:56px">${pic("palm",34)}</i><span>Здесь друзья просят о помощи и помогают друг другу.</span></div><button class="main-btn wbtn" id="hnw">Попросить о помощи</button></div>
+${L.length?`<h2>Просьбы</h2>${L.join("")}`:`<p class="note" style="margin:0">Сейчас никто не просит помощи. Новая просьба появится на карте сверху.</p>`}`;
+hWire(app);$("hnw").onclick=()=>helpNew();$("pbk").onclick=goBack;hSync()},()=>oops(helpHome))}
+/* бутылка и «Позвать»: одна страничка в духе паспорта — что это и все действия рядом (24.12, макет выбрал пользователь) */
+const isPage=(k,t,h,p,rest)=>{setNav("pass");app.innerHTML=`${pHead(t,"На карту")}<section class="card pas imy"><div class="isc"><svg viewBox="-84 -45 168 90" aria-hidden="true"><path d="M-78 -36q4-4 8 0t8 0M58 -40q4-4 8 0t8 0M-76 40q4-4 8 0t8 0M56 39q4-4 8 0t8 0" fill="none" stroke="#fff" stroke-width="1" opacity=".6"/>${artIslet(0,3,46,k)}</svg></div><div class="pin"><h1>${h}</h1><p>${p}</p></div></section>${rest}`;$("pbk").onclick=goBack},
+isTile=(id,k,h,s,bg,c)=>`<button id="${id}"><i style="background:var(${bg});color:var(${c})">${pic(k)}</i><span><b>${h}</b><small>${s}</small></span></button>`;
+function bottlePage(){isPage("butylka","Бутылка в море","Записка для знакомства","Через неё знакомятся с сообществом JoyDAO. Внутри ответы человека, которого ты ещё не знаешь.",`<button class="main-btn wbtn" id="bc">Выловить бутылку</button>
+<div class="card" style="gap:10px">${["Попробуй понять её хозяина.","Посмотри, что у вас общего.","Захотите оба, и появится мост."].map((t,i)=>`<div class="stp"><i>${i+1}</i><span>${t}</span></div>`).join("")}</div>
+<div class="ptiles">${isTile("bt","note","Бросить свою","Записка о тебе","--sand","--sand-fg")}${isTile("bk","chat","Клуб JoyDAO","Общий чат","--sea","--fg")}</div>`);
+$("bc").onclick=()=>catchBottle();$("bt").onclick=()=>bottleNew();$("bk").onclick=()=>{const u="https://t.me/joydao_club";try{if(TG&&TG.openTelegramLink)return TG.openTelegramLink(u)}catch(e){}window.open(u,"_blank","noopener")};ev1("bottle_page")}
+function invPage(){isPage("prichal","Позвать друга","Здесь будет остров друга","Друг откроет твою ссылку, его остров встанет рядом с твоим, и вы начнёте строить мост.",`<button class="main-btn wbtn" id="iv">Позвать друга</button>
+<div class="ptiles">${isTile("ih","two","Компания","Ссылка или QR на всех","--les","--les-fg")}${isTile("os","note","Случай из жизни","Как понял бы друг","--sand","--sand-fg")}</div>
+<p class="note" style="margin:0">За каждого, кто пришёл по твоему приглашению, у тебя на острове поселится лебедь, до трёх.</p>`);
+$("iv").onclick=()=>invite();$("ih").onclick=()=>pairAll();$("os").onclick=()=>onlyStory();ev1("inv_page")}
 function helpNew(){withW(()=>{setNav("deal");const F=W.friends;ev1("help_new");
-if(!F.length){app.innerHTML=`${pHead("Нужна помощь","На карту")}<div class="card"><h2>Сначала позови друга</h2><p style="margin:0">Просьбу получат твои друзья. Позови первого: его остров появится рядом, и вы сможете помогать друг другу.</p><button class="main-btn wbtn" id="iv">Позвать друга</button></div>${hSos}`;
-$("iv").onclick=invite;$("pbk").onclick=goBack;nav.back=()=>drawW(0);return hSync()}
+if(!F.length){app.innerHTML=`${pHead("Нужна помощь","Назад")}<div class="card"><h2>Сначала позови друга</h2><p style="margin:0">Просьбу получат твои друзья. Позови первого: его остров появится рядом, и вы сможете помогать друг другу.</p><button class="main-btn wbtn" id="iv">Позвать друга</button></div>${hSos}`;
+$("iv").onclick=invite;$("pbk").onclick=goBack;return hSync()}
 HN=HN||{text:"",when:"today",to:new Set(F.length===1?[F[0].id]:[])};
-app.innerHTML=`${pHead("Нужна помощь","На карту")}<h2>Что нужно?</h2>
+app.innerHTML=`${pHead("Нужна помощь","Назад")}<h2>Что нужно?</h2>
 <textarea id="ht" maxlength="300" rows="2" aria-label="Что нужно" placeholder="Напиши одной фразой, как сказал бы другу">${esc(HN.text)}</textarea>
 <div class="of"><b>Когда</b><div class="och hwn" role="group" aria-label="Когда">${[["now","Сейчас"],["today","Сегодня"],["week","На неделе"]].map(([k,l])=>`<button data-w="${k}" aria-pressed="${HN.when===k}">${l}</button>`).join("")}</div></div>
 <div id="hs"${HN.when==="now"?"":" hidden"}>${hSos}</div>
@@ -3746,7 +3760,7 @@ $("ht").oninput=()=>{HN.text=$("ht").value;$("er").textContent=""};
 app.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{HN.when=b.dataset.w;app.querySelectorAll("[data-w]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("hs").hidden=HN.when!=="now"});
 $("hgo").onclick=()=>{const t=HN.text.trim();if(!t){$("er").textContent="Напиши, что нужно";$("ht").focus();return}const b=$("hgo");b.disabled=true;
 HP("",{text:t,when:HN.when,to:[...HN.to]}).then(r=>{ev("help_ask",{when:HN.when,n:HN.to.size});HN=null;helpShow(r)},e=>{b.disabled=false;$("er").textContent=e===409?"Открыто уже три просьбы. Закрой одну из них — и можно просить дальше.":HE(e)})};
-$("pbk").onclick=goBack;nav.back=()=>drawW(0);hSync()})}
+$("pbk").onclick=goBack;hSync()})}
 function helpOpen(id){busy("Открываю просьбу…");HP("/"+id).then(r=>withW(()=>helpShow(r)),e=>e===404?world():oops(()=>helpOpen(id)))}
 /* просьба уже загружена: своя или друга. Карта после неё берётся заново — ответы меняются */
 function helpShow(r){hist=hist.filter(x=>!/^help/.test(x.n));hNow={n:"helpOpen",a:[r.id]};
