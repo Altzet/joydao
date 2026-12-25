@@ -178,8 +178,11 @@ def wx_pic(wx: dict, f: dict, uid: int, pid: str):
     own = nunu.seed_pic(uid, pid)
     if own:
         return own
-    if warn(wx):
-        return "frost"
+    has = lambda k: wx.get(k) not in (None, "", False)  # noqa: E731
+    if has("tn"):
+        return "frost"  # холодная ночь
+    if has("windy") and not has("wet"):
+        return "wind"
     return "snow" if f.get("snow") else "rain" if f.get("wet") else "sun"
 
 
@@ -334,7 +337,7 @@ def recheck(today: date, get=None) -> list[tuple[int, str, str, str]]:
                     continue
                 c.execute("DELETE FROM reminders WHERE tg_id=? AND kind=?", (uid, kind))
                 text, rain = fix_text(wx, f, wx.get("what") or s.get("r", ""))
-                out.append((uid, text, s["pid"], "rain" if rain else "frost"))
+                out.append((uid, text, s["pid"], ("snow" if f.get("snow") else "rain") if rain else "wind"))
     return out
 
 

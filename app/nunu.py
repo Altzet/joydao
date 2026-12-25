@@ -1832,7 +1832,7 @@ a{{font:600 18px system-ui;padding:14px 24px;border-radius:12px;background:#1F7A
 
 
 # ---------- картинки к сообщениям бота (25.11) ----------
-# Свои — у каждого вида сообщения (static/img/bot/<вид>.jpg — живопись из брендбука 04.12, погода пока .png); своё фото игрока — у его дела.
+# Свои — у каждого вида сообщения (static/img/bot/<вид>.jpg — живопись из брендбука 04.12, погода — объёмный остров, tools/ostrov/pogoda.py); своё фото игрока — у его дела.
 PICS = Path(__file__).resolve().parent.parent / "static" / "img" / "bot"
 _pic_ids: dict[str, str] = {}  # картинка уже в Telegram — дальше шлём по file_id, без повторной загрузки
 

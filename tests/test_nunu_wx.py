@@ -143,3 +143,11 @@ def test_forecast_request(monkeypatch):
     assert "latitude=48.4400&longitude=22.7200" in urls[0] and len(urls) == 2 and f["tmax"] == 5 and f["dow"] == 6
     assert nunu_wx.forecast("48.44, 22.72", on=date(2026, 12, 5))["dow"] == 5  # по местной дате точки
     assert nunu_wx.forecast("48.44, 22.72", on=date(2026, 12, 20)) is None
+
+
+def test_wx_pic():
+    """Картинка идёт к своей погоде: ночной холод, ветер, дождь, снег, солнце."""
+    pic = lambda wx, **f: nunu_wx.wx_pic(wx, f, 1, "")  # noqa: E731
+    assert pic({"tn": 3}, wet=True) == "frost" and pic({"windy": True}) == "wind"
+    assert pic({"windy": True, "wet": True}, wet=True) == "rain" and pic({"wet": True}, wet=True, snow=True) == "snow"
+    assert pic({"hot": 30}) == "sun" and pic({"dry": True}) == "sun"
