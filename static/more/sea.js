@@ -18,7 +18,7 @@ uniform sampler2D uDusk,uDawn; uniform float uT,uTime; uniform vec3 uSun;
 vec3 sky(vec3 d,float lod){
   float az=atan(d.x,-d.z)-${f4(SUN_AZ)}, el=asin(clamp(d.y,-1.,1.));
   vec2 uv=vec2(.5+az/${f4(SKY_W)},clamp(el/${f4(SKY_H)},.004,.995));
-  vec3 a=textureLod(uDusk,uv,lod).rgb,b=textureLod(uDawn,uv,lod).rgb;
+  vec3 a=vec3(0.),b=vec3(0.); if(uT<.999) a=textureLod(uDusk,uv,lod).rgb; if(uT>.001) b=textureLod(uDawn,uv,lod).rgb; // обе фотографии нужны только на переходе
   a=pow(a,vec3(2.35))*vec3(.80,.72,.86); b=pow(b,vec3(2.2))*1.02;
   float s=max(dot(d,uSun),0.);
   a+=vec3(1.,.42,.12)*pow(s,40.)*.35; b+=vec3(1.,.62,.28)*(pow(s,90.)*.9+pow(s,9.)*.12);
@@ -63,8 +63,12 @@ void main(){
   ${WG}
   g*=vF;
   vec2 p=vP; float t=uTime;
-  vec3 r1=rip(p/13.+vec2(.011,.03)*t), r2=rip(mat2(.8,-.6,.6,.8)*p/4.7+vec2(-.05,.035)*t), r3=rip(mat2(.28,.96,-.96,.28)*p/1.55+vec2(.11,-.08)*t), r4=rip(p.yx/41.-vec2(.004,.012)*t);
-  float gust=smoothstep(-1.1,1.4,r4.b);
+  vec3 r1=rip(p/13.+vec2(.011,.03)*t), r2=rip(mat2(.8,-.6,.6,.8)*p/4.7+vec2(-.05,.035)*t), r3=rip(mat2(.28,.96,-.96,.28)*p/1.55+vec2(.11,-.08)*t), r4=vec3(0.);
+#ifdef LITE
+  float gust=.45;
+#else
+  r4=rip(p.yx/41.-vec2(.004,.012)*t); float gust=smoothstep(-1.1,1.4,r4.b);
+#endif
   g+=r1.rg*.062+r2.rg*.052*(.55+.6*gust)+r3.rg*.036*(.35+.9*gust)*exp(-D/26.)+r4.rg*.018;
   // круги от бутылки и всплеск
   for(int i=0;i<5;i++){ vec2 db=vW.xz-uBot[i].xy; float rb=length(db)+1e-3; if(rb<5.) g+=db/rb*cos(rb*15.-t*5.)*.11*exp(-rb*1.5)*uBot[i].z; }
@@ -82,7 +86,7 @@ void main(){
   vec3 body=deep+shal*(crest*crest*.42*(.4+back)+.06)*(1.+A);
   // мелководье и прибой у островов
   float foam=0.;
-  for(int i=0;i<8;i++){ if(uIsl[i].w<.01) continue; vec2 q=vW.xz-uIsl[i].xy; float R0=uIsl[i].z; float a=atan(q.y,q.x); float dd=(length(q)-R0*1.05*(1.+.10*sin(a*3.+1.)+.06*sin(a*5.+uIsl[i].x)))/R0*7.;
+  for(int i=0;i<8;i++){ if(uIsl[i].w<.01) continue; vec2 q=vW.xz-uIsl[i].xy; float R0=uIsl[i].z; if(dot(q,q)>R0*R0*9.) continue; float a=atan(q.y,q.x); float dd=(length(q)-R0*1.05*(1.+.10*sin(a*3.+1.)+.06*sin(a*5.+uIsl[i].x)))/R0*7.;
     float s=exp(-max(dd,0.)*.62)*uIsl[i].w; body=mix(body,mix(vec3(.05,.13,.13),vec3(.12,.50,.46),uT),s*.8); F*=1.-s*.35;
     float sw=dd-.45-.35*sin(t*.55+a*2.)+r2.b*.16; foam=max(foam,(smoothstep(.38,.0,abs(sw))*.85+smoothstep(.5,-.4,sw)*.35)*uIsl[i].w*smoothstep(-.9,.9,r3.b+r2.b*.6)*step(D,260.)); }
   vec3 c=mix(body,S,F);
@@ -113,9 +117,14 @@ void main(){ vec3 V=normalize(cameraPosition-vW),N=normalize(vN); if(!gl_FrontFa
 #ifdef BACK
  gl_FragColor=vec4(tone(S*F*1.3+sp*.3+uGlow*e*.05),1.)*vec4(vec3(1.),0.); gl_FragColor.rgb*=.55; gl_FragColor.a=e*.35;
 #else
+#ifdef LITE
+ vec3 b=mix(vec3(.80,.95,.88),uTint,clamp(e*e*.95+e*.22,0.,1.)),r=tone(S*F*1.15+sp+uGlow*e*.05)*clamp(F*1.6+dot(sp,vec3(.4)),0.,1.)+uTint*e*.12;
+ float a=clamp(max(1.-dot(b,vec3(.333))*(1.-F*.75),max(r.r,max(r.g,r.b))),.02,1.); gl_FragColor=vec4(r/a,a*uA);
+#else
  vec2 uv=vC.xy/vC.w*.5+.5; vec2 n=(viewMatrix*vec4(N,0.)).xy; vec3 b=texture2D(uFb,uv-n*(.004+.07*e*e*e)*min(1.,2.5/vC.w)).rgb;
  b*=mix(vec3(.80,.95,.88),uTint,clamp(e*e*.95+e*.22,0.,1.));
  gl_FragColor=vec4(b*(1.-F*.75)+tone(S*F*1.15+sp+uGlow*e*.05)*step(.0,1.)*clamp(F*1.6+dot(sp,vec3(.4)),0.,1.),uA);
+#endif
 #endif
 }`;
 /* пробка, бумага, острова */
@@ -164,7 +173,7 @@ function island(kind, seed) {
   for (let i = 0; i < RN; i++) for (let j = 0; j < AN; j++) { const q = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)]; for (const t of [[0, 2, 1], [0, 3, 2]]) for (const k of t) { const v = q[k]; B.p.push(...v); B.n.push(...nrm(v[0], v[2])); B.c.push(...col(...v)); B.a.push(0, 0); } }
   const free = (x, z, clear) => clear.every(([a, b, c]) => Math.hypot(x - a, z - b) > c);
   const clear = [];
-  const box = new T.BoxGeometry(1, 1, 1), cyl = new T.CylinderGeometry(1, 1, 1, 14), cone = new T.ConeGeometry(1, 1, 18), ico = new T.IcosahedronGeometry(1, 1), sph = new T.SphereGeometry(1, 18, 12);
+  const box = new T.BoxGeometry(1, 1, 1), cyl = new T.CylinderGeometry(1, 1, 1, 14), cone = new T.ConeGeometry(1, 1, 18), ico = new T.IcosahedronGeometry(1, 1), sph = new T.SphereGeometry(1, 18, 12), bud = new T.SphereGeometry(1, 7, 5); // bud — мелочь: цветы, плоды, грядки
   const wood = '#8a6238', plank = '#a77a48';
   const light = (x, y, z, s = 1) => lights.push([x, y, z, s]);
   const tree = (x, z, s, tint = '#5f8f33', fruit) => {
@@ -176,7 +185,7 @@ function island(kind, seed) {
     for (let i = 0; i < n; i++) { const b = bl[i % 9], u = r() * 2 - 1, th = r() * 6.2832, q = Math.sqrt(1 - u * u), rr = b[3] * (.72 + .35 * r()), d = [q * Math.cos(th), u, q * Math.sin(th)];
       const c = [x + (b[0] + d[0] * rr) * s, y + (b[1] + d[1] * rr * .85) * s, z + (b[2] + d[2] * rr) * s], w = .165 * s * (.7 + .6 * r()), e = () => (r() - .5) * 2 * w, k = .5 + .32 * (d[1] + 1) * .5 + .4 * r();
       B.tri([c[0] + e(), c[1] + e(), c[2] + e()], [c[0] + e(), c[1] + e(), c[2] + e()], [c[0] + e(), c[1] + e(), c[2] + e()], d, c0.map(v => v * k), 1); }
-    if (fruit) for (let i = 0; i < 26; i++) { const b = bl[i % 9], a = r() * 6.28; B.add(sph, M(x + (b[0] + Math.cos(a) * b[3] * .95) * s, y + (b[1] - .1 + (r() - .5) * .5) * s, z + (b[2] + Math.sin(a) * b[3] * .95) * s, 0, .075 * s), fruit); }
+    if (fruit) for (let i = 0; i < 26; i++) { const b = bl[i % 9], a = r() * 6.28; B.add(bud, M(x + (b[0] + Math.cos(a) * b[3] * .95) * s, y + (b[1] - .1 + (r() - .5) * .5) * s, z + (b[2] + Math.sin(a) * b[3] * .95) * s, 0, .075 * s), fruit); }
   };
   const house = (x, z, ry, s = 1) => { const y = H(x, z) - .15, W = new T.Matrix4().multiplyMatrices(M(x, y, z, ry), M(0, 0, 0, 0, s)), A = (g, m, c, e) => B.add(g, new T.Matrix4().multiplyMatrices(W, m), c, e); clear.push([x, z, 1.75 * s]);
     A(box, M(0, .12, 0, 0, 2.5, .5, 2), '#8b8478'); for (let i = 0; i < 8; i++) A(box, M(0, .45 + i * .17, 0, 0, 2.3 + (i % 2) * .05, .155, 1.8 + (i % 2) * .05), i % 2 ? '#c79a62' : '#b98a52');
@@ -195,7 +204,7 @@ function island(kind, seed) {
   const tower = (x, z) => { const y = H(x, z) - .2; clear.push([x, z, 1]); B.add(new T.CylinderGeometry(.62, .95, 1, 20), M(x, y + .3, z, 0, 1, .6, 1), '#8b8478'); for (let i = 0; i < 6; i++) B.add(new T.CylinderGeometry(.80 - i * .055 - .055, .80 - i * .055, 1, 22), M(x, y + .95 + i * .72, z, 0, 1, .72, 1), i % 2 ? '#c4513b' : '#f7efe0'); B.add(cyl, M(x, y + 4.98, z, 0, .72, .1, .72), '#4a4a4a'); B.add(cyl, M(x, y + 5.35, z, 0, .34, .7, .34), '#ffe9b8', 2.4); B.add(cone, M(x, y + 5.98, z, 0, .56, .6, .56), '#a13d2b'); light(x, y + 5.35, z, 4.5); };
   const dome = (x, z) => { const y = H(x, z); clear.push([x, z, 2]); B.add(cyl, M(x, y + .1, z, 0, 1.75, .35, 1.75), '#e9dfcc'); for (let i = 0; i < 8; i++) { const a = i * .7854; B.add(cyl, M(x + Math.cos(a) * 1.4, y + 1.2, z + Math.sin(a) * 1.4, 0, .09, 2, .09), '#fbf5e8'); } B.add(cyl, M(x, y + 2.25, z, 0, 1.65, .14, 1.65), '#fbf5e8'); B.add(new T.SphereGeometry(1, 24, 10, 0, 6.2832, 0, Math.PI / 2), M(x, y + 2.3, z, 0, 1.6, 1.0, 1.6), '#2f7f86'); B.add(sph, M(x, y + 1.6, z, 0, .16), '#ffe2a8', 2); light(x, y + 1.6, z, 2.4); };
   const mill = (x, z) => { const y = H(x, z) - .1; clear.push([x, z, 1.1]); B.add(new T.CylinderGeometry(.62, .95, 1, 12), M(x, y + 1.3, z, 0, 1, 2.6, 1), '#efe3cc'); B.add(cone, M(x, y + 3.05, z, 0, .85, .95, .85), '#a5482f'); for (let i = 0; i < 4; i++) { const a = i * 1.5708 + .5; B.add(box, M(x + Math.sin(a) * -1.0, y + 2.6 + Math.cos(a) * 1.0, z + .98, 0, .42, 1.75, .04, 0, a), '#fbf3e1', 0, .5); } B.add(box, M(x, y + .7, z + .86, 0, .42, .9, .08), '#2f6b62'); B.add(box, M(x, y + 1.7, z + .76, 0, .32, .36, .08), '#ffe9b8', 1.2); light(x, y + 1.7, z + 1, 1.3); };
-  const beds = (x, z) => { for (let i = 0; i < 3; i++) { const zz = z + i * .8, y = H(x, zz); clear.push([x, zz, .9]); B.add(box, M(x, y + .06, zz, 0, 1.7, .26, .5), '#6b4a2c'); for (let k = 0; k < 26; k++) B.add(sph, M(x - .75 + r() * 1.5, y + .24 + r() * .1, zz + (r() - .5) * .36, 0, .075), ['#d8553f', '#f0b43c', '#7fae3e', '#7fae3e'][k % 4]); } };
+  const beds = (x, z) => { for (let i = 0; i < 3; i++) { const zz = z + i * .8, y = H(x, zz); clear.push([x, zz, .9]); B.add(box, M(x, y + .06, zz, 0, 1.7, .26, .5), '#6b4a2c'); for (let k = 0; k < 26; k++) B.add(bud, M(x - .75 + r() * 1.5, y + .24 + r() * .1, zz + (r() - .5) * .36, 0, .075), ['#d8553f', '#f0b43c', '#7fae3e', '#7fae3e'][k % 4]); } };
 
   B = things;
   if (kind === 'home') { beds(-2.3, 1.1); house(1.5, -.9, -.12); tree(-2.2, -.9, 1.12, '#5f8f33', '#d8402f'); tree(3.9, -2.4, .7, '#4d7f3a'); jetty(1.62); lamp(-.5, 2.2); }
@@ -208,10 +217,10 @@ function island(kind, seed) {
   B = land;
   // камни по берегу и трава
   for (let i = 0; i < 34; i++) { const a = r() * 6.2832, d = edge(a) * (.86 + r() * .16), x = Math.cos(a) * d, z = Math.sin(a) * d, s = .1 + r() * r() * .42; if (!free(x, z, clear.map(c => [c[0], c[1], c[2] + .3]))) continue; B.add(ico, M(x, H(x, z) + s * .15, z, r() * 6, s * 1.3, s * .8, s, r(), r()), '#8f887c', 0, 0, (C, v) => C.multiplyScalar(.75 + .4 * Math.abs(Math.sin(v.x * 31 + v.y * 17)))); }
-  const gn = kind === 'far' ? 900 : 7000;
+  const gn = kind === 'far' ? 900 : 7000, g0 = B.p.length / 3; // трава — в конце сетки: лёгкий вид рисует её реже
   for (let i = 0; i < gn; i++) { const a = r() * 6.2832, d = Math.sqrt(r()) * edge(a) * .84, x = Math.cos(a) * d, z = Math.sin(a) * d, y = H(x, z); if (y < .66 || !free(x, z, clear)) continue; const h = .10 + r() * .17, w = .022, t = r() * 6.28, lx = (r() - .5) * .12, lz = (r() - .5) * .12, k = .7 + r() * .7, fl = r() < .022; const c = (fl ? lin(['#f6d7e0', '#ffd45c', '#e9695a', '#ffffff'][i % 4]) : mix(gr1, gr2, r())).map(v => v * k * (fl ? 1 : 1.15)), ww = fl ? .05 : w;
-    B.tri([x - Math.cos(t) * w, y - .02, z - Math.sin(t) * w], [x + Math.cos(t) * w, y - .02, z + Math.sin(t) * w], [x + lx, y + h, z + lz], [0, 1, 0], fl ? gr1 : c, 1); if (fl) B.add(sph, M(x + lx, y + h, z + lz, 0, ww * .8), '#fff', 0, 0, C => C.setRGB(...c)); }
-  return { geo: land.geo(), things: things.geo(), lights };
+    B.tri([x - Math.cos(t) * w, y - .02, z - Math.sin(t) * w], [x + Math.cos(t) * w, y - .02, z + Math.sin(t) * w], [x + lx, y + h, z + lz], [0, 1, 0], fl ? gr1 : c, 1); if (fl) B.add(bud, M(x + lx, y + h, z + lz, 0, ww * .8), '#fff', 0, 0, C => C.setRGB(...c)); }
+  return { geo: land.geo(), thin: g0 + Math.round((land.p.length / 3 - g0) * .4 / 3) * 3, things: things.geo(), lights };
 }
 
 export async function createSea(canvas, url = u => './' + u) {
@@ -222,16 +231,17 @@ export async function createSea(canvas, url = u => './' + u) {
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(46, 1, .05, 1500), fb = { value: new T.FramebufferTexture(4, 4) };
   const sun = new T.Vector3(Math.sin(SUN_AZ), .055, -Math.cos(SUN_AZ)).normalize(), GLOW = new T.Vector3(1.0, .52, .17);
   const U = { uDusk: { value: dusk }, uDawn: { value: dawn }, uT: { value: 0 }, uTime: { value: 0 }, uSun: { value: sun }, uGlow: { value: GLOW } };
-  const mat = (v, f, x = {}, o = {}) => new T.ShaderMaterial({ vertexShader: v, fragmentShader: f, uniforms: { ...U, ...x }, ...o });
+  let lite = false; // лёгкий вид для слабой графики: вода проще, сетка реже, стекло без снимка кадра
+  const mats = [], mat = (v, f, x = {}, o = {}) => { const m = new T.ShaderMaterial({ defines: lite ? { LITE: 1 } : {}, vertexShader: v, fragmentShader: f, uniforms: { ...U, ...x }, ...o }); mats.push(m); return m; };
 
   const dome = new T.Mesh(new T.SphereGeometry(1200, 48, 24), mat(`varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.); }`, COMMON + `varying vec3 vD; void main(){ gl_FragColor=vec4(tone(sky(normalize(vD),0.)),1.); }`, {}, { side: T.BackSide, depthWrite: false })); dome.frustumCulled = false; dome.renderOrder = -2; scene.add(dome);
 
   // вода: круг вокруг камеры, ближе — чаще
-  const RN = 200, AN = 240, wp = new Float32Array((RN + 1) * AN * 3), wi = [];
+  const waterGeo = (RN, AN) => { const wp = new Float32Array((RN + 1) * AN * 3), wi = [];
   for (let i = 0; i <= RN; i++) for (let j = 0; j < AN; j++) { const r = i ? .12 * Math.pow(1200 / .12, i / RN) : 0, a = j / AN * 6.28318, o = (i * AN + j) * 3; wp[o] = Math.cos(a) * r; wp[o + 2] = Math.sin(a) * r; if (i < RN) { const b = i * AN + j, c = i * AN + (j + 1) % AN; wi.push(b, c, b + AN, c, c + AN, b + AN); } }
-  const wg = new T.BufferGeometry(); wg.setAttribute('position', new T.BufferAttribute(wp, 3)); wg.setIndex(wi);
+  const wg = new T.BufferGeometry(); wg.setAttribute('position', new T.BufferAttribute(wp, 3)); wg.setIndex(wi); return wg; };
   const W = { uRip: { value: ripples() }, uC: { value: new T.Vector2() }, uBot: { value: Array.from({ length: 5 }, () => new T.Vector4()) }, uRing: { value: new T.Vector4(0, 0, 0, 0) }, uIsl: { value: Array.from({ length: 8 }, () => new T.Vector4()) } };
-  const water = new T.Mesh(wg, mat(WATER_V, WATER_F, W, { side: T.DoubleSide })); water.frustumCulled = false; scene.add(water);
+  const water = new T.Mesh(waterGeo(200, 240), mat(WATER_V, WATER_F, W, { side: T.DoubleSide })); water.frustumCulled = false; scene.add(water);
 
   // бутылка, длина 1 → масштаб .62 м; ось y — к горлышку
   const prof = [[0, .03], [.06, .012], [.125, 0], [.15, .02], [.158, .06], [.158, .50], [.150, .56], [.120, .635], [.075, .70], [.055, .75], [.050, .86], [.050, .915], [.064, .92], [.066, .96], [.056, .972], [.046, .972]].map(p => new T.Vector2(...p));
@@ -255,12 +265,12 @@ export async function createSea(canvas, url = u => './' + u) {
     const g = new T.Group(), gu = { uFb: fb, uA: { value: 1 }, uTint: { value: new T.Vector3(...TINT[bottles.length % 5]) } };
     const back = new T.Mesh(bg, mat(GLASS_V, '#define BACK\n' + GLASS_F, gu, { side: T.BackSide, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor })), front = new T.Mesh(bg, mat(GLASS_V, GLASS_F, gu, { transparent: true }));
     const paper = solid(paperG, noteU), cork = solid(corkG, noteU); back.renderOrder = 1; front.renderOrder = 3; g.add(back, front, paper, cork); scene.add(g);
-    front.onBeforeRender = () => { if (copied) return; copied = true; const s = R.getDrawingBufferSize(new T.Vector2()); if (fb.value.image.width !== s.x || fb.value.image.height !== s.y) { fb.value.dispose(); fb.value = new T.FramebufferTexture(s.x, s.y); for (const b of bottles) b.front.material.uniforms.uFb = fb; } R.copyFramebufferToTexture(fb.value); };
+    front.onBeforeRender = () => { if (copied || lite) return; copied = true; const s = R.getDrawingBufferSize(new T.Vector2()); if (fb.value.image.width !== s.x || fb.value.image.height !== s.y) { fb.value.dispose(); fb.value = new T.FramebufferTexture(s.x, s.y); for (const b of bottles) b.front.material.uniforms.uFb = fb; } R.copyFramebufferToTexture(fb.value); };
     const b = { g, paper, cork, front, tint: gu.uTint.value, halo: halo(1.15, g, 0, .36, 0) }; b.halo.userData.own = true; bottles.push(b); return b;
   };
 
   // острова
-  const isles = [], addIsle = (kind, seed, x, z, s, ry = 0) => { const k = addIsle.c[kind + seed] ||= island(kind, seed), g = new T.Group(), up = new T.Group(); g.add(solid(k.geo, solidU), up); up.add(solid(k.things, solidU)); for (const l of k.lights) halo(l[3] * 1.1, up, l[0], l[1], l[2]); g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = ry; g.visible = false; scene.add(g); isles.push(g); g.userData = { kind, r: 7 * s, on: 0, up }; return g; }; addIsle.c = {};
+  const isles = [], addIsle = (kind, seed, x, z, s, ry = 0) => { const k = addIsle.c[kind + seed] ||= island(kind, seed), g = new T.Group(), up = new T.Group(); if (lite) k.geo.setDrawRange(0, k.thin); g.add(solid(k.geo, solidU), up); up.add(solid(k.things, solidU)); for (const l of k.lights) halo(l[3] * 1.1, up, l[0], l[1], l[2]); g.position.set(x, 0, z); g.scale.setScalar(s); g.rotation.y = ry; g.visible = false; scene.add(g); isles.push(g); g.userData = { kind, r: 7 * s, on: 0, up }; return g; }; addIsle.c = {};
 
   // лодка на воде и мост, который растёт доска за доской
   const addBoat = (sail, cargo) => { const b = new Build(); boatInto(b, M(0, 0, 0), sail, cargo); const m = solid(b.geo(), solidU); m.visible = false; scene.add(m); return m; };
@@ -278,8 +288,12 @@ export async function createSea(canvas, url = u => './' + u) {
   const drops = new T.Points(dg, new T.PointsMaterial({ color: 0xdfeef0, size: .022, transparent: true, opacity: .75, depthWrite: false })); drops.frustumCulled = false; drops.renderOrder = 5; scene.add(drops); let di = 0;
   const splash = (x, y, z, n, v) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, q = Math.random() * v * .45; dp.set([x + Math.cos(a) * .08, y, z + Math.sin(a) * .08], di * 3); dv[di] = [Math.cos(a) * q, v * (.35 + Math.random() * .65), Math.sin(a) * q, 1.6]; di = (di + 1) % DN; } };
 
-  let pr = Math.min(devicePixelRatio || 1, 1.75), slow = 0, cnt = 0;
-  const size = () => { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; R.setPixelRatio(pr); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
+  /* Точек на экране планшета втрое больше, чем на телефоне, а графика та же: на касании держим общий предел — около миллиона точек.
+     Не успеваем — сначала лёгкий вид, потом рисуем мельче (q) */
+  const touch = matchMedia('(pointer:coarse)').matches, MIN = touch ? .6 : .7, GOOD = 27; let pr = 1, q = 1, sum = 0, n = 0, skip = 0, avg = 0;
+  const size = () => { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; pr = Math.max(MIN, q * Math.min(devicePixelRatio || 1, 1.75, touch ? Math.sqrt(1.15e6 / (w * h)) : 9)); R.setPixelRatio(pr); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
+  const toLite = () => { if (lite) return; lite = true; document.documentElement.classList.add('lite'); for (const m of mats) { m.defines.LITE = 1; m.needsUpdate = true; } water.geometry.dispose(); water.geometry = waterGeo(120, 132); W.uRip.value.anisotropy = 2; W.uRip.value.needsUpdate = true; for (const k of Object.values(addIsle.c)) k.geo && k.geo.setDrawRange(0, k.thin); };
+  const smaller = ms => { q *= Math.min(.88, Math.max(.6, Math.sqrt(22 / ms))); size(); };
   const api = {
     T, R, scene, cam, U, W, bottles, addBottle, TINT, noteU, solidU, isles, addIsle, addBoat, addBridge, halo, splash, size, time: 0,
     ring: (x, z) => W.uRing.value.set(x, z, 0, 1),
@@ -292,9 +306,19 @@ export async function createSea(canvas, url = u => './' + u) {
       for (let i = 0; i < DN; i++) { const v = dv[i]; if (v[3] <= 0) continue; v[3] -= dt; v[1] -= 6.5 * dt; dp[i * 3] += v[0] * dt; dp[i * 3 + 1] += v[1] * dt; dp[i * 3 + 2] += v[2] * dt; if (v[3] <= 0) dp[i * 3 + 1] = -99; } dg.attributes.position.needsUpdate = true;
       copied = false; R.render(scene, cam);
     },
-    // не успеваем — рисуем чуть мельче
-    get weak() { return pr <= .7 && slow > 75; },
-    adapt(ms) { slow = slow * .93 + ms * .07; if (++cnt > 70 && slow > 27 && pr > .7) { pr = Math.max(.7, pr * .82); cnt = 0; slow = 16; size(); } }
+    get lite() { return lite; }, get pr() { return pr; }, toLite,
+    get weak() { return lite && pr <= MIN && avg > 66; },
+    // под заставкой: несколько пробных кадров, чтобы море сразу открылось в подходящем виде
+    tune() {
+      const gl = R.getContext(), px = new Uint8Array(4), shot = () => { const t = performance.now(); api.frame(0); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return performance.now() - t; }, probe = () => { shot(); const a = shot(); return a > 90 ? a : Math.min(a, shot(), shot()); };
+      const lim = touch ? 24 : 40; let ms = probe(); if (ms > lim) { toLite(); ms = probe(); } for (let i = 0; i < 3 && ms > lim && pr > MIN; i++) { smaller(ms); ms = probe(); }
+      return ms;
+    },
+    // по ходу: раз в секунду смотрим на средний кадр
+    adapt(ms) {
+      if (ms > 1000 || skip-- > 0) return; sum += ms; if (++n < 5 || sum < 900) return; avg = sum / n; sum = n = 0;
+      if (avg <= GOOD) return; if (!lite && avg > 34) toLite(); else if (pr > MIN) smaller(avg); else return void toLite(); skip = 4;
+    }
   };
   return api;
 }
