@@ -10,10 +10,13 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent / "static"
 W, H = 1200, 675
 CREAM, INK, MUTED, ORANGE, GREEN = (251, 243, 230), (42, 31, 23), (91, 74, 60), (201, 122, 30), (31, 122, 90)
-TX = {  # заголовок (имя — отдельно, не склоняем), вторая строка: обычное приглашение / в гости; что будет; слоган
-    "ru": ("зовёт тебя", "на мост доверия", "в гости на участок", "Пара минут · вход через Telegram", "JoyDAO — мосты доверия", "Сделано {} из {} дел"),
-    "uk": ("кличе тебе", "на міст довіри", "в гості на ділянку", "Пара хвилин · вхід через Telegram", "JoyDAO — мости довіри", "Зроблено {} з {} справ"),
-    "en": ("invites you", "to a bridge of trust", "to visit their plot", "A couple of minutes · sign in with Telegram", "JoyDAO — bridges of trust", "{} of {} deeds done"),
+TX = {  # обычное приглашение: две строки заголовка (имя — отдельно, не склоняем) и подпись; то же для «в гости»; слоган; счёт дел; если имени нет
+    "ru": (("приглашает", "в JoyDAO", "Сообщество для друзей"), ("зовёт тебя", "в гости на участок", "Пара минут · вход через Telegram"),
+           "JoyDAO — мосты доверия", "Сделано {} из {} дел", "Друг"),
+    "uk": (("запрошує", "у JoyDAO", "Спільнота для друзів"), ("кличе тебе", "в гості на ділянку", "Пара хвилин · вхід через Telegram"),
+           "JoyDAO — мости довіри", "Зроблено {} з {} справ", "Друг"),
+    "en": (("invites you", "to JoyDAO", "A community for friends"), ("invites you", "to visit their plot", "A couple of minutes · sign in with Telegram"),
+           "JoyDAO — bridges of trust", "{} of {} deeds done", "A friend"),
 }
 
 
@@ -44,7 +47,9 @@ def _light(f: float) -> tuple:
 def draw(name: str, lang: str = "ru", done: int = 0, total: int = 0,
          photo: bytes | None = None, plot: bool = False) -> bytes:
     """JPEG 1200×675. total — сколько дел с отметкой; ноль — строку доверия не рисуем."""
-    t = TX.get(lang, TX["ru"])
+    usual, visit, slogan, deeds, friend = TX.get(lang, TX["ru"])
+    verb, where, note = visit if plot else usual
+    name = name.strip() or friend
     im = Image.open(ROOT / "img" / "priglashenie-ru.jpg").convert("RGB").resize((W, H))
     # слева — светлое поле под текст, плавно уходит в картину
     mask = Image.new("L", (W, 1))
@@ -69,26 +74,24 @@ def draw(name: str, lang: str = "ru", done: int = 0, total: int = 0,
         g = ImageDraw.Draw(pic)
         for y in range(av):
             g.line((0, y, av, y), fill=(232 - y * 50 // av, 166 - y * 80 // av, 74 - y * 28 // av))
-        ch = (name.strip()[:1] or "J").upper()
+        ch = name[0].upper()
         g.text((av / 2, av / 2), ch, font=_f("Unbounded.ttf", 64, b"SemiBold"), fill="white", anchor="mm")
     d.ellipse((x0 - 6, 52, x0 + av + 6, 52 + av + 12), fill=(255, 255, 255))
     im.paste(pic, (x0, 58), circ)
-    # заголовок: «Антон зовёт тебя / на мост доверия»
-    name = name.strip() or "JoyDAO"
+    # заголовок: «Антон приглашает / в JoyDAO»
     if len(name) > 18:
         name = name[:17].rstrip() + "…"
     maxw = 640
-    l1 = f"{name} {t[0]}"
+    l1 = f"{name} {verb}"
     f1 = _fit(d, l1, "Unbounded.ttf", 50, b"SemiBold", maxw)
-    l2 = t[2] if plot else t[1]
-    f2 = _fit(d, l2, "Unbounded.ttf", 50, b"SemiBold", maxw)
+    f2 = _fit(d, where, "Unbounded.ttf", 50, b"SemiBold", maxw)
     y = 250
     d.text((x0, y), l1, font=f1, fill=INK)
     y += f1.size + 14
-    d.text((x0, y), l2, font=f2, fill=ORANGE)
+    d.text((x0, y), where, font=f2, fill=ORANGE)
     y += f2.size + 34
     if total:
-        pill = t[5].format(done, total)
+        pill = deeds.format(done, total)
         fp = _f("Golos.ttf", 28, b"Medium")
         pw = d.textlength(pill, font=fp)
         # плашка + шкала светофора: градиент красный → зелёный, кружок — доля сделанных дел
@@ -102,8 +105,8 @@ def draw(name: str, lang: str = "ru", done: int = 0, total: int = 0,
         cx = tx0 + 8 + f * (tx1 - tx0 - 16)
         d.ellipse((cx - 11, ty - 11, cx + 11, ty + 11), fill=(255, 255, 255), outline=_light(f), width=6)
         y += 104
-    d.text((x0, y), t[3], font=_f("Golos.ttf", 28, b"Regular"), fill=MUTED)
-    d.text((x0, H - 56), t[4], font=_f("Unbounded.ttf", 28, b"SemiBold"), fill=GREEN, anchor="ls")
+    d.text((x0, y), note, font=_f("Golos.ttf", 28, b"Regular"), fill=MUTED)
+    d.text((x0, H - 56), slogan, font=_f("Unbounded.ttf", 28, b"SemiBold"), fill=GREEN, anchor="ls")
     out = io.BytesIO()
     im.save(out, "JPEG", quality=88, optimize=True)
     return out.getvalue()

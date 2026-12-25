@@ -4052,7 +4052,7 @@ if(!sp&&r.meets&&r.meets.length){const m=r.meets[0];card(`<h2>Тебя знак�
 if(sp&&sp[0]==="i"){const acc=async()=>{const r=await API("/invite/"+sp+"/accept","POST");if(r.friend&&/p$/.test(sp))return guestGo(r.friend);if(r.friend)focus=r.friend.id;return world()};
 /* 18.12 экран согласия: сначала видно, кто зовёт и его доверие; мост — только после «Принять» */
 const v=await API("/invite/"+sp).catch(()=>null);if(!v||v.known)return acc();
-card(`<span class="who">Приглашение</span><h2>${esc(v.name)} ${v.plot?"зовёт тебя в гости на участок":"зовёт тебя на мост доверия"}</h2><p class="note" style="margin:0">Доверие: ${esc(v.trust)}</p>
+card(`<span class="who">Приглашение</span><h2>${esc(v.name)} ${v.plot?"зовёт тебя в гости на участок":"приглашает в JoyDAO"}</h2><p class="note" style="margin:0">Доверие: ${esc(v.trust)}</p>
 <p style="margin:0">${v.plot?"Примешь — между вашими островами появится мост, и ты сразу окажешься на участке: план, 3D, заметки.":"Примешь — между вашими островами появится мост. Потом ответите на карточки друг за друга и откроете, что друг о друге думаете. Пара минут."}</p>
 <button class="main-btn" id="ia">🤝 Принять</button><button class="n" id="il">Не сейчас</button>`);$("ia").onclick=()=>{busy("Строю мост…");acc().catch(()=>oops(world))};$("il").onclick=world;return}
 /* открыли по ссылке на партию — сразу в неё (даже если это текущая); иначе дом — карта,
