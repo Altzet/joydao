@@ -1,5 +1,5 @@
-"""Море на главной (24.12): гость без входа вылавливает настоящую бутылку, понимает её автора, пишет свою записку,
-а в Telegram всё это становится его первой партией, бутылкой и островом. Страница — static/more/."""
+"""Море на главной (24.12): гость вылавливает бутылку, проходит тест входа (app/vhod.py) и бросает свою записку,
+а после входа через Telegram она становится его бутылкой и островом. Страница — static/more/."""
 from __future__ import annotations
 
 import gzip
@@ -14,15 +14,13 @@ from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 from pydantic import BaseModel
 
-from . import admin_more, config, landing, nunu, nunu_admin
+from . import admin_more, config, landing, nunu, nunu_admin, vhod
 
 DIR = Path(__file__).resolve().parent.parent / "static" / "more"
 FILES = {"three.js": "text/javascript", "sea.js": "text/javascript", "dusk.jpg": "image/jpeg", "dawn.jpg": "image/jpeg"}
-CATCH = 5  # столько бутылок плавает сразу
 OWN_N = 3  # вопросов в записке гостя
 KEEP_DAYS = 30  # столько записка гостя ждёт входа в Telegram
 SAVE_HOUR = 600  # ponytail: общий предел записок гостей в час, защита базы; по людям не считаем — адресов не храним
-V0, TV = 1679616, 1000  # те же числа, что в static/nunu.html (pick)
 router = APIRouter()
 
 
@@ -38,78 +36,19 @@ def _c() -> sqlite3.Connection:
     return c
 
 
-# ---------- вопросы бутылки: тот же выбор, что делает pick(seed, 9, n) в static/nunu.html ----------
-def _shuffle(seed: int, n: int) -> list[int]:
-    """sh(n) из nunu.html: mulberry32 и тасование Фишера — Йетса, число в число."""
-    a = seed & 0xFFFFFFFF or 1
-
-    def rnd() -> float:
-        nonlocal a
-        a = (a + 0x6D2B79F5) & 0xFFFFFFFF
-        t = ((a ^ a >> 15) * (1 | a)) & 0xFFFFFFFF
-        t = ((t + ((t ^ t >> 7) * (61 | t) & 0xFFFFFFFF)) & 0xFFFFFFFF) ^ t
-        return (t ^ t >> 14) / 4294967296
-    ix = list(range(n))
-    for k in range(n - 1, 0, -1):
-        j = int(rnd() * (k + 1))
-        ix[k], ix[j] = ix[j], ix[k]
-    return ix
-
-
-def questions(seed: int, n: int) -> list[list]:
-    """[[вопрос, [ответы]], …] — карточки разминки этой бутылки."""
-    cfg = nunu_admin.cfg() or {}
-    base = nunu_admin.base()["C0"]
-    bank = cfg["C0"] if len(cfg.get("C0") or []) >= len(base) else base
-    decks = cfg.get("decks") or {}
-    deck = (decks.get(str(seed // V0 % TV)) or {}).get("C0") or list(range(len(base)))
-    return [[bank[deck[j]][0], bank[deck[j]][1]] for j in _shuffle(seed, len(deck))[:n]]
-
-
-def _seed() -> int:
-    decks = (nunu_admin.cfg() or {}).get("decks") or {}
-    return max([1, *map(int, decks)]) * V0 + secrets.randbelow(V0)
-
-
-@router.get("/more/bottles")
-def bottles():
-    """Что плавает в море: настоящие бутылки людей из JoyDAO — имя, вопросы и ответы, без номера человека.
-    Короткие и редко выловленные — раньше. blank — вопросы для своей записки, когда чужих бутылок не хватило."""
-    with closing(_c()) as c:
-        rows = c.execute("""SELECT g.id, g.name, g.seed, g.s FROM games g
-            LEFT JOIN sanctions x ON x.uid = g.owner
-            WHERE g.bottle = 1 AND g.reported IS NULL AND g.lv = 9 AND COALESCE(x.level, 0) < 2
-              AND (SELECT COUNT(*) FROM plays p WHERE p.game_id = g.id) < ?
-            ORDER BY json_array_length(g.s) > 5, RANDOM() LIMIT 40""", (nunu.BOTTLE_CATCHES,)).fetchall()
-    out = []
-    for r in rows:
-        s = [a if a in (0, 1) else None for a in json.loads(r["s"])]  # «Проехали» — вопрос не задаём
-        q = questions(r["seed"], len(s))
-        if len(q) == len(s) and any(a is not None for a in s) and r["name"] not in {b["name"] for b in out}:
-            out.append({"id": r["id"], "name": r["name"], "seed": r["seed"], "q": [[*x, a] for x, a in zip(q, s)]})
-        if len(out) == CATCH:
-            break
-    seed = _seed()
-    return {"bottles": out, "blank": {"seed": seed, "q": questions(seed, OWN_N)}}
-
-
 class NoteIn(BaseModel):
-    gid: str | None = None  # чью бутылку понимал
-    g: list[int] = []  # что ответил за автора; 6 — «Проехали»
-    seed: int  # вопросы своей записки
-    s: list[int]  # свои ответы
+    t: str  # пропуск: выдаётся тому, кто прошёл тест (app/vhod.py)
+    s: list[int]  # ответы о себе
     src: str = ""  # метка источника, откуда пришёл на сайт
 
 
 @router.post("/more/note")
 def save(body: NoteIn):
-    """Гость бросил бутылку. Поплывёт она, когда человек откроет ссылку в Telegram: до этого не знаем, кому писать ответ."""
-    if len(body.s) != OWN_N or any(x not in (0, 1) for x in body.s) or not 0 <= body.seed < V0 * TV \
-            or len(body.g) > nunu.N or any(x not in (0, 1, nunu.PASS) for x in body.g) \
-            or body.gid and not (len(body.gid) == 8 and body.gid.isalnum()):
+    """Гость прошёл тест и бросил бутылку. Поплывёт она, когда человек войдёт: до этого не знаем, кому писать ответ."""
+    if len(body.s) != OWN_N or any(x not in (0, 1) for x in body.s):
         raise HTTPException(422, "Записка не читается")
     src = body.src.lower()
-    d = {"gid": body.gid, "g": body.g, "seed": body.seed, "s": body.s, "src": src if nunu.SRC_RE.match(src) else ""}
+    d = {"seed": vhod.note_seed(body.t, body.s), "s": body.s, "src": src if nunu.SRC_RE.match(src) else ""}
     token = "sea" + secrets.token_hex(8)
     with closing(_c()) as c, c:
         c.execute("DELETE FROM guest_notes WHERE created_at < datetime('now', ?)", (f"-{KEEP_DAYS} day",))
@@ -121,7 +60,8 @@ def save(body: NoteIn):
 
 @router.post("/nunu/api/sea/{token}")
 async def claim(token: str, x_init_data: str | None = Header(default=None)):
-    """Открыл ссылку в Telegram: ответ уходит автору бутылки, своя бутылка — в море. Второй раз по той же ссылке — ничего."""
+    """Вошёл с запиской: теперь он участник, своя бутылка — в море. Второй раз по той же ссылке — ничего.
+    gid и g бывают только в записках до 25.12: тогда гость ещё понимал чужую бутылку, а теста не было."""
     u = nunu._user(x_init_data)
     with closing(_c()) as c, c:
         r = c.execute("SELECT data FROM guest_notes WHERE token = ? AND data != ''", (token,)).fetchone()
@@ -130,7 +70,8 @@ async def claim(token: str, x_init_data: str | None = Header(default=None)):
         d = json.loads(r["data"])
         if d["src"]:  # приложение уже записало «direct»: человек пришёл с сайта, его метка — там
             c.execute("UPDATE sources SET src = ?, door = 'more' WHERE tg_id = ? AND src = 'direct'", (d["src"], u.id))
-        g = d["gid"] and c.execute("""SELECT id, name, owner FROM games WHERE id = ? AND bottle = 1 AND reported IS NULL
+        vhod.admit(c, u.id, "note" if "gid" in d else "test")
+        g = d.get("gid") and c.execute("""SELECT id, name, owner FROM games WHERE id = ? AND bottle = 1 AND reported IS NULL
             AND NOT EXISTS (SELECT 1 FROM plays p WHERE p.game_id = games.id AND p.player = ?)""", (d["gid"], u.id)).fetchone()
     out = {"new": True, "gid": None, "name": None, "own": False}
     if g and g["owner"] != u.id:

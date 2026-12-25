@@ -313,6 +313,38 @@ const S=[
 /* уровень 0 «Разминка»: [вопрос, [два ответа], [две картинки]]. Вкусы и привычки, одно касание.
 Закрытые лёгкие вопросы пропускают реже всего (Pew 2021), вход с простого (Aron 1997).
 Выбор из двух может совпасть случайно, поэтому совпадение даёт верёвочку, а не доску (решение 11.11) */
+/* 25.12 вопросы бутылок: доверие, помощь, мечта. Первые 14 — те же и в том же порядке, что TASTE в app/vhod.py: из них записка новичка.
+Новые вопросы — только в конец: по номеру партии карточка должна остаться прежней */
+const BB=[
+["Новому знакомому я скорее…",["расскажу о себе","предложу помощь"],["🗣️","🤲"]],
+["Доверие для меня начинается…",["с разговора по душам","с общего дела"],["💬","🤝"]],
+["Друзья пришли в гости. Мы скорее…",["проговорим до ночи","что-нибудь вместе починим"],["🌙","🔧"]],
+["Свободный год я потрачу…",["на свою большую цель","на дом и сад"],["🎯","🏡"]],
+["Свободное утро. Меня тянет…",["к моим планам","к земле и растениям"],["📋","🌱"]],
+["Мне радостнее видеть…",["как сбываются мои планы","как растёт мой сад"],["✅","🌻"]],
+["Вечер свободен. Я…",["встречусь с друзьями","сделаю шаг к своей цели"],["🎉","👣"]],
+["Год удался, если…",["рядом появились близкие люди","сбылось задуманное"],["🫂","🏁"]],
+["Дом мечты — это…",["друзья за большим столом","сад вокруг дома"],["🍽️","🌳"]],
+["Выходной за городом. Я…",["болтаю с друзьями у костра","сажаю деревья"],["🔥","🌲"]],
+["Свободный час я отдам…",["тому, кому нужна помощь","своей цели"],["🤲","🎯"]],
+["Я горжусь, когда…",["выручаю человека","довожу своё дело до конца"],["🛟","🏆"]],
+["Уродилось много яблок. Я…",["раздам друзьям","посажу ещё одну яблоню"],["🍎","🌳"]],
+["У меня есть хороший инструмент. Я…",["поделюсь с тем, кому нужно","построю беседку в саду"],["🧰","🏡"]],
+["Новому человеку я…",["доверяю сразу","сначала присматриваюсь"],["🤝","👀"]],
+["В споре мне важнее…",["понять друг друга","найти верный ответ"],["🫂","🎯"]],
+["Друг просит честное мнение. Я…",["скажу прямо","скажу помягче"],["🏹","🪶"]],
+["Друг опоздал на час. Я…",["скажу, что мне обидно","пошучу и забуду"],["💬","😄"]],
+["Обещание стало трудно сдержать. Я…",["сделаю через силу","честно скажу и договорюсь заново"],["💪","🤝"]],
+["Мне нужна помощь. Я…",["сразу прошу","сначала пробую без помощи"],["🙋","🧗"]],
+["Друг переезжает. Я…",["таскаю коробки","кормлю всех ужином"],["📦","🍲"]],
+["В общем деле я чаще…",["придумываю","делаю руками"],["💡","🔨"]],
+["С новым человеком мне интереснее…",["научить тому, что умею","научиться новому"],["🧑‍🏫","📚"]],
+["Лучшее «спасибо» для меня…",["тёплые слова","помощь в ответ"],["💌","🤲"]],
+["Свой дом я вижу…",["среди сада","в городе"],["🌳","🏙️"]],
+["На свободной земле я…",["посажу сад","построю мастерскую"],["🌱","🛠️"]],
+["К большой мечте я иду…",["по плану","начинаю, а там видно будет"],["🗺️","🚀"]],
+["Хочу, чтобы рядом жили…",["несколько близких друзей","много разных людей"],["🫶","🌍"]],
+["Скучную работу лучше…",["отдать роботам","делать вместе с друзьями"],["🤖","🎶"]]];
 const C0=[
 ["Суббота, восемь утра. Я…",["Уже на ногах","Ещё сплю"],["☀️","🌙"]],
 ["Утро начинается с…",["Кофе","Чая"],["☕","🍵"]],
@@ -422,7 +454,9 @@ sync.rev=null;clearTimeout(pushT);try{localStorage.clear()}catch(e){}  /* дал
 app.innerHTML=`<h1>Данные удалены</h1><div class="card"><p style="margin:0">Всё, что JoyDAO хранил о тебе, стёрто. Если захочешь вернуться, JoyDAO начнётся с чистого острова.</p><button class="main-btn" id="fgx" style="align-self:flex-start">Закрыть</button></div>`;
 $("fgx").onclick=()=>{try{if(TG&&TG.close){TG.close();return}}catch(e){}location.href="/"}}).catch(()=>{go.disabled=false;go.textContent="Не получилось. Попробовать ещё раз"})}}
 function siteOut(){try{localStorage.removeItem("obmen-login")}catch(e){}location.reload()}
-const API=AUTH?(p,m="GET",d)=>fetch("/nunu/api"+p,{method:m,headers:{"X-Init-Data":AUTH,"X-Src":SRC,"Content-Type":"application/json"},body:d&&JSON.stringify(d)}).then(r=>r.ok?r.json():Promise.reject(r.status)):null;
+const API=AUTH?(p,m="GET",d)=>fetch("/nunu/api"+p,{method:m,headers:{"X-Init-Data":AUTH,"X-Src":SRC,"Content-Type":"application/json"},body:d&&JSON.stringify(d)}).then(r=>r.ok?r.json():r.headers.get("X-Vhod")?toSea():Promise.reject(r.status)):null;
+/* 25.12 вход в сообщество — тест в бутылке или ссылка друга (app/vhod.py). Кто ещё не вошёл, тому к морю; обещание не завершается: страница уже уходит */
+const toSea=()=>{location.replace("/?vhod=1");return new Promise(()=>{})};
 let pushT,tgName="";
 /* настройки: тема, цвет акцента, размер текста; живут в аккаунте вместе с садом */
 const ACC={teal:["Бирюза","#1D7A5C","#fff","#5DCAA5","#04342C"],coral:["Коралл","#B5482A","#fff","#F0997B","#4A1B0C"],blue:["Синий","#1F6FB8","#fff","#85B7EB","#042C53"],
@@ -535,7 +569,8 @@ let st=ls.get("nunu2")||{name:"",s:[],g:[],friend:null},draft=null;
 if(!(st.seed>=0))st.s=st.g=[],st.friend=null;
 /* набор из 10 по номеру: у друга тот же номер, значит те же карточки. Лестница 3 разминки → 2 → 3 → 2 (Aron 1997);
 номера до V0 — партии, сыгранные до разминки: у них прежняя лестница 3 → 4 → 3 */
-const V0=1679616,TV=1e3,  /* TV: к номеру колоды прибавлена тысяча — партия с вопросами о понимании (23.12); старые партии собираются по-прежнему */
+const V0=1679616,TV=1e3,OWN=1999,  /* TV: к номеру колоды прибавлена тысяча — партия с вопросами о понимании (23.12); старые партии собираются по-прежнему */
+bott=k=>({c:"Бутылка в море",q:BB[k][0],o:BB[k][1],e:BB[k][2],lv:0,id:"b"+k}),
 warm=(a,i)=>({c:TX.lv0||"Разминка",q:a[0],o:a[1],e:a[2],lv:0,id:"w"+i});
 /* 25.11: иконки к ответам — все ответы картинками, как в разминке. Порядок — как варианты в C1, S (2+2+2), C3 */
 const E1=[["🎤","💃","🔧","🎁"],["🔥","🍖","🌊","😴"],["🗣️","💬","🎧","😴"],["🎉","🍲","🚗","😤"],["👋","🙂","🙂‍↕️","🐕"],
@@ -615,6 +650,9 @@ if(ey&&lv>=2)t[Math.floor(r()*5)]=lv>=3?Pp():Sc();  /* мост окреп — �
 return picked[key]=[...w,...t.filter(c=>c.th!=null),...t.filter(c=>c.th==null),e].slice(0,n)}
 if(n>3&&lv!==9){const[w,a,s,p,e]=ey?(lv>=3?[0,1,1,3,2]:lv===2?[0,1,2,2,2]:lv===1?[0,2,2,1,2]:[1,2,2,0,2]):lv>=3?[0,2,2,3,0]:lv===2?[0,2,3,2,0]:lv===1?[1,2,3,1,0]:[2,2,3,0,0];
 return picked[key]=[...W0(w),...sh(D.C1.length).slice(0,a).map(j=>crd(C1[D.C1[j]],1,ab,"a"+D.C1[j])),...sh(P2.length).slice(0,s).map(j=>scene(P2[j],2)),...sh(D.P3.length).slice(0,p).map(j=>p3(D.P3[j])),...sh(EYE.length).slice(0,e).map(eyeCard)].slice(0,n)}
+/* бутылка: до 25.12 — разминка (старые номера), теперь свои вопросы. Номера от OWN*V0 — записка новичка с моря (vhod.note_seed): какие три вопроса, сказано в номере */
+if(lv===9&&seed>=OWN*V0){const c=seed-OWN*V0,x=Math.floor(c/9);return picked[key]=[c%3,3+Math.floor(c%9/3),6+x].slice(0,n).map(bott)}
+if(lv===9&&seed>=TV*V0)return picked[key]=sh(BB.length).slice(0,n).map(bott);
 return picked[key]=(lv===9?W0(n):lv>=3?[A(),Sc(),Pp()]:lv===2?[...W0(1),A(),Sc()]:lv===1?[...W0(2),A()]:W0(3)).slice(0,n)}
 if(seed<V0)return picked[key]=[...sh(D.C1.length).slice(0,3).map(k=>crd(C1[D.C1[k]],1,ab,"a"+D.C1[k])),...sh(P2.length).slice(0,4).map(k=>scene(P2[k],2)),...sh(D.P3.length).slice(0,3).map(k=>p3(D.P3[k]))];
 const o1=sh(D.C1.length),a1=o1.find(k=>!C1[D.C1[k]][3]);
@@ -625,7 +663,7 @@ const card0=k=>pick(st.seed,st.lv,st.n,(st.mode==="duo"||st.mode==="pair")&&!st.
 sit=k=>{const w=(st.sw||{})[k];return w?{c:"Своя ситуация",q:w.q,o:w.o,e:w.e,lv:2,own:1}:withAdd(card0(k),k)},
 /* «Свой ответ»: дописан к ответам карточки. Номер 7 — автора партии, 8 — того, кто ему отвечает (6 — «Проехали»), поэтому o и e бывают с пропусками */
 adds2=()=>st.join?st.ad2:st.friend&&st.friend.adds,
-withAdd=(c,k)=>{const A=[(st.ad||{})[k],(adds2()||{})[k]];if(!c||!A[0]&&!A[1])return c;const o=[...c.o],e=[...(c.e||c.o.map(()=>"💬"))];A.forEach((a,j)=>{if(a){o[7+j]=a.t;e[7+j]=a.e}});return{...c,o,e}},GN=()=>st.n||N,newSeed=(lv,n,ey)=>{const S0=new Set(seen);let best=0,bw=1e9;for(let t=0;t<300;t++){const sd=(DLAST+(n>3&&lv!=null&&lv!==9?TV:0))*V0+Math.floor(Math.random()*V0),
+withAdd=(c,k)=>{const A=[(st.ad||{})[k],(adds2()||{})[k]];if(!c||!A[0]&&!A[1])return c;const o=[...c.o],e=[...(c.e||c.o.map(()=>"💬"))];A.forEach((a,j)=>{if(a){o[7+j]=a.t;e[7+j]=a.e}});return{...c,o,e}},GN=()=>st.n||N,newSeed=(lv,n,ey)=>{const S0=new Set(seen);let best=0,bw=1e9;for(let t=0;t<300;t++){const sd=(DLAST+(lv===9||n>3&&lv!=null?TV:0))*V0+Math.floor(Math.random()*V0),
 w=pick(sd,lv,n,ey).reduce((a,c)=>a+(S0.has(c.id)?("st".includes(c.id[0])?3:1):0),0);delete picked[lv==null?sd:sd+":"+lv+":"+n+(ey?":e":"")];if(w<bw){bw=w;best=sd}if(!w)break}return best};  /* номер партии в диапазоне последней колоды */
 const save=()=>ls.set("nunu2",st);
 function card(h){app.innerHTML=`<div class="card">${h}</div>`}
@@ -3502,7 +3540,7 @@ card(`<h2>Море пока пустое</h2><p style="margin:0">Все буты
 $("bt").onclick=()=>bottleNew();$("mp").onclick=world},()=>oops(catchBottle))}
 /* бутылка в море (25.11): незнакомцам — только лёгкие вопросы разминки; сколько, 3–9, решает сам игрок */
 function bottleNew(){card(`<span class="who">Бутылка в море</span><h2>Сколько вопросов положить?</h2>
-<p style="margin:0">Незнакомцам — только лёгкие вопросы, как в разминке. Меньше — быстрее ответят, больше — лучше узнают тебя.</p>
+<p style="margin:0">Вопросы о доверии, помощи и мечтах. Меньше — быстрее ответят, больше — лучше узнают тебя.</p>
 <div class="duo" role="group" aria-label="Сколько вопросов" style="grid-template-columns:repeat(4,1fr)">${[3,4,5,6,7,8,9].map(n=>`<button class="n" data-bn="${n}" style="min-height:64px;padding:10px 4px;font:500 1.25rem var(--disp)">${n}</button>`).join("")}</div>
 <button class="g" id="bx" style="align-self:flex-start">Назад</button>`);
 app.querySelectorAll("[data-bn]").forEach(b=>b.onclick=()=>fresh("hero",{bottle:1,n:+b.dataset.bn}));$("bx").onclick=goBack}
@@ -3831,9 +3869,11 @@ hWire(app);$("hnw").onclick=()=>helpNew();$("pbk").onclick=goBack;hSync()},()=>o
 /* бутылка и «Позвать»: одна страничка в духе паспорта — что это и все действия рядом (24.12, макет выбрал пользователь) */
 const isPage=(k,t,h,p,rest)=>{setNav("pass");app.innerHTML=`${pHead(t,"На карту")}<section class="card pas imy"><div class="isc"><svg viewBox="-84 -45 168 90" aria-hidden="true"><path d="M-78 -36q4-4 8 0t8 0M58 -40q4-4 8 0t8 0M-76 40q4-4 8 0t8 0M56 39q4-4 8 0t8 0" fill="none" stroke="#fff" stroke-width="1" opacity=".6"/>${artIslet(0,3,46,k)}</svg></div><div class="pin"><h1>${h}</h1><p>${p}</p></div></section>${rest}`;$("pbk").onclick=goBack},
 isTile=(id,k,h,s,bg,c)=>`<button id="${id}"><i style="background:var(${bg});color:var(${c})">${pic(k)}</i><span><b>${h}</b><small>${s}</small></span></button>`;
-function seaHello(v){card(`<h2>Это твой остров</h2>${v.own?`<p style="margin:0">Твоя записка уже плавает в море. Когда её выловят, бот напишет тебе.</p>`:""}
+/* направление, которое человек выбрал на море (static/more/index.html, WAYS): открываем первым */
+const SEA_W={l:["Начнём с людей: позови друга или вылови бутылку.","Познакомиться",()=>bottlePage()],p:["Начнём с помощи: здесь друзья просят и откликаются.","Открыть помощь друзей",()=>helpHome()],c:["Начнём с цели: посади первое намерение.","Посадить намерение",()=>stepWeek("")],u:["Начнём с участка: нарисуй дом и сад своей мечты.","Нарисовать участок",()=>plotMap()]};
+function seaHello(v,w){const d=SEA_W[w];card(`<h2>Это твой остров</h2>${v.own?`<p style="margin:0">Твоя записка уже плавает в море. Когда её выловят, бот напишет тебе.</p>`:""}
 ${v.gid?`<p style="margin:0">Автор записки из моря: ${esc(v.name)}. Посмотри, что у вас общего. Захотите оба, и появится мост.</p>`:""}
-<button class="main-btn" id="mp">На карту</button>${v.gid?`<button class="n" id="sg">Открыть записку</button>`:""}`);$("mp").onclick=world;if(v.gid)$("sg").onclick=()=>{busy("Открываю записку…");join(v.gid).then(go,()=>oops(world))}}
+${d?`<p style="margin:0">${d[0]}</p><button class="main-btn" id="sw1">${d[1]}</button>`:""}<button class="${d?"n":"main-btn"}" id="mp">На карту</button>${v.gid?`<button class="n" id="sg">Открыть записку</button>`:""}`);$("mp").onclick=world;if(d)$("sw1").onclick=()=>withW(d[2]);if(v.gid)$("sg").onclick=()=>{busy("Открываю записку…");join(v.gid).then(go,()=>oops(world))}}
 function bottlePage(){isPage("butylka","Бутылка в море","Записка для знакомства","Через неё знакомятся с сообществом JoyDAO. Внутри ответы человека, которого ты ещё не знаешь.",`<button class="main-btn wbtn" id="bc">Выловить бутылку</button>
 <div class="card" style="gap:10px">${["Попробуй понять её хозяина.","Посмотри, что у вас общего.","Захотите оба, и появится мост."].map((t,i)=>`<div class="stp"><i>${i+1}</i><span>${t}</span></div>`).join("")}</div>
 <div class="ptiles" style="grid-template-columns:1fr">${isTile("bt","note","Бросить свою","Записка о тебе","--sand","--sand-fg")}</div>`);
@@ -4077,13 +4117,15 @@ takeInbox(r.inbox);
 /* на новом устройстве язык взят из Telegram — берём выбранный раньше, а не затираем его */
 if(window.I18N&&I18N.auto&&["ru","uk","en"].includes(prefs.lang)&&prefs.lang!==I18N.lang)I18N.set(prefs.lang);
 else if(window.I18N&&prefs.lang!==I18N.lang){prefs.lang=I18N.lang;ls.set("nunu-prefs",prefs);setDirty(true)}
+/* новичку без приглашения — к бутылке; ссылка друга (мост, партия, знакомство) и записка с моря впускают сами */
+if(r.vhod){const q=new URLSearchParams(location.search);if(![TG&&(TG.initDataUnsafe||{}).start_param,q.get("startapp"),q.get("sea")].some(x=>/^(i[0-9a-f]{8}p?|m[0-9a-f]{8}|[0-9a-f]{8}(_\d+)?|sea[0-9a-f]{16}[lpcu]?)$/.test(x||"")))return toSea()}
 if(dirty)flush();
 if(!rulesOk())await new Promise(res=>rulesGate(res));
 const sp0=TG?(TG.initDataUnsafe||{}).start_param:new URLSearchParams(location.search).get("startapp"),dp=(location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe|sad)/)||[])[1],
-  sp=dp?(dp==="sad"?"garden":null):(sp0&&sp0.indexOf("src_")!==0&&!/^sea[0-9a-f]{16}$/.test(sp0)&&!DL?sp0:null);  /* адрес двери главнее: start_param в Telegram живёт всё окно (открыли из напоминания — «garden») */
+  sp=dp?(dp==="sad"?"garden":null):(sp0&&sp0.indexOf("src_")!==0&&!/^sea[0-9a-f]{16}[lpcu]?$/.test(sp0)&&!DL?sp0:null);  /* адрес двери главнее: start_param в Telegram живёт всё окно (открыли из напоминания — «garden») */
 /* 24.12 с моря на главной (app/more.py): записка гостя и его ответы ждали входа. Сервер отдаёт их один раз, дальше ссылка просто открывает карту */
-const seaT=new URLSearchParams(location.search).get("sea")||(/^sea[0-9a-f]{16}$/.test(sp0||"")?sp0:"");
-if(/^sea[0-9a-f]{16}$/.test(seaT)){if(location.search.includes("sea="))history.replaceState(null,"","/nunu");const v=await API("/sea/"+seaT,"POST").catch(()=>null);if(v&&v.new)return seaHello(v)}
+const seaT=new URLSearchParams(location.search).get("sea")||(/^sea[0-9a-f]{16}[lpcu]?$/.test(sp0||"")?sp0:"");
+if(/^sea[0-9a-f]{16}[lpcu]?$/.test(seaT)){if(location.search.includes("sea="))history.replaceState(null,"","/nunu");const v=await API("/sea/"+seaT.slice(0,19),"POST").catch(()=>null);if(v&&v.new)return seaHello(v,seaT[19]);if(r.vhod)return toSea()}
 if(new URLSearchParams(location.search).get("to")==="week"){const pw=prePlan();try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}curFid=null;return stepWeek("",pw)}  /* «Составить свой план» на сайте (/esli-to) — в «Удиви себя» */
 if(new URLSearchParams(location.search).get("startapp")==="plot"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}return plotMap()}  /* «Нарисовать свой участок» с сайта: в Telegram start_param окна свой, а прошлый экран восстанавливался — всегда редактор участка */
 if(new URLSearchParams(location.search).get("to")==="trust"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}setUp=new Set(["trust"]);setKeep=1;settings();setTimeout(()=>{const e=$("trc");if(e)e.scrollIntoView({block:"start"})},600);return}  /* мост «JOY — мера доверия» (/pro-joy): сразу к «Моё доверие» */
