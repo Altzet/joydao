@@ -513,7 +513,7 @@ def test_invite_page(tmp_path, monkeypatch):
     c.post("/nunu/api/state", json={"data": {}}, headers=a)
     iid = c.post("/nunu/api/invite", headers=a).json()["id"]
     p = c.get(f"/i/{iid}").text
-    assert "зовёт тебя на мост доверия" in p and f"/i/{iid}.jpg" in p and nunu.link(iid) in p
+    assert "приглашает в JoyDAO" in p and "Сообщество для друзей" in p and f"/i/{iid}.jpg" in p and nunu.link(iid) in p
     assert c.get(f"/i/{iid}.jpg").content[:2] == b"\xff\xd8"
     assert c.get("/i/i00000000").status_code == 404 and c.get("/i/zzz").status_code == 404
 

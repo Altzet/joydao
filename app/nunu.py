@@ -1770,10 +1770,11 @@ async def _invite_pic(bot, u, lang: str, plot: bool) -> str:
 # карточка (og:image), а открывшего страница сразу отправляет в приложение t.me/<бот>/<app>?startapp=<id>.
 pages = APIRouter()
 INV_ID = re.compile(r"i[0-9a-f]{8}p?|[0-9a-f]{8}")  # приглашение на карту/в гости или партия
-INV_PAGE = {
-    "ru": ("{} зовёт тебя на мост доверия", "{} зовёт тебя в гости на участок", "Пара минут · вход через Telegram", "Открыть в Telegram"),
-    "uk": ("{} кличе тебе на міст довіри", "{} кличе тебе в гості на ділянку", "Пара хвилин · вхід через Telegram", "Відкрити в Telegram"),
-    "en": ("{} invites you to a bridge of trust", "{} invites you to visit their plot", "A couple of minutes · sign in with Telegram", "Open in Telegram"),
+INV_V = 2  # поменялся текст или вид карточки — прибавить: новая картинка вместо сохранённой на сервере и в Telegram
+INV_PAGE = {  # заголовок и подпись: обычное приглашение, в гости; кнопка; если имени нет
+    "ru": (("{} приглашает в JoyDAO", "Сообщество для друзей"), ("{} зовёт тебя в гости на участок", "Пара минут · вход через Telegram"), "Открыть в Telegram", "Друг"),
+    "uk": (("{} запрошує у JoyDAO", "Спільнота для друзів"), ("{} кличе тебе в гості на ділянку", "Пара хвилин · вхід через Telegram"), "Відкрити в Telegram", "Друг"),
+    "en": (("{} invites you to JoyDAO", "A community for friends"), ("{} invites you to visit their plot", "A couple of minutes · sign in with Telegram"), "Open in Telegram", "A friend"),
 }
 
 
@@ -1799,7 +1800,7 @@ async def invite_jpg(iid: str):
     """Личная карточка для превью ссылки; рисуется раз в сутки (доверие растёт — картинка догоняет)."""
     from aiogram import Bot
     owner, name, lang = _inviter(iid)
-    f = Path(DB).parent / "media" / "invite" / f"{iid}.jpg"
+    f = Path(DB).parent / "media" / "invite" / f"{iid}-{INV_V}.jpg"
     if not f.is_file() or f.stat().st_mtime < time.time() - 86400:
         bot = Bot(token=config.BOT_TOKEN)
         try:
@@ -1816,16 +1817,17 @@ def invite_page(iid: str):
     from fastapi.responses import HTMLResponse
     from html import escape as E
     owner, name, lang = _inviter(iid)
-    t = INV_PAGE.get(lang, INV_PAGE["ru"])
-    title = E(t[1 if iid.endswith("p") else 0].format(name or "JoyDAO"))
+    usual, visit, btn, friend = INV_PAGE.get(lang, INV_PAGE["ru"])
+    head, note = visit if iid.endswith("p") else usual
+    title = E(head.format(name or friend))
     go = link(iid)
     base = config.WEBAPP_URL or "https://joydao.org"
     return HTMLResponse(f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{title}</title><meta property="og:type" content="website"><meta property="og:site_name" content="JoyDAO"><meta property="og:title" content="{title}"><meta property="og:description" content="{E(t[2])}">
-<meta property="og:url" content="{base}/i/{iid}"><meta property="og:image" content="{base}/i/{iid}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex">
+<title>{title}</title><meta property="og:type" content="website"><meta property="og:site_name" content="JoyDAO"><meta property="og:title" content="{title}"><meta property="og:description" content="{E(note)}">
+<meta property="og:url" content="{base}/i/{iid}"><meta property="og:image" content="{base}/i/{iid}.jpg?v={INV_V}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><meta name="twitter:card" content="summary_large_image"><meta name="robots" content="noindex">
 <style>body{{margin:0;background:#FBF3E6;color:#2A1F17;font:16px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px}}img{{max-width:100%;width:720px;border-radius:14px;box-shadow:0 4px 18px #0002}}
 a{{font:600 18px system-ui;padding:14px 24px;border-radius:12px;background:#1F7A5C;color:#fff;text-decoration:none}}</style></head><body>
-<img src="/i/{iid}.jpg" alt="{title}"><a href="{go}">🤝 {E(t[3])}</a>
+<img src="/i/{iid}.jpg?v={INV_V}" alt="{title}"><a href="{go}">🤝 {E(btn)}</a>
 <script>location.replace({json.dumps(go)})</script></body></html>""")
 
 
