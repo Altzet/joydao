@@ -66,6 +66,9 @@ html.web body{padding-top:calc(24px + var(--hdr))}html.web body.on-map{padding-t
 #mapw>svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 /* карта островов: видно холст (mapPaint), а сам svg прозрачен — он держит данные, нажатия и подпись для незрячих */
 #mapw>.mcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#mapw>svg.live{position:relative;opacity:0}svg.live *{animation:none!important}
+.mld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(var(--k-s1),var(--k-s2) 30%,var(--k-sea) 30.2%);transition:opacity .4s}.mld.off{opacity:0;pointer-events:none}
+.mldr{position:relative;width:180px;height:180px;margin-bottom:12%;animation:mldR 9s linear infinite;will-change:transform}.mldr i{position:absolute;left:62px;top:62px;width:56px;height:56px}.mldr svg{width:100%;height:100%;overflow:visible;animation:mldR 9s linear infinite reverse;will-change:transform}
+@keyframes mldR{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.mldr,.mldr svg{animation:none}}
 .mctl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}
 .mctl button{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,248,231,.72);color:#3B2F1A;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
 #sh{position:absolute;left:8px;right:8px;bottom:8px;max-height:46%;overflow:auto;gap:10px;padding-top:8px;box-shadow:0 -6px 24px rgba(0,0,0,.28)}
@@ -1679,8 +1682,9 @@ if(k==="r"&&tens)on("falls");for(let i=0;i<b;i++){const p=ISL_P[K][i],w=(big[k]|
 for(let i=0;i<small;i++){const p=ISL_P[k][i];on(k+(i<open?"1":"0")+(k==="t"&&i<open?"":i%kinds),p[0],p[1],590+p[1])}});
 return D.sort((a,b)=>a[3]-b[3])}
 let ISLI=null;const ISLC={},islSheet=()=>ISLI||(ISLI=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{ISLI=null;no()};i.src="/img/ostrov-1.webp"}));
-function islURL(D,k){const key=k+JSON.stringify(D);return ISLC[key]||(ISLC[key]=islSheet().then(im=>new Promise(ok=>{const c=document.createElement("canvas");c.width=1400*k;c.height=1190*k;const x=c.getContext("2d");x.scale(k,k);
-[["base",0,0],...D].forEach(([n,dx,dy])=>{const q=ISL_S[n];if(q)x.drawImage(im,q[0],q[1],q[2],q[3],q[4]+dx,q[5]+dy,q[2],q[3])});c.toBlob(b=>{ok(b?URL.createObjectURL(b):c.toDataURL());c.width=0},"image/webp",.9)})).catch(e=>{delete ISLC[key];throw e}))}
+function islDraw(im,D,k){const c=document.createElement("canvas");c.width=1400*k;c.height=1190*k;const x=c.getContext("2d");x.imageSmoothingQuality="high";x.scale(k,k);
+[["base",0,0],...D].forEach(([n,dx,dy])=>{const q=ISL_S[n];if(q)x.drawImage(im,q[0],q[1],q[2],q[3],q[4]+dx,q[5]+dy,q[2],q[3])});return c}
+function islURL(D,k){const key=k+JSON.stringify(D);return ISLC[key]||(ISLC[key]=islSheet().then(im=>new Promise(ok=>{const c=islDraw(im,D,k);c.toBlob(b=>{ok(b?URL.createObjectURL(b):c.toDataURL());c.width=0},"image/webp",.9)})).catch(e=>{delete ISLC[key];throw e}))}
 let islJ={},islK=0;  /* картинка приходит чуть позже карты: до неё виден простой берег */
 const islFill=()=>{const J=islJ;islJ={};Object.keys(J).forEach(id=>islURL(...J[id]).then(u=>{const e=document.getElementById(id);if(e)e.setAttribute("href",u)},()=>{}))};
 /* берег той же формы, что на картинке */
@@ -1770,7 +1774,7 @@ function artBridge(a,b,boards){const A=brEnd(a,b),B=brEnd(b,a),x0=Math.min(A[0],
 const o=p=>[+(p[0]-x0).toFixed(1),+(p[1]-y0/BR_G).toFixed(1),+p[2].toFixed(1)];brJ[id]=[o(A),o(B),Math.min(Math.floor(boards),60),Math.ceil(w),Math.ceil(h)];queueMicrotask(brFill);
 return`<image id="${id}" x="${x0.toFixed(2)}" y="${y0.toFixed(2)}" width="${Math.ceil(w)}" height="${Math.ceil(h)}" pointer-events="none"/>`}
 function brURL(...J){const key=JSON.stringify(J);return BRC[key]||(BRC[key]=new Promise(ok=>{const c=brDraw(...J);c.toBlob(b=>{ok(b?URL.createObjectURL(b):c.toDataURL());c.width=0},"image/webp",.92)}))}
-function brDraw(A,B,n,w,h){const K=BR_K,c=document.createElement("canvas");c.width=w*K;c.height=h*K;const x=c.getContext("2d"),R=rnd(n*7+w*31+h),
+function brDraw(A,B,n,w,h,K=BR_K){const lw=K/BR_K,c=document.createElement("canvas");c.width=w*K;c.height=h*K;const x=c.getContext("2d"),R=rnd(n*7+w*31+h),
 st=STG.filter(s=>n>=s[0]).length-1,dx=B[0]-A[0],dg=B[1]-A[1],L=Math.hypot(dx,dg),ux=dx/L,ug=dg/L,near=ux>=0?1:-1,
 hw=[3.1,4,4.6,5.2][st],bow=[-Math.min(L*.07,3.6),-Math.min(L*.06,3.2),Math.min(L*.03,2),Math.min(L*.09,6)][st],
 zd=t=>A[2]+(B[2]-A[2])*t+4*bow*t*(1-t),pt=(t,o,z=0)=>[A[0]+dx*t-ug*o*near,A[1]+dg*t+ux*o*near,zd(t)+z],  /* o>0 — сторона, что ближе к нам */
@@ -1782,10 +1786,10 @@ nrm=(a,b,c)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2
 /* брусок: 4 угла одного торца и 4 другого; видны только грани, повёрнутые к нам. wood — волокна вдоль */
 box=(P,Q,C,v=1,wood=1,bias=0)=>{const o=mid([...P,...Q]),F=[[P[0],P[1],P[2],P[3]],[Q[0],Q[1],Q[2],Q[3]]];for(let i=0;i<4;i++)F.push([P[i],Q[i],Q[(i+1)%4],P[(i+1)%4]]);
 const V=F.map((f,i)=>{let m=nrm(f[0],f[1],f[2]),c=mid(f);if((c[0]-o[0])*m[0]+(c[1]-o[1])*m[1]+(c[2]-o[2])*m[2]<0)m=m.map(q=>-q);return[f,m[0]*BR_L[0]+m[1]*BR_L[1]+m[2]*BR_L[2],m[1]*BR_Z+m[2]*BR_G,i]}).filter(f=>f[2]>.01),sd=R();
-add(dep(o)+bias,()=>{V.forEach(([f,d,,i])=>{const col=lit(C,d,v);poly(f,col);x.strokeStyle=col;x.lineWidth=.7;x.stroke();
+add(dep(o)+bias,()=>{V.forEach(([f,d,,i])=>{const col=lit(C,d,v);poly(f,col);x.strokeStyle=col;x.lineWidth=.7*lw;x.stroke();
 if(wood&&i>1){const r=rnd(sd*1e6|0);for(let j=0;j<3;j++){const q=.15+r()*.7,e=r()*.25,l=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t],s1=S(l(l(f[0],f[1],e),l(f[3],f[2],e),q)),s2=S(l(l(f[0],f[1],1-r()*.25),l(f[3],f[2],1),q));
-x.beginPath();x.moveTo(...s1);x.lineTo(...s2);x.strokeStyle=j?"rgba(70,36,12,.24)":"rgba(255,226,180,.3)";x.lineWidth=.9;x.stroke()}}
-if(d>.45&&i>1){const e=S(f[0]),g=S(f[1]);x.beginPath();x.moveTo(...e);x.lineTo(...g);x.strokeStyle="rgba(255,238,205,.35)";x.lineWidth=1;x.stroke()}})},[P,Q])},
+x.beginPath();x.moveTo(...s1);x.lineTo(...s2);x.strokeStyle=j?"rgba(70,36,12,.24)":"rgba(255,226,180,.3)";x.lineWidth=.9*lw;x.stroke()}}
+if(d>.45&&i>1){const e=S(f[0]),g=S(f[1]);x.beginPath();x.moveTo(...e);x.lineTo(...g);x.strokeStyle="rgba(255,238,205,.35)";x.lineWidth=lw;x.stroke()}})},[P,Q])},
 /* брусок по мосту: от t0 до t1, поперёк o0…o1, по высоте z0…z1 над настилом */
 bar=(t0,t1,o0,o1,z0,z1,C,v,wood,bias)=>box([pt(t0,o0,z1),pt(t0,o1,z1),pt(t0,o1,z0),pt(t0,o0,z0)],[pt(t1,o0,z1),pt(t1,o1,z1),pt(t1,o1,z0),pt(t1,o0,z0)],C,v,wood,bias),
 /* доска поперёк моста: волокна идут вдоль доски */
@@ -1798,7 +1802,7 @@ for(let j=0;j<m;j++){const u=(j+.5)/m*l,X=s[0]+q[0]*u,Y=s[1]+q[1]*u,z=r*.75*K;x.
 /* круглый столб: свет слева, тень справа, сверху спил */
 post=(P,z,r,C=BR_W,cap=1,bias=0)=>{const Q=[P[0],P[1],P[2]+z];add(dep(mid([P,Q]))+bias,()=>{const s=S(P),e=S(Q),w=r*K,g=x.createLinearGradient(s[0]-w,0,s[0]+w,0);g.addColorStop(0,lit(C,.55));g.addColorStop(.3,lit(C,.95));g.addColorStop(1,lit(C,-.1,.72));
 x.fillStyle=g;x.beginPath();x.ellipse(s[0],s[1],w,w*BR_G,0,0,Math.PI);x.lineTo(e[0]-w,e[1]);x.lineTo(e[0]+w,e[1]);x.closePath();x.fill();
-x.beginPath();x.ellipse(e[0],e[1],w,w*BR_G,0,0,7);x.fillStyle=lit(C,.75,cap?1.22:1);x.fill();if(cap){x.beginPath();x.ellipse(e[0],e[1],w*.5,w*.5*BR_G,0,0,7);x.strokeStyle="rgba(90,52,20,.45)";x.lineWidth=.8;x.stroke()}},[[P,r],[Q,r]])},
+x.beginPath();x.ellipse(e[0],e[1],w,w*BR_G,0,0,7);x.fillStyle=lit(C,.75,cap?1.22:1);x.fill();if(cap){x.beginPath();x.ellipse(e[0],e[1],w*.5,w*.5*BR_G,0,0,7);x.strokeStyle="rgba(90,52,20,.45)";x.lineWidth=.8*lw;x.stroke()}},[[P,r],[Q,r]])},
 wrap=(P,z,r)=>{for(let i=0;i<3;i++){const q=[P[0],P[1],P[2]+z-i*.55];add(dep(q)+3,()=>{const s=S(q),w=r*K*1.12;x.beginPath();x.ellipse(s[0],s[1],w,w*BR_G,0,0,Math.PI);x.strokeStyle="#7A5830";x.lineWidth=.62*K;x.stroke();x.strokeStyle=`rgb(${BR_R})`;x.lineWidth=.38*K;x.stroke()})}},
 /* фонарь: тёплый свет, как у фонарей на острове */
 lamp=P=>{post(P,3.6,.24,[70,62,56],0,2);const q=[P[0],P[1],P[2]+4.3];add(dep(q)+4,()=>{const s=S(q),g=x.createRadialGradient(s[0],s[1],0,s[0],s[1],3.4*K);g.addColorStop(0,"rgba(255,224,140,.75)");g.addColorStop(1,"rgba(255,214,120,0)");x.fillStyle=g;x.fillRect(s[0]-4*K,s[1]-4*K,8*K,8*K);
@@ -1832,7 +1836,7 @@ for(let i=0;i<V;i++){const a=(i+.06)/V*Math.PI,b=(i+.94)/V*Math.PI,P=[at(a,0),at
 for(let i=0;i<=q;i++){const t=i/q,d=1.05/L;bar(t-d,t+d,o*hw-1.05,o*hw+1.05,-.6,3.9,BR_S,1.04,0,o>0?5:1);bar(t-d*1.25,t+d*1.25,o*hw-1.3,o*hw+1.3,3.9,4.4,BR_S,1.16,0,o>0?5.6:1.6);lamp(pt(t,o*hw,4.4))
 if(i<q&&o>0)for(let j=0;j<9;j++){const P=pt(t+(.25+R()*.5)/q,o*hw+.7,2.9-R()*1.7),v=R(),z=.45+R()*.35;add(dep(P)+7,()=>{const s=S(P);x.fillStyle=v<.6?["#5E9A3A","#3F7A2C","#7DB24A"][j%3]:["#F2A3B8","#FFFFFF","#E8566B"][j%3];x.beginPath();x.arc(s[0],s[1],z*K*(v<.6?1.1:.75),0,7);x.fill()})}}})}
 /* тень на воде: сквозь уменьшенный холст, чтобы край был мягким */
-const q=4,c2=document.createElement("canvas");c2.width=Math.ceil(w*K/q);c2.height=Math.ceil(h*K/q);const y=c2.getContext("2d");y.scale(1/q,1/q);y.lineCap="round";y.fillStyle=y.strokeStyle="#123F55";
+const q=Math.max(1,4*lw),c2=document.createElement("canvas");c2.width=Math.ceil(w*K/q);c2.height=Math.ceil(h*K/q);const y=c2.getContext("2d");y.scale(1/q,1/q);y.lineCap="round";y.fillStyle=y.strokeStyle="#123F55";
 const G=p=>[p[0]+p[2]*.875,p[1]-p[2]*.684,0];
 T.forEach(([,,sh])=>{if(!sh)return;if(typeof sh[0][1]==="number"){const a=S(G(sh[0][0])),b=S(G(sh[1][0]));y.lineWidth=sh[0][1]*2*K;y.beginPath();y.moveTo(...a);y.lineTo(...b);y.stroke()}
 else{const P=[...sh[0],...sh[1]].map(p=>S(G(p))).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),hf=Q=>{const H=[];Q.forEach(p=>{while(H.length>1&&cr(H[H.length-2],H[H.length-1],p)<=0)H.pop();H.push(p)});H.pop();return H},H=[...hf(P),...hf(P.slice().reverse())];
@@ -3486,11 +3490,20 @@ addEventListener("resize",fitMap);try{TG&&TG.onEvent("viewportChanged",fitMap);T
 Здесь один холст. Порядок берём из svg (artWorld), как есть: небо, вода и сумерки рисуются каждый кадр (это несколько фигур), острова, мосты и подписи — снимками:
 lo — вся карта помягче, hi — то, что на экране, чётко. Поэтому на ходу дыр нет. Волны, ауры, светлячки и «твой ход» живут поверх снимков.
 Новое в artWorld: фигуры path, circle, ellipse, rect, line, text, image, g; стили — через CSS; анимацию добавлять здесь, а не в CSS ===== */
+/* загрузка карты (25.12): острова и мосты собираются сразу холстами, без файлов-посредников, и ровно той чёткости, какая видна на экране.
+Сначала вся карта целиком под заставкой, потом, когда приблизили, — чёткие рисунки только тех островов и мостов, что в кадре.
+MPC — готовые рисунки: ключ|чёткость → холст; лишние крупные уходят первыми, давно не показанные */
+const MPC=new Map(),MPB=16e6,mpLv=(j,s)=>j.isl?[.125,.25,.5,1].find(k=>k>=s*j.u*.95)||1:[1.5,3,BR_K].find(k=>k>=s*.95)||BR_K,mpKey=(j,k)=>j.key+"|"+k,
+mpGet=(j,k)=>{const L=j.isl?[.125,.25,.5,1]:[1.5,3,BR_K],i=L.indexOf(k);for(const q of[...L.slice(i),...L.slice(0,i).reverse()]){const c=MPC.get(mpKey(j,q));if(c)return c}return null},
+mpMake=(j,k,im)=>{const y=mpKey(j,k),c=MPC.get(y)||(j.isl?islDraw(im,j.a[0],k):brDraw(...j.a,k));MPC.delete(y);MPC.set(y,c)},
+mpTrim=keep=>{let n=0;MPC.forEach(c=>n+=c.width*c.height);for(const[y,c]of MPC){if(n<=MPB)break;if(keep.has(y))continue;n-=c.width*c.height;MPC.delete(y);c.width=0}};
+/* заставка: островки плывут по кругу. Крутит видеокарта, поэтому сборка карты её не тормозит; начало отсчёта общее — при смене экрана круг не прыгает */
+const mapLd=()=>{const t=performance.now()/1e3;return`<div class="mld" role="status" aria-label="Плыву к твоему острову…"><div class="mldr" style="animation-delay:-${(t%9).toFixed(2)}s">${[0,1,2,3].map(i=>`<i style="transform:rotate(${i*90}deg) translateY(-62px) rotate(-${i*90}deg)"><svg viewBox="-30 -30 60 62" style="animation-delay:-${(t%9).toFixed(2)}s"><path d="M-26 0Q0 6 26 0L15 12L5 28L-4 16L-17 10Z" fill="#A0703F"/><ellipse rx="27" ry="6" fill="#6FAE62"/>${i%2?'<path d="M-7-1v-9l7-6 7 6v9z" fill="#FBF3E6"/><path d="M-10-9l10-9 10 9z" fill="#D85A30"/>':'<path d="M0 0V-13" stroke="#6B4A2E" stroke-width="2.4"/><circle cy="-18" r="8" fill="#1F7A5C"/>'}</svg></i>`).join("")}</div></div>`};
 const mpImg={};let mpTop=2.6;  /* предел чёткости; если телефон не успел, следующая карта сразу легче */
 function mapPaint(svg,base){const cv=document.createElement("canvas"),x=cv.getContext("2d");if(!x||!x.roundRect||!window.DOMMatrix)throw 0;
 cv.className="mcv";cv.setAttribute("aria-hidden","true");const still=matchMedia("(prefers-reduced-motion: reduce)").matches,B={x:base.x-20,y:base.y-20,w:base.w+40,h:base.h+40},
 n=(e,a)=>+e.getAttribute(a)||0,px=v=>parseFloat(v)||0,mk=(w,h)=>{const c=document.createElement("canvas");c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
-let W=1,H=1,pr=1,top=mpTop,parts=[],hiV=null,tmp=null,dirty=2,built=-1e9,last=0,moved=1,movedAt=-1e9,fadeTo=0,prev=0,slow=0;
+let W=1,H=1,pr=1,top=mpTop,parts=[],hiV=null,tmp=null,dirty=2,rdy=0,full=0,sheet=null,run=0,built=-1e9,last=0,moved=1,movedAt=-1e9,fadeTo=0,prev=0,slow=0;
 const img=u=>{let m=mpImg[u];if(!m){m=mpImg[u]=new Image();m.src=u;m.decode().then(()=>{m.ok=1;m.on.forEach(f=>f());m.on=[]},()=>{m.on=[]});m.on=[]}if(!m.ok)m.on.push(()=>{dirty=Math.max(dirty,1)});return m},
 /* краска: цвет или градиент в рамке фигуры */
 grad=id=>{const g=svg.querySelector("#"+id);if(!g)return null;const st=[...g.children].map(q=>{const c=getComputedStyle(q);return[px(q.getAttribute("offset")),c.stopColor,+c.stopOpacity]});
@@ -3512,7 +3525,7 @@ const b=e.getBBox();return c=>{if(!c.ex)return wrap(all)(c);  /* прозрач�
 const m=c.getTransform(),X=Math.max(0,Math.floor(b.x*m.a+m.e)-4),Y=Math.max(0,Math.floor(b.y*m.d+m.f)-4),w=Math.min(c.canvas.width,Math.ceil((b.x+b.width)*m.a+m.e)+4)-X,h=Math.min(c.canvas.height,Math.ceil((b.y+b.height)*m.d+m.f)+4)-Y;if(w<=0||h<=0)return;
 if(!tmp)tmp=mk(w,h);if(tmp.width<w)tmp.width=w;if(tmp.height<h)tmp.height=h;const y=tmp.getContext("2d");y.setTransform(1,0,0,1,0,0);y.clearRect(0,0,w,h);y.setTransform(m.a,0,0,m.d,m.e-X,m.f-Y);all(y);
 c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha*=op;c.drawImage(tmp,0,0,w,h,X,Y,w,h);c.restore()}}
-if(t==="image"){const u=e.getAttribute("href");if(!u)return null;const m=img(u),X=n(e,"x"),Y=n(e,"y"),w=n(e,"width"),h=n(e,"height");return wrap(c=>{if(m.ok)c.drawImage(m,X,Y,w,h)})}
+if(t==="image"){const X=n(e,"x"),Y=n(e,"y"),w=n(e,"width"),h=n(e,"height"),j=JB[e.id];if(j)return wrap(c=>{const a=mpGet(j,j.k);if(a)c.drawImage(a,X,Y,w,h)});const u=e.getAttribute("href");if(!u)return null;const m=img(u);return wrap(c=>{if(m.ok)c.drawImage(m,X,Y,w,h)})}
 if(t==="text"){const f=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`,s=e.textContent,X=n(e,"x"),Y=n(e,"y"),al={middle:"center",end:"right"}[cs.textAnchor]||"left";return wrap(c=>{c.font=f;c.textAlign=al;c.fillStyle=cs.fill;c.fillText(s,X,Y)})}
 if(!/^(path|circle|ellipse|rect|line)$/.test(t))return null;
 const p=shape(e),F=cs.fill,S=cs.stroke,fo=+cs.fillOpacity,so=+cs.strokeOpacity,sw=px(cs.strokeWidth),cap=cs.strokeLinecap,ds=cs.strokeDasharray==="none"?[]:cs.strokeDasharray.split(/[ ,]+/).map(px),gi=F.match(/#([\w-]+)/),G=gi&&grad(gi[1]),b=G&&e.getBBox();
@@ -3548,20 +3561,42 @@ else if(p.k==="f")p.L.forEach((L,i)=>{x.globalAlpha=p.o*(1-.6*ez(t+i*1300,3900))
 else{if(!inside&&p.lo){x.save();if(hiV){x.beginPath();x.rect(X-9,Y-9,V.w+18,V.h+18);x.rect(hiV.x,hiV.y,hiV.w,hiV.h);x.clip("evenodd")}x.drawImage(p.lo,B.x,B.y,p.lo.width/p.lk,p.lo.height/p.lk);x.restore()}
 if(p.hi&&hiV){if(one){x.setTransform(1,0,0,1,0,0);x.drawImage(p.hi,0,0);world()}else x.drawImage(p.hi,hiV.x,hiV.y,hiV.w,hiV.h)}
 p.pu.forEach(([a,b,r,f])=>{x.globalAlpha=still?.4:.15+.55*ez(t,1800);x.fillStyle=f;x.beginPath();x.arc(a,b,r,0,7);x.arc(a,b,10,0,7,true);x.fill()})}}},
+/* рисунки карты: берём на себя задания, которые artWorld оставил для svg */
+JB={},jobs=[...svg.querySelectorAll("image[id]")].flatMap(e=>{const i=islJ[e.id],b=brJ[e.id],a=i||b;if(!a)return[];const X=n(e,"x"),Y=n(e,"y"),w=n(e,"width"),h=n(e,"height"),
+q=e.transform.baseVal.numberOfItems?e.transform.baseVal.consolidate().matrix:null;  /* отражённый остров */
+return[JB[e.id]={isl:!!i,a:i?[i[0]]:b,key:JSON.stringify(i?i[0]:b),u:w/1400,x:q?q.e-X-w:X,y:Y,w,h,k:0}]}),
+/* собрать список рисунков, отдавая экран каждые 12 мс: заставка крутится, пальцы слушаются. Мосты готовятся, пока едет лист с картинками островов */
+make=async(L,live)=>{const id=++run,ok=()=>id===run&&svg.isConnected,isl=L.filter(j=>j.isl),br=L.filter(j=>!j.isl);let t=performance.now(),bad=0;const S=isl.length?islSheet().then(im=>sheet=im,()=>{bad=1}):0;
+while(isl.length||br.length){if(!ok())return false;if(performance.now()-t>12||!live){await new Promise(f=>setTimeout(f));t=performance.now();live=1;if(!ok())return false}
+if(isl.length&&(sheet||bad)){const j=isl.shift();if(sheet)mpMake(j,j.k,sheet)}else if(br.length){const j=br.shift();mpMake(j,j.k)}else await S}return true},
+/* приблизили: чего в кадре не хватает по чёткости — дорисовать и показать разом */
+need=all=>{const s=vs()*pr,V=view();return jobs.filter(j=>{const on=all||j.x<V.x+V.w&&j.x+j.w>V.x&&j.y<V.y+V.h&&j.y+j.h>V.y;if(!on)return 0;j.k=mpLv(j,s);const y=mpKey(j,j.k),c=MPC.get(y);if(c){MPC.delete(y);MPC.set(y,c)}return!c})},
+trim=()=>mpTrim(new Set(jobs.flatMap(j=>[mpKey(j,j.k),mpKey(j,j.k0)]))),
+refine=()=>{if(!rdy||!full)return;const L=need();if(L.length)make(L).then(ok=>{if(ok){hi();trim()}});else run++},
 /* dirty: 2 — изменился сам svg или небо, 1 — догрузилась картинка */
-tick=t=>{if(!svg.isConnected){O.disconnect();R.disconnect();document.removeEventListener("visibilitychange",wake);return}requestAnimationFrame(tick);
+tick=t=>{if(!svg.isConnected){O.disconnect();R.disconnect();document.removeEventListener("visibilitychange",wake);return}requestAnimationFrame(tick);if(!rdy)return;
 /* телефон не успевает за пальцами — рисуем с меньшим числом точек */
 if(t-movedAt<60&&t-prev>40&&t-built>1000){if(++slow>9&&top>1.5){mpTop=top*=.75;slow=0;fit();hi()}}else if(slow)slow-=.5;prev=t;
 
 if(dirty&&t-built>(t-movedAt<400?1500:250)){if(dirty>1)build();dirty=0;lo();hi();built=performance.now()}
 if(moved||t<fadeTo||!still&&t-last>30){moved=0;last=t;draw(t)}},
 wake=()=>{if(!document.hidden)dirty=2},
-O=new MutationObserver(L=>{if(L.some(m=>m.target!==svg||m.type==="childList"))dirty=2}),R=new ResizeObserver(()=>{if(fit()){hi();draw(performance.now())}});
-fit();build();lo();hi();draw(performance.now());built=performance.now();
+O=new MutationObserver(L=>{if(L.some(m=>m.target!==svg||m.type==="childList"))dirty=2}),R=new ResizeObserver(()=>{if(fit()&&rdy){hi();draw(performance.now());refine()}}),
+show=()=>{rdy=1;dirty=0;build();lo();hi();draw(performance.now());built=performance.now()};
+fit();const L0=need(1);jobs.forEach(j=>j.k0=j.k);
+const pics=[...new Set([...svg.querySelectorAll("image[href]")].map(e=>e.getAttribute("href")))].map(img).filter(m=>!m.ok);
+let ready=null;
+if(!L0.length&&!pics.length){full=1;show()}
+else{const ld=document.createElement("div");ld.innerHTML=mapLd();const el=ld.firstChild;svg.after(el);
+const all=Promise.all([make(L0),...pics.map(m=>new Promise(f=>{m.on.push(f);m.addEventListener("error",f)}))]);
+/* медленная сеть держит заставку не дольше 6 секунд: карта открывается, остальное дорисуется */
+ready=Promise.race([all,new Promise(f=>setTimeout(f,6e3))]).then(()=>{if(!svg.isConnected)return;show();el.classList.add("off");setTimeout(()=>el.remove(),450)});
+all.then(()=>{full=1;if(!svg.isConnected)return;if(rdy){lo();hi()}ready.then(()=>{refine();trim()})})}
+Object.keys(JB).forEach(id=>{delete islJ[id];delete brJ[id]});
 svg.before(cv);svg.classList.add("live");O.observe(svg,{subtree:true,attributes:true,childList:true,characterData:true});O.observe(document.documentElement,{attributes:true,attributeFilter:["style"]});R.observe(svg.parentNode);
 svg.addEventListener("transitionrun",()=>{fadeTo=performance.now()+2900});document.addEventListener("visibilitychange",wake);cv.addEventListener("contextrestored",wake);if(document.fonts)document.fonts.ready.then(wake);
 requestAnimationFrame(tick);
-return{move:()=>{moved=1;movedAt=performance.now();const k=hiV?hiV.w/view().w:1;if(k>3.2&&movedAt-built>500){built=movedAt;hi()}},sharp:()=>{hi()}}}
+return{move:()=>{moved=1;movedAt=performance.now();const k=hiV?hiV.w/view().w:1;if(rdy&&k>3.2&&movedAt-built>500){built=movedAt;hi()}},sharp:()=>{if(rdy){hi();refine()}},ready}}
 function mapCtl(svg,sel,fly){const b=svg.viewBox.baseVal,base={x:b.x,y:b.y,w:b.width,h:b.height};
 if(!mv||!mbase||mbase.w!==base.w||mbase.h!==base.h||mbase.x!==base.x){const[x,y,w,h]=(svg.dataset.v||'').split(' ').map(Number),k=Math.max(w/base.w,h/base.h);mv=k<1?{x:x+w/2-base.w*k/2,y:y+h/2-base.h*k/2,w:base.w*k,h:base.h*k}:{...base}}mbase=base;
 /* плавность (24.12): карту рисует холст, на ходу — готовыми снимками; чёткие снимки и viewBox (по нему ловятся нажатия) обновляются, когда движение кончилось */
@@ -3580,7 +3615,7 @@ const step=n=>{if(id!==anim)return;const p=D?1:Math.max(0,Math.min(1,(n-t0)/D)),
 const centerOf=i=>{const g=svg.querySelector(`[data-i="${i}"]`);if(!g)return null;const r=g.getBBox();return[r.x+r.width/2,r.y+r.height/2]};
 const focus=i=>{const c=centerOf(i);if(!c)return;const w=Math.min(mv.w,base.w*.6),h=w*mv.h/mv.w;flyTo(c[0],c[1]+h*.27,w)};
 set(mv);try{mp=mapPaint(svg,base)}catch(e){}  /* без холста карта остаётся обычным svg */
-if(fly!=null)focus(fly);
+if(fly!=null){if(mp&&mp.ready)mp.ready.then(()=>{if(svg.isConnected&&!P.size)focus(fly)});else focus(fly)}
 let start=null,moved=false,pd=0,lastTap=0;
 svg.onpointerdown=e=>{anim++;flying=0;box=null;clearTimeout(idle);if(!P.size)sync();P.set(e.pointerId,{x:e.clientX,y:e.clientY});
 if(P.size===1){start={x:e.clientX,y:e.clientY};moved=false}if(P.size===2){const[a,c]=[...P.values()];pd=Math.hypot(a.x-c.x,a.y-c.y)}};
@@ -3599,7 +3634,7 @@ svg.addEventListener("wheel",e=>{e.preventDefault();anim++;flying=0;box=null;con
 const mid=()=>[mv.x+mv.w/2,mv.y+mv.h/2];
 $("zi").onclick=()=>{const[c,d]=mid();flyTo(c,d,Math.max(mv.w/1.6,base.w/5))};$("zo").onclick=()=>{const[c,d]=mid();flyTo(c,d,Math.min(mv.w*1.6,base.w*1.6))};
 $("zm").onclick=()=>focus(0)}
-function world(pick){pick=typeof pick==="string"?pick:null;busy("Плыву к твоему острову…");API("/world").then(w=>{W=w;w.friends.forEach(f=>bridges["id:"+f.id]=f.boards);ls.set("nunu-bridges",bridges);const fi=focus?W.friends.findIndex(f=>f.id===focus):-1;focus=null;if(pick)return drawW(pick);const s=(fi>=0?fi:W.friends.findIndex(f=>f.turn==="me"||f.mark))+1;drawW(s,s?String(s):undefined)},()=>oops(world))}
+function world(pick){pick=typeof pick==="string"?pick:null;setSky();document.body.classList.add("on-map");app.innerHTML=`<div id="mapw">${mapLd()}</div>`;fitMap();islSheet().catch(()=>{});API("/world").then(w=>{W=w;w.friends.forEach(f=>bridges["id:"+f.id]=f.boards);ls.set("nunu-bridges",bridges);const fi=focus?W.friends.findIndex(f=>f.id===focus):-1;focus=null;if(pick)return drawW(pick);const s=(fi>=0?fi:W.friends.findIndex(f=>f.turn==="me"||f.mark))+1;drawW(s,s?String(s):undefined)},()=>{document.body.classList.remove("on-map");oops(world)})}
 const mapGo=i=>i==="0"?myPass():i==="bottle"?bottlePage():i==="inv"?invPage():passport(W.friends[i-1].id);
 /* первые три захода у кнопки помощи есть подпись: по одной иконке новичок не поймёт, что это */
 let hbN=-1;const hbNew=()=>{if(hbN<0){hbN=0;try{hbN=+localStorage.getItem("nunu-hb")||0;localStorage.setItem("nunu-hb",hbN+1)}catch(e){}}return hbN<3};
