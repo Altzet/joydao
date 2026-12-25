@@ -152,7 +152,7 @@ body.guest #pmode,body.guest #pu,body.guest #pvw,body.guest .pslope{display:none
 /* 23.12: колонки равные при любой длине слов, размер текста и человечков ограничен экраном — всё видно без прокрутки и при тексте 140% */
 .mscreen{display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - 108px)}.mscreen h1{font-size:min(1.625rem,7.2vw);line-height:1.25;margin:0}#mwho{flex-wrap:nowrap;align-items:center;gap:8px}#mwho .note{flex:1;margin:0}#mwho button{min-height:40px;padding:6px min(14px,3vw);font-size:min(1rem,4.2vw);white-space:nowrap}.mscreen .mgrid{flex:1;grid-auto-rows:1fr}
 .mscreen .mgrid button{justify-content:center;font-size:min(1.25rem,4.6vw);line-height:1.2;gap:4px;padding:8px 4px;border-width:3px;border-radius:22px;text-wrap:balance}.mscreen .mgrid button span{min-height:2.4em;max-width:8.2em;display:flex;align-items:center;justify-content:center}
-.mscreen .mfig{width:min(34vw,150px,max(72px,calc((100dvh - 564px)/2)));height:auto;aspect-ratio:1}.mscreen #mback{min-height:46px;font-size:min(1.0625rem,4.8vw)}
+.mscreen .mfig{width:min(34vw,150px,max(72px,calc((100dvh - 564px)/2)));height:auto;aspect-ratio:1}
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:2px solid var(--line);border-radius:16px;background:var(--card);font-weight:600;font-size:1rem;line-height:1.25;text-align:center}
 .mgrid button[aria-pressed=true]{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 18%,var(--card))}.mgrid .mfig{background:color-mix(in srgb,var(--mc) 22%,transparent);border-radius:50%}
 .mfig g{transform-box:fill-box;transform-origin:50% 100%}.mf0{animation:mfJump 1s ease-in-out infinite}.mf1{animation:mfBreath 4s ease-in-out infinite}
@@ -191,7 +191,9 @@ body[data-scr=pass]{position:relative}body[data-scr=pass]::before{content:"";pos
 .ph.lvh{position:absolute;left:10px;top:10px}.mctl.lvz{top:10px}
 /* 23.12 крупный текст (140% на 360 px): когда словам тесно, вниз уходит блок целиком (flex-wrap), а слова остаются целыми */
 /* 24.12 «Нужна помощь»: кнопка и просьбы на карте, экраны просьбы */
-.stp{display:flex;gap:12px;line-height:1.4}.stp i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--les);color:var(--les-fg);display:flex;align-items:center;justify-content:center;font:500 .9375rem/1 var(--body)}.stp span{flex:1;min-width:0;padding-top:2px}.pin{padding:12px 16px 16px;display:flex;flex-direction:column;gap:6px}.pin h1{font-size:min(1.375rem,6vw)}.pin p{margin:0}
+.rsl{display:flex;flex-direction:column;gap:10px}.rsl .res:first-child{border:0;padding-top:2px}.pin h2{margin:0}
+.stp{display:flex;gap:12px;line-height:1.4}.stp i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--les);color:var(--les-fg);display:flex;align-items:center;justify-content:center;font:500 .9375rem/1 var(--body)}.stp span{flex:1;min-width:0;padding-top:2px}.pin{padding:12px 16px 16px;display:flex;flex-direction:column;gap:6px}.bth{display:flex;justify-content:space-between;align-items:baseline;gap:4px 12px;flex-wrap:wrap}.bts{display:flex;flex-wrap:wrap;gap:8px}.bts i{flex:none;width:40px;height:40px;border-radius:50%;border:2px dashed var(--line);box-sizing:border-box}.bts .hav{border:0;background:var(--les);color:var(--les-fg)}.bnn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.bnn button{text-align:center;min-height:56px;padding:8px 4px;font:500 1.25rem var(--disp)}
+.pin h1{font-size:min(1.375rem,6vw)}.pin p{margin:0}
 #hb{position:absolute;right:10px;bottom:calc(2.2rem + 46px);width:52px;height:52px;padding:0;border:0;border-radius:14px;background:rgba(255,248,231,.72);color:#3B2F1A;display:flex;align-items:center;justify-content:center;gap:8px}#hb.nw{width:auto;padding:0 10px 0 16px;background:#FFF8E7;font:500 1rem/1 var(--body);box-shadow:0 3px 12px rgba(0,0,0,.18)}#hbn{position:absolute;left:8px;right:62px;top:10px;display:flex;flex-direction:column;gap:6px;max-height:56%;overflow:auto}
 .hrow{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:7px 12px 7px 8px;border:0;border-radius:16px;background:var(--card);color:var(--fg);text-align:left;line-height:1.3;box-shadow:0 2px 10px rgba(0,0,0,.14)}.hrow.on{box-shadow:inset 0 0 0 2px var(--acc),0 2px 10px rgba(0,0,0,.14)}
 .hrow>span,.hp>span,.hpk span{min-width:0;flex:1}.hrow b,.hp b,.hpk b{display:block;font-weight:500;overflow-wrap:break-word}.hrow small{display:block;font-size:.8125rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hp small,.hpk small{display:block;font-size:.875rem;color:var(--muted);line-height:1.35}.hp small.ok{color:var(--acc)}
@@ -667,6 +669,8 @@ withAdd=(c,k)=>{const A=[(st.ad||{})[k],(adds2()||{})[k]];if(!c||!A[0]&&!A[1])re
 w=pick(sd,lv,n,ey).reduce((a,c)=>a+(S0.has(c.id)?("st".includes(c.id[0])?3:1):0),0);delete picked[lv==null?sd:sd+":"+lv+":"+n+(ey?":e":"")];if(w<bw){bw=w;best=sd}if(!w)break}return best};  /* номер партии в диапазоне последней колоды */
 const save=()=>ls.set("nunu2",st);
 function card(h){app.innerHTML=`<div class="card">${h}</div>`}
+/* то же с шапкой: t — где мы, b — куда ведёт кнопка, f — как туда попасть (по умолчанию — прошлый экран) */
+function cardH(t,b,h,f){app.innerHTML=`${pHead(t,b)}<div class="card">${h}</div>`;$("pbk").onclick=f||goBack}
 /* ссылки в тексте дела — короткой кнопкой «🔗 открыть», открываются через Telegram */
 const linky=t=>esc(t).replace(/https?:\/\/[^\s<>"«»]+[^\s<>"«».,;:!?)]/g,u=>`<a href="${u}" data-ext style="white-space:nowrap;color:#1D7A5C;text-decoration:none;font-weight:600">🔗 открыть</a>`);
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-ext]");if(!a)return;e.preventDefault();e.stopPropagation();
@@ -688,7 +692,7 @@ if(st.join&&st.friend&&st.friend.pending)return st.story&&st.sg===undefined?stor
 if(API&&(M==="hero"||M==="duo"&&!st.friend))return shareTG(M);
 if(!API&&M==="duo"&&!st.friend)return duoGuest();  /* гость ответил о себе и о близком; ссылку ему — после входа, тогда go() сам отправит партию (shareTG) */
 if(M==="solo")soloResult();else if(M==="hero")heroShare();else if(M==="guess")guessResult();else result();tail(M)}
-function tail(M){app.insertAdjacentHTML("beforeend",`<div class="row">${API?`<button class="main-btn" id="mp">На карту</button>`:""}<button class="${API?"n":"main-btn"}" id="sw">Удиви себя</button>${M!=="guess"?`<button class="n" id="gd">Сад добрых дел: ${seeds.filter(inGarden).length}</button>`:""}</div>`);$("sw").onclick=()=>stepWeek(curFid&&st.friend?st.friend.name:"");if(M!=="guess")$("gd").onclick=garden;if(API)$("mp").onclick=world;else guestSave()}
+function tail(M){if(st.bottle)return;app.insertAdjacentHTML("beforeend",`<div class="row"><button class="${API?"n":"main-btn"}" id="sw">Удиви себя</button>${M!=="guess"?`<button class="n" id="gd">Сад добрых дел: ${seeds.filter(inGarden).length}</button>`:""}</div>`);$("sw").onclick=()=>stepWeek(curFid&&st.friend?st.friend.name:"");if(M!=="guess")$("gd").onclick=garden;if(!API)guestSave()}
 /* гость посадил семя — под садом предлагаем сохранить */
 {const g0=garden;garden=function(){g0();if(!API&&seeds.some(inGarden)&&!$("tgs"))guestSave()}}
 function duoGuest(){setNav(null);app.innerHTML=`<h1>Узнай ближе</h1><div class="card"><p style="margin:0">Твои ответы готовы: о себе и о том, как ответит близкий человек.</p>
@@ -751,8 +755,8 @@ function moodCur(){const m=moods[moods.length-1];return m&&(Date.now()-Date.pars
 /* на карте — одна крупная кнопка; сам выбор — на весь экран, чтобы всё внимание было на нём */
 function moodRow(){const q=moodCur();return`<button class="mrow" id="mopen"${q>=0?` style="--mc:${MOOD[q][1]}"`:""}>${q>=0?mfig(q):`<span class="mq" aria-hidden="true">?</span>`}<span><b>Как ты себя чувствуешь?</b><br><span class="note">${q>=0?MOOD[q][0]+" · нажми, чтобы изменить":"Нажми и выбери"}</span></span></button>`}
 const mBk=()=>{const p=hist[hist.length-1];return!!p&&p.n==="myPass"};  /* пришли из паспорта острова */
-function moodScreen(){document.body.classList.remove("on-map");app.innerHTML=`<div class="mscreen"><h1>Как ты себя чувствуешь?</h1><p class="note" style="margin:0">Нажми на того, кто похож на тебя сейчас. Аура вокруг твоего острова станет его цвета.</p><div class="row" id="mwho" role="group" aria-label="Кто видит цвет"><span class="note">Кто видит цвет</span>${[[1,"Друзья"],[0,"Только я"]].map(([k,l])=>`<button class="${moodOpen()==!!k?"t":"n"}" data-w="${k}" aria-pressed="${moodOpen()==!!k}">${l}</button>`).join("")}</div>${moodPick()}<button class="n" id="mback">${mBk()?"← Назад":"← На карту"}</button></div>`;
-$("md").onclick=e=>{const b=e.target.closest("button[data-q]");if(!b)return;markMood(+b.dataset.q);mBk()?goBack():drawW(0,"0")};$("mwho").onclick=e=>{const b=e.target.closest("button[data-w]");if(!b)return;const on=b.dataset.w==="1";if(on===moodOpen())return;prefs.moodShare=on?1:false;ls.set("nunu-prefs",prefs);moodScreen()};$("mback").onclick=()=>mBk()?goBack():drawW(0,"0");scrollTo(0,0)}
+function moodScreen(){document.body.classList.remove("on-map");app.innerHTML=`<div class="mscreen">${pHead("Моё настроение",mBk()?"Назад":"На карту")}<h1>Как ты себя чувствуешь?</h1><p class="note" style="margin:0">Нажми на того, кто похож на тебя сейчас. Аура вокруг твоего острова станет его цвета.</p><div class="row" id="mwho" role="group" aria-label="Кто видит цвет"><span class="note">Кто видит цвет</span>${[[1,"Друзья"],[0,"Только я"]].map(([k,l])=>`<button class="${moodOpen()==!!k?"t":"n"}" data-w="${k}" aria-pressed="${moodOpen()==!!k}">${l}</button>`).join("")}</div>${moodPick()}</div>`;
+$("md").onclick=e=>{const b=e.target.closest("button[data-q]");if(!b)return;markMood(+b.dataset.q);mBk()?goBack():drawW(0,"0")};$("mwho").onclick=e=>{const b=e.target.closest("button[data-w]");if(!b)return;const on=b.dataset.w==="1";if(on===moodOpen())return;prefs.moodShare=on?1:false;ls.set("nunu-prefs",prefs);moodScreen()};$("pbk").onclick=()=>mBk()?goBack():drawW(0,"0");scrollTo(0,0)}
 let auraPrev=null;
 let seen=ls.get("nunu-seen")||[];const markSeen=id=>{if(id&&!seen.includes(id)){seen.push(id);ls.set("nunu-seen",seen)}};
 /* целей может быть несколько; какая выбрана — помнит устройство (24.11: кнопки выбора целей наверху «Удиви себя») */
@@ -775,14 +779,14 @@ function goalEnd(id,how){const x=goals.find(g=>g.id===id);if(x){x[how]=today();s
 function goalNote(id,t){const x=goals.find(g=>g.id===id);t=String(t||"").trim().slice(0,200);if(!x||!t)return false;x.notes=[...(x.notes||[]),{id:"n"+Math.random().toString(36).slice(2,9),d:today(),t}];saveGoals();return true}
 function goalAsk(el,q,yes,no,onYes,onNo){el.innerHTML=`<span style="width:100%">${q}</span><button class="p" data-gok>${yes}</button><button class="n" data-gno>${no}</button>`;el.querySelector("[data-gok]").onclick=onYes;el.querySelector("[data-gno]").onclick=onNo}
 function goalEdit(back,sky0,fresh){const g=fresh?null:goalNow(),v=g?{...g}:{t:"",why:"",by:""},o=wxNew(g&&g.wx);let sky=!!(g&&g.wx)||!!sky0;
-const draw=()=>{app.innerHTML=`<h1>${g?"Большая цель":"Новая большая цель"}</h1><div class="card"><div class="zone">К чему иду (одной фразой)</div><input id="gt" maxlength="80" placeholder="Напиши свою большую цель" value="${esc(v.t)}">
+const draw=()=>{app.innerHTML=`${pHead(g?"Большая цель":"Новая большая цель","Назад")}<div class="card"><div class="zone">К чему иду (одной фразой)</div><input id="gt" maxlength="80" placeholder="Напиши свою большую цель" value="${esc(v.t)}">
 <div class="zone">Зачем мне это</div><textarea id="gw" maxlength="200" rows="3" placeholder="Напиши, зачем тебе это">${esc(v.why||"")}</textarea>
 <div class="zone">К какому сроку (по желанию)</div><input type="date" id="gb" min="${today()}" value="${esc(v.by||"")}" style="align-self:flex-start">
 <label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sky" style="flex:none"${sky?" checked":""}> 🌦 По погоде — бот напишет, когда погода подойдёт или предупредит</label>${sky?wxUI(o):""}
-<div class="err" id="ge"></div><div class="row"><button class="main-btn" id="gs">${g?"Сохранить":"Посадить семя"}</button><button class="n" id="gx">Назад</button></div>
+<div class="err" id="ge"></div><div class="row"><button class="main-btn" id="gs">${g?"Сохранить":"Посадить семя"}</button></div>
 ${g?`<div class="row" style="margin-top:6px"><button class="n" id="gd">🍎 Цель достигнута</button><button class="n" id="gg">Отпустить цель</button></div>
 <p class="note" style="margin:0">«Отпустить» — если цель больше не твоя. Это не провал: сделанные шаги останутся в саду.</p>`:""}</div>`;
-const done=f=>{saveGoals();back()},cur=()=>goals.find(x=>x.id===g.id)||g;$("gx").onclick=back;  /* 24.12: пока экран открыт, опрос сервера мог заменить goals — правим живую цель, а не старую копию */
+const done=f=>{saveGoals();back()},cur=()=>goals.find(x=>x.id===g.id)||g;$("pbk").onclick=back;  /* 24.12: пока экран открыт, опрос сервера мог заменить goals — правим живую цель, а не старую копию */
 $("gt").oninput=()=>{v.t=$("gt").value;$("ge").textContent=""};$("gw").oninput=()=>{v.why=$("gw").value};$("gb").onchange=()=>{v.by=$("gb").value};
 $("sky").onchange=()=>{sky=$("sky").checked;draw()};wxBind(o,draw,()=>{$("ge").textContent=""});
 $("gs").onclick=()=>{const t=$("gt").value.trim();if(!t){$("ge").textContent="Напиши цель";return}const m=sky?wxMiss(o):"";if(m){$("ge").textContent=m;return}
@@ -1030,11 +1034,11 @@ ptDraw=()=>app.querySelectorAll("[data-pt]").forEach(d=>{const op=[...d.querySel
 ptNames=()=>{const F=W&&W.friends||[];if(API&&Object.values(prefs.pt||{}).some(e=>(e.w||[]).some(i=>!F.some(x=>x.id===i))))API("/world").then(w=>{W=w;ptDraw()},()=>{})};  /* имена друзей — с карты: в портрете только номера */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pth]");if(!b)return;const k=b.dataset.pth,h={...(prefs.ph||{})};if(h[k])delete h[k];else h[k]=1;prefs.ph=h;ls.set("nunu-prefs",prefs);ptDraw();const n=app.querySelector(`[data-pth="${k}"]`);if(n)n.focus()});
 function portrait(f){setNav(null);if(f){busy("Открываю портрет…");return API("/portrait/"+f.id).then(d=>{const fn=esc(f.name),h=ptRows(d.lines,{id:f.id});
-app.innerHTML=`<div class="card"><span class="who"><span translate="no">${fn}</span> · <span>как меня понять</span></span>${h||`<p style="margin:0">Здесь пока пусто. Сыграйте партию: ты ответишь за друга, друг отметит, что правда, и появятся первые строки.</p>`}</div><div class="row">${h?"":`<button class="main-btn" id="ptg">Новая партия</button>`}<button class="n" id="ptk">Назад</button></div>`;
-if($("ptg"))$("ptg").onclick=()=>fresh("pair",{to:f.id,toName:f.name});$("ptk").onclick=goBack},()=>oops(()=>portrait(f)))}
-const i=insight();app.innerHTML=`<div class="card"><span class="who">Как меня понять</span>${ptHas()?ptBox():`<p style="margin:0">Здесь пока пусто. Сыграй партию с другом: он ответит за тебя, ты отметишь, что правда, и появятся первые строки.</p>`}</div>
-${i?`<div class="card"><h2>Характер острова</h2><p style="margin:0">${i}</p></div>`:""}<div class="row">${ptHas()?"":`<button class="main-btn" id="ptg">Новая партия</button>`}<button class="n" id="ptk">Назад</button></div>`;
-if($("ptg"))$("ptg").onclick=()=>pairWho();$("ptk").onclick=goBack;ptNames()}
+app.innerHTML=`${pHead("Как меня понять","Назад")}<div class="card"><h2 translate="no">${fn}</h2>${h||`<p style="margin:0">Здесь пока пусто. Сыграйте партию: ты ответишь за друга, друг отметит, что правда, и появятся первые строки.</p>`}</div>${h?"":`<button class="main-btn wbtn" id="ptg">Новая партия</button>`}`;
+if($("ptg"))$("ptg").onclick=()=>fresh("pair",{to:f.id,toName:f.name});$("pbk").onclick=goBack},()=>oops(()=>portrait(f)))}
+const i=insight();app.innerHTML=`${pHead("Как меня понять","Назад")}<div class="card">${ptHas()?ptBox():`<p style="margin:0">Здесь пока пусто. Сыграй партию с другом: он ответит за тебя, ты отметишь, что правда, и появятся первые строки.</p>`}</div>
+${i?`<div class="card"><h2>Характер острова</h2><p style="margin:0">${i}</p></div>`:""}${ptHas()?"":`<button class="main-btn wbtn" id="ptg">Новая партия</button>`}`;
+if($("ptg"))$("ptg").onclick=()=>pairWho();$("pbk").onclick=goBack;ptNames()}
 /* «Удиви себя»: своё дело первым — свои цели выполняются охотнее навязанных (Sheldon & Elliot 1999).
 План по Голльвитцеру: что, когда (дата из календаря), где, и «если помеха — то действие». Дело с другом — друг узнаёт сразу */
 const sd=d=>d&&d.length>=10?d.slice(8,10)+"."+d.slice(5,7):d||"",fmtD=d=>{try{return new Date(d+"T12:00").toLocaleDateString((window.I18N&&I18N.loc)||"ru-RU",{weekday:"short",day:"numeric",month:"long"})}catch(e){return d}},today=()=>new Date().toISOString().slice(0,10);
@@ -1426,100 +1430,66 @@ markSeen((card0(i)||{}).id);st.sw={...(st.sw||{}),[i]:{q,o:a.map(x=>x[0]),e:a.ma
 const set=x=>Array.isArray(x)?x:[x],lb=(s,a)=>a&&s.lv===0?2:a;  /* в разминке понял — значит понял, хоть мосту и верёвочка */
 const hit=(s,own,g)=>{if(own===PASS||g===PASS)return 0;if(s.lv===0)return own===g?1:0;const A=set(own),B=set(g);if(A.length===B.length&&A.every(x=>B.includes(x)))return 2;
 return A.some(x=>B.includes(x))||Z(s,own)>=0&&Z(s,own)===Z(s,g)?1:0};
-/* остров: каждый ответ = растение на своём участке; понял друг -> ярко, нет -> в тумане */
-/* past — стихии ответов из прошлых партий (из сада): растут приглушённо, без тумана */
-function island(own,gs,ops,past){
-const Zx=[[38,112],[124,198],[210,284]],lab=["сад","лес","скалы"],cnt=[0,0,0],tot=[0,0,0],n9=[0,0,0],P=[];
-own.forEach((x,k)=>{const z=Z(sit(k),x);if(z>=0)P.push({z,op:ops?ops[k]:z===Z(sit(k),gs[k])?1:.32})});(past||[]).forEach(z=>P.push({z,op:.6,old:1}));
-P.forEach(p=>cnt[p.z]++);const show=P.filter(p=>n9[p.z]++<9);show.forEach(p=>tot[p.z]++);const at=[0,0,0];  /* ponytail: рисуем до 9 растений на участок, подпись — сколько всего */
-/* живопись в духе главной: остров парит над облаками на закате. u — свои id, на странице бывает два острова */
-const u="is"+(island.n=(island.n||0)+1),r=rnd(11),sm=p=>{const m=(a,b)=>f1((a[0]+b[0])/2)+" "+f1((a[1]+b[1])/2),n=p.length;let d="M"+m(p[n-1],p[0]);p.forEach((q,i)=>d+=`Q${f1(q[0])} ${f1(q[1])} ${m(q,p[(i+1)%n])}`);return d+"Z"},
-rim=Array.from({length:40},(_,i)=>{const a=i/40*2*Math.PI,q=1+.035*Math.sin(3*a+1)+.025*Math.sin(7*a+2);return[160+146*q*Math.cos(a),98+42*q*Math.sin(a)]}),
-front=rim.filter((_,i)=>i<=20),dep=x=>{const t=Math.max(0,1-((x-160)/146)**2);return 78*t**1.3},
-under=Array.from({length:22},(_,i)=>{const x=14+i*(292/21);return[x,104+dep(x)*(.82+.18*r())+(i%2?5:-2)]});
-let g=`<svg viewBox="0 0 320 200" style="width:100%;max-width:560px;display:block;margin:0 auto;border-radius:14px" role="img" aria-label="Остров">
-<defs><linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FAFD0"/><stop offset=".42" stop-color="#F2C894"/><stop offset=".7" stop-color="#F6A56C"/><stop offset="1" stop-color="#FBDDB4"/></linearGradient>
-<radialGradient id="${u}u"><stop offset="0" stop-color="#FFF8DC"/><stop offset=".18" stop-color="#FFE7A6" stop-opacity=".95"/><stop offset="1" stop-color="#FFC77A" stop-opacity="0"/></radialGradient>
-<linearGradient id="${u}c" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#9B6C45"/><stop offset=".45" stop-color="#6A4A34"/><stop offset="1" stop-color="#3B2B24"/></linearGradient>
-<linearGradient id="${u}g" x1=".9" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#D6E585"/><stop offset=".5" stop-color="#93BD5A"/><stop offset="1" stop-color="#5E8E3E"/></linearGradient>
-<linearGradient id="${u}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EAF7FF"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
-<radialGradient id="${u}p"><stop offset="0" stop-color="#FFF1B8"/><stop offset="1" stop-color="#FFD36E" stop-opacity="0"/></radialGradient>
-<filter id="${u}b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6"/></filter><filter id="${u}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1"/></filter></defs>
-<rect width="320" height="200" fill="url(#${u}s)"/><circle cx="262" cy="74" r="70" fill="url(#${u}u)"/><circle cx="262" cy="74" r="9" fill="#FFFBEA"/>
-${[[34,58,.55],[292,126,.4]].map(([x,y,k])=>`<g opacity=".55" filter="url(#${u}f)"><path d="M${x-30*k} ${y}Q${x} ${y-6*k} ${x+30*k} ${y}L${x+6*k} ${y+40*k}Z" fill="#B88E78"/><ellipse cx="${x}" cy="${y}" rx="${30*k}" ry="${7*k}" fill="#9FB07A"/><circle cx="${x+6*k}" cy="${y-12*k}" r="${11*k}" fill="#8FA470"/></g>`).join("")}
-<g filter="url(#${u}b)">${Array.from({length:16},(_,i)=>`<ellipse cx="${f1(-10+i*22+r()*10)}" cy="${f1(176+r()*14)}" rx="${f1(26+r()*16)}" ry="${f1(12+r()*8)}" fill="${i%3?"#FFF1E4":"#F7D2C2"}"/>`).join("")}</g>
-<path d="${sm([...front,...under])}" fill="url(#${u}c)"/>
-${[.35,.6,.82].map(k=>`<path d="M${under.map(([x])=>f1(x)+" "+f1(104+dep(x)*k+(r()-.5)*3)).join("L")}" stroke="#2E211B" stroke-width=".8" fill="none" opacity=".35"/>`).join("")}
-<path d="${sm(front.map(([x,y])=>[x,y+7]).concat(front.slice().reverse()))}" fill="#7A5233"/>
-${[40,74,108,196,270].map(x=>{const y=98+42*Math.sqrt(Math.max(0,1-((x-160)/146)**2));return`<path d="M${x} ${f1(y)}q${f1(-3+r()*6)} 9 ${f1(-2+r()*4)} ${f1(12+r()*10)}" stroke="#4F7A35" stroke-width="1.1" fill="none" opacity=".8"/>`}).join("")}
-<rect x="229" y="133" width="7" height="58" fill="url(#${u}w)"/><rect x="231" y="133" width="1.6" height="46" fill="#fff" opacity=".7"/><ellipse cx="232" cy="186" rx="16" ry="6" fill="#fff" opacity=".8" filter="url(#${u}b)"/>
-<path d="${sm(rim)}" fill="url(#${u}g)"/><ellipse cx="190" cy="86" rx="100" ry="24" fill="#F2F0A0" opacity=".25"/><path d="${sm(rim.slice(21).map(([x,y])=>[x,y+3]).concat(rim.slice(21).reverse().map(([x,y])=>[x,y+1])))}" fill="none" stroke="#F4F2A8" stroke-width="1.6" opacity=".7"/>
-${Array.from({length:40},(_,i)=>{const a=Math.PI*(1.06+i*.022),q=3+r()*3.5,x=160+142*Math.cos(a),y=98+40*Math.sin(a)+q*.7;return`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(q)}" fill="${["#4E7F36","#5E8E3E","#6A9A44"][i%3]}"/><circle cx="${f1(x+q*.35)}" cy="${f1(y-q*.3)}" r="${f1(q*.45)}" fill="#9DC45A" opacity=".55"/>`}).join("")}
-${Array.from({length:46},()=>{const a=r()*2*Math.PI,q=Math.sqrt(r())*.9,x=160+136*q*Math.cos(a),y=100+38*q*Math.sin(a);return`<path d="M${f1(x)} ${f1(y)}q.6 -2.4 1.8 -3.4M${f1(x+1.6)} ${f1(y)}q.2 -2 1.2 -2.6" stroke="${r()<.5?"#5C8C3A":"#C3DB78"}" stroke-width=".8" fill="none" opacity=".7"/>`}).join("")}
-${front.map(([x,y],i)=>i%2?"":`<path d="M${f1(x-2)} ${f1(y+1)}l1.5 -4M${f1(x+1)} ${f1(y+1)}l-.5 -5M${f1(x+3)} ${f1(y+1)}l1 -3.5" stroke="#4E7F34" stroke-width="1" opacity=".8"/>`).join("")}`;
-const pl=[];show.forEach(({z,op,old})=>{const n=at[z]++,col=n%3,row=Math.floor(n/3),[a,b]=Zx[z],j=rnd(z*97+n*13)();
-const x=a+12+col*((b-a-24)/2)+(row%2?8:-4)+(j-.5)*6,y=80+row*19+(j-.5)*4,k=1.15+(y-80)/38*.45,ok=old||op>=.5;
-let s=`<ellipse cx="${f1(x-3*k)}" cy="${f1(y+1)}" rx="${f1(8*k)}" ry="${f1(2.4*k)}" fill="#2F4A22" opacity=".35"/>`;
-if(z===0)s+=`${ok?`<circle cx="${f1(x)}" cy="${f1(y-13*k)}" r="${f1(9*k)}" fill="url(#${u}p)"/>`:""}<path d="M${f1(x)} ${f1(y)}q-1 ${f1(-6*k)} 0 ${f1(-12*k)}" stroke="#3E6E2A" stroke-width="${f1(1.4*k)}" fill="none"/><path d="M${f1(x)} ${f1(y-4*k)}q${f1(-6*k)} ${f1(-3*k)} ${f1(-7*k)} ${f1(-1*k)}q${f1(4*k)} ${f1(3*k)} ${f1(7*k)} ${f1(1*k)}" fill="#6FA244"/>`+
-[0,1,2,3,4].map(p=>{const q=p*1.2566+j*2;return`<ellipse cx="${f1(x+Math.cos(q)*3.4*k)}" cy="${f1(y-12*k+Math.sin(q)*2.8*k)}" rx="${f1(3.2*k)}" ry="${f1(2.6*k)}" fill="${p%2?"#E7799E":"#F3A6C0"}"/>`}).join("")+`<circle cx="${f1(x)}" cy="${f1(y-12*k)}" r="${f1(1.9*k)}" fill="#FFD66B"/>`;
-else if(z===1){const h=16*k,c=y-h;s+=`<path d="M${f1(x)} ${f1(y)}Q${f1(x-1.5)} ${f1(y-h*.5)} ${f1(x)} ${f1(c)}" stroke="#6B4528" stroke-width="${f1(2.6*k)}" fill="none" stroke-linecap="round"/>`+
-[[0,2,9,"#3F7A3A"],[-5,4,6.5,"#4C8A40"],[5,3.5,6.5,"#4C8A40"],[1.5,-3,6,"#6BA64C"],[4,-1,4,"#A9CF66"]].map(([dx,dy,rr,cl])=>`<circle cx="${f1(x+dx*k)}" cy="${f1(c+dy*k)}" r="${f1(rr*k)}" fill="${cl}"/>`).join("")}
-else s+=`<path d="M${f1(x-11*k)} ${f1(y+1)}L${f1(x-7*k)} ${f1(y-8*k)}L${f1(x-1*k)} ${f1(y-12*k)}L${f1(x+7*k)} ${f1(y-8*k)}L${f1(x+11*k)} ${f1(y+1)}Z" fill="#7C746A"/><path d="M${f1(x-1*k)} ${f1(y-12*k)}L${f1(x+7*k)} ${f1(y-8*k)}L${f1(x+11*k)} ${f1(y+1)}L${f1(x+2*k)} ${f1(y+1)}Z" fill="#B7AC9C"/><path d="M${f1(x-7*k)} ${f1(y-8*k)}Q${f1(x-3*k)} ${f1(y-12.5*k)} ${f1(x-1*k)} ${f1(y-12*k)}Q${f1(x-3*k)} ${f1(y-8*k)} ${f1(x-6*k)} ${f1(y-6*k)}Z" fill="#7FA04C"/>`;
-s=`<g opacity="${op}">${s}</g>`;if(!ok)s+=`<ellipse cx="${f1(x)}" cy="${f1(y-7*k)}" rx="${f1(13*k)}" ry="${f1(11*k)}" fill="#FFF6EC" opacity=".85" filter="url(#${u}b)"/>`;pl.push([y,s])});
-pl.sort((a,b)=>a[0]-b[0]).forEach(p=>g+=p[1]);
-g+=Array.from({length:show.length?12:5},()=>`<circle cx="${f1(30+r()*260)}" cy="${f1(40+r()*80)}" r="${f1(.8+r())}" fill="#FFF0B0" opacity="${f1(.5+r()*.5)}"/>`).join("");  /* светлячки — лёгкая магия */
-lab.forEach((l,z)=>{const x=(Zx[z][0]+Zx[z][1])/2,t=`${l} ${cnt[z]}`,w=t.length*6+16;g+=`<rect x="${f1(x-w/2)}" y="179" width="${w}" height="16" rx="8" fill="#FFF8EC" opacity=".88"/><text x="${x}" y="190.5" text-anchor="middle" font-size="11" fill="#5A3B12" font-family="Golos Text,system-ui">${l} ${cnt[z]}</text>`});
-return g+`</svg>`}
+/* остров партии (25.12 — рисунок с карты): каждый ответ из ситуации = растение; понял друг — растёт ярко, иначе просвечивает (полный остров полупрозрачным слоем поверх понятого). past — стихии прошлых партий, ops — доля понявших друзей */
+function island(own,gs,ops,past){const z=[0,0,0],un=[0,0,0];
+own.forEach((x,k)=>{const e=Z(sit(k),x);if(e<0)return;z[e]++;if(ops?ops[k]>=.5:e===Z(sit(k),gs[k]))un[e]++});(past||[]).forEach(e=>{z[e]++;un[e]++});setSky();
+un.forEach((n,e)=>un[e]=Math.max(n,Math.floor(z[e]/10)*10));const A=q=>artIsland(0,4,50,0,q,"",null,false,[q[0],0,q[2]],1);  /* десяток на карте — один большой рисунок: он должен совпасть в обоих слоях */
+return`<div class="isc"><svg viewBox="-84 -49 168 104" role="img" aria-label="Остров"><path d="M-78 -38q4-4 8 0t8 0M58 -42q4-4 8 0t8 0M-74 46q4-4 8 0t8 0" fill="none" stroke="#fff" stroke-width="1" opacity=".6"/>${artIsland(0,4,50,0,0,"",null,"halo",null,1)+artIsland(0,4,50,0,0,"",null,"shade",null,1)+A(un)+(un.join()===z.join()?"":`<g opacity=".42">${A(z)}</g>`)}</svg></div>`}
+/* шапка экрана партии: круглая кнопка слева, название справа; гостю карты нет — ему просто «Назад» */
+const gHead=t=>pHead(t,API?"На карту":"Назад"),gBack=()=>{if(API)nav.back=()=>world();$("pbk").onclick=goBack;hSync()};
 function soloResult(){ev1("game_answered",{mode:st.mode},"ga"+st.seed);
 const c=[0,0,0];st.s.forEach((x,k)=>{const z=Z(sit(k),x);if(z>=0)c[z]++});const top=["цветов: ты чаще идёшь к людям","деревьев: ты чаще берёшь паузу и отходишь","скал: ты чаще стоишь за своё"][c.indexOf(Math.max(...c))];
-let h=`<h1>Остров: ${esc(st.name)}</h1><div class="card">${island(st.s,st.s)}<p style="margin:0">Больше всего ты вырастил ${top}.</p>
-<p class="note" style="margin:0">Это ты своими глазами.</p></div>
+setNav("pass");app.innerHTML=`${gHead("Твоя партия")}<section class="card pas imy">${island(st.s,st.s)}<div class="pin"><h1>Остров: ${esc(st.name)}</h1><p>Больше всего ты вырастил ${top}.</p><p class="note">Это ты своими глазами.</p></div></section>
 <div class="card"><h2>Зачем звать друга</h2><p style="margin:0">Главное начинается вдвоём. Друг отвечает на эти же карточки так, как, по его мнению, ответишь ты.</p>
 <p style="margin:0">Совпало — значит, он тебя знает, и между вашими островами ложится доска моста. Разошлось — у вас готова тема для живого разговора: «А почему ты так подумал?»</p>
 <p class="note" style="margin:0">Так ты узнаёшь, каким тебя видят близкие, а мост доверия растёт с каждой партией. Твои ответы уже готовы, другу нужна минута.</p></div>
-<div class="card"><h2>Твои ответы</h2>`;
-for(let k=0;k<GN();k++)h+=`<div class="res"><div class="s">${k+1}. ${esc(sit(k).q)}</div><div>${esc(opt(sit(k),st.s[k]))}</div></div>`;
-h+=`</div><div class="row"><button class="main-btn" id="hm">Позвать друга: пойми меня</button><button class="n" id="nw">Ещё партию</button></div>`;
-app.innerHTML=h;$("nw").onclick=()=>fresh("solo");
+<button class="main-btn wbtn" id="hm">Позвать друга: пойми меня</button>
+${fold("soa",0,"<b>Твои ответы</b>",ansL())}<div class="row"><button class="n" id="nw">Ещё партию</button></div>`;
+gBack();$("nw").onclick=()=>fresh("solo");
 $("hm").onclick=()=>{if(!API){const c=$("tgs");if(c)c.parentNode.scrollIntoView({behavior:"smooth"});return}  /* гостю друга позвать — после входа */
 fresh("hero",{seed:st.seed,sw:st.sw,ad:st.ad,lv:st.lv,n:st.n,s:st.s,g:st.g,planted:1,pm:st.pm})}}  /* те же карточки и ответы → сразу ссылка «поймите меня» */
 /* все отвечают за меня: герой отвечает, собирает коды друзей, видит рейтинг */
 function heroShare(){ev1("game_answered",{mode:st.mode},"ga"+st.seed);
 const G=st.guessers||[];if(st.only)return onlyShare(G);
 const sc=G.map(f=>({n:f.name,p:f.g.filter((x,k)=>hit(sit(k),st.s[k],x)>0).length})).sort((a,b)=>b.p-a.p);
-const ops=G.length?st.s.map((x,k)=>.32+.68*G.filter(f=>Z(sit(k),f.g[k])>=0&&Z(sit(k),f.g[k])===Z(sit(k),x)).length/G.length):null;
-const B=st.bottle;
-let h=B?`<h1>Твоя бутылка в море</h1><div class="card"><p style="margin:0">Бутылка плавает. Когда её выловит незнакомец, бот пришлёт сообщение. Выловить могут до пяти человек.</p></div>
-<div class="card"><h2>Кто выловил</h2>${G.length?G.map(f=>`<div class="res"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(f.name)}</span><span class="note">${gF(f.gn,"понял","поняла","понимает")} тебя: ${f.g.filter((x,k)=>hit(sit(k),st.s[k],x)>0).length} из ${GN()}</span></div>${wishBox(f.wish,f.name,f.id)}</div>`).join(""):`<p class="note" style="margin:0">Пока никто.</p>`}<button class="n" id="rf" style="align-self:flex-start">Обновить</button></div>`
-:`<h1>${esc(st.name)}: поймите меня</h1><div class="card"><h2>Ссылка для компании</h2>${linkBox("Режим компании: одна ссылка на всех. Кинь её в общий чат или покажи QR-код — каждый попробует понять тебя у себя в телефоне, а их острова появятся на твоей карте.")}</div>
+const ops=G.length?st.s.map((x,k)=>G.filter(f=>Z(sit(k),f.g[k])>=0&&Z(sit(k),f.g[k])===Z(sit(k),x)).length/G.length):st.s.map(()=>0);
+if(st.bottle)return bottleMine(G);
+setNav("pass");app.innerHTML=`${gHead("Партия с компанией")}<section class="card pas imy">${island(st.s,st.s,ops)}<div class="pin"><h1>${esc(st.name)}: поймите меня</h1><p>${G.length?"Ярко растёт то, что поняла хотя бы половина друзей.":"Остров станет ярким, когда друзья тебя поймут."}</p></div></section><div class="card"><h2>Ссылка для компании</h2>${linkBox("Режим компании: одна ссылка на всех. Кинь её в общий чат или покажи QR-код — каждый попробует понять тебя у себя в телефоне, а их острова появятся на твоей карте.")}</div>
 <div class="card"><h2>Мосты к друзьям</h2>${sc.length?sc.map(r=>`<div class="res" style="flex-direction:row;justify-content:space-between"><span>${esc(r.n)}</span><span class="note">досок: ${r.p} из ${GN()}</span></div>`).join(""):`<p class="note" style="margin:0">Пока никого.</p>`}
-<button class="n" id="rf" style="align-self:flex-start">Обновить</button></div>`;
-h+=`${storyHero(G)}<div class="card"><h2>Твой остров</h2>${island(st.s,st.s,ops)}<p class="note" style="margin:0">${G.length?"Чем ярче растение, тем больше друзей поняли этот ответ.":"Остров проявится, когда придут ответы друзей."}</p></div>
-<button class="n" id="nw" style="align-self:flex-start">Новая игра</button>`;
-app.innerHTML=h;$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};if(!B)wireLink("Пойми, как я поступлю, — игра «Понимание»");$("rf").onclick=go;
-wireWish(st.gid,w=>go());
+<button class="n" id="rf" style="align-self:flex-start">Обновить</button></div>${storyHero(G)}<div class="row"><button class="n" id="nw">Новая игра</button></div>`;
+gBack();$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};wireLink("Пойми, как я поступлю, — игра «Понимание»");$("rf").onclick=go;
 app.querySelectorAll("button[data-p]").forEach(b=>b.onclick=()=>{const f=G.find(x=>x.id===+b.dataset.p),m=+b.dataset.m;API("/game/"+st.gid+"/mark","POST",{player:f.id,mark:m}).then(()=>{f.mark=m;save();heroShare()},()=>oops(go))})}
+const ansL=()=>`<div class="rsl">${st.s.slice(0,GN()).map((x,k)=>`<div class="res"><div class="s">${esc(sit(k).q)}</div><div>${esc(opt(sit(k),x))}</div></div>`).join("")}</div>`;
+/* своя бутылка (25.12): страничка в том же виде, что «Бутылка в море» — море, кто выловил, что внутри. Пять мест = BOTTLE_CATCHES в app/nunu.py */
+function bottleMine(G){const n=G.length,free=Math.max(0,5-n),q=GN();
+isPage("butylka","Твоя бутылка в море",n?"Бутылку выловили":"Бутылка плавает",free?(n?"О каждом, кто её выловит, бот пришлёт сообщение.":"Когда её выловят, бот пришлёт сообщение. Выловить могут до пяти человек."):"Она доплыла до всех пятерых.",`<div class="card"><div class="bth"><h2>Кто выловил</h2><span class="note">${n} из ${n+free}</span></div>
+<div class="bts" aria-hidden="true">${G.map(f=>`<i class="hav" translate="no">${esc([...(f.name||"?")][0].toUpperCase())}</i>`).join("")+"<i></i>".repeat(free)}</div>
+${n?G.map(f=>`<div class="res"><div class="bth"><b style="font-weight:500" translate="no">${esc(f.name)}</b><span class="note">${gF(f.gn,"понял","поняла","понимает")} тебя: ${f.g.filter((x,k)=>hit(sit(k),st.s[k],x)>0).length} из ${q}</span></div>${wishBox(f.wish,f.name,f.id)}</div>`).join(""):""}${free?`<button class="n" id="rf" style="align-self:flex-start">Обновить</button>`:""}</div>
+${storyHero(G)}${fold("btin",0,`<b>Что внутри</b><span>${q} ${pl(q,["вопрос","вопроса","вопросов"])}</span>`,ansL())}
+<button class="main-btn wbtn" id="bc">Выловить бутылку</button><div class="ptiles" style="grid-template-columns:1fr">${isTile("bt","note","Бросить ещё одну","Записка о тебе","--sand","--sand-fg")}</div>`);
+nav.back=()=>world();if($("rf"))$("rf").onclick=go;$("bc").onclick=()=>catchBottle();$("bt").onclick=()=>bottleNew();wireWish(st.gid,()=>go());hSync()}
 function guessResult(){
 const H=st.friend,hn=esc(H.name),L=[cap1(MKf(H.gn)[0]),cap1(MKf(H.gn)[1]),"Точно в цель"];
-if(st.only){app.innerHTML=`<h1>Ты и ${hn}</h1>${storyBlock()}<p class="note">${hn} увидит твой ответ: бот уже прислал сообщение.</p><button class="n" id="nw" style="align-self:flex-start">Новая игра</button>`;wireMark();$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};return}
+if(st.only){app.innerHTML=`${gHead("Партия с другом")}<h1>Ты и ${hn}</h1>${storyBlock()}<p class="note">${hn} увидит твой ответ: бот уже прислал сообщение.</p><button class="n" id="nw" style="align-self:flex-start">Новая игра</button>`;wireMark();gBack();$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};return}
 const v=[...Array(GN())].map((_,k)=>hit(sit(k),H.s[k],st.g[k]));
-const B=st.bottle,u=v.filter(x=>x>0).length;
-let h=B?`<h1>Бутылка от: ${hn}</h1><div class="card">${bridge(v,2)}<p style="margin:0">${gMe("Ты понял","Ты поняла","Ты понимаешь")} незнакомца в ${u} ${pl(u,["карточке","карточках","карточках"])} из ${GN()}.</p>${wishBox(st.wish,H.name,H.id)}</div>${storyBlock()}`
-:`<h1>Ты и ${hn}</h1>${bridgeCard(v,2,H.name,"Мост: ты и "+hn)}${storyBlock()}${`<p class="note">${hn} увидит ваш мост у себя: бот уже прислал сообщение.</p>`}<div class="card"><h2>По ситуациям</h2>`;
-for(let k=0;k<GN();k++){const a=hit(sit(k),H.s[k],st.g[k]);h+=`<div class="res"><div class="s">${k+1}. ${esc(sit(k).q)}</div><div>${hn}: ${esc(opt(sit(k),H.s[k]))}</div><div class="note">Ты думал: ${esc(opt(sit(k),st.g[k]))} <span class="tag ${a?"open":"fog"}">${L[lb(sit(k),a)].toLowerCase()}</span></div></div>`}
-h+=`</div><button class="n" id="nw" style="align-self:flex-start">Новая игра</button>`;
-if(B)h+=`<div class="row"><button class="n" id="cb">Выловить ещё</button><button class="g" id="rp">Пожаловаться</button></div>`;
-app.innerHTML=h;if(B){wireWish(st.join,w=>{st.wish=w;save();go()});wireReport(st.join);$("cb").onclick=catchBottle}else bridgeBtns(H.name);wireMark();$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()}}
+const SR=v.map((a,k)=>`<div class="res"><div class="s">${k+1}. ${esc(sit(k).q)}</div><div>${hn}: ${esc(opt(sit(k),H.s[k]))}</div><div class="note">Ты думал: ${esc(opt(sit(k),st.g[k]))} <span class="tag ${a?"open":"fog"}">${L[lb(sit(k),a)].toLowerCase()}</span></div></div>`).join("");
+if(st.bottle){const u=v.filter(x=>x>0).length;isPage("butylka","Бутылка в море",`Бутылка от: ${hn}`,`${gMe("Ты понял","Ты поняла","Ты понимаешь")} незнакомца в ${u} ${pl(u,["карточке","карточках","карточках"])} из ${GN()}.`,`<div class="card">${bridge(v,2)}${wishBox(st.wish,H.name,H.id)}</div>${storyBlock()}${fold("btsit",0,"<b>По вопросам</b>",`<div class="rsl">${SR}</div>`)}<button class="main-btn wbtn" id="cb">Выловить ещё</button><button class="g" id="rp" style="align-self:center">Пожаловаться</button>`);
+nav.back=()=>world();wireWish(st.join,w=>{st.wish=w;save();go()});wireReport(st.join);$("cb").onclick=()=>catchBottle();wireMark();return hSync()}
+let h=`${gHead("Партия с другом")}<h1>Ты и ${hn}</h1>${bridgeCard(v,2,H.name,"Мост: ты и "+hn)}${storyBlock()}${`<p class="note">${hn} увидит ваш мост у себя: бот уже прислал сообщение.</p>`}<div class="card"><h2>По ситуациям</h2>`;
+h+=SR+`</div><button class="n" id="nw" style="align-self:flex-start">Новая игра</button>`;
+app.innerHTML=h;gBack();bridgeBtns(H.name);wireMark();$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()}}
 /* только своя ситуация: без карточек и острова, одна история и ответы друзей */
-function onlyShare(G){app.innerHTML=`<h1>${esc(st.name)}: поймите мою ситуацию</h1>${st.to?`<div class="card"><p style="margin:0">Ушло: ${esc(st.toName)}. Бот уже прислал сообщение.</p></div>`:`<div class="card"><h2>Ссылка</h2>${linkBox("Кинь ссылку другу или в общий чат — каждый попробует понять тебя у себя в телефоне.")}</div>`}
+function onlyShare(G){app.innerHTML=`${gHead("Своя ситуация")}<h1>${esc(st.name)}: поймите мою ситуацию</h1>${st.to?`<div class="card"><p style="margin:0">Ушло: ${esc(st.toName)}. Бот уже прислал сообщение.</p></div>`:`<div class="card"><h2>Ссылка</h2>${linkBox("Кинь ссылку другу или в общий чат — каждый попробует понять тебя у себя в телефоне.")}</div>`}
 ${storyHero(G)||""}${G.length?"":`<p class="note">Здесь появятся ответы друзей.</p>`}<div class="row"><button class="n" id="rf">Обновить</button><button class="n" id="nw">Новая игра</button></div>`;
-if(!st.to)wireLink("Пойми, как я поступил, — игра «Понимание»");$("rf").onclick=go;$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};
+if(!st.to)wireLink("Пойми, как я поступил, — игра «Понимание»");gBack();$("rf").onclick=go;$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};
 app.querySelectorAll("button[data-p]").forEach(b=>b.onclick=()=>{const f=G.find(x=>x.id===+b.dataset.p),m=+b.dataset.m;API("/game/"+st.gid+"/mark","POST",{player:f.id,mark:m}).then(()=>{f.mark=m;save();heroShare()},()=>oops(go))})}
 /* мост вместо счёта: кооперация сближает, соревнование отдаляет. Доска = карточка, где вы поняли друг друга */
-function bridge(v,max){let g=`<svg viewBox="0 0 320 76" style="width:100%;max-width:520px;display:block;margin:0 auto" role="img" aria-label="Мост из ${v.filter(x=>x>0).length} досок">
-<rect width="320" height="76" rx="12" fill="var(--sea)"/><ellipse cx="14" cy="44" rx="30" ry="24" fill="var(--grass)"/><ellipse cx="306" cy="44" rx="30" ry="24" fill="var(--grass)"/>
-<line x1="40" y1="30" x2="280" y2="30" stroke="#888780"/><line x1="40" y1="56" x2="280" y2="56" stroke="#888780"/>`;
-v.forEach((x,k)=>{const cx=48+k*(224/Math.max(1,v.length-1))-7;g+=x?x>=max?`<rect x="${cx}" y="30" width="14" height="26" rx="2" fill="#BA7517"/>`:`<rect x="${cx+5.5}" y="30" width="3" height="26" rx="1.5" fill="#BA7517" opacity=".85"/>`:`<rect x="${cx}" y="35" width="14" height="16" rx="2" fill="none" stroke="#888780" stroke-dasharray="2 2"/>`});
+function bridge(v,max){const n=v.length,W0=Math.min(18,190/Math.max(1,n)-3),B=(x,k,c)=>`<path d="${shore(x,48,52,k,x>9)}" fill="${c}"/>`;
+let g=`<svg viewBox="0 0 320 96" style="width:100%;max-width:520px;display:block;margin:0 auto;border-radius:14px;background:#6DB2C9" role="img" aria-label="Мост из ${v.filter(x=>x>0).length} досок">
+<path d="M120 14q4-4 8 0t8 0M196 86q4-4 8 0t8 0M228 12q4-4 8 0t8 0" fill="none" stroke="#fff" stroke-width="1.2" opacity=".6"/>${[8,312].map(x=>B(x,1.34,"#86C3D4")+B(x,1.18,"#A9DBE4")+B(x,1,"#EBD9AE")+B(x,.84,"#8CBB55")).join("")}`;
+v.forEach((x,k)=>{const cx=160+(k-(n-1)/2)*(196/Math.max(1,n)),r=(w,h,y,a)=>`<rect x="${f1(cx-w/2)}" y="${y}" width="${f1(w)}" height="${h}" rx="2" ${a}/>`;
+g+=x?x>=max?r(W0,34,33,'fill="#2C6E86" opacity=".35"')+r(W0,32,31,'fill="#C08A4E"')+r(W0,4,31,'fill="#DDB07A"')+r(W0,3,60,'fill="#8A5A2B"'):r(3,32,31,'fill="#E3CFA4"'):r(W0,26,34,'fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 3" opacity=".75"')});
+[31,63].forEach(y=>g+=`<path d="M56 ${y}Q160 ${y+5} 264 ${y}" fill="none" stroke="#7A5A36" stroke-width="2.4"/>`);[[56,31],[264,31],[56,63],[264,63]].forEach(([x,y])=>g+=`<rect x="${x-3}" y="${y-7}" width="6" height="12" rx="2" fill="#6B4A2B"/>`);
 return g+`</svg>`}
 /* ponytail: стадии моста по Холлу (канат → два каната → настил → камень); пороги в досках условные, подстроить по данным */
 let bridges=ls.get("nunu-bridges")||{};
@@ -1559,7 +1529,7 @@ const eyes=[...Array(N)].map((_,k)=>k).filter(k=>sit(k).eye&&f.s[k]!==PASS);
 const insight=`<div class="card"><h2>Что вы узнали друг о друге</h2>${eyes.length?`<div class="zone">Глазами друга: ${fn} о тебе</div>${eyes.map(k=>{const s=sit(k);return`<div class="res"><div class="s">${esc(s.q)}</div><div><b>${fn}:</b> ${esc(opt(s,f.s[k]))}</div><div class="note">${lb(s,hit(s,f.s[k],st.g[k]))===2?gMe("Ты так и думал","Ты так и думала","Совпало с твоим вариантом")+" 🤝":"Твой вариант: "+esc(opt(s,st.g[k]))}</div></div>`}).join("")}`:""}<p style="margin:0"><span>${opens?`Открытий друг о друге за партию: ${opens}.`:"Вы поняли друг друга во всём."}</span>${best?` <span>Лучше всего вы понимаете друг друга в ${CAT[best[1]]}.</span>`:""}${opens&&more[0]?` <span>Больше всего открытий — в ${CAT[more[1]]}.</span>`:""}</p>
 ${news.length?`<div class="zone">Новое для тебя</div>${news.slice(0,4).map(([s,own,g])=>`<div class="res"><div class="s">${esc(s.q)}</div><div><b>${fn}:</b> ${esc(opt(s,own))}</div><div class="note">Твой вариант: ${esc(opt(s,g))}</div></div>`).join("")}`:""}
 <div class="zone">Вопрос для разговора</div>${talk?`<div class="res"><div class="s">${esc(talk[0].q)}</div><div><b>${talk[3]?fn:"Ты"}:</b> ${esc(opt(talk[0],talk[1]))}</div><div class="note">${talk[3]?"Твой вариант":"Вариант друга"}: ${esc(opt(talk[0],talk[2]))}</div></div><p style="margin:0">Спросите друг друга: почему так? Пара минут разговора — и мост крепче.</p>`:`<p style="margin:0">Спроси друга, какой ответ дался труднее всего и почему.</p>`}</div>`;
-let h=`<h1>${esc(st.name)} и ${fn}</h1><div class="card"><p style="margin:0">${gMe("Ты понял","Ты поняла","Ты понимаешь")} <b>${fn}</b>: ${mine} из ${N}. <b>${fn}</b> ${gF(f.gn,"понял","поняла","понимает")} тебя: ${their} из ${N}.</p>${N&&mine===N&&their===N?`<h2 style="margin:0">У вас взаимопонимание 🤝</h2>`:""}${N?`<button class="n" id="sto" style="align-self:flex-start">📸 Картинка для сторис</button>`:""}</div>${insight}${bridgeCard(v,4,f.name,"Ваш мост")}${storyBlock()}<div class="card"><h2>По ситуациям</h2>`;
+setNav("pass");let h=`${gHead("Партия с другом")}<div class="card"><h1>${esc(st.name)} и ${fn}</h1><p style="margin:0">${gMe("Ты понял","Ты поняла","Ты понимаешь")} <b>${fn}</b>: ${mine} из ${N}. <b>${fn}</b> ${gF(f.gn,"понял","поняла","понимает")} тебя: ${their} из ${N}.</p>${N&&mine===N&&their===N?`<h2 style="margin:0">У вас взаимопонимание 🤝</h2>`:""}${N?`<button class="n" id="sto" style="align-self:flex-start">📸 Картинка для сторис</button>`:""}</div>${insight}${bridgeCard(v,4,f.name,"Ваш мост")}${storyBlock()}<div class="card"><h2>По ситуациям</h2>`;
 for(let k=0;k<GN();k++){const s=sit(k),a=hit(s,st.s[k],f.g[k]),b=hit(s,f.s[k],st.g[k]);
 h+=`<div class="res"><div class="s">${k+1}. ${esc(s.q)}</div>
 <div>${s.eye?"Ты про друга":"Ты"}: ${esc(opt(s,st.s[k]))} <span class="tag ${a?"open":"fog"}">${fn}: ${L[lb(s,a)]}</span></div>
@@ -1569,12 +1539,12 @@ h+=`</div>`;
 const cur=[0,0,0],past=[];st.s.forEach((x,k)=>{const z=Z(sit(k),x);if(z>=0)cur[z]++});seeds.forEach(x=>{if(x.z>=0&&x.z<3){if(cur[x.z])cur[x.z]--;else past.push(x.z)}});
 let isl=0;[[st.s,f.g,"Твой остров",past],[f.s,st.g,"Остров: "+fn,[]]].forEach(([own,gs,title,pz])=>{const c=[0,0,0];let open=0;
 let all=0;own.forEach((x,k)=>{const z=Z(sit(k),x);if(z<0)return;all++;c[z]++;if(z===Z(sit(k),gs[k]))open++});if(!all&&!pz.length)return;isl++;pz.forEach(z=>c[z]++);
-h+=`<div class="card"><h2>${title}</h2>${island(own,gs,null,pz)}
-<p class="note" style="margin:0">${pz.length?`За все партии: сад ${c[0]} · лес ${c[1]} · скалы ${c[2]}. ${all?`В этой партии друг понял ${open} из ${all}, приглушённое выросло раньше.`:"В этой партии ситуаций не было, остров вырос раньше."}`:`Сад ${c[0]} · лес ${c[1]} · скалы ${c[2]}. Яркое друг понял (${open}), бледное пока в тумане (${all-open}).`}</p></div>`});
+h+=`<section class="card pas imy">${island(own,gs,null,pz)}<div class="pin"><h2>${title}</h2><p>${pz.length?`За все партии: сад ${c[0]} · лес ${c[1]} · скалы ${c[2]}.`:`Сад ${c[0]} · лес ${c[1]} · скалы ${c[2]}.`}</p>
+<p class="note">${all?`<span>${own===st.s?"Друг понял":gMe("Ты понял","Ты поняла","Ты понимаешь")}:</span> <span>${open} из ${all}.</span> <span>${open<all?"Остальное пока просвечивает.":"Всё растёт ярко."}</span>`:"В этой партии ситуаций не было, остров вырос раньше."}</p></div></section>`});
 if(!isl)h+=`<div class="card"><h2>Острова</h2><p class="note" style="margin:0">Острова растут из ситуаций, а в этой партии их не было. Ситуации откроются, когда мост окрепнет: тогда каждый ответ станет растением.</p></div>`;
 const J=API&&st.join;
-h+=`${J?`<p class="note">${fn} увидит ваш мост у себя: бот уже прислал сообщение.</p>`:""}<p class="note">Туман — не ошибка, а повод спросить: «Почему ты так подумал?»</p><div class="row">${J?"":`<button class="main-btn" id="bk">Кто ещё ответил</button>`}<button class="n" id="nw">Сыграть с кем-то ещё</button></div>`;
-app.innerHTML=h;bridgeBtns(f.name);wireMark();if(N)$("sto").onclick=()=>{const t=bridges[bkey(f.name)]||0,i=STG.reduce((a,g,k)=>t>=g[0]?k:a,0),ln=(n,m)=>`${n}: ${m} из ${N}`;
+h+=`${J?`<p class="note">${fn} увидит ваш мост у себя: бот уже прислал сообщение.</p>`:""}<p class="note">Просвечивает — значит, есть повод спросить: «Почему ты так подумал?»</p><div class="row">${J?"":`<button class="main-btn" id="bk">Кто ещё ответил</button>`}<button class="n" id="nw">Сыграть с кем-то ещё</button></div>`;
+app.innerHTML=h;gBack();bridgeBtns(f.name);wireMark();if(N)$("sto").onclick=()=>{const t=bridges[bkey(f.name)]||0,i=STG.reduce((a,g,k)=>t>=g[0]?k:a,0),ln=(n,m)=>`${n}: ${m} из ${N}`;
 storyPick({me:st.name,fr:f.name,pct:Math.round((mine+their)/(2*N)*100),sum:mine+their,all:2*N,opens,eye:[...Array(N)].map((_,k)=>sit(k).eye&&f.s[k]!==PASS?opt(sit(k),f.s[k]):"").filter(Boolean),stage:STG[i][1],lines:[ln(st.name,mine),ln(f.name,their)]})};if(!J)$("bk").onclick=()=>{st.friend=null;save();go()};$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()}}
 /* ===== 23.12 «Отвечаем друг за друга» (идея пользователя): за себя никто не отвечает. Я отвечаю за друга, друг — за меня,
 потом каждый открывает карточки о себе: понял друг или не совсем, и как на самом деле. Эти отметки и есть мои настоящие ответы: из них растёт сад.
@@ -1585,7 +1555,7 @@ function takenCard(){const n=esc(st.taken);card(`<h2>Эта партия — д�
 $("tkn").onclick=()=>{st.taken=null;save();pairWho()};if(API)$("mp").onclick=()=>{st.taken=null;save();world()}}
 function pairWho(dr){setNav(null);const near=dr==="blizhe",o=near?{lv:1}:{};
 if(API&&!W){busy("Открываю карточки…");return API("/world").then(w=>{W=w;pairWho(dr)},()=>oops(()=>pairWho(dr)))}
-const F=API?W.friends:[];card(`<span class="who">${near?"Узнай ближе":"Понимание"}</span><h2>За кого отвечаешь?</h2>
+const F=API?W.friends:[];cardH(near?"Узнай ближе":"Понимание","Назад",`<h2>За кого отвечаешь?</h2>
 <p style="margin:0">${near?"Ты отвечаешь на семь карточек за близкого человека, а он потом за тебя. И каждый открывает, что о нём думает другой.":"Ты отвечаешь на семь карточек за друга, а друг потом за тебя. И каждый открывает, что о нём думают."}</p>
 ${F.length?`<div class="row" id="pwf">${F.map(f=>`<button class="n" data-f="${f.id}" translate="no">${esc(f.name)}</button>`).join("")}</div><div class="zone">Или кто-то новый</div>`:""}
 <label class="pf"><span class="zone">Имя</span><input id="pwn" maxlength="30" placeholder="Например: Аня" autocomplete="off"></label>
@@ -1639,7 +1609,7 @@ their=A1.filter(k=>f.op[k].m).length,mine=B1.filter(k=>f.th[k]&&f.th[k].m).lengt
 const v=all.map(k=>(f.op[k]&&f.op[k].m||0)+(f.th[k]&&f.th[k].m||0)),nw=(K,M,G)=>K.filter(k=>M[k]&&!M[k].m&&realOf(sit(k),M[k],G[k]));
 const rep=k=>f.th[k].t?" "+repBtn("real",(st.gid||st.join)+":"+k+":"+(st.gid?f.id+":p":myId()+":o")):"";
 const real=(k,M,G)=>`<span translate="no">${esc(realOf(sit(k),M[k],G[k]))}</span>`,N1=nw(A,f.op,f.g),N2=nw(B,f.th,st.g);
-let h=`<div class="rvp" style="background-image:url(/img/ponimanie-most.webp)" role="img" aria-label="Двое идут по мосту между островами"></div><h1 class="rvt">Ты и ${fn}</h1>
+let h=`${gHead("Партия с другом")}<div class="rvp" style="background-image:url(/img/ponimanie-most.webp)" role="img" aria-label="Двое идут по мосту между островами"></div><h1 class="rvt">Ты и ${fn}</h1>
 <div class="sc2">${A1.length?`<div class="card"><b>${their} из ${A1.length}</b><span>${fn} ${gF(f.gn,"понял","поняла","понимает")} тебя</span></div>`:""}${B1.length?`<div class="card"><b>${ok?`${mine} из ${B1.length}`:"⏳"}</b><span>${ok?gMe("Ты понял, что ответит","Ты поняла, что ответит","Ты понимаешь, что ответит")+" "+fn:"Ждём: "+fn+" ещё открывает твои ответы"}</span></div>`:""}</div>
 ${ok&&A1.length&&B1.length&&their===A1.length&&mine===B1.length?`<div class="card"><h2>У вас взаимопонимание 🤝</h2></div>`:""}${ok?"":`<p class="note" style="margin:0">Мост достроится, когда ${fn} откроет твои ответы. Бот напишет.</p>`}`;
 h+=bridgeCard(v,4,f.name,"Ваш мост");
@@ -1647,7 +1617,7 @@ if(N1.length||N2.length)h+=`<div class="card" style="background:var(--sand);colo
 const tag=(m,y,eye)=>m&&eye?(m.m?`<span class="tag open">принято</span>`:`<span class="tag fog">${eye}</span>`):m?`<span class="tag ${m.m?"open":"fog"}">${m.m?y:"не совсем"}</span>`:"";
 h+=`<div class="card"><h2>По карточкам</h2>${all.map((k,j)=>{const s=sit(k);return`<div class="res"><div class="s">${j+1}. ${A.includes(k)?esc(s.q):`<span translate="no">${esc(frQ(s,f.name))}</span>`}</div>${A.includes(k)?`<div>${fn} о тебе: <span>${esc(opt(s,f.g[k]))}</span> ${tag(f.op[k],gF(f.gn,"понял","поняла","понято"),s.eye&&"вижу себя иначе")}</div>`:""}${B.includes(k)?`<div>Ты о друге: <span>${esc(opt(frS(s),st.g[k]))}</span> ${tag(f.th[k],gMe("понял","поняла","понято"),s.eye&&"видит себя иначе")}</div>`:""}</div>`}).join("")}</div>
 <div class="row">${ok&&A1.length&&B1.length?`<button class="n" id="sto">📸 Картинка для сторис</button>`:""}${isGrp()&&st.gid?`<button class="n" id="bk">Кто ещё ответил</button>`:""}${meLeft().length?`<button class="n" id="pme">Два вопроса о себе — для портрета острова</button>`:""}${ptHas()?`<button class="n" id="ptb">🪞 Мой портрет</button>`:""}<button class="n" id="nw">Сыграть с кем-то ещё</button></div>`;
-app.innerHTML=h;bridgeBtns(f.name);$("nw").onclick=()=>pairWho();if($("ptb"))$("ptb").onclick=()=>portrait();if($("pme"))$("pme").onclick=()=>proMe(go);if($("bk"))$("bk").onclick=()=>{st.friend=null;st.planted=0;save();go()};
+app.innerHTML=h;gBack();bridgeBtns(f.name);$("nw").onclick=()=>pairWho();if($("ptb"))$("ptb").onclick=()=>portrait();if($("pme"))$("pme").onclick=()=>proMe(go);if($("bk"))$("bk").onclick=()=>{st.friend=null;st.planted=0;save();go()};
 if($("sto"))$("sto").onclick=()=>{const t=bridges[bkey(f.name)]||0,i=STG.reduce((a,g,k)=>t>=g[0]?k:a,0);
 storyPick({me:st.name,fr:f.name,pct:Math.round((mine+their)/(A1.length+B1.length)*100),sum:mine+their,all:A1.length+B1.length,opens:A1.length+B1.length-mine-their,eye:A.filter(k=>sit(k).eye).map(k=>opt(sit(k),f.g[k])),stage:STG[i][1],lines:[`${st.name}: ${mine} из ${B1.length}`,`${f.name}: ${their} из ${A1.length}`]})}}
 /* ===== Картинка итога для сторис (09.12): два вида на выбор — «Картина» (живопись на весь экран) и «Ночь» (картина в янтарном круге).
@@ -2029,19 +1999,19 @@ API("/slope","POST",{q}).then(r=>{const site=plot.site=plot.site||{},L=Math.max(
 site.slope=r.pct<.5?`Почти ровный (≈${pm1(r.pct)} %)`:`Понижение на ${dir8(r.az)}, ≈${pm1(r.pct)} %${L?` — на ${pm1(L)} м это ≈${pm1(L*r.pct/100)} м`:""}`;savePlot();cb(r)},
 st=>cb(null,st===422?"Не нашёл координаты: нажми «Я на участке» или вставь ссылку на точку в Google Картах.":"Сервис рельефа не ответил. Попробуй позже."))}
 function plotHome(){setNav("plot");nav.back=()=>plotMap();pMig();
-app.innerHTML=`<button class="n" id="pmap" style="align-self:flex-start">← Карта участка</button><h1>Анкета участка</h1><div class="card"><p style="margin:0">Исходные данные для макета участка и учёта ресурсов. Заполняй по разделам, в любом темпе: всё сохраняется само.</p>
+app.innerHTML=`${pHead("Анкета участка","К участку")}<div class="card"><p style="margin:0">Исходные данные для макета участка и учёта ресурсов. Заполняй по разделам, в любом темпе: всё сохраняется само.</p>
 <p class="note" style="margin:0">Принцип: берём столько, сколько участок даёт без истощения. Ни одно улучшение не уводит другой поток в минус.</p></div>
 <div class="card">${PF.map(([k,t,,d],i)=>{const[a,b]=pDone(k,d);return`<button class="n prow" data-s="${i}"><span style="flex:1">${esc(t)}</span><span class="tag ${b?a>=b?"open":"fog":a?"open":"fog"}">${b?a+" из "+b:a}</span></button>`}).join("")}</div>`;
-$("pmap").onclick=()=>plotMap();app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>plotSec(+b.dataset.s))}
+$("pbk").onclick=()=>plotMap();app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>plotSec(+b.dataset.s))}
 function plotSec(i){setNav("plot");nav.back=plotHome;pMig();const[k,title,hint,d]=PF[i],v=pRows(k,d);let body;
 if(d.f)body=`<div class="card"><div class="pgrid">${d.f.map(f=>pIn(k,f,v[f[0]])).join("")}</div></div>`+(k==="site"?pSidesCard():"");
 else if(d.l)body=`<div class="card"><div class="row"><input id="pl" maxlength="120" placeholder="Бочка под водосток у дома"><button class="main-btn" id="pla">Добавить</button></div><span class="err" id="ple"></span>
 ${v.length?v.map((t,j)=>`<div class="prow"><span style="flex:1">${esc(t)}</span><button class="t" data-sow="${j}">В сад</button><button class="n" data-del="${j}" aria-label="Убрать план">×</button></div>`).join(""):`<p class="note" style="margin:0">Пока пусто.</p>`}</div>`;
 else body=v.map((r,j)=>`<div class="card"><h2>${esc(d.r?d.r[j]:r.what||"Строка "+(j+1))}</h2><div class="pgrid">${d.t.map(f=>pIn(k+"."+j,f,r[f[0]])).join("")}</div>
 ${d.r?"":`<button class="n" data-del="${j}" style="align-self:flex-start">Убрать строку</button>`}</div>`).join("")+(d.r?"":`<button class="main-btn" id="padd">Добавить строку</button>`);
-app.innerHTML=`<button class="n" id="pback" style="align-self:flex-start">← Анкета</button><h1>${esc(title)}</h1><p class="note" style="margin:0">${esc(hint)}</p>${body}
+app.innerHTML=`${pHead("Анкета участка","Назад")}<h1>${esc(title)}</h1><p class="note" style="margin:0">${esc(hint)}</p>${body}
 <div class="row">${i>0?`<button class="n" id="pprev">← Назад</button>`:""}${i<PF.length-1?`<button class="main-btn" id="pnext">Дальше: ${esc(PF[i+1][1].replace(/^\d+\. /,""))}</button>`:""}</div>`;
-$("pback").onclick=plotHome;if($("pprev"))$("pprev").onclick=()=>plotSec(i-1);if($("pnext"))$("pnext").onclick=()=>plotSec(i+1);
+$("pbk").onclick=plotHome;if($("pprev"))$("pprev").onclick=()=>plotSec(i-1);if($("pnext"))$("pnext").onclick=()=>plotSec(i+1);
 const err=id=>app.querySelector(`[data-e="${id}"]`);
 app.querySelectorAll("[data-p]").forEach(x=>x.oninput=x.onchange=()=>{const val=x.value.trim(),ok=!x.dataset.num||val===""||/^-?\d+([.,]\d+)?$/.test(val);
 err(x.id).textContent=ok?"":"Только число, например 12,5";if(ok){pSet(x.dataset.p,x.dataset.k,val);if($("pshape"))$("pshape").textContent=pShapeTxt()}});
@@ -2393,14 +2363,14 @@ b.innerHTML=`${innerWidth<640?"":`<span style="font-size:14px">Пробный у
 $("gsvb").onclick=()=>{b.style.flexDirection="column";b.style.width="min(420px,calc(100% - 150px))";b.style.alignItems="stretch";b.innerHTML=`<p style="margin:0">Войди через Telegram — участок сохранится в аккаунте, и рисовать можно дальше с любого устройства, в том числе в JoyDAO в Telegram.</p><p class="note" style="margin:0">Уже есть участок в аккаунте? Тогда пробный объединится с ним: всё нарисованное здесь добавится к нему.</p><div id="tgw2"></div><button class="n" id="gsvx" style="align-self:flex-start">Позже</button>`;
 tgWidget("tgw2");$("gsvx").onclick=()=>{b.remove();pTry()}}}
 function plotPick(){if(typeof PS==="object"&&PS.guest)guestExit();setNav("plot");const L=plotList(),nm=n=>String(n||"").trim().slice(0,40);
-app.innerHTML=`<h1>Мой участок</h1><p class="note" style="margin:0">Можно вести до ${PMAX} проектов: свой участок, дачу родителей, участок мечты. Гости видят тот, что открыт сейчас.</p>
+app.innerHTML=`${pHead("Мой участок","Назад")}<p class="note" style="margin:0">Можно вести до ${PMAX} проектов: свой участок, дачу родителей, участок мечты. Гости видят тот, что открыт сейчас.</p>
 ${L.map(x=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><input data-pn="${x.id}" value="${esc(x.name)}" maxlength="40" aria-label="Название проекта" style="flex:1;min-width:0">
 ${x.cur?`<span class="note">открыт</span>`:L.length>1?`<button class="n pi" data-pd="${x.id}" aria-label="Удалить проект">🗑</button>`:""}</div>
 <button class="${x.cur?"main-btn":"n"}" data-po="${x.id}" style="align-self:flex-start">${x.cur?"Открыть":"Перейти к этому проекту"}</button></div>`).join("")}
 <div class="card"><h2>Готовый план: семейное поместье 1 га</h2><p class="note" style="margin:0">Участок 100 × 100 м, где семья сама себя кормит: лесополоса от ветра, дом, теплицы и грядки у дома, ягодник, сад на 24 дерева, ульи, поле, луг, пруд с баней, свой колодец и солнечные панели. Встанет отдельным проектом — меняй как хочешь.</p><button class="main-btn" id="ptpl" style="align-self:flex-start">🏡 Взять этот план</button><span class="err" id="tple"></span></div>
 <div class="card"><h2>Готовый план: поместье будущего</h2><p class="note" style="margin:0">Гектар в духе архитектуры будущего: дом из трёх куполов со стеклянными переходами, оранжерея-сфера с круговыми грядками, мастерская и гостевые купола, пруд с причалом, пищевой лес, ветряки и солнечное поле. Встанет отдельным проектом — меняй как хочешь.</p><button class="main-btn" id="ptpl2" style="align-self:flex-start">🔮 Взять этот план</button><span class="err" id="tple2"></span></div>
 ${L.length<PMAX?`<div class="card"><h2>Новый проект</h2><div class="row" style="gap:8px"><input id="pnew" maxlength="40" placeholder="Например: Дача у реки" style="flex:1;min-width:0"><button class="n" id="padd">＋ Создать</button></div><span class="err" id="pne"></span></div>`:`<p class="note">Проектов уже ${PMAX}. Чтобы начать новый, удали ненужный.</p>`}`;
-app.querySelectorAll("[data-pn]").forEach(e=>e.onchange=()=>{const v=nm(e.value)||"Мой участок",id=e.dataset.pn;if(id===(plot.pid||"p1"))plot.pname=v;else{const a=(plot.alt||[]).find(x=>x.id===id);if(a)a.name=v}savePlot()});
+$("pbk").onclick=goBack;app.querySelectorAll("[data-pn]").forEach(e=>e.onchange=()=>{const v=nm(e.value)||"Мой участок",id=e.dataset.pn;if(id===(plot.pid||"p1"))plot.pname=v;else{const a=(plot.alt||[]).find(x=>x.id===id);if(a)a.name=v}savePlot()});
 app.querySelectorAll("[data-po]").forEach(b=>b.onclick=()=>{plotSwitch(b.dataset.po);plotMap()});
 app.querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Точно удалить?";return}
 const id=b.dataset.pd;plot.alt=(plot.alt||[]).filter(x=>x.id!==id);seeds.forEach(x=>{if(x.lp===id){delete x.loff;delete x.lp}});saveSeeds();savePlot();plotPick()});
@@ -3536,14 +3506,11 @@ if(!r||!r.h.length||Date.now()-r.t>36e5)return false;try{if(!same&&!/^(back_forw
 const now=r.h.pop();hist=r.h.filter(x=>HSCR.has(x.n));hIn++;try{window[now.n](...now.a)}catch(e){hIn--;hist=[];return false}hIn--;hSync();return true}
 /* бутылка: случайная чужая, не друга, ещё не выловленная мной */
 function catchBottle(){busy("Закидываю сеть…");API("/bottle").then(r=>{if(r.gid)return join(r.gid).then(go);
-card(`<h2>Море пока пустое</h2><p style="margin:0">Все бутылки уже выловлены. Брось свою — её выловит кто-нибудь, кого ты ещё не знаешь.</p><div class="row"><button class="main-btn" id="bt">Бросить свою</button><button class="n" id="mp">На карту</button></div>`);
-$("bt").onclick=()=>bottleNew();$("mp").onclick=world},()=>oops(catchBottle))}
+isPage("butylka","Бутылка в море","Море пока пустое","Все бутылки уже выловлены. Брось свою — её выловит кто-нибудь, кого ты ещё не знаешь.",`<button class="main-btn wbtn" id="bt">Бросить свою</button>`);
+$("bt").onclick=()=>bottleNew()},()=>oops(catchBottle))}
 /* бутылка в море (25.11): незнакомцам — только лёгкие вопросы разминки; сколько, 3–9, решает сам игрок */
-function bottleNew(){card(`<span class="who">Бутылка в море</span><h2>Сколько вопросов положить?</h2>
-<p style="margin:0">Вопросы о доверии, помощи и мечтах. Меньше — быстрее ответят, больше — лучше узнают тебя.</p>
-<div class="duo" role="group" aria-label="Сколько вопросов" style="grid-template-columns:repeat(4,1fr)">${[3,4,5,6,7,8,9].map(n=>`<button class="n" data-bn="${n}" style="min-height:64px;padding:10px 4px;font:500 1.25rem var(--disp)">${n}</button>`).join("")}</div>
-<button class="g" id="bx" style="align-self:flex-start">Назад</button>`);
-app.querySelectorAll("[data-bn]").forEach(b=>b.onclick=()=>fresh("hero",{bottle:1,n:+b.dataset.bn}));$("bx").onclick=goBack}
+function bottleNew(){isPage("butylka","Бутылка в море","Сколько вопросов положить?","Вопросы о доверии, помощи и мечтах. Меньше — быстрее ответят, больше — лучше узнают тебя.",`<div class="card bnn" role="group" aria-label="Сколько вопросов">${[3,4,5,6,7,8,9].map(n=>`<button class="n" data-bn="${n}">${n}</button>`).join("")}</div>`);
+app.querySelectorAll("[data-bn]").forEach(b=>b.onclick=()=>fresh("hero",{bottle:1,n:+b.dataset.bn}))}
 /* взаимная бутылка: мост, только если оба захотели (договорённость 07.11) */
 function wishBox(w,name,id){const n=esc(name);if(!w)return"";
 if(w.friends)return`<p style="margin:0"><b style="font-weight:500">Взаимная бутылка!</b> Ваши острова теперь рядом — загляни на карту.</p>`;
@@ -3556,11 +3523,9 @@ API("/bottle/"+gid+"/report","POST").then(()=>card(`<h2>Спасибо</h2><p st
 /* позвать: ссылка сразу в выбор чата Telegram, карточки — потом, когда друг на карте */
 /* 13.12 «Позвать в гости»: ссылка-приглашение с хвостом «p» — открывший получает мост и сразу видит этот участок */
 function pInvite(){if(prefs.visitClosed){delete prefs.visitClosed;ls.set("nunu-prefs",prefs)}busy("Готовлю приглашение…");API("/invite?plot=1","POST").then(r=>{const msg="Заходи в гости — посмотри мой участок 🏡 Пара минут, вход через Telegram.";
-card(`<span class="who">Приглашение</span><h2>Позови в гости</h2>${linkBox("Друг откроет ссылку — между вашими островами появится мост, и он сразу окажется у тебя на участке: посмотрит план, 3D и оставит заметки. Ссылка подходит для многих.",r.link)}
-<button class="n" id="mp" style="align-self:flex-start">← К участку</button>`);wireLink(msg,r.link);$("mp").onclick=()=>plotMap()},()=>oops(pInvite))}
+cardH("Приглашение","К участку",`<h2>Позови в гости</h2>${linkBox("Друг откроет ссылку — между вашими островами появится мост, и он сразу окажется у тебя на участке: посмотрит план, 3D и оставит заметки. Ссылка подходит для многих.",r.link)}`,()=>plotMap());wireLink(msg,r.link)},()=>oops(pInvite))}
 function invite(){busy("Готовлю приглашение…");API("/invite","POST").then(r=>{const msg="Ответь на несколько карточек обо мне — и посмотрим, насколько мы понимаем друг друга. Пара минут, вход через Telegram.";
-card(`<span class="who">Приглашение</span><h2>Позови друга</h2>${linkBox("Когда друг откроет ссылку, его остров появится рядом с твоим, а бот пришлёт тебе сообщение. Тогда и сыграете. Ссылка подходит для многих: можно кинуть в общий чат.",r.link)}
-<button class="n" id="mp" style="align-self:flex-start">На карту</button>`);wireLink(msg,r.link);$("mp").onclick=world},()=>oops(invite))}
+cardH("Приглашение","Назад",`<h2>Позови друга</h2>${linkBox("Когда друг откроет ссылку, его остров появится рядом с твоим, а бот пришлёт тебе сообщение. Тогда и сыграете. Ссылка подходит для многих: можно кинуть в общий чат.",r.link)}`);wireLink(msg,r.link)},()=>oops(invite))}
 const P10=()=>Array(3).fill(PASS),onlyStory=(o={})=>fresh("hero",{only:1,s:P10(),g:P10(),...o});
 /* ступень лесенки: мост с этим другом < 3 досок — разминка; < 10 — +«Кто я»; < 20 — +сцена; дальше — «Кто я», сцена, «Личное» */
 const LADDER=b=>b<10?0:b<30?1:b<60?2:3,lvFor=(mode,o)=>o.bottle?9:o.to?LADDER(((W&&W.friends||[]).find(f=>f.id===o.to)||{}).boards||0):mode==="solo"?2:0;
@@ -3833,9 +3798,9 @@ const l=200;sQR(x,q,l,1590,200,true);x.textAlign="left";x.fillStyle="#FBF3E6";x.
 /* позвать двух своих друзей друг к другу: у двоих с общим другом больше шансов сойтись (Granovetter 1973).
 Мост между ними — только когда приглашение открыли оба; были ли они уже знакомы, сервер не говорит */
 function meetPick(fid){withFr(fid,f=>{setNav("deal");const fn=esc(f.name),O=meetO(f),back=()=>passport(fid);if(!O.length)return passport(fid);
-app.innerHTML=`<div class="card"><span class="who">Общие связи · ${fn}</span><h2>С кем?</h2><p class="note" style="margin:0">Оба получат приглашение от бота с твоим именем. Мост между их островами появится, когда его откроют оба.</p><div class="row col">${O.map(x=>`<button class="n" data-o="${x.id}">${esc(x.name)}</button>`).join("")}<button class="n" id="mtb">← Назад</button></div></div>`;
-nav.back=back;hSync();$("mtb").onclick=goBack;  /* каждый шаг «Общих связей» — с «← Назад» (18.12) */
-app.querySelectorAll("button[data-o]").forEach(b=>b.onclick=()=>{const o=W.friends.find(x=>x.id===+b.dataset.o);b.disabled=true;API("/friend/"+f.id+"/meet","POST",{other:o.id}).then(()=>{(W.paired=W.paired||[]).push([f.id,o.id].sort((p,q)=>p-q));app.innerHTML=`<div class="card"><span class="who">Общие связи</span><h2>Приглашение ушло</h2><p style="margin:0">Позвал: ${fn} и ${esc(o.name)}. Если они ещё не знакомы в игре, бот написал обоим.</p><div class="row"><button class="n" id="mtb">← Назад</button></div></div>`;nav.back=O.length>1?()=>meetPick(fid):back;hSync();$("mtb").onclick=goBack},()=>oops(world))})})}
+app.innerHTML=`${pHead("Общие связи","Назад")}<div class="card"><h2>С кем?</h2><p class="note" style="margin:0">Оба получат приглашение от бота с твоим именем. Мост между их островами появится, когда его откроют оба.</p><div class="row col">${O.map(x=>`<button class="n" data-o="${x.id}">${esc(x.name)}</button>`).join("")}</div></div>`;
+nav.back=back;hSync();$("pbk").onclick=goBack;  /* каждый шаг «Общих связей» — с «← Назад» (18.12) */
+app.querySelectorAll("button[data-o]").forEach(b=>b.onclick=()=>{const o=W.friends.find(x=>x.id===+b.dataset.o);b.disabled=true;API("/friend/"+f.id+"/meet","POST",{other:o.id}).then(()=>{(W.paired=W.paired||[]).push([f.id,o.id].sort((p,q)=>p-q));app.innerHTML=`${pHead("Общие связи","Назад")}<div class="card"><h2>Приглашение ушло</h2><p style="margin:0">Позвал: ${fn} и ${esc(o.name)}. Если они ещё не знакомы в игре, бот написал обоим.</p></div>`;nav.back=O.length>1?()=>meetPick(fid):back;hSync();$("pbk").onclick=goBack},()=>oops(world))})})}
 /* ---------- «Нужна помощь» (24.12, макет утвердил пользователь): просьба своим друзьям; данные и правила — app/pomosh.py ---------- */
 Object.assign(PI,{palm:'<path d="M12 11.2C9.9 9.7 8.3 8.4 8.3 6.6a2 2 0 0 1 3.7-1.1 2 2 0 0 1 3.7 1.1c0 1.8-1.6 3.1-3.700 4.600z" fill="#D8553A" stroke="#D8553A"/><path d="M2.800 13.200h2.700c1.100 0 2 .3 2.900.9l1.300.9h3.600a1.400 1.400 0 0 1 0 2.800H9.800M13.900 16.400l4.600-2.300a1.600 1.600 0 0 1 1.600 2.800l-5 3.200c-.8.5-1.600.7-2.500.6l-5.300-.6H2.800"/>',note:'<path d="M6 3.500h9l4 4v13H6zM15 3.500v4h4M9 12h7M9 16h5"/>',chat:'<path d="M4 5h16v11H11l-4 4v-4H4z"/>',hands:'<path d="M8.5 13.5l3.2-3.2a2 2 0 0 1 2.8 0l4.2 4.2M2.5 11l4.5-5 5 1.5 5-1.5 4.5 5-3 4-5 4.5a2 2 0 0 1-2.8 0L5.5 14z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'});
 const HW={now:"Сейчас",today:"Сегодня",week:"На этой неделе"},HAV=["#F6CFD9","#CFE6EE","#DDEBC6","#F3DDB3","#D9D3F0"],
@@ -4012,7 +3977,7 @@ $("opb").onclick=()=>passport(fid);nav.back=()=>passport(fid);hSync()})}
 Друг отвечает своими словами, автор отмечает: понял — доска мосту, почти — верёвочка */
 const MKf=g=>[gF(g,"понял по-своему","поняла по-своему","понято по-своему"),gF(g,"почти понял","почти поняла","почти понято"),gF(g,"понял","поняла","понято")],cap1=x=>x[0].toUpperCase()+x.slice(1),mkBtns=(a="",g)=>[2,1,0].map(m=>`<button class="${m?"t":"n"}" ${a} data-m="${m}">${cap1(MKf(g)[m])}</button>`).join("");
 /* 23.12: отдельного шага после партии больше нет — своё добавляют прямо в вопросе; здесь только «Уже случилось» с карты */
-function storyWrite(M){card(`<span class="who">Уже случилось</span><h2>Своя ситуация</h2>
+function storyWrite(M){cardH("Уже случилось","Назад",`<h2>Своя ситуация</h2>
 <p style="margin:0">Расскажи случай из жизни и как ты поступил. ${M==="hero"&&!st.to?"Каждый":"Друг"} попробует понять, как ты поступил: выберет из твоих вариантов или напишет своими словами. Понял — доска мосту.</p>
 <div class="zone">Что случилось</div><textarea id="sq" maxlength="400" rows="3" placeholder="Сосед просит дрель, а прошлую вернул сломанной"></textarea>
 <div class="row" id="sr"><button class="t" data-r="1">Так и было</button><button class="n" data-r="0">Так поступил бы</button></div>
@@ -4067,13 +4032,13 @@ $("cp").onclick=()=>navigator.clipboard.writeText(pgL(l)).then(()=>$("cpn").text
 function shareTG(M){ev("game_share",{mode:st.mode});if(!st.gid&&st.only&&!st.story)return storyWrite(M);busy("Готовлю ссылку…");
 (st.gid?Promise.resolve():API("/game","POST",{name:st.name,seed:st.seed,mode:M,s:st.s,g:M==="hero"?[]:st.g,to:st.to||null,story:st.story||null,bottle:!!st.bottle,lv:st.lv==null?null:st.lv,swaps:st.sw&&Object.keys(st.sw).length?st.sw:null,adds:st.ad||null}).then(r=>{st.gid=r.id;st.glink=r.link;save()}))
 .then(()=>API("/game/"+st.gid)).then(v=>{const P=v.plays;
-if(st.to&&!P.length){card(`<span class="who">Отправлено</span><h2>Партия ушла: ${esc(st.toName)}</h2><p style="margin:0">Бот уже прислал сообщение. ${M==="pair"?`Когда ${esc(st.toName)} ответит за тебя, вы оба откроете карточки о себе.`:`Когда ${esc(st.toName)} ответит, мост на карте подрастёт.`}</p><button class="n" id="rf" style="align-self:flex-start">Ответил? Проверить</button>`);$("rf").onclick=go;return tail(M)}
+if(st.to&&!P.length){cardH("Отправлено","На карту",`<h2>Партия ушла: ${esc(st.toName)}</h2><p style="margin:0">Бот уже прислал сообщение. ${M==="pair"?`Когда ${esc(st.toName)} ответит за тебя, вы оба откроете карточки о себе.`:`Когда ${esc(st.toName)} ответит, мост на карте подрастёт.`}</p><button class="n" id="rf" style="align-self:flex-start">Ответил? Проверить</button>`,()=>world());$("rf").onclick=go;return tail(M)}
 if(M==="pair"&&!isGrp()&&P.length||st.to&&P.length===1&&M==="duo"){st.friend=fp(P[0],st.seed);save();return go()}
 if(M==="hero"){st.guessers=P.map(p=>({id:p.id,name:p.name,g:p.g,guess:p.guess,mark:p.mark,wish:p.wish}));save();heroShare();return tail(M)}
-card(`<span class="who">Готово</span><h2>${M!=="pair"?"Позови друга":isGrp()?"Компания: поймите меня":"Отправь другу"}</h2><p style="margin:0">${M!=="pair"?"Друг откроет ссылку в Telegram, ответит на те же карточки, и вы оба увидите мост.":isGrp()?"Кинь ссылку в общий чат или покажи QR-код. Каждый ответит за тебя, а ты откроешь, что о тебе думают.":"Друг ответит за тебя на такие же карточки. Потом каждый откроет, что о нём думают."}</p>
+cardH("Готово","На карту",`<h2>${M!=="pair"?"Позови друга":isGrp()?"Компания: поймите меня":"Отправь другу"}</h2><p style="margin:0">${M!=="pair"?"Друг откроет ссылку в Telegram, ответит на те же карточки, и вы оба увидите мост.":isGrp()?"Кинь ссылку в общий чат или покажи QR-код. Каждый ответит за тебя, а ты откроешь, что о тебе думают.":"Друг ответит за тебя на такие же карточки. Потом каждый откроет, что о нём думают."}</p>
 ${linkBox(M==="pair"&&!isGrp()?"Ссылка для одного друга: твои ответы именно о нём. Когда ответ придёт, бот напишет.":"Когда друг ответит, бот пришлёт тебе сообщение.")}
 <div class="zone">Уже ответили</div>${P.length?`<div class="row">${P.map((p,k)=>`<button class="t" data-k="${k}">${esc(p.name)}</button>`).join("")}</div>`:`<p class="note" style="margin:0">Пока никто.</p>`}
-<div class="row"><button class="n" id="rf">Обновить</button><button class="n" id="rs">Начать заново</button></div>`);
+<div class="row"><button class="n" id="rf">Обновить</button><button class="n" id="rs">Начать заново</button></div>`,()=>world());
 wireLink(M==="pair"&&!isGrp()?"Мои ответы о тебе уже готовы. Ответь за меня — и откроем, что друг о друге думаем. Пара минут, вход через Telegram.":"Ответь на несколько карточек обо мне — и посмотрим, насколько мы понимаем друг друга. Пара минут, вход через Telegram.");$("rf").onclick=go;$("rs").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};
 app.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{st.friend=fp(P[+b.dataset.k],st.seed);save();go()});tail(M)},()=>oops(go))}
 /* друг пришёл по ссылке: его ответы уходят на сервер, в ответ приходят ответы хозяина */
