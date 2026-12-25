@@ -550,7 +550,7 @@ def test_seed_pictures(tmp_path, monkeypatch):
     r = {x[1].split("\n\n")[1]: x.pic for x in nunu.reminders_due(date(2026, 11, 11)) if "дело" in x[1]}
     assert str(r["с фото"]).endswith("p1abcd.jpg") and r["без фото"] == "deed"
     assert all(nunu.pic_file(k).exists() for k in ("deed", "garden", "party", "guess", "joint", "friend", "meet",
-                                                          "bottle", "visit", "exchange", "mood", "note", "sun", "rain", "snow", "frost"))
+                                                          "bottle", "visit", "exchange", "mood", "note", "sun", "rain", "snow", "frost", "wind"))
     f = nunu.seed_pic(1, "p1abcd")
     _os.utime(f, (0, 0))
     assert nunu.pic_gc() == 0  # дело ещё ждёт — фото живёт

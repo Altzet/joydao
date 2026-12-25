@@ -23,3 +23,9 @@
 
 Потом `python sad_list.py` из `/tmp/m` (рядом нужен `sad_nebo.py`): получаются `sad-<вид>-fon.webp`, `sad-<вид>.webp` и `sad.json` — координаты для `GSP` в nunu.html.
 Место каждого растения считает `gardenScene` в nunu.html; камера, пруд и дорожка в `GSC` — те же, что в `sad.py`.
+
+## Погода в сообщениях бота (`static/img/bot/sun|rain|snow|frost|wind.jpg`)
+
+Сцена — `pogoda.py`, её тоже запускает `isl.py` (скопировать в `/tmp/m/dio.py`). Для каждого вида `v`:
+`python isl.py mode=dio stage=5 v=sun w=1200 h=675 spp=40 out=/tmp/m/sun.png`, потом
+`python pogoda_nebo.py sun /tmp/m/sun.png sun.jpg pogoda_znak.png` — небо, солнце, луна, дождь, снег и знак JoyDAO.
