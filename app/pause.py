@@ -20,7 +20,7 @@ from aiogram.types import (BotCommand, CallbackQuery, InlineKeyboardButton, Inli
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
-from . import admin_more, config, db, doverie, i18n_web, landing, mir, more, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, opros, pages, pomosh, rules, svet, svet_karta
+from . import admin_more, config, db, doverie, i18n_web, landing, mir, more, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, opros, pages, pomosh, rules, svet, svet_karta, vhod
 from .nunu import remind_loop  # имя nunu ниже занято маршрутом /nunu
 mimetypes.add_type("image/webp", ".webp")  # в Python 3.10 .webp не знает: FileResponse отдавал octet-stream
 
@@ -303,6 +303,7 @@ async def secure_headers(request: Request, call_next):
     return r
 
 
+app.middleware("http")(vhod.gate)  # новичок без теста и приглашения видит только вход
 app.add_middleware(HeadAsGet)  # снаружи site_langs: тот видит HEAD как GET
 app.include_router(nunu.router)  # до catch-all внизу
 app.include_router(nunu.pages)  # /i/<id> — личная карточка-приглашение для скопированной ссылки
@@ -316,6 +317,7 @@ app.include_router(obmen.router)  # обмен /obmen
 app.include_router(pomosh.router)  # «Нужна помощь»: просьбы друзьям
 app.include_router(doverie.router)  # уровень доверия
 app.include_router(mir.router)  # мир поселений /mir
+app.include_router(vhod.router)  # тест входа; до more: там /more/{name}
 app.include_router(more.router)  # море на главной: бутылки для гостя, перенос в Telegram
 app.include_router(opros.router)  # Опрос доверия: опросы /opros
 app.include_router(opros.admin)

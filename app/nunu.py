@@ -119,8 +119,9 @@ def _db() -> sqlite3.Connection:
                 WHERE ia != ib""")
     except sqlite3.OperationalError:
         pass  # таблица уже есть
-    from . import doverie
+    from . import doverie, vhod
     doverie.schema(c)  # исходы дел для уровня доверия
+    vhod.schema(c)  # кто уже в сообществе
     return c
 
 
@@ -297,6 +298,7 @@ def get_state(since: int | None = None, x_init_data: str | None = Header(default
     """Состояние игрока + версия + входящие семена (общие дела от друзей). Входящие отдаются один раз:
     ponytail: если клиент не успел сохранить сад, семя потеряется — друг всё равно получил сообщение от бота.
     since=версия у клиента: если не менялось, данные не шлём (опрос раз в 15 с с телефона)."""
+    from . import vhod
     u = _user(x_init_data)
     with closing(_db()) as c:
         if since is None:  # первая загрузка, а не опрос раз в 15 с
@@ -311,10 +313,11 @@ def get_state(since: int | None = None, x_init_data: str | None = Header(default
         with c:
             c.execute("DELETE FROM inbox WHERE tg_id=?", (u.id,))
         _seen(c, u)
+        new = {"vhod": True} if vhod.on() and not vhod.member(c, u.id) else {}  # ещё не вошёл в сообщество: приложение ведёт к бутылке
     rev = r["rev"] if r else 0
     if since is not None and since == rev:
-        return {"same": True, "rev": rev, "name": u.first_name, "inbox": inbox, **({"meets": meets} if meets else {})}
-    return {"data": json.loads(r["data"]) if r else None, "rev": rev, "name": u.first_name, "inbox": inbox, **({"meets": meets} if meets else {})}
+        return {"same": True, "rev": rev, "name": u.first_name, "inbox": inbox, **new, **({"meets": meets} if meets else {})}
+    return {"data": json.loads(r["data"]) if r else None, "rev": rev, "name": u.first_name, "inbox": inbox, **new, **({"meets": meets} if meets else {})}
 
 
 @router.put("/state")
@@ -346,7 +349,7 @@ class ForgetIn(BaseModel):
 
 
 # ponytail: sanctions остаются — иначе «удалил и пришёл заново» снимало бы ограничение за нарушение правил
-FORGET = ("DELETE FROM state WHERE tg_id=:u", "DELETE FROM users WHERE tg_id=:u",
+FORGET = ("DELETE FROM members WHERE uid=:u", "DELETE FROM vhod_wait WHERE uid=:u", "DELETE FROM state WHERE tg_id=:u", "DELETE FROM users WHERE tg_id=:u",
           "DELETE FROM plays WHERE player=:u OR game_id IN (SELECT id FROM games WHERE owner=:u)",
           "DELETE FROM games WHERE owner=:u", "DELETE FROM invites WHERE owner=:u",
           "DELETE FROM friends WHERE a=:u OR b=:u", "DELETE FROM wishes WHERE a=:u OR b=:u",

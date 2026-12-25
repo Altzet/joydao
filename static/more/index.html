@@ -53,6 +53,10 @@ background:radial-gradient(90% 50% at 12% 0,#fff6dc 0,#fff0 70%),radial-gradient
 .alt{min-height:48px;padding:0 4px;color:inherit;font-weight:500;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;display:inline-flex;align-items:center}
 .res{min-height:60px;display:grid;align-content:center}
 
+.hand.sm{font-size:clamp(28px,7.2vw,34px);line-height:1.08}.opts.sm{gap:6px}.opts.sm button{font-size:clamp(24px,6.2vw,28px);line-height:1.08;min-height:56px}
+.dif{margin:0;padding:0;list-style:none;display:grid;gap:12px}.dif li{font-size:16px;line-height:1.4}.dif b{display:block;font:600 27px/1.1 Caveat,cursive;color:var(--wax)}
+.ways{display:grid;gap:8px}.ways button{text-align:left;min-height:56px;padding:10px 16px;border-radius:12px;background:#0d2b33;color:var(--foam);font-size:15px;line-height:1.35}.ways b{display:block;font-size:17px}.ways button:hover{background:#184450}
+@media(max-width:760px),(max-aspect-ratio:1/1){.ways button{background:#fbf4e3;color:var(--deep)}.ways button:hover{background:#fff}}
 /* остров и страницы-острова */
 .side{position:fixed;z-index:3;left:clamp(24px,6vw,88px);top:50%;transform:translateY(-50%);width:min(400px,40vw);display:flex;flex-direction:column;gap:14px;animation:in 1s both}
 .side h1{font:500 clamp(28px,3.4vw,46px)/1.08 Unbounded,sans-serif;margin:0;letter-spacing:-.02em;text-wrap:balance}
@@ -96,7 +100,7 @@ background:radial-gradient(90% 50% at 12% 0,#fff6dc 0,#fff0 70%),radial-gradient
 /* простая страница: её читают поисковик и экранный диктор, а если моря нет — видят все */
 .plain{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .nosea{overflow:auto;height:auto}.nosea .plain{position:static;width:auto;height:auto;clip-path:none;white-space:normal;max-width:640px;margin:0 auto;padding:56px 22px;font-size:18px}
-.nosea .load,.nosea .hint,.nosea .snd,.nosea #sea{display:none}
+.nosea .side{color:var(--foam)}.nosea .side::before{display:none}.nosea .side{inset:0;transform:none;width:auto;background:#2b2a3c;padding:32px 24px;justify-content:center;align-items:flex-start;max-width:none}.nosea .load,.nosea .hint,.nosea .snd,.nosea #sea{display:none}
 .plain h1{font:500 clamp(30px,7vw,46px)/1.1 Unbounded,sans-serif;margin:0 0 18px}.plain ul{padding:0;list-style:none;display:grid;gap:4px}.plain li a{display:inline-block;padding:9px 0}.plain .go{background:var(--foam);color:var(--deep)}
 .slow{position:fixed;left:14px;top:14px;z-index:6;min-height:44px;padding:11px 14px;border-radius:12px;background:#0d2b33d9;color:var(--foam);font-size:15px}
 </style>
@@ -104,7 +108,7 @@ background:radial-gradient(90% 50% at 12% 0,#fff6dc 0,#fff0 70%),radial-gradient
 <body>
 <div class="load" id="load" role="status"><svg viewBox="-110 -110 220 220" aria-hidden="true"><g id="dial"></g><ellipse cx="0" cy="22" rx="46" ry="13" fill="#e2bb7c"/><path d="M-37 20C-30-2 30-2 37 20 24 28-24 28-37 20z" fill="#5d9440"/><path d="M-15 6C-13-6-17-16-14-25" stroke="#6d4a2c" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="-15" cy="-32" r="14" fill="#3f7a35"/><circle cx="-24" cy="-25" r="9" fill="#4b8a3d"/><circle cx="-5" cy="-26" r="9" fill="#4b8a3d"/><path d="M4-8h20V8H4z" fill="#a9673a"/><path d="M1-7 14-19 27-7z" fill="#7c3c28"/><path d="M11-3h7v6h-7z" fill="#ffd98a"/></svg>
 <b id="pc">0%</b><p id="eta">Плывём к островам</p><span class="lng" translate="no"><a href="?lang=ru" data-lang="ru">RU</a><a href="?lang=uk" data-lang="uk">UK</a><a href="?lang=en" data-lang="en">EN</a></span></div>
-<main class="plain" id="plain"><h1>JoyDAO — мосты доверия</h1><p>Здесь друзья понимают друг друга и помогают друг другу. А знакомятся через бутылки в море: ты читаешь чужую записку, пробуешь понять её автора и бросаешь свою.</p><p><a class="go" href="%BOT%?startapp=d-map-more">Открыть в Telegram</a> <a class="alt" href="/nunu?to=map">Войти на сайте</a></p><nav><ul><!--LINKS--></ul></nav></main>
+<main class="plain" id="plain"><h1>JoyDAO — мосты доверия</h1><p>Здесь друзья понимают друг друга и помогают друг другу. Войти можно двумя путями: выловить бутылку и ответить на пять ситуаций из жизни или открыть ссылку-приглашение от друга.</p><p><button class="go" id="pl">Выловить бутылку</button> <a class="alt" href="%BOT%?startapp=d-map-more">Я уже в JoyDAO</a></p><nav><ul><!--LINKS--></ul></nav></main>
 <canvas id="sea" aria-label="Море, в котором плавает бутылка с запиской"></canvas>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="torn" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035 .05" numOctaves="4" seed="4"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter></svg>
 <div class="hint" id="hint"><button id="catch">Выловить бутылку</button><a href="#ostrova" id="mine">Я уже в JoyDAO</a></div>
@@ -131,8 +135,7 @@ if (window.I18N) $('lgn').textContent = I18N.lang.toUpperCase();
 const ev = (n, p) => { try { gtag('event', n, p || {}); } catch (e) { } };
 const SRC = (new URLSearchParams(location.search).get('src') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 32);
 
-/* записки: настоящие бутылки людей из JoyDAO (app/more.py). Чужих не хватило — в бутылке чистый листок для своей */
-let NOTES = [], BLANK = null, CLAIM = null; const read = new Set();
+let CLAIM = null;
 /* страницы сайта: остров, адрес, место на большом экране и на телефоне [x, z, размер] */
 const PAGES = [
   { k: 'home', s: 3, t: 'Твой остров', p: 'Каждое сделанное дело видно на твоём острове. Здесь же карта друзей, дом и сад мечты, план на неделю.', b: 'Открыть карту', u: APP, x: [['Участок', '/uchastok'], ['План', '/esli-to']], d: [0, 0, 1.08], m: [0, 5, .84] },
@@ -142,9 +145,9 @@ const PAGES = [
 
 const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, out = x => 1 - Math.pow(1 - x, 3), lerp = (a, b, t) => a + (b - a) * t, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const wide = () => innerWidth / innerHeight > 1 && innerWidth > 760;
-let S, mode = 'sea', t0 = 0, step = 0, score = 0, seen = 0, mine = [], guess = [], home = null, cur = -1;
+let S, mode = 'sea', t0 = 0, step = 0, seen = 0, home = null, cur = -1;
 const run = []; // шаги движения: {d — секунды, f(0..1)}
-const tween = (d, f, w = 0, g = '') => new Promise(r => run.push({ d: CALM ? Math.min(d, .4) : d, w: CALM ? 0 : w, t: 0, f, r, g }));
+const tween = (d, f, w = 0, g = '') => !S ? new Promise(r => setTimeout(r, Math.min(d, .5) * 1000)) : new Promise(r => run.push({ d: CALM ? Math.min(d, .4) : d, w: CALM ? 0 : w, t: 0, f, r, g }));
 const show = h => { ui.innerHTML = h; const f = ui.querySelector('h1,h2,[data-f]'); if (f) { f.tabIndex = -1; f.style.outline = 'none'; f.focus({ preventScroll: true }); } };
 const on = (i, f) => $(i).onclick = f;
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -180,11 +183,11 @@ function drive(dt) {
 const rnd = (a, b) => a + Math.random() * (b - a);
 const reset = (b, o) => { Object.assign(b, { out: 0, px: 0, py: 0, pz: 0, spin: 0, up: 0, vis: 1, ph: rnd(0, 6.28), yaw: rnd(.2, 1.1) + (Math.random() < .35 ? 2.4 : 0), tilt: rnd(.9, 1.15) }, o); b.cork.visible = b.paper.visible = true; b.cork.position.y = b.cork.rotation.z = b.paper.position.y = 0; b.paper.scale.set(1, 1, 1); };
 function scatter() {
-  const W = wide(), n = 3 + Math.floor(Math.random() * (MAX - 2)), half = Math.tan(23 * Math.PI / 180) * innerWidth / innerHeight, N = NOTES.filter(x => !read.has(x.id)).sort(() => Math.random() - .5); // нечитанные ближе, дальше чистые листки
+  const W = wide(), n = 3 + Math.floor(Math.random() * (MAX - 2)), half = Math.tan(23 * Math.PI / 180) * innerWidth / innerHeight;
   const side = Math.random() < .5 ? 1 : -1; while (S.bottles.length < MAX) S.addBottle();
   S.bottles.forEach((b, i) => {
     if (i >= n) return b.vis = 0; const z = i ? -(W ? 4.6 : 5.6) - (i - 1) * (W ? 2.6 : 3.6) - rnd(0, 1.6) : (W ? -3.2 : -3.3), u = i ? (i % 2 ? side : -side) * rnd(.42, .80) : rnd(-.12, .12);
-    const x = u * half * -z * (W ? .9 : 1); reset(b, { x, z, note: N[i] || null, yaw: i ? rnd(0, 6.28) : rnd(.45, .85) }); b.g.scale.setScalar(W ? .8 : .66);
+    const x = u * half * -z * (W ? .9 : 1); reset(b, { x, z, yaw: i ? rnd(0, 6.28) : rnd(.45, .85) }); b.g.scale.setScalar(W ? .8 : .66);
     if (!CALM) { const z1 = b.z - (i ? 3 : 9), x1 = x + rnd(-1, 1); b.x = x1; b.z = z1; tween(i ? 14 : 8, e => { if (mode !== 'sea' && b === B) return; b.x = lerp(x1, x, out(e)); b.z = lerp(z1, z, out(e)); }); }
   }); B = S.bottles[0];
 }
@@ -206,43 +209,81 @@ async function catchIt(b0) {
 }
 const sheet = (h, c = '') => show(`<div class="note"><section class="sheet ${c}"><div class="pp"></div><div class="in">${h}</div></section></div>`);
 const swap = h => { const i = ui.querySelector('.in'); if (!i) return sheet(h); i.innerHTML = h; const f = i.querySelector('[data-f]'); f.tabIndex = -1; f.style.outline = 'none'; f.focus({ preventScroll: true }); };
-function intro() {
-  const N = B.note; step = score = 0; guess = N ? N.q.map(() => 6) : [];
-  const go = N ? 'Читать записку' : 'Написать свою записку';
-  sheet(seen > 1 ? `<p class="hand big" data-f>${N ? `Записка. Автор: ${esc(N.name)}` : 'Чистый листок'}</p><p class="say">${N ? 'Снова лёгкие вопросы. Попробуй понять, что выбрал этот человек.' : 'Эту бутылку ещё никто не подписал. Она ждёт твою записку.'}</p><div class="act"><button class="go" id="a">${go}</button><button class="alt" id="b">Вернуть в море</button></div>`
-    : `<p class="hand big" data-f>Привет! Ты в&nbsp;JoyDAO</p><p class="hand">Здесь друзья понимают друг друга и помогают друг другу. А знакомятся через бутылки.</p>
-${N ? `<p class="say">Внутри записка. Автор: ${esc(N.name)}.</p><p class="say">Попробуй понять, что этот человек выбрал в лёгких вопросах о себе. Это минута, и твоё имя пока никто не спросит.</p>` : '<p class="say">Внутри чистый листок, он ждёт твою записку. Ответь на три лёгких вопроса о себе. Это минута, и твоё имя пока никто не спросит.</p>'}<div class="act"><button class="go" id="a">${go}</button><button class="alt" id="b">Сначала осмотреться</button></div>`);
-  on('a', () => { if (!N) return write(); step = N.q.findIndex(q => q[2] !== null); ask(); }); on('b', seen > 1 ? back : () => tour()); prep().later();
+/* вход: пять ситуаций и ответы вперемешку даёт сервер (app/vhod.py), он же решает, прошёл ли человек */
+const AUTH = (() => { if (inTG) { let d = new URLSearchParams(location.hash.slice(1)).get('tgWebAppData'); try { d = d || JSON.parse(sessionStorage.getItem('__telegram__initParams')).tgWebAppData; } catch (e) { } return d || ''; } return signed() ? 'tglogin:' + ls('obmen-login') : ''; })();
+const api = (u, d) => fetch(u, { method: d ? 'POST' : 'GET', headers: { ...(AUTH && { 'X-Init-Data': AUTH }), ...(d && { 'Content-Type': 'application/json' }) }, body: d && JSON.stringify(d) }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+const TRY = (() => { try { return JSON.parse(ls('jd-vhod')) || {}; } catch (e) { return {}; } })(), keep = d => { Object.assign(TRY, d); try { localStorage.setItem('jd-vhod', JSON.stringify(TRY)); } catch (e) { } };
+const info = () => api('/more/vhod?was=' + (TRY.was || '')).then(v => INFO = v);
+const when = t => new Date(t * 1000).toLocaleString(window.I18N ? I18N.lang : 'ru', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+/* направления: люди, помощь, цель, участок. Буква уходит в ссылку входа, приложение открывает нужное (static/nunu.html, seaHello) */
+const WAYS = { l: ['Люди и понимание', 'Понять друзей и близких, познакомиться с новыми людьми'], p: ['Помощь и общие дела', 'Попросить о помощи, откликнуться, обменяться вещами и умениями'], c: ['Своя цель', 'Посадить намерение и довести его до дела'], u: ['Дом и сад мечты', 'Нарисовать свой участок и пройтись по нему'] };
+let INFO = null, marks = [], note = [], won = '', PASS = null;
+const lost = f => { sheet(`<p class="hand big" data-f>Записка не открылась</p><p class="say">Проверь интернет и попробуй ещё раз.</p><div class="act"><button class="go" id="a">Ещё раз</button><button class="alt" id="b">Вернуть в море</button></div>`); on('a', f); on('b', back); };
+
+async function intro() {
+  step = 0; marks = []; if (!INFO) try { await info(); } catch (e) { return lost(intro); }
+  if (S) prep().later();
+  if (INFO.in) { sheet(`<p class="hand big" data-f>Ты уже в JoyDAO</p><p class="say">Записки новых людей ждут тебя в приложении: на карте нажми на бутылку.</p><div class="act"><a class="go" href="${MAP}">Открыть карту</a><button class="alt" id="b">Вернуть в море</button></div>`); return on('b', back); }
+  const w = Math.max(INFO.wait || 0, TRY.until || 0);
+  if (w * 1000 > Date.now()) { sheet(`<p class="hand big" data-f>Эта записка ещё ждёт</p><p class="say">Новые ситуации откроются:</p><p class="hand" translate="no">${when(w)}</p><p class="say">А по ссылке-приглашению от друга вход открыт сразу.</p><div class="act"><a class="go" href="/rules">Прочитать правила</a><button class="alt" id="b">Вернуть в море</button></div>`); return on('b', back); }
+  sheet(`<p class="hand big" data-f>Привет! Это вход в&nbsp;JoyDAO</p><p class="hand">Здесь друзья понимают друг друга и помогают друг другу.</p>
+<p class="say">В записке пять ситуаций из жизни. Выбирай то, как ты поступишь на самом деле. Так мы поймём, подходят ли тебе наши договорённости.</p><p class="say">Это пара минут. Ответы никому не покажем, имя пока не спросим.</p><div class="act"><button class="go" id="a">Начать</button><button class="alt" id="b">Сначала осмотреться</button></div>`);
+  on('a', test); on('b', () => S ? tour() : back());
 }
-const write = () => { step = 0; mine = []; own(); }, paper = () => B.note || BLANK; // своя записка — с теми же вопросами, что в выловленной
-async function back() { ui.querySelector('.sheet').classList.add('shut'); mode = 'busy'; await tween(.6, () => { }); ui.innerHTML = ''; start(); }
-function ask() {
-  const N = B.note; read.add(N.id); const q = N.q[step], L = N.q.map((x, i) => i).filter(i => N.q[i][2] !== null), k = L.indexOf(step);
-  swap(`<p class="say">${k + 1} из ${L.length}. Что выберет ${esc(N.name)}?</p><p class="hand big" data-f>${esc(q[0])}</p><div class="opts">${q[1].map((o, i) => `<button data-i="${i}"><span>${esc(o)}</span></button>`).join('')}</div><div class="res" id="r" aria-live="polite"></div>`);
-  ui.querySelectorAll('.opts button').forEach(b => b.onclick = () => { const i = +b.dataset.i, ok = i === q[2]; guess[step] = i; score += ok; ui.querySelectorAll('.opts button').forEach((x, j) => { x.disabled = true; if (j === q[2]) x.firstChild.insertAdjacentHTML('beforeend', RING); else x.classList.add('no'); });
-    $('r').innerHTML = `<div class="act" style="justify-content:space-between;margin:0"><span class="hand">${ok ? 'Да, так и есть!' : `${esc(N.name)} думает иначе`}</span><button class="go" id="n">Дальше</button></div>`; $('n').focus({ preventScroll: true }); on('n', () => { if (k + 1 < L.length) { step = L[k + 1]; ask(); } else done(L.length); }); });
+async function back() { const s = ui.querySelector('.sheet'); if (s) s.classList.add('shut'); mode = 'busy'; await tween(.6, () => { }); ui.innerHTML = ''; if (S) start(); }
+function choose(top, q, o, c, done) {
+  swap(`<p class="say">${top}</p><p class="hand big ${c}" data-f>${esc(q)}</p><div class="opts ${c}">${o.map((x, i) => `<button data-i="${i}"><span>${esc(x)}</span></button>`).join('')}</div>`);
+  const L = ui.querySelectorAll('.opts button'); L.forEach(b => b.onclick = async () => { b.classList.add('mine'); b.firstChild.insertAdjacentHTML('beforeend', RING); L.forEach(x => { x.disabled = true; if (x !== b) x.classList.add('no'); }); await tween(.8, () => { }); done(+b.dataset.i); });
 }
-function done(n) {
-  ev('note_done'); const N = B.note, h = ['Есть о чём поговорить', 'Начало положено', 'Вы хорошо поняли друг друга', 'Полное взаимопонимание'][score === n ? 3 : score ? score * 2 > n ? 2 : 1 : 0];
-  tween(3, x => S.U.uT.value = Math.max(S.U.uT.value, .3 * x));
-  swap(`<p class="hand big" data-f>${h}</p><p class="say">Ты и ${esc(N.name)}: ${score} из ${n}.</p><p class="hand">Теперь твоя очередь. Брось свою бутылку, и у тебя появится остров.</p>
-<div class="act"><button class="go" id="a">Написать свою записку</button><button class="alt" id="b">Выловить ещё одну</button></div>`);
-  on('a', write); on('b', back);
+function test() {
+  const [q, o] = INFO.q[step];
+  choose(`${step + 1} из 5`, q, o, 'sm', i => { marks[step] = i; ++step < 5 ? test() : verdict(); });
 }
-function own() {
-  const q = paper().q[step];
-  swap(`<p class="say">${step + 1} из 3. Теперь о себе</p><p class="hand big" data-f>${esc(q[0])}</p><div class="opts">${q[1].map((o, i) => `<button data-i="${i}"><span>${esc(o)}</span></button>`).join('')}</div><div class="res"></div>`);
-  ui.querySelectorAll('.opts button').forEach(b => b.onclick = async () => { mine.push(+b.dataset.i); b.classList.add('mine'); b.firstChild.insertAdjacentHTML('beforeend', RING); ui.querySelectorAll('.opts button').forEach(x => { x.disabled = true; if (x !== b) x.classList.add('no'); }); await tween(.85, () => { }); step++; step < 3 ? own() : ready(); });
+async function verdict() {
+  let v; try { v = await api('/more/vhod', { t: INFO.t, a: marks }); } catch (e) { if (e >= 400 && e < 500) INFO = null; return lost(INFO ? verdict : intro); }
+  INFO = null; v.ok ? passed(v) : failed(v);
+}
+function passed(v) {
+  ev('vhod_ok'); PASS = v; keep({ until: 0 }); if (S) tween(3, x => S.U.uT.value = Math.max(S.U.uT.value, .3 * x));
+  swap(`<p class="hand big" data-f>Добро пожаловать!</p><p class="say">Мы смотрим на договорённости одинаково: ${v.n} из 5.</p><p class="hand">Теперь брось свою бутылку, и у тебя появится остров.</p><p class="say">В записке три лёгких вопроса о тебе. Эти ответы вместе с именем увидит тот, кто её выловит. А мы подскажем, с чего начать.</p><div class="act"><button class="go" id="a">Написать записку</button></div>`);
+  on('a', write);
+}
+function failed(v) {
+  ev('vhod_no'); keep({ until: v.wait, was: v.was });
+  swap(`<p class="hand big" data-f>Пока мы смотрим на это по-разному</p><p class="say">Вот о чём мы договорились в JoyDAO:</p><ul class="dif">${v.diff.map(([t, x]) => `<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ul><p class="say">Если тебе это подходит, приходи через сутки: ситуации будут другие. А по ссылке-приглашению от друга вход открыт сразу.</p><div class="act"><a class="go" href="/rules">Прочитать правила</a><button class="alt" id="b">${S ? 'Посмотреть острова' : 'Закрыть'}</button></div>`);
+  on('b', () => S ? isles() : back());
+}
+function write() { step = 0; note = []; won = ''; own(); }
+function own() { // люди или помощь → цель или участок → между двумя выбранными
+  const n = note.map(x => x[2]), [q, o] = step < 2 ? PASS.own[step] : PASS.own[2][2 * n[0] + n[1]];
+  choose(`${step + 1} из 3. Теперь о тебе`, q, o, '', i => { note.push([q, o[i], i]); ++step < 3 ? own() : (won = ['lp'[note[0][2]], 'cu'[note[1][2]]][i], ready()); });
 }
 function ready() {
-  const Q = paper().q.slice(0, 3); swap(`<p class="hand big" data-f>Моя записка</p>${Q.map((q, i) => `<p class="hand">${esc(q[0])} <span style="color:var(--wax)">${esc(q[1][mine[i]].toLowerCase())}</span></p>`).join('')}
+  swap(`<p class="hand big" data-f>Моя записка</p>${note.map(([q, a]) => `<p class="hand"><span>${esc(q)}</span> <span style="color:var(--wax)">${esc(a)}</span></p>`).join('')}
 <p class="say">Её выловит тот, кого ты ещё не знаешь, и попробует понять тебя.</p><div class="act"><button class="go" id="a">Бросить в море</button><button class="alt" id="b">Переписать</button></div>`);
   on('a', throwIt); on('b', write);
 }
+// записка ждёт на сервере, пока человек не войдёт: тогда бот знает, кому писать ответ
+const send = () => api('/more/note', { t: PASS.pass, s: note.map(x => x[2]), src: SRC }).then(r => CLAIM = r, () => CLAIM = null);
+function island() { // предлагаем направление, последнее слово за человеком
+  mode = 'island'; if (!LOGGED) tgLoad().catch(() => { });
+  show(`<section class="side"><h1>Это твой остров</h1><p>Похоже, тебе ближе <b>${WAYS[won][0].toLowerCase()}</b></p><p class="sm">${WAYS[won][1]}</p><p>Начнём с этого?</p><button class="go" id="a">Начать с этого</button><button class="alt" id="b">Выбрать другое</button></section>`);
+  on('a', () => enter(won)); on('b', others);
+}
+function others() {
+  show(`<section class="side"><h1>С чего начнём?</h1><div class="ways">${Object.entries(WAYS).map(([k, w]) => `<button data-w="${k}"><b>${w[0]}</b><span>${w[1]}</span></button>`).join('')}</div><button class="alt" id="b">Просто осмотреться</button></section>`);
+  ui.querySelectorAll('[data-w]').forEach(b => b.onclick = () => enter(b.dataset.w)); on('b', () => enter(''));
+}
+async function enter(k) {
+  if (!CLAIM) await send();
+  if (!CLAIM) { show(`<section class="side"><h1>Записка не дошла</h1><p>Проверь интернет и попробуй ещё раз.</p><button class="go" id="a">Ещё раз</button></section>`); return on('a', () => enter(k)); }
+  const web = '/nunu?sea=' + CLAIM.token + k, W = way(web, CLAIM.link + k, 'Войти через Telegram', 'Забрать остров в Telegram');
+  show(`<section class="side"><h1>Забери свой остров</h1><p>${k ? `Сразу откроется раздел <b>${WAYS[k][0].toLowerCase()}</b>` : 'Сразу откроется карта островов.'}</p><p class="sm">Когда твою бутылку выловят, бот в Telegram покажет, как тебя поняли.</p>${LOGGED ? `<a class="go" href="${web}">Забрать остров</a>` : W[0] + (PHONE ? '' : '<p class="sm">Останешься здесь, на сайте. Первый вход сразу создаёт аккаунт, пароль не нужен.</p>') + W[1]}<button class="alt" id="b">Назад</button></section>`);
+  on('b', others);
+}
 function place(p) { const [x, z, s] = wide() ? p.d : p.m; let g = p.g; if (!g) g = p.g = S.addIsle(p.k, p.s, x, z, s); g.position.set(x, 0, z); g.scale.setScalar(s); g.userData.r = 7 * s; g.visible = true; g.userData.on = 1; return g; }
 async function throwIt() {
-  // записка ждёт на сервере, пока человек не откроет ссылку: тогда бот знает, кому писать ответ
-  ev('note_throw'); CLAIM = null; const N = B.note, sent = fetch('/more/note', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ gid: N && N.id, g: N ? guess : [], seed: paper().seed, s: mine, src: SRC }) }).then(r => r.ok ? r.json() : null, () => null).then(r => CLAIM = r);
+  ev('note_throw'); CLAIM = null; const sent = send(); if (!S) return island();
   mode = 'throw'; ui.querySelector('.sheet').classList.add('shut'); await tween(.55, () => { }); ui.innerHTML = '';
   Object.assign(B, { vis: 1, out: 1, up: 1, spin: .4, px: C.x, pz: C.z - 1.2, py: S.cam.position.y - 1.4 }); B.cork.visible = B.paper.visible = true; B.paper.scale.set(.68, 1, .68); B.cork.rotation.z = 0; B.cork.position.y = .4; B.paper.position.y = .9;
   await tween(.6, x => B.py = S.cam.position.y - lerp(1.4, .32, out(x)));
@@ -255,10 +296,7 @@ async function throwIt() {
   const P = PAGES[0], gz = 13, g = S.addIsle.c.k0 || (S.addIsle.c.k0 = S.addIsle('home', 3, 0, gz, .9)); g.position.set(0, 0, gz); g.scale.setScalar(.9); g.userData.r = 6.3; g.visible = true; g.userData.on = 1; home = g;
   const W = wide(), a = { ...C }, E = W ? { x: 1.5, y: 4.6, z: gz + 20, lx: -4.6, ly: 1.7, lz: gz } : { x: 1, y: 6.2, z: gz + 30, lx: .2, ly: -1.6, lz: gz };
   await tween(7, x => { const e = ease(x), an = e * Math.PI, rx = W ? 13 : 12; C.x = lerp(a.x, E.x, e) + Math.sin(an) * rx; C.z = lerp(a.z, E.z, e); C.y = lerp(a.y, E.y, e) + Math.sin(an) * 1.6; C.ride = 1 - e * .75; const l = ease(cl(x * 1.5 - .12)); C.lx = lerp(a.lx, E.lx, l); C.ly = lerp(a.ly, E.ly, l); C.lz = lerp(a.lz, E.lz, l); });
-  await Promise.race([sent, new Promise(r => setTimeout(r, 6000))]); mode = 'island'; const web = CLAIM ? '/nunu?sea=' + CLAIM.token : MAP, W2 = way(web, CLAIM ? CLAIM.link : TGAPP, 'Войти через Telegram', 'Забрать остров в Telegram');
-  if (!LOGGED) tgLoad().catch(() => { });
-  show(`<section class="side"><h1>Это твой остров</h1><p>Забери его, и твоя бутылка поплывёт дальше. Когда её выловят, бот в Telegram покажет, как тебя поняли. Захотите оба, и между островами появится мост.</p>${LOGGED ? `<a class="go" href="${web}">Забрать остров</a>` : W2[0] + (PHONE ? '' : '<p class="sm">Останешься здесь, на сайте. Первый вход сразу создаёт аккаунт, пароль не нужен.</p>') + W2[1]}<button class="alt" id="ar">Посмотреть острова вокруг</button></section>`);
-  on('ar', () => isles());
+  await Promise.race([sent, new Promise(r => setTimeout(r, 6000))]); island();
 }
 /* страницы сайта — острова */
 const VIEW = () => wide() ? { x: 3, y: 15.5, z: 32, lx: 3, ly: -3.5, lz: -10, ride: .12 } : { x: 0, y: 25, z: 44, lx: 0, ly: -4, lz: -12, ride: .1 };
@@ -314,7 +352,7 @@ async function tour(jump) {
   S.isles.forEach(g => { if (!g.userData.tour) { g.visible = false; g.userData.on = 0; } }); home = null; S.bottles.forEach(b => b.vis = 0); if (!S.bottles.length) { scatter(); run.length = 0; S.bottles.forEach(b => b.vis = 0); }
   if (jump) { Object.assign(C, { x: 0, y: 1.6, z: 0, lx: 0, ly: .3, lz: -8, ride: 1 }); S.U.uT.value = .1; }
   const { home: H, fr, isl, br, b1, b2, fire } = TR.set; for (const [g, p] of [[H, HM], [fr, FR]]) { g.position.set(p[0], 0, p[1]); g.visible = true; g.userData.on = 1; } H.userData.up.visible = false; isl.forEach(g => g.visible = false); br.forEach(b => b.grow(0)); b1.visible = b2.visible = false; fire.material.opacity = 0;
-  B = S.bottles[0]; reset(B, { x: 6, z: -43, yaw: .5, note: NOTES[0] }); B.g.scale.setScalar(2.3); $('flash').classList.remove('on');
+  B = S.bottles[0]; reset(B, { x: 6, z: -43, yaw: .5 }); B.g.scale.setScalar(2.3); $('flash').classList.remove('on');
   TR.i = -1; TR.pause = false; mode = 'tour'; stop(0);
 }
 function stop(i) {
@@ -336,7 +374,7 @@ const glow = k => { const f = TR.set.fire; f.material.opacity = k; f.scale.setSc
 function flies() { TR.set.fl.forEach((f, i) => { const t = S.time, k = cl(TR.joy - i), a = i * 2.4 + t * .09 * (i % 2 ? 1 : -1), R = 5.4 + (i * .618 % 1) * 4; f.visible = k > 0; f.position.set(HM[0] + Math.cos(a) * R, 2.1 + (i * .37 % 1) * 4.2 + Math.sin(t * .9 + i) * .35, HM[1] + Math.sin(a) * R * .8); f.material.opacity = k * (.72 + .28 * Math.sin(t * 2.1 + i * 1.7)); f.scale.setScalar(1.7); }); }
 function tourTick(dt) { flies(); if (TR.i < 0) return; if (!TR.pause) TR.t += dt; const b = ui.querySelectorAll('.way b')[TR.i]; if (b) b.style.transform = `scaleX(${cl(TR.t / SEC(TR.i))})`; if (TR.t >= SEC(TR.i)) TR.i < LAST ? stop(TR.i + 1) : tourEnd(); }
 function tourEnd() {
-  TR.i = -1; mode = 'end'; show(`<section class="cap"><h2>Теперь твоя очередь</h2><p>В море плавает записка от того, кого ты ещё не знаешь. Попробуй понять этого человека, потом брось свою.</p><div class="act"><button class="go" id="a">Выловить бутылку</button><button class="alt" id="b">Поплавать по островам</button></div></section>`);
+  TR.i = -1; mode = 'end'; show(`<section class="cap"><h2>Теперь твоя очередь</h2><p>В море плавает бутылка, внутри пять ситуаций из жизни. Это и есть вход в JoyDAO.</p><div class="act"><button class="go" id="a">Выловить бутылку</button><button class="alt" id="b">Поплавать по островам</button></div></section>`);
   on('a', restart); on('b', () => isles(true));
 }
 
@@ -356,31 +394,32 @@ const blip = (f0, f1, d, g) => { if (!A || $('snd').getAttribute('aria-pressed')
 const pop = () => blip(240, 720, .09, .12), plop = g => { blip(520, 110, .22, .1 * g); setTimeout(() => blip(300, 620, .12, .04 * g), 130); };
 
 /* загрузка: считаем байты всех файлов, островки загораются по кругу; оборвалось — пробуем ещё */
-const plain = () => document.documentElement.classList.add('nosea');
+const plain = () => { document.documentElement.classList.add('nosea'); on('pl', intro); }; // моря нет — тест входа тот же, на простой странице
 async function load() {
   const N = 12, dial = $('dial'), all = FILES.reduce((a, f) => a + f[1], 0), got = FILES.map(() => 0), T0 = performance.now(); let k = 0, share = 0;
   dial.innerHTML = Array.from({ length: N }, (_, i) => { const a = i / N * 6.2832, x = Math.sin(a) * 92, y = -Math.cos(a) * 92; return `<g class="isl" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g><ellipse cx="0" cy="5" rx="13" ry="4.6" fill="#e8c88f"/><path d="M-9 4C-6-6 6-6 9 4 5 7-5 7-9 4z" fill="#6aa348"/>${i % 3 ? '' : '<path d="M0-2v-7" stroke="#6d4a2c" stroke-width="2"/><circle cx="0" cy="-12" r="5" fill="#3f7a35"/>'}</g></g>`; }).join('');
   const I = [...dial.children], draw = () => { share = Math.max(share, Math.min(1, got.reduce((a, x) => a + x, 0) / all)); $('pc').textContent = Math.round(share * 100) + '%'; I.forEach((g, i) => g.classList.toggle('lit', i < Math.max(1, share * N))); };
   const tick = setInterval(() => { I.forEach(g => g.classList.remove('tick')); I[k++ % N].classList.add('tick'); // чик-чик по кругу, и раз в секунду — сколько осталось
     const t = (performance.now() - T0) / 1000, left = share > .03 ? Math.ceil(t / share * (1 - share)) : 0, m = share >= 1 ? 'Море уже шумит' : t > 2 && left ? `Плывём к островам, ещё ${left} с` : 'Плывём к островам'; if ($('eta').dataset.m !== m) { $('eta').dataset.m = m; $('eta').textContent = m; }
-    if (t > 15 && share < .8 && !$('skip')) $('load').insertAdjacentHTML('beforeend', '<a id="skip" href="/o-joydao">Открыть простую страницу</a>'); }, 1000);
+    if (t > 15 && share < .8 && !$('skip')) $('load').insertAdjacentHTML('beforeend', '<a id="skip" href="/?plain=1">Открыть простую страницу</a>'); }, 1000);
   const again = async (f, n = 4) => { for (let i = 1; ; i++) try { return await f(); } catch (e) { if (i >= n) throw e; await new Promise(r => setTimeout(r, i * 900)); } };
   const file = (f, i) => again(async () => { const r = await fetch(f[0]); if (!r.ok) throw Error(f[0]); got[i] = 0; if (!r.body) { const b = await r.blob(); got[i] = f[1]; draw(); return b; } const R = r.body.getReader(), p = []; for (; ;) { const { done, value } = await R.read(); if (done) break; p.push(value); got[i] = Math.min(f[1], got[i] + value.length); draw(); } got[i] = f[1]; draw(); return new Blob(p, { type: 'image/jpeg' }); });
   try {
-    draw(); const [B, ...F] = await Promise.all([again(async () => { const r = await fetch('/more/bottles'); if (!r.ok) throw Error('bottles'); return r.json(); }), ...FILES.map(file)]);
-    NOTES = B.bottles; BLANK = B.blank; const at = n => FILES.findIndex(f => f[0].includes('/' + n));
+    draw(); const [, ...F] = await Promise.all([info().catch(() => { }), ...FILES.map(file)]);
+    const at = n => FILES.findIndex(f => f[0].includes('/' + n));
     ({ createSea, waveAt } = await import(FILES[at('sea.js')][0])); return await createSea($('sea'), n => URL.createObjectURL(F[at(n)]));
   } finally { clearInterval(tick); }
 }
 
 (async () => {
+  const Q = new URLSearchParams(location.search); if (Q.has('plain')) return plain();
   try { S = await load(); } catch (e) { console.error(e); return plain(); }
-  // свой человек — сразу к островам: вошёл, открыл из приложения или пришёл с другой страницы сайта
-  const own1 = LOGGED || !!ls('nunu2') || document.referrer.startsWith(location.origin + '/');
+  // свой человек — сразу к островам: он в сообществе или пришёл с другой страницы сайта. Новичка приложение присылает с ?vhod — ему к бутылке
+  const own1 = !Q.has('vhod') && (LOGGED ? !INFO || INFO.in : !!ls('nunu2') || document.referrer.startsWith(location.origin + '/'));
   window.sea = { S, C, step: dt => { drive(dt); S.frame(dt); }, get mode() { return mode; }, get b() { return S.bottles.filter(b => b.vis).length; } };
   if (location.hash === '#tur') tour(true); else if (location.hash === '#ostrova' || location.hash === '#doors' || own1) { S.U.uT.value = .75; isles(true); } else start();
   drive(0); S.frame(0); $('sea').classList.add('on'); $('load').classList.add('off'); setTimeout(() => $('load').remove(), 1300);
-  let last = performance.now(), hinted = false; const loop = n => { if (window.seaHold) return requestAnimationFrame(loop); const ms = n - last; last = n; const dt = Math.min(ms / 1000, .05); drive(dt); S.frame(dt); if (!document.hidden) { S.adapt(ms); if (S.weak && !hinted) { hinted = true; document.body.insertAdjacentHTML('beforeend', '<a class="slow" href="/o-joydao">Открыть простую страницу</a>'); } } requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  let last = performance.now(), hinted = false; const loop = n => { if (window.seaHold) return requestAnimationFrame(loop); const ms = n - last; last = n; const dt = Math.min(ms / 1000, .05); drive(dt); S.frame(dt); if (!document.hidden) { S.adapt(ms); if (S.weak && !hinted) { hinted = true; document.body.insertAdjacentHTML('beforeend', '<a class="slow" href="/?plain=1">Открыть простую страницу</a>'); } } requestAnimationFrame(loop); }; requestAnimationFrame(loop);
   const ray = new S.T.Raycaster(), hit = e => { let f = null, m = 1; for (const b of S.bottles) if (b.vis) { const v = b.g.position.clone(), d = v.distanceTo(S.cam.position); v.y += .12; v.project(S.cam); const k = Math.hypot((v.x * .5 + .5) * innerWidth - e.clientX, (.5 - v.y * .5) * innerHeight - e.clientY) / Math.max(38, .62 * b.g.scale.x / d * innerHeight); if (k < m) { m = k; f = b; } } return f; };
   const isle = e => { ray.setFromCamera(new S.T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), S.cam); let b = -1, bd = 1e9; PAGES.forEach((p, i) => { const s = p.g.scale.x, c = p.g.position.clone(); c.y = 1.5 * s; const r = ray.ray.distanceToPoint(c), d = c.distanceTo(S.cam.position); if (r < 6 * s && d < bd) { bd = d; b = i; } }); return b; };
   $('sea').onpointermove = e => { ptr = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; $('sea').classList.toggle('grab', mode === 'sea' && hit(e) || mode === 'isles' && isle(e) >= 0); };
