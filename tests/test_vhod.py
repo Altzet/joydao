@@ -118,3 +118,11 @@ def test_translated():
     said = {x for t, about, two in vhod.RULES for x in (t, about, *(y for q, o in two for y in (q, *o)))} | {y for q, o in vhod.TASTE for y in (q, *o)}
     for lang in ("en", "uk"):
         assert not (m := sorted(said - set(_dict(lang)))), m[:10]
+
+
+def test_ask_friend_link():
+    """Просьба гостя открывает у друга готовое приглашение: ссылка с моря известна приложению и серверу."""
+    root = Path(vhod.__file__).parent.parent / "static"
+    door = re.search(r"startapp=d-([a-z]+)-prosba", (root / "more" / "index.html").read_text(encoding="utf-8"))[1]
+    app = (root / "nunu.html").read_text(encoding="utf-8")
+    assert f'{door}:"/nunu?to={door}"' in app and f'get("to")==="{door}"' in app and door in nunu.DOORS

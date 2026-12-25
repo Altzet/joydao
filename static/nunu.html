@@ -436,7 +436,7 @@ if(!TG&&!(()=>{try{return /tgWebAppData/.test(location.hash)||JSON.parse(session
    открывает мост в приложении с аккаунтом; pos-<поселение>-<поместье>-<ключ> — приглашение в поместье */
 /* 18.12 события Google Analytics (gtag вставляет сервер): без tg_id и имён. ev1 — раз за открытие страницы (экран перерисовывается часто) */
 const ev=(n,p)=>{try{gtag("event",n,p||{})}catch(e){}},evd={},ev1=(n,p,k=n)=>{if(evd[k])return;evd[k]=1;ev(n,p)};
-const DGO={ugadai:"/ugadai",blizhe:"/blizhe",sad:"/sad",obmen:"/obmen",plot:"/nunu?startapp=plot",map:"/nunu?to=map",trust:"/nunu?to=trust",week:"/nunu?to=week",mir:"/mir",poselenie:"/poselenie",manifest:"/manifest",opros:"/opros"};
+const DGO={ugadai:"/ugadai",blizhe:"/blizhe",sad:"/sad",obmen:"/obmen",plot:"/nunu?startapp=plot",map:"/nunu?to=map",trust:"/nunu?to=trust",week:"/nunu?to=week",invite:"/nunu?to=invite",mir:"/mir",poselenie:"/poselenie",manifest:"/manifest",opros:"/opros"};
 const DL=(()=>{const sp=(TG&&(TG.initDataUnsafe||{}).start_param)||"";let m=sp.match(/^pos-(\d+)-(\d+)-([0-9a-f]{12})$/);
 if(m)return{d:"nunu",s:"",u:`/poselenie?p=${m[1]}&n=${m[2]}&k=${m[3]}`};m=sp.toLowerCase().match(/^d-([a-z]+)(?:-([a-z0-9_-]{1,32}))?$/);
 return m&&DGO[m[1]]?{d:m[1],s:m[2]||"",u:DGO[m[1]]}:null})();
@@ -4037,6 +4037,7 @@ if(/^sea[0-9a-f]{16}[lpcu]?$/.test(seaT)){if(location.search.includes("sea="))hi
 if(new URLSearchParams(location.search).get("to")==="week"){const pw=prePlan();try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}curFid=null;return stepWeek("",pw)}  /* «Составить свой план» на сайте (/esli-to) — в «Удиви себя» */
 if(new URLSearchParams(location.search).get("startapp")==="plot"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}return plotMap()}  /* «Нарисовать свой участок» с сайта: в Telegram start_param окна свой, а прошлый экран восстанавливался — всегда редактор участка */
 if(new URLSearchParams(location.search).get("to")==="trust"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}setUp=new Set(["trust"]);setKeep=1;settings();setTimeout(()=>{const e=$("trc");if(e)e.scrollIntoView({block:"start"})},600);return}  /* мост «JOY — мера доверия» (/pro-joy): сразу к «Моё доверие» */
+if(new URLSearchParams(location.search).get("to")==="invite"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}return invite()}  /* гость с моря попросил личную ссылку (static/more, ask) — у друга сразу готовое приглашение */
 if(new URLSearchParams(location.search).get("to")==="map"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}return world()}  /* кнопка «Карта» / «На карту» на сайте — всегда на карту */
 if(!(dp&&doorUsed===0&&navType()==="navigate")&&hRestore())return;  /* вернулись со страницы сайта — на тот же экран; переход в дверь (со странички двери) — в саму дверь */
 if(sp==="obmen"){let d;try{d=sessionStorage.getItem("nunu-ob");sessionStorage.setItem("nunu-ob",1)}catch(e){}if(d)return world();location.href="/obmen";return}  /* назад из обмена, открытого ссылкой, — на карту, а не снова в обмен */

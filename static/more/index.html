@@ -227,10 +227,18 @@ async function intro() {
   if (S) prep().later();
   if (INFO.in) { sheet(`<p class="hand big" data-f>Ты уже в JoyDAO</p><p class="say">Записки новых людей ждут тебя в приложении: на карте нажми на бутылку.</p><div class="act"><a class="go" href="${MAP}">Открыть карту</a><button class="alt" id="b">Вернуть в море</button></div>`); return on('b', back); }
   const w = Math.max(INFO.wait || 0, TRY.until || 0);
-  if (w * 1000 > Date.now()) { sheet(`<p class="hand big" data-f>Эта записка ещё ждёт</p><p class="say">Новые ситуации откроются:</p><p class="hand" translate="no">${when(w)}</p><p class="say">А по ссылке-приглашению от друга вход открыт сразу.</p><div class="act"><a class="go" href="/rules">Прочитать правила</a><button class="alt" id="b">Вернуть в море</button></div>`); return on('b', back); }
+  if (w * 1000 > Date.now()) { sheet(`<p class="hand big" data-f>Эта записка ещё ждёт</p><p class="say">Новые ситуации откроются:</p><p class="hand" translate="no">${when(w)}</p><p class="say">А по личной ссылке друга вход открыт сразу.</p><div class="act"><button class="go" id="fr">Попросить ссылку</button><a class="alt" href="/rules">Прочитать правила</a><button class="alt" id="b">Вернуть в море</button></div>`); on('fr', () => ask(intro)); return on('b', back); }
   sheet(`<p class="hand big" data-f>Привет! Это вход в&nbsp;JoyDAO</p><p class="hand">Здесь друзья понимают друг друга и помогают друг другу.</p>
-<p class="say">В записке пять ситуаций из жизни. Выбирай то, как ты поступишь на самом деле. Так мы поймём, подходят ли тебе наши договорённости.</p><p class="say">Это пара минут. Ответы никому не покажем, имя пока не спросим.</p><div class="act"><button class="go" id="a">Начать</button><button class="alt" id="b">Сначала осмотреться</button></div>`);
-  on('a', test); on('b', () => S ? tour() : back());
+<p class="say">В записке пять ситуаций из жизни. Выбирай то, как ты поступишь на самом деле. Так мы поймём, подходят ли тебе наши договорённости.</p><p class="say">Это пара минут. Ответы никому не покажем, имя пока не спросим.</p><div class="act"><button class="go" id="a">Начать</button><button class="alt" id="fr">У меня есть друг в JoyDAO</button><button class="alt" id="b">Сначала осмотреться</button></div>`);
+  on('fr', () => ask(intro)); on('a', test); on('b', () => S ? tour() : back());
+}
+/* 25.12 друг уже в JoyDAO: его личная ссылка впускает без теста и сразу соединяет острова. Просьба написана за гостя,
+   а ссылка в ней открывает у друга готовое приглашение (static/nunu.html, to=invite) */
+function ask(prev) {
+  ev('ask_friend'); const L = BOT + '?startapp=d-invite-prosba', tr = s => window.I18N ? I18N.t(s) : s, T = tr('Привет! Хочу к тебе в JoyDAO. Пришли мне, пожалуйста, свою личную ссылку. Нажми на эту ссылку, и приглашение сразу появится.');
+  swap(`<p class="hand big" data-f>Попроси у друга личную ссылку</p><p class="say">Открой её, и вы сразу вместе: твой остров встанет рядом с островом друга. Пять ситуаций проходить не нужно.</p><p class="say">Просьба уже написана, выбери, кому её отправить.</p><div class="act"><a class="go" id="as" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(L)}&text=${encodeURIComponent(T)}">Попросить в Telegram</a><button class="alt" id="ac">Скопировать просьбу</button><button class="alt" id="b">Назад</button></div>`);
+  $('as').addEventListener('click', () => ev('ask_friend_send', { way: 'telegram' })); on('b', prev);
+  on('ac', async () => { ev('ask_friend_send', { way: 'copy' }); const s = T + ' ' + L; try { await navigator.clipboard.writeText(s); $('ac').textContent = 'Скопировано'; } catch (e) { $('ac').outerHTML = `<p class="say" translate="no" style="user-select:all;-webkit-user-select:all;overflow-wrap:anywhere">${esc(s)}</p>`; } });
 }
 async function back() { const s = ui.querySelector('.sheet'); if (s) s.classList.add('shut'); mode = 'busy'; await tween(.6, () => { }); ui.innerHTML = ''; if (S) start(); }
 function choose(top, q, o, c, done) {
@@ -252,8 +260,8 @@ function passed(v) {
 }
 function failed(v) {
   ev('vhod_no'); keep({ until: v.wait, was: v.was });
-  swap(`<p class="hand big" data-f>Пока мы смотрим на это по-разному</p><p class="say">Вот о чём мы договорились в JoyDAO:</p><ul class="dif">${v.diff.map(([t, x]) => `<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ul><p class="say">Если тебе это подходит, приходи через сутки: ситуации будут другие. А по ссылке-приглашению от друга вход открыт сразу.</p><div class="act"><a class="go" href="/rules">Прочитать правила</a><button class="alt" id="b">${S ? 'Посмотреть острова' : 'Закрыть'}</button></div>`);
-  on('b', () => S ? isles() : back());
+  swap(`<p class="hand big" data-f>Пока мы смотрим на это по-разному</p><p class="say">Вот о чём мы договорились в JoyDAO:</p><ul class="dif">${v.diff.map(([t, x]) => `<li><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ul><p class="say">Если тебе это подходит, приходи через сутки: ситуации будут другие. А по личной ссылке друга вход открыт сразу.</p><div class="act"><button class="go" id="fr">Попросить ссылку</button><a class="alt" href="/rules">Прочитать правила</a><button class="alt" id="b">${S ? 'Посмотреть острова' : 'Закрыть'}</button></div>`);
+  on('fr', () => ask(() => failed(v))); on('b', () => S ? isles() : back());
 }
 function write() { step = 0; note = []; won = ''; own(); }
 function own() { // люди или помощь → цель или участок → между двумя выбранными
