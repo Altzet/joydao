@@ -1704,8 +1704,8 @@ async def share(body: ShareIn, x_init_data: str | None = Header(default=None)):
             lang = i18n.lang_of(_owner_state(c, u.id))
     except Exception:
         lang = "ru"
-    # карточка-приглашение «Построим мост?» (04.12): большая картинка на языке отправителя, текст и кнопка под ней
-    pic, w, h = f"{config.WEBAPP_URL or 'https://joydao.org'}/img/priglashenie-{lang}.jpg", 1200, 675
+    # запасная картинка, если личная карточка не нарисуется: друзья на мосту, текст и кнопка под ней
+    pic, w, h = f"{config.WEBAPP_URL or 'https://joydao.org'}/img/priglashenie-druzya.jpg", 1200, 675
     bot = Bot(token=config.BOT_TOKEN)
     btn, cap = i18n.tr("Открыть JoyDAO", lang), f"{body.text[:900]}\n{body.url}"
     if body.pic:
@@ -1770,7 +1770,7 @@ async def _invite_pic(bot, u, lang: str, plot: bool) -> str:
 # карточка (og:image), а открывшего страница сразу отправляет в приложение t.me/<бот>/<app>?startapp=<id>.
 pages = APIRouter()
 INV_ID = re.compile(r"i[0-9a-f]{8}p?|[0-9a-f]{8}")  # приглашение на карту/в гости или партия
-INV_V = 2  # поменялся текст или вид карточки — прибавить: новая картинка вместо сохранённой на сервере и в Telegram
+INV_V = 3  # поменялся текст или вид карточки — прибавить: новая картинка вместо сохранённой на сервере и в Telegram
 INV_PAGE = {  # заголовок и подпись: обычное приглашение, в гости; кнопка; если имени нет
     "ru": (("{} приглашает в JoyDAO", "Сообщество для друзей"), ("{} зовёт тебя в гости на участок", "Пара минут · вход через Telegram"), "Открыть в Telegram", "Друг"),
     "uk": (("{} запрошує у JoyDAO", "Спільнота для друзів"), ("{} кличе тебе в гості на ділянку", "Пара хвилин · вхід через Telegram"), "Відкрити в Telegram", "Друг"),

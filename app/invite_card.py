@@ -1,4 +1,4 @@
-"""Личная карточка-приглашение (18.12): фото, имя и счёт дел того, кто зовёт, поверх картины «Построим мост?».
+"""Личная карточка-приглашение (18.12): фото, имя и счёт дел того, кто зовёт, поверх картины с друзьями на мосту.
 Друг в чате видит знакомого человека, а не общую рекламу. Рисует сервер (Pillow), шрифты бренда — static/fonts."""
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent / "static"
-W, H = 1200, 675
+W, H, SHIFT = 1200, 675, 60
 CREAM, INK, MUTED, ORANGE, GREEN = (251, 243, 230), (42, 31, 23), (91, 74, 60), (201, 122, 30), (31, 122, 90)
 TX = {  # обычное приглашение: две строки заголовка (имя — отдельно, не склоняем) и подпись; то же для «в гости»; слоган; счёт дел; если имени нет
     "ru": (("приглашает", "в JoyDAO", "Сообщество для друзей"), ("зовёт тебя", "в гости на участок", "Пара минут · вход через Telegram"),
@@ -50,11 +50,13 @@ def draw(name: str, lang: str = "ru", done: int = 0, total: int = 0,
     usual, visit, slogan, deeds, friend = TX.get(lang, TX["ru"])
     verb, where, note = visit if plot else usual
     name = name.strip() or friend
-    im = Image.open(ROOT / "img" / "priglashenie-ru.jpg").convert("RGB").resize((W, H))
+    # друзья на картине справа; сдвиг вправо — чтобы первая фигура вышла из-под текста
+    im = Image.new("RGB", (W, H), CREAM)
+    im.paste(Image.open(ROOT / "img" / "priglashenie-druzya.jpg").convert("RGB").resize((W, H)), (SHIFT, 0))
     # слева — светлое поле под текст, плавно уходит в картину
     mask = Image.new("L", (W, 1))
     for x in range(W):
-        mask.putpixel((x, 0), 255 if x < 600 else max(0, 255 - (x - 600) * 255 // 160))
+        mask.putpixel((x, 0), 255 if x < 540 else max(0, 255 - (x - 540) * 255 // 150))
     im.paste(Image.new("RGB", (W, H), CREAM), (0, 0), mask.resize((W, H)))
     d = ImageDraw.Draw(im)
     x0, av = 64, 150
@@ -81,7 +83,7 @@ def draw(name: str, lang: str = "ru", done: int = 0, total: int = 0,
     # заголовок: «Антон приглашает / в JoyDAO»
     if len(name) > 18:
         name = name[:17].rstrip() + "…"
-    maxw = 640
+    maxw = 600
     l1 = f"{name} {verb}"
     f1 = _fit(d, l1, "Unbounded.ttf", 50, b"SemiBold", maxw)
     f2 = _fit(d, where, "Unbounded.ttf", 50, b"SemiBold", maxw)
