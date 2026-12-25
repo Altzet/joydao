@@ -13,3 +13,13 @@
 Сцена — `ostrovki.py`, её запускает `isl.py` (скопировать в `/tmp/m/dio.py`):
 `python isl.py mode=dio stage=5 it=bottle w=720 h=600 spp=28 out=/tmp/m/bottle.png` (второй — `it=inv`).
 Готовые картинки — `static/img/ostrovok-butylka.webp` и `ostrovok-prichal.webp`, на карту их ставит `artIslet` в nunu.html.
+
+## Виды сада (Настройки → «Вид сада»)
+
+Сцена — `sad.py`, её тоже запускает `isl.py` (скопировать в `/tmp/m/dio.py`). Для каждого вида `v` (`meadow`, `island`, `dusk`, `plan`):
+- пустой фон: `python isl.py mode=dio stage=5 v=meadow p=bg w=1080 h=720 spp=28 out=/tmp/m/sad/meadow-bg.png`
+- все растения одним кадром: `… p=spr w=2700 h=765 out=/tmp/m/sad/meadow-spr.png`
+- мост острова: `… v=island p=br w=1080 h=720 out=/tmp/m/sad/island-br.png`
+
+Потом `python sad_list.py` из `/tmp/m` (рядом нужен `sad_nebo.py`): получаются `sad-<вид>-fon.webp`, `sad-<вид>.webp` и `sad.json` — координаты для `GSP` в nunu.html.
+Место каждого растения считает `gardenScene` в nunu.html; камера, пруд и дорожка в `GSC` — те же, что в `sad.py`.
