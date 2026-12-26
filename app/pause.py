@@ -20,7 +20,7 @@ from aiogram.types import (BotCommand, CallbackQuery, InlineKeyboardButton, Inli
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 
-from . import admin_more, config, db, doverie, i18n_web, landing, mir, more, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, opros, pages, pomosh, rules, svet, svet_karta, vhod
+from . import admin_more, config, db, doverie, i18n_web, landing, mir, more, nunu, nunu_admin, obmen, nunu_mood, nunu_reports, nunu_subs, nunu_wx, opros, pages, pomosh, predlozheniya, rules, svet, svet_karta, vhod
 from .nunu import remind_loop  # имя nunu ниже занято маршрутом /nunu
 mimetypes.add_type("image/webp", ".webp")  # в Python 3.10 .webp не знает: FileResponse отдавал octet-stream
 
@@ -318,6 +318,7 @@ app.include_router(pomosh.router)  # «Нужна помощь»: просьбы
 app.include_router(doverie.router)  # уровень доверия
 app.include_router(mir.router)  # мир поселений /mir
 app.include_router(vhod.router)  # тест входа; до more: там /more/{name}
+app.include_router(predlozheniya.router)  # предложения сообщества /predlozheniya
 app.include_router(more.router)  # море на главной: бутылки для гостя, перенос в Telegram
 app.include_router(opros.router)  # Опрос доверия: опросы /opros
 app.include_router(opros.admin)
@@ -545,7 +546,7 @@ async def page_manifest():
 @app.get("/sitemap.xml")
 async def sitemap():
     pro = tuple((f"/pro-{k}", "0.6") for k in pages.INTRO)  # все странички мостов; /uk/, /en/ — только у переведённых (i18n_web.LOC)
-    u = "".join(f"<url><loc>{landing.SITE}{i18n_web.url(l, p)}</loc><priority>{w}</priority></url>" for l in i18n_web.OG for p, w in (("/", "1.0"), *((("/o-joydao", "0.7"),) if more.on() else ()), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/svet", "0.9"), *((f"/svet/{k}", "0.7") for k in svet.REG), ("/voprosy-dlya-pary", "0.8"), ("/bank-vremeni", "0.8"), *pro, ("/manifest", "0.6"), ("/rules", "0.5"), ("/ot-avtora", "0.5"))
+    u = "".join(f"<url><loc>{landing.SITE}{i18n_web.url(l, p)}</loc><priority>{w}</priority></url>" for l in i18n_web.OG for p, w in (("/", "1.0"), *((("/o-joydao", "0.7"),) if more.on() else ()), ("/obmen", "0.8"), ("/uchastok", "0.8"), ("/esli-to", "0.8"), ("/svet", "0.9"), *((f"/svet/{k}", "0.7") for k in svet.REG), ("/voprosy-dlya-pary", "0.8"), ("/bank-vremeni", "0.8"), *pro, ("/manifest", "0.6"), ("/predlozheniya", "0.6"), ("/rules", "0.5"), ("/ot-avtora", "0.5"))
                 if l == "ru" or i18n_web.localized(p)) + opros.sitemap() + f"<url><loc>{landing.SITE}/poselenie</loc><priority>0.8</priority></url><url><loc>{landing.SITE}/mir</loc><priority>0.7</priority></url>"  # очереди /svet/<место>/<очередь> — ссылками со страниц областей
     return Response('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                     + u + "</urlset>", media_type="application/xml")

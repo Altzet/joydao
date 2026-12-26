@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+%I18N%
+<title>Предложения сообщества JoyDAO: дом для общины, деревни или клуба друзей</title>
+<meta name="description" content="Как собрать друзей, договориться о правилах и встречаться: дом сообщества с комнатами в Telegram. Прочитай предложения участников JoyDAO, ответь на них или предложи своё.">
+<link rel="canonical" href="%SITE%/predlozheniya"><meta property="og:type" content="website"><meta property="og:title" content="Предложения сообщества JoyDAO"><meta property="og:description" content="Дом сообщества с комнатами в Telegram и другие идеи участников. Ответь или предложи своё.">
+<meta property="og:url" content="%SITE%/predlozheniya"><meta property="og:image" content="%SITE%/img/dver-poselenie.webp"><meta property="og:locale" content="ru_RU"><meta name="twitter:card" content="summary_large_image">
+%ICON%<style>%HEADER_CSS%
+:root{color-scheme:light;--bg:#FBF3E6;--card:#FFFAF1;--ink:#2B231B;--muted:#6B5F51;--line:#EEDDC2;--acc:#1F7A5C;--soft:#E6F2EA;--amber:#E8A33D;--amber-ink:#8A4F0D;--night:#17120E}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+main h1,main h2,main h3{font-family:Unbounded,"Golos Text",sans-serif;font-weight:500;line-height:1.12;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h2{font-size:clamp(25px,3.6vw,38px)}h3{font-size:19px;line-height:1.3}p{margin:0}button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.w{max-width:1160px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
+.sky{background:linear-gradient(90deg,#FBEBD2 30%,rgba(251,235,210,.72) 62%,rgba(251,235,210,.25)),url(/img/dver-poselenie.webp) center 45%/cover}
+.head{padding-block:clamp(32px,5vw,60px) 28px;max-width:860px}.head h1{font-size:clamp(31px,5vw,52px);color:#2B1A08}.head p{font-size:clamp(17px,2vw,20px);margin-top:16px;max-width:640px}
+.st{display:inline-block;font-size:14px;font-weight:600;border-radius:99px;padding:4px 12px;background:var(--soft);color:var(--acc)}
+.st.t{background:#FCEBD0;color:var(--amber-ink)}.st.i{background:#EFE7DA;color:#5B4F41}
+/* первый экран: три дела */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(28px,5vw,64px)}
+.hero .st{background:#FFFDF8}.hero h1{margin-top:14px;font-size:clamp(31px,4.6vw,50px);color:#2B1A08}.hero .ld{font-size:clamp(17px,1.8vw,20px);margin-top:16px;max-width:520px}
+.tabs{display:grid;gap:8px;margin-top:26px;max-width:420px}.tabs button{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 18px;border-radius:14px;border:1px solid #D9C4A0;background:#FFFDF8;font-weight:600;text-align:left}
+.tabs svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tabs [aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}.tabs [aria-selected=true] svg{stroke:#fff}
+.go2{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:14px}.go2 a{color:#18634B;font-weight:600;padding:10px 0}
+.box{background:#FFFDF8;border-radius:22px;padding:clamp(18px,2.4vw,26px);box-shadow:0 24px 50px -28px rgba(80,45,10,.7)}.box h2{font-size:21px}.box p{margin-top:8px}.box .ex{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--amber-ink)}.box label{font-weight:600;font-size:15px;display:grid;gap:5px;margin-top:14px}
+.row{display:grid;grid-template-columns:1.5fr 1fr;gap:12px}.msg{margin-top:18px;background:#E3EEF5;border-radius:14px;padding:12px 16px;font-size:16px}.msg b:first-child{display:block;color:#2A6A94;font-size:14px}.msg em{font-style:normal}.msg span{display:block;overflow-wrap:anywhere}
+.msg .k{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.msg .k i{font-style:normal;font-size:15px;font-weight:600;background:#fff;border-radius:9px;padding:6px 14px;color:#2A6A94}
+.lk{color:#18634B;font-weight:600}
+.rl{margin:12px 0 0;padding:0;list-style:none}.rl li{padding:9px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px}.rl em{font-style:normal;color:var(--muted);font-size:14px;white-space:nowrap}
+/* план дома */
+.sch{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:32px;align-items:start;margin-top:26px}
+.plan{display:grid;grid-template-columns:1fr 1.15fr 1fr;grid-template-areas:"a h b" "c h d" "e p p";border:7px solid #54402C;background:#54402C;gap:5px;border-radius:4px}
+.plan button{position:relative;border:0;background:#FFFDF8;text-align:left;padding:16px;min-height:132px;display:flex;flex-direction:column;gap:4px;justify-content:flex-start;line-height:1.35}
+.plan b{font-size:17px}.plan span{font-size:15px;color:var(--muted)}.plan button:hover{background:#FFF6E4}.plan [aria-pressed=true]{background:var(--soft)}.plan [aria-pressed=true] b{color:var(--acc)}
+.plan button:after{content:"";position:absolute;background:#FFFDF8}
+.plan .da:after,.plan .dc:after{right:-5px;bottom:20px;width:5px;height:36px}.plan .db:after,.plan .dd:after{left:-5px;bottom:20px;width:5px;height:36px}.plan .de:after{right:-5px;top:44px;width:5px;height:36px}.plan .dp:after{left:42px;bottom:-7px;width:64px;height:7px;background:var(--bg)}.plan .dh:after{left:50%;bottom:-5px;width:52px;height:5px}
+.in{margin:8px 0 0 56px;font-size:15px;color:var(--muted)}
+.info{position:sticky;top:84px;background:#FFFAF1;border:1px solid var(--line);border-radius:22px;padding:24px}
+.info h3{font-size:22px}.info p{margin-top:8px}.info dl{margin:16px 0 0;display:grid;gap:12px}.info dt{font-weight:600;color:var(--acc)}.info dl div+div dt{color:var(--amber-ink)}.info dd{margin:0}
+.hint{color:var(--muted);font-size:15px;margin-top:18px!important}
+input,textarea{width:100%;background:#FFFDF8;border:1px solid #D9C4A0;border-radius:12px;padding:11px 14px;font-size:16px}
+section.b{padding-block:clamp(44px,6vw,76px)}.why{background:var(--night);color:#F3E6D2}.why h2{color:#FFE1A8}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,64px)}.two p+p{margin-top:14px}
+ol{list-style:none;margin:0;padding:0}.go{counter-reset:g;display:grid;gap:16px}.go li{counter-increment:g;display:grid;grid-template-columns:40px 1fr;gap:12px}
+.go li:before{content:counter(g);width:36px;height:36px;border-radius:50%;background:var(--amber);color:#2B1A08;font-weight:700;display:grid;place-items:center}
+.path{display:grid;grid-template-columns:repeat(5,1fr);margin-top:32px}.path li{position:relative;padding:44px 18px 0 0}
+.path li:before{content:"";position:absolute;top:12px;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,#B87333 0 12px,transparent 12px 15px)}.path li:last-child:before{right:60%}
+.path li:after{content:"";position:absolute;top:2px;left:0;width:26px;height:26px;border-radius:50%;background:var(--amber);border:5px solid var(--bg);box-shadow:0 0 0 2px #B87333}
+.path li.k:after{background:var(--acc);box-shadow:0 0 0 2px var(--acc)}.path b{display:block;font-size:19px}.path i{font-style:normal;font-weight:600;color:var(--amber-ink);font-size:15px}.path p{font-size:16px;color:var(--muted);margin-top:6px}
+.con{background:#FCEBD0}.con ul{margin:0;padding:0;list-style:none;display:grid;gap:14px}.con li b{display:block}
+.q{font:500 clamp(19px,2.3vw,25px)/1.4 Unbounded,sans-serif;color:#5A3408;margin:20px 0}
+.lst{margin-top:26px;border-bottom:1px solid #E3CFAC}.pr{border-top:1px solid #E3CFAC;scroll-margin-top:80px}.pr summary{display:grid;grid-template-columns:1fr auto;gap:4px 18px;align-items:center;padding:18px 0;cursor:pointer;list-style:none}.pr summary::-webkit-details-marker{display:none}
+.pr h3{overflow-wrap:anywhere}.pr small{grid-column:1;font-size:15px;color:var(--muted)}.pr .st{grid-column:2;grid-row:1/3}.pr .in2{padding:0 0 24px;max-width:760px;overflow-wrap:anywhere}.pr dl{margin:0;display:grid;gap:12px}.pr dt{font-weight:600}.pr dd{margin:0}
+.wd{margin:16px 0 0;padding:0;list-style:none}.wd li{padding:10px 14px;background:#FFFDF8;border-radius:12px;margin-top:8px;font-size:16px}.wd b{font-size:14px;color:var(--acc)}.wd .doubt b{color:var(--amber-ink)}.wd i{font-style:normal;font-size:14px;color:var(--muted)}
+.fl{border:0;background:none;color:var(--muted);font-size:14px;text-decoration:underline;min-height:32px;padding:4px 6px}.say{display:grid;gap:10px;margin-top:12px}.say .bt{justify-self:start}.boss{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:14px;border-top:1px dashed #C9B28C}.boss input{flex:1 1 200px;width:auto}.boss select{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:1px solid #D9C4A0;background:#FFFDF8}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.bt{border:1px solid #C9B28C;background:#FFFDF8;border-radius:12px;min-height:46px;padding:8px 18px;font-weight:600;text-decoration:none;color:inherit;display:inline-flex;align-items:center}
+.bt[aria-pressed=true]{background:var(--soft);border-color:var(--acc);color:var(--acc)}.bt.m{background:var(--acc);border-color:var(--acc);color:#fff}
+form{display:grid;gap:16px;margin-top:24px}form label{font-weight:600;display:grid;gap:6px}form span{font-weight:400;color:var(--muted);font-size:15px}
+.ok{color:var(--acc);font-weight:600;min-height:1.6em}.foot{padding-block:22px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+@media(max-width:860px){.hero,.sch,.two{grid-template-columns:minmax(0,1fr)}.sky{background:linear-gradient(rgba(251,235,210,.93),rgba(251,235,210,.8)),url(/img/dver-poselenie.webp) center/cover}.tabs{max-width:none}
+.sch{gap:14px}.info{top:auto;bottom:8px;padding:14px 18px;z-index:3;box-shadow:0 -10px 30px -14px rgba(80,45,10,.5)}.info h3{font-size:18px}.info p,.info dd,.info dt{font-size:15px;line-height:1.4}.info p{margin-top:4px}.info dl{gap:6px;margin-top:8px}.hint{display:none}
+.plan{grid-template-columns:1fr 1fr;grid-template-areas:"h h" "a b" "c d" "e p"}.plan button{min-height:104px;padding:12px}.plan .dh{min-height:84px}.plan button:after{display:none}.plan .dp:after{display:block}.in{margin-left:calc(50% + 6px)}
+.path{grid-template-columns:1fr;margin-top:24px}.path li{padding:0 0 24px 44px}.path li:before,.path li:last-child:before{top:0;bottom:0;left:10px;right:auto;width:6px;height:auto;background:repeating-linear-gradient(#B87333 0 12px,transparent 12px 15px)}.path li:last-child:before{bottom:60%}}
+@media(max-width:560px){.pr summary{grid-template-columns:1fr}.pr .st{grid-column:1;grid-row:auto;justify-self:start}}
+@media(max-width:480px){.row{grid-template-columns:1fr;gap:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+%HEADER%<main>
+
+<div class="sky"><div class="w hero"><div><span class="st t">Предложение, его обсуждаем</span><h1>Дом для вашего сообщества</h1><p class="ld">Соберите друзей, договоритесь о правилах и встречайтесь. Комнаты для общих дел открываются в Telegram, а бот ведёт запись и напоминает.</p>
+<div class="tabs" id="tabs" role="tablist"><button role="tab" id="t0" aria-controls="b0" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21q0-7 7-7t7 7M19 8v6M16 11h6"/></svg>Собрать людей</button><button role="tab" id="t1" aria-controls="b1" aria-selected="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/></svg>Назначить встречу</button><button role="tab" id="t2" aria-controls="b2" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h3"/></svg>Договориться о правилах</button></div><p class="go2"><a href="#vse">Все предложения участников</a><a href="#svoe">Предложить свою идею</a></p></div>
+<div class="box"><div id="b0" role="tabpanel" aria-labelledby="t0" hidden><p class="ex">Так это будет работать</p><h2>Собрать людей</h2><p>Назовите своё место любым словом и отправьте друзьям ссылку.</p><label>Название<input id="name" maxlength="28" value="Деревня Простор" autocomplete="off"></label><div class="msg"><b>Ваше приглашение</b><span>Привет! Мы собираем своих: вместе учимся, помогаем и встречаемся.</span><span>Наше место называется <em id="m0" translate="no"></em>. Приходи.</span><div class="k"><i>Прийти</i></div></div><p>Бот примет заявку, а впускает человека тот, кто его позвал.</p><p><a class="lk" href="/mir">Отметить своё место в «Мире JoyDAO» →</a></p></div>
+<div id="b1" role="tabpanel" aria-labelledby="t1"><p class="ex">Так это будет работать</p><h2>Назначить встречу</h2><label>Что будет<input id="what" maxlength="60" value="Общий ужин" autocomplete="off"></label><div class="row"><label>Когда<input id="when" type="datetime-local" value="2027-01-02T17:00"></label><label>Где<input id="where" maxlength="40" value="у Марины" autocomplete="off"></label></div><div class="msg"><b>Бот напишет в комнату «Встречи»</b><span id="m1" translate="no"></span><span>Кто придёт?</span><div class="k"><i>Приду</i><i>В другой раз</i></div></div><p>За день и за час он напомнит тем, кто придёт.</p></div>
+<div id="b2" role="tabpanel" aria-labelledby="t2" hidden><p class="ex">Так это будет работать</p><h2>Договориться о правилах</h2><ul class="rl"><li>После 22:00 пишем без звука<em>с 20 декабря</em></li><li>Взялся за дело, скажи, когда закончишь<em>с 13 декабря</em></li></ul><label>Предложить правило<input id="rule" maxlength="90" value="Раз в месяц собираемся вживую" autocomplete="off"></label><div class="msg"><b>Бот напишет в комнату «Решения»</b><span>Предлагают новое правило:</span><span id="m2" translate="no"></span><span>Если за 7 дней доводов против нет, начинаем с ним жить.</span><div class="k"><i>Подходит</i><i>Есть довод</i></div></div></div></div></div></div>
+
+<section class="b" id="dom"><div class="w"><h2>План дома <span id="sign" translate="no"></span></h2><p style="margin-top:14px;max-width:660px">Одна группа в Telegram, в ней семь комнат, и у каждой своё дело. Цифры и даты здесь для примера.</p>
+<div class="sch"><div><div class="plan" id="plan"></div><p class="in">↑ Вход по ссылке участника</p></div><div class="info" id="info" aria-live="polite"></div></div>
+<div class="act" style="margin-top:24px"><button class="bt" data-k="bot">Что делает бот-администратор</button><button class="bt" data-k="osnova">Как связано с приложением JoyDAO</button></div></div></section>
+
+<section class="b why"><div class="w two"><div><h2>Зачем это людям</h2><p style="margin-top:20px">Собрать компанию легко, трудно удержать её вместе. В одном чате всё перемешано: кто-то зовёт на мастер-класс, кто-то просит помочь с крышей, и к вечеру это уже утонуло под сотней сообщений.</p><p>В доме у каждого дела своя комната. Называйте его как хотите: община, деревня, клуб, семья. Правила тоже пишете вы.</p></div>
+<div><h3 style="color:#FFE1A8;margin-bottom:18px">Как поставить дом</h3><ol class="go"><li><p>Основатель отмечает место в <a href="/mir" style="color:#FFE1A8">«Мире JoyDAO»</a> и даёт ему имя.</p></li><li><p>Создаёт в Telegram группу и ставит бота администратором. Этот шаг за человеком, Telegram доверяет его только людям.</p></li><li><p>Бот сам открывает комнаты: это темы внутри группы. Лишнюю можно закрыть, свою добавить.</p></li><li><p>Друзья приходят по ссылке.</p></li></ol></div></div></section>
+
+<section class="b"><div class="w two"><div><span class="st t">Обсуждаем</span><h2 style="margin-top:14px">С чего начнём пробу</h2><p style="margin-top:18px">Ставим один дом для 5–7 друзей на месяц. Комнат сначала четыре: прихожая, общий зал, мастер-классы, помощь. Бот встречает людей, ведёт запись и напоминает о встречах.</p><p><b>Получилось, если</b> за месяц в доме прошло хотя бы три общих дела и люди хотят остаться.</p></div>
+<div><h3>Что добавим потом</h3><p style="margin-top:14px">Умного помощника: позвал его по имени, и он пересказал, о чём говорили без тебя. Включают его сами жители, ведь для пересказа он читает переписку.</p><p>Если домов станет несколько, их можно связать в одно сообщество Telegram. Такая возможность появилась там летом 2026 года.</p>
+<p style="margin-top:20px"><a class="bt m" href="#vse" id="toans">Ответить на это предложение</a></p></div></div></section>
+
+<section class="b" id="put" style="padding-top:0"><div class="w"><h2>Как предложение становится делом</h2><ol class="path">
+<li><b>Идея</b><i>5 минут</i><p>Любой участник отвечает на три вопроса: кому поможет, что пробуем, как поймём, что вышло.</p></li>
+<li><b>Обсуждение</b><i>7 дней</i><p>Люди поддерживают, дополняют, делятся сомнением. Автор правит текст.</p></li>
+<li class="k"><b>Консилиум</b><i>одна встреча</i><p>Собираемся, разбираем доводы и решаем, пробовать ли.</p></li>
+<li><b>Проба</b><i>до месяца</i><p>Пробуем в небольшом кругу. Видно, кто за что взялся.</p></li>
+<li><b>Итог</b><i>открыт всем</i><p>Помогло, и оно остаётся у всех. Если пока слабо, меняем или возвращаем как было.</p></li></ol></div></section>
+
+<section class="b con"><div class="w two"><div><h2>Что такое консилиум</h2><p class="q">«Есть ли довод, почему пробовать рано?»</p><p>Так врачи собираются у сложного случая: каждый говорит, что знает, и вместе выбирают лечение. Мы делаем так же. Счёт голосов тут мало помогает, большинство тоже ошибается. Слушаем доводы, и сильный довод одного человека может изменить всё предложение.</p><p>Пока нас мало, хватит трёх человек: автора, того, кто возьмётся делать, и того, кто сомневается.</p></div>
+<ul><li><b>Кто приходит</b>Автор, все, кого это коснётся, и те, кто знает тему. Встреча открыта для любого участника, JOY здесь ничего не решает.</li><li><b>Доводов против нет</b>Начинаем пробу: назначаем срок и человека, который за неё отвечает.</li><li><b>Довод есть</b>Поправляем предложение, чтобы довод был учтён, и собираемся ещё раз.</li><li><b>Время пока не пришло</b>Откладываем и пишем причину. Автор вернётся, когда что-то изменится.</li></ul></div></section>
+
+<section class="b" id="vse"><div class="w"><h2>Все предложения участников</h2><div class="lst" id="lst" aria-live="polite"><p class="hint">Загружаем предложения…</p></div></div></section>
+
+<section class="b" id="svoe" style="padding-top:0"><div class="w two"><div><h2>Предложи своё</h2><p style="margin-top:18px">Сейчас почти всё здесь придумал один человек, автор JoyDAO. Его предложения идут тем же путём, что и твои. Напиши от себя или от своего сообщества.</p></div>
+<form id="f" style="margin-top:0"><p style="color:var(--muted);font-size:15px">Текст увидят все, твоё имя — те, кто вошёл в JoyDAO.</p><label>Как назовём?<input id="f0" required maxlength="80" placeholder="Например: общий календарь посадок"></label><label>Кому станет лучше и как?<textarea id="f1" rows="2" required maxlength="300"></textarea></label><label>Что пробуем первым?<span>Маленький шаг, который можно сделать за месяц</span><textarea id="f2" rows="2" maxlength="300"></textarea></label><label>Как поймём, что получилось?<input id="f3" maxlength="200" placeholder="Например: десять семей пользуются каждую неделю"></label><div><button class="bt m">Отправить предложение</button></div><p class="ok" id="fok" role="status"></p></form></div></section>
+</main><footer class="foot"><div class="w"><a href="/manifest">Манифест</a> · <a href="/rules">Правила</a> · <a href="/mir">Мир JoyDAO</a></div></footer>
+
+<script>{
+const $=i=>document.getElementById(i);
+const K={
+help:['Помощь','2 просьбы ждут ответа','Просьбы и обмен: нужны руки на крышу, есть лишняя рассада.','Приносит сюда просьбы из приложения. Нажал «Возьмусь», и автор сразу об этом узнаёт.','За что взяться и чем поделиться.','a'],
+hall:['Общий зал','9 участников','Разговоры обо всём: новости, фото, вопросы.','Слушает и молчит. Отвечает, когда позовут по имени.','О чём говорить.','h'],
+klass:['Мастер-классы','Хлеб на закваске, вс 10 января, записались 5','Один умеет печь хлеб, другая чинит велосипеды. Здесь учат друг друга.','Записывает желающих, напоминает за день и за час, потом спрашивает, как прошло.','Кто ведёт, что и когда.','b'],
+dela:['Общие дела','Беседка: сделано 3 шага из 5','Большие дела на несколько рук: беседка, сад, ремонт.','Держит список, кто что взял. По воскресеньям присылает короткую сводку.','Что строим и кто за это отвечает.','c'],
+vstrechi:['Встречи','Ужин, сб 2 января, придут 6 из 9','Общий ужин, прогулка, созвон с теми, кто далеко.','Спрашивает, кому когда удобно, выбирает время для большинства и напоминает.','Где собраться и что принести.','d'],
+resh:['Решения','Принято 2, обсуждаем 1','Новые правила, общие траты, предложения участников. Здесь собирается консилиум.','Собирает доводы в один список, зовёт всех, кого это касается, записывает итог.','Само решение. Бот тут секретарь.','e'],
+prih:['Прихожая','1 заявка: Олег, позвала Марина','Новый человек здоровается, рассказывает о себе и читает правила.','Принимает заявку, спрашивает имя и кто позвал, показывает комнаты.','Впустить ли человека. Отвечает тот, кто его позвал.','p'],
+bot:['Бот-администратор','','Обычный бот JoyDAO, которому дали права администратора в группе.','Открывает комнаты, записывает, напоминает, убирает рекламу.','Кто живёт в доме, какие правила и как помириться после спора. В трудном разговоре бот зовёт людей.'],
+osnova:['Связь с приложением','','Карта друзей, просьбы, общие дела и карта поселений уже работают в JoyDAO.','Переносит туда сделанное, чтобы у каждого осталась история дел.','Отметить, что дело получилось. Это делают оба, кто в нём участвовал.']};
+const info=k=>{const v=K[k];document.querySelectorAll('#dom button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));$('info').innerHTML=`<h3>${v[0]}</h3><p>${v[2]}</p><dl><div><dt>Делает бот</dt><dd>${v[3]}</dd></div><div><dt>Решают люди</dt><dd>${v[4]}</dd></div></dl><p class="hint">Нажми на комнату, чтобы узнать о ней.</p>`};
+$('plan').innerHTML=['hall','help','klass','dela','vstrechi','resh','prih'].map(k=>`<button class="d${K[k][5]}" style="grid-area:${K[k][5]}" data-k="${k}"><b>${K[k][0]}</b><span>${K[k][1]}</span></button>`).join('');
+$('dom').addEventListener('click',e=>{const b=e.target.closest('button');if(b)info(b.dataset.k)});info('vstrechi');
+const tab=n=>[0,1,2].forEach(i=>{$('t'+i).setAttribute('aria-selected',i===n);$('t'+i).tabIndex=i===n?0:-1;$('b'+i).hidden=i!==n});tab(1);
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)tab(+b.id[1])};
+$('tabs').onkeydown=e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const n=(+document.activeElement.id[1]+d+3)%3;tab(n);$('t'+n).focus()};
+['name','what','where','rule'].forEach(i=>{if(window.I18N)$(i).value=I18N.t($(i).defaultValue)});
+const say=()=>{const n=$('name').value.trim()||'…',d=new Date($('when').value),w=isNaN(d)?'':d.toLocaleString((window.I18N&&I18N.loc)||'ru-RU',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+$('sign').textContent=n.includes('«')?n:`«${n}»`;$('m0').textContent=n;$('m1').textContent=[$('what').value.trim(),w,$('where').value.trim()].filter(Boolean).join(', ')+'.';$('m2').textContent=`«${$('rule').value.trim()||'…'}»`};
+['name','what','when','where','rule'].forEach(i=>$(i).addEventListener('input',say));say();
+// ---------- предложения: app/predlozheniya.py ----------
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AUTH=()=>{const W=window.Telegram&&Telegram.WebApp;if(W&&W.initData)return W.initData;
+try{const p=JSON.parse(sessionStorage.getItem('__telegram__initParams')||'{}').tgWebAppData;if(p)return p}catch(e){}
+try{const v=localStorage.getItem('obmen-login'),u=v&&JSON.parse(decodeURIComponent(v));return u&&Date.now()/1e3-u.auth_date<30*86400?'tglogin:'+v:''}catch(e){return''}};
+const login=then=>{const go=()=>Telegram.Login.auth({bot_id:'%BOT%',request_access:'write'},v=>{if(!v)return;try{localStorage.setItem('obmen-login',encodeURIComponent(JSON.stringify(v)))}catch(e){}then()});
+if(window.Telegram&&Telegram.Login)return go();const s=document.createElement('script');s.src='https://telegram.org/js/telegram-widget.js?22';s.onload=go;document.head.append(s)};
+const api=(p,d)=>{const a=AUTH();return fetch('/predlozheniya/api'+p,{method:d?'POST':'GET',headers:{...(a&&{'X-Init-Data':a}),...(d&&{'Content-Type':'application/json'})},body:d&&JSON.stringify(d)}).then(async r=>{
+const j=await r.json().catch(()=>({}));if(r.headers.get('X-Vhod')){location.href='/?vhod=1';throw new Error('')}if(!r.ok)throw new Error(typeof j.detail==='string'?j.detail:'Пока не получилось, попробуй ещё раз');return j})};
+const act=(p,d,then,err)=>{const go=()=>api(p,d).then(then).catch(e=>err(e.message));AUTH()?go():login(go)};
+const ST={idea:['Идея','i'],talk:['Обсуждаем','t'],council:['Консилиум','t'],trial:['Проба','t'],works:['Уже работает',''],later:['Отложено','i']},KD={yes:'Поддержу',add:'Дополню',doubt:'Есть сомнение'},KW={add:'Дополнение',doubt:'Сомнение'};
+let D={list:[]},open=new Set();
+const row=p=>{const t=p.seed?'':' translate="no"',s=ST[p.status],live=!['works','later'].includes(p.status);
+return `<details class="pr" id="p${p.id}" data-id="${p.id}"${open.has(p.id)?' open':''}><summary><h3${t}>${esc(p.title)}</h3><span class="st ${s[1]}">${s[0]}</span><small>${p.seed?'Предложил автор JoyDAO':p.own?'Твоё предложение':p.name?`Предлагает <span translate="no">${esc(p.name)}</span>`:'Предложение участника'}</small></summary><div class="in2"><dl><div><dt>Кому станет лучше</dt><dd${t}>${esc(p.who)}</dd></div>${p.first?`<div><dt>Что пробуем первым</dt><dd${t}>${esc(p.first)}</dd></div>`:''}${p.sign?`<div><dt>Получилось, если</dt><dd${t}>${esc(p.sign)}</dd></div>`:''}${p.note?`<div><dt>Что решили</dt><dd translate="no">${esc(p.note)}</dd></div>`:''}</dl>
+${p.words.length?`<ul class="wd">${p.words.map(w=>`<li class="${w.kind}"><b>${KW[w.kind]}</b> <i translate="no">${esc(w.name)}</i><br><span translate="no">${esc(w.text)}</span>${D.login&&!w.own?`<button class="fl" data-rep="${p.id}:${w.uid}">Пожаловаться</button>`:''}</li>`).join('')}</ul>`:''}
+${live&&!p.own?`<div class="act">${Object.keys(KD).map(k=>`<button class="bt" data-k="${k}" aria-pressed="${p.me===k}"><span>${KD[k]}</span>${p.n[k]?`<span translate="no">&nbsp;· ${p.n[k]}</span>`:''}</button>`).join('')}</div><div class="say" hidden></div>`:''}
+<p class="ok" role="status"></p>${p.own||D.boss?'<button class="fl" data-del="1">Убрать предложение</button>':D.login&&!p.seed?`<button class="fl" data-rep="${p.id}">Пожаловаться</button>`:''}
+${D.boss?`<div class="boss"><select aria-label="Шаг">${Object.keys(ST).map(k=>`<option value="${k}"${k===p.status?' selected':''}>${ST[k][0]}</option>`).join('')}</select><input maxlength="300" aria-label="Что решили и почему" placeholder="Что решили и почему" value="${esc(p.note)}"><button class="bt" data-st="1">Сохранить шаг</button></div>`:''}</div></details>`};
+const load=(id,msg)=>api('/list').then(d=>{D=d;$('lst').innerHTML=d.list.map(row).join('');if(id&&msg){const o=document.querySelector(`#p${id} .ok`);if(o)o.textContent=msg}}).catch(()=>{$('lst').innerHTML='<p class="hint">Список пока не загрузился. Обнови страницу.</p>'});
+const show=id=>{const e=$('p'+id);if(e){open.add(id);e.open=true;e.scrollIntoView({block:'start'})}};
+$('lst').addEventListener('toggle',e=>{const i=+e.target.dataset.id;e.target.open?open.add(i):open.delete(i)},true);
+$('lst').onclick=e=>{const b=e.target.closest('button');if(!b)return;const el=b.closest('.pr'),id=+el.dataset.id,p=D.list.find(x=>x.id===id),ok=el.querySelector('.ok'),err=m=>ok.textContent=m;
+if(b.dataset.rep)return b.dataset.go?api_report(b,ok):(b.dataset.go=1,b.textContent='Точно пожаловаться?');
+if(b.dataset.del)return b.dataset.go?act(`/${id}/delete`,{},()=>load(),err):(b.dataset.go=1,b.textContent='Точно убрать?');
+if(b.dataset.st){const x=el.querySelector('.boss');return act(`/${id}/status`,{status:x.children[0].value,note:x.children[1].value},()=>load(id,'Сохранили.'),err)}
+if(b.dataset.send){const k=b.dataset.send;return act(`/${id}/answer`,{kind:k,text:el.querySelector('.say textarea').value},()=>load(id,k==='add'?'Спасибо, твоё дополнение в списке.':'Спасибо, твой довод разберём на консилиуме.'),err)}
+const k=b.dataset.k||b.dataset.off;if(!k)return;const old=p.me===k?(p.words.find(w=>w.own)||{}).text||'':'';const say=el.querySelector('.say');
+if(b.dataset.off||p.me===k&&k==='yes')return act(`/${id}/answer`,{kind:''},()=>load(id,'Ответ забрали.'),err);
+if(k==='yes')return act(`/${id}/answer`,{kind:k},()=>load(id,'Спасибо, поддержку записали.'),err);
+say.hidden=false;say.innerHTML=`<label>${k==='add'?'Что добавить?':'Что тебя смущает и почему?'}<textarea id="say${id}" rows="3" maxlength="500">${esc(old)}</textarea></label><div class="act" style="margin:0"><button class="bt m" data-send="${k}">Отправить</button>${old?`<button class="bt" data-off="${k}">Забрать ответ</button>`:''}</div>`;say.querySelector('textarea').focus()};
+const api_report=(b,ok)=>fetch('/nunu/api/report',{method:'POST',headers:{'X-Init-Data':AUTH(),'Content-Type':'application/json'},body:JSON.stringify({kind:'predl',ref:b.dataset.rep,why:'Другое'})}).then(r=>{ok.textContent=r.ok?'Спасибо, жалоба принята.':'Пока не получилось, попробуй ещё раз';if(r.ok)b.remove()});
+$('f').onsubmit=e=>{e.preventDefault();const g=i=>$('f'+i).value;act('/new',{title:g(0),who:g(1),first:g(2),sign:g(3)},d=>{$('f').reset();$('fok').textContent='Готово, предложение в списке выше.';open.add(d.id);load().then(()=>show(d.id))},m=>$('fok').textContent=m)};
+$('toans').onclick=e=>{const p=D.list.find(x=>x.seed&&x.title.startsWith('Дом '));if(p){e.preventDefault();show(p.id)}};
+load().then(()=>{const m=location.hash.match(/^#p(\d+)$/);if(m)show(+m[1])});
+}</script>
+%TG_JS%</body></html>

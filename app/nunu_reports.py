@@ -20,7 +20,7 @@ log = logging.getLogger(__name__)
 router = APIRouter(prefix="/nunu/api/report")
 admin = APIRouter(prefix="/nunu/admin/api/reports")
 DEF = {"min": 2, "aud": 5, "p1": 20, "p2": 40, "p3": 60, "days": 180}
-KINDS = ("comment", "story", "guess", "bottle", "sub", "plan", "offer", "swap", "real", "portrait", "help")
+KINDS = ("comment", "story", "guess", "bottle", "sub", "plan", "offer", "swap", "real", "portrait", "help", "predl")
 LEVEL = {1: "убраны нарушения", 2: "нельзя предлагать ситуации и комментировать", 3: "доступ закрыт"}
 
 
@@ -112,6 +112,16 @@ def _target(c, uid: int, kind: str, ref: str) -> tuple[int, str]:
             if not obmen._visible(r, obmen._rel(r["owner"], uid, *obmen._circles(c, uid)), uid):
                 raise HTTPException(403, "Это предложение тебе не показывали")
             return r["owner"], f"{r['title']}: {r['text']}"
+    elif kind == "predl":  # предложение сообществу; «предложение:человек» — его ответ
+        from . import predlozheniya
+        c.executescript(predlozheniya.SCHEMA)
+        pid, _, who = ref.partition(":")
+        if who:
+            r = c.execute("SELECT uid, text FROM predl_ans WHERE pid=? AND uid=? AND text!=''", (pid, who)).fetchone()
+        else:
+            r = c.execute("SELECT by, title || ': ' || who FROM predl WHERE id=? AND by!=0", (pid,)).fetchone()
+        if r:
+            return r[0], r[1]
     raise HTTPException(404, "Не нашли, на что жалоба")
 
 
@@ -169,6 +179,11 @@ async def _clean(uid: int) -> list[str]:
                         c.execute("UPDATE help_calls SET note='' WHERE id=? AND to_id=?", (hid, int(pid)))
                     else:
                         c.execute("UPDATE help_asks SET status='off' WHERE id=?", (hid,))
+                elif k == "predl":
+                    pid, _, who = ref.partition(":")
+                    c.execute("DELETE FROM predl_ans WHERE pid=?" + (" AND uid=?" if who else ""), (pid, who) if who else (pid,))
+                    if not who:
+                        c.execute("DELETE FROM predl WHERE id=?", (pid,))
                 elif k == "offer":
                     c.execute("UPDATE offers SET closed=1 WHERE id=?", (int(ref),))
                 elif k == "sub":
