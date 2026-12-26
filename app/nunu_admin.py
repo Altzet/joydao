@@ -26,7 +26,7 @@ from .nunu import _db
 STATIC = Path(__file__).resolve().parent.parent / "static"
 router = APIRouter(prefix="/nunu/admin")
 KEYS = ("S", "C0", "C1", "C3", "DEEP", "SW", "SO", "SP")
-TEXTS = {"nav.map": "Карта", "nav.garden": "Сад", "nav.week": "Удиви себя", "nav.plot": "Участок",
+TEXTS = {"nav.map": "Карта", "nav.garden": "Сад", "nav.day": "Сегодня", "nav.week": "Новая цель", "nav.plot": "Участок",
          "nav.settings": "Настройки", "lv0": "Лёгкие вопросы", "lv1": "Кто я, по-твоему?", "title": "JoyDAO"}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS admin_versions (v INTEGER PRIMARY KEY AUTOINCREMENT, data TEXT NOT NULL,
