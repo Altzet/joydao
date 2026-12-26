@@ -116,7 +116,7 @@ OPEN = re.compile(r"/nunu/api/(state|hit|forget|sea/\w+|invite/\w+(/accept)?|mee
 def shut(method: str, path: str) -> bool:
     if path.startswith("/nunu/api/"):
         return not (OPEN.match(path) and not (method == "POST" and path == "/nunu/api/invite"))
-    return method == "POST" and (path.startswith("/obmen/api/") or path.startswith("/mir/api/") and not path.endswith("/take"))
+    return method == "POST" and (path.startswith("/obmen/api/") or path.startswith("/predlozheniya/api/") or path.startswith("/mir/api/") and not path.endswith("/take"))
 
 
 async def gate(request: Request, call_next):

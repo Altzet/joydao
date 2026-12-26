@@ -133,7 +133,7 @@ def tabbar(cur: str) -> str:
     """Нижнее меню телефона: при прокрутке вниз прячется, при прокрутке вверх появляется."""
     ic = lambda k: f'<svg viewBox="0 0 24 24" aria-hidden="true">{IC[k]}</svg>'
     main = {u for u, _, _ in TABS}
-    rest = [(u, {"/": "Сайт JoyDAO", "/uchastok": "Про участок"}.get(u, t)) for u, t in menu() if u not in main]
+    rest = [(u, {"/": "Сайт JoyDAO", "/uchastok": "Про участок"}.get(u, t)) for u, t in [*menu(), *([] if any(u == "/predlozheniya" for u, _ in menu()) else [("/predlozheniya", "Предложения")])] if u not in main]
     tabs = "".join(f'<a href="{u}"{" class=tb-m" if k == "mosty" else ""}{" aria-current=page" if u == cur else ""}>{ic(k)}{t}</a>'
                    for u, t, k in TABS)
     more = any(u == cur for u, _ in rest)

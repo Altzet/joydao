@@ -464,13 +464,13 @@ REL_T = {"/pro-ugadai": "Понимание: вопросы для друзей"
          "/pro-obmen": "Обмен вещами, урожаем и умениями", "/pro-uchastok": "Участок мечты: дом и сад в 3D", "/pro-mir": "Мир JoyDAO: карта поселений",
          "/pro-tech": "Полезные технологии", "/pro-joy": "JOY: как мы меряем доверие", "/opros": "Опрос доверия: ответы по странам",
          "/voprosy-dlya-pary": "100 вопросов для пары", "/bank-vremeni": "Банк времени: что это и как работает", "/esli-to": "План «если — то»: как довести дело до конца",
-         "/uchastok": "Планировщик участка: подробный рассказ", "/svet": "Графики отключений света", "/manifest": "Манифест JoyDAO", "/rules": "Свод правил",
+         "/uchastok": "Планировщик участка: подробный рассказ", "/svet": "Графики отключений света", "/manifest": "Манифест JoyDAO", "/rules": "Свод правил", "/predlozheniya": "Предложения сообщества",
          "/ot-avtora": "От автора"}
 RU_ONLY = {"/voprosy-dlya-pary", "/bank-vremeni"}
 REL = {"uchastok": ("/pro-uchastok", "/pro-mir", "/esli-to"), "esli-to": ("/pro-sad", "/pro-ugadai", "/uchastok"),
        "voprosy-dlya-pary": ("/pro-ugadai", "/opros", "/esli-to"), "bank-vremeni": ("/pro-joy", "/pro-mir", "/manifest"),
        "svet": ("/pro-tech", "/pro-obmen", "/pro-ugadai"), "svet/": ("/pro-ugadai", "/pro-blizhe", "/pro-obmen"),
-       "manifest": ("/pro-mir", "/rules", "/ot-avtora"), "rules": ("/manifest", "/pro-joy", "/pro-obmen"), "ot-avtora": ("/manifest", "/pro-mir", "/pro-ugadai"),
+       "manifest": ("/pro-mir", "/predlozheniya", "/rules"), "rules": ("/manifest", "/pro-joy", "/pro-obmen"), "ot-avtora": ("/manifest", "/pro-mir", "/pro-ugadai"),
        "pro-ugadai": ("/pro-blizhe", "/opros"), "pro-blizhe": ("/voprosy-dlya-pary", "/pro-ugadai"), "pro-sad": ("/pro-uchastok", "/pro-ugadai"),
        "pro-obmen": ("/bank-vremeni", "/pro-joy"), "pro-uchastok": ("/pro-mir", "/pro-sad"), "pro-tech": ("/pro-uchastok", "/pro-obmen"),
        "pro-joy": ("/opros", "/pro-obmen"), "pro-mir": ("/pro-uchastok", "/manifest"), "opros": ("/pro-ugadai", "/pro-blizhe", "/pro-joy")}

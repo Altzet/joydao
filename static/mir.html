@@ -129,7 +129,7 @@ function show(s) {
   b.innerHTML = `<h2>${esc(s.name)}</h2><p class="m">${esc(s.slovo)} · ${ic} ${vt} · ${s.bright ? "здесь уже живут" : "заявка: загорится ярко, когда займут 3 поместья"}</p>
     <div class="bar"><i style="width:${Math.round(s.taken / s.plots * 100)}%"></i></div>
     <p>Занято ${s.taken} из ${s.plots} поместий, жителей ${s.people}.</p>
-    <div class="acts"><a class="b b1" href="/poselenie?p=${s.id}">Войти →</a></div>`;
+    <div class="acts"><a class="b b1" href="/poselenie?p=${s.id}">Войти →</a><a class="b b2" href="/predlozheniya#dom">Дом в Telegram</a></div>`;
   $("info").classList.add("on");
 }
 $("info").querySelector(".x").onclick = close;
