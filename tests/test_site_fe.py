@@ -39,7 +39,7 @@ def test_bottom_menu_is_the_app_menu():
     t = landing.tabbar("/")
     bar, sheet = t.split('class="tb-sheet"')
     names = re.findall(r"</svg>([^<]+)</a>", bar)
-    assert names == ["Сад", "Удиви себя", "Карта", "Участок", "Ещё"]
+    assert names == ["Сегодня", "Сад", "Карта", "Участок", "Ещё"]
     assert "Сайт JoyDAO</a>" in sheet and "Главная" not in t
     game = Path(pause.__file__).parent.parent.joinpath("static/nunu.html").read_text("utf-8")
     nav = game[game.index("const NAV=["):game.index("const MORE=")]
