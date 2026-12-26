@@ -32,8 +32,8 @@ button,a.b{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 
 <div class="sheet" id="info"><button class="x" aria-label="Закрыть">✕</button><div class="body"></div></div>
 <div class="sheet" id="found"><button class="x" aria-label="Закрыть">✕</button>
 <h2>Новое поселение</h2><p class="m">Поселение на 300 человек и около 30 га. Вид плана подбирается по местности.</p>
-<label>Название<input id="fname" maxlength="40" placeholder="Например: Солнечная долина"></label>
-<label>Как называть место — любое слово<input id="fslovo" maxlength="24" value="Поселение"></label>
+<label>Название<input id="fname" maxlength="40" placeholder="Придумайте сами" autocomplete="off"></label>
+<label>Как называть место — любое слово<input id="fslovo" maxlength="24" placeholder="Придумайте сами" autocomplete="off"></label>
 <div class="chips"><button type="button" class="b2">Поселение</button><button type="button" class="b2">Община</button><button type="button" class="b2">Деревня</button><button type="button" class="b2">Сообщество</button></div>
 <p class="m">Название и слово жители смогут поменять в любой момент.</p>
 <div class="vids">
@@ -141,9 +141,9 @@ $("newBtn").onclick = () => { if (!AUTH()) return login(() => $("newBtn").click(
 function found() { $("found").classList.add("on"); $("fname").focus(); }
 document.querySelectorAll(".vids button").forEach(b => b.onclick = () => { fv = b.dataset.v; document.querySelectorAll(".vids button").forEach(o => o.classList.toggle("on", o === b));
   $("fsee").href = "/poselenie?vid=" + fv; check(); });
-const check = () => $("fgo").disabled = !fv || !$("fname").value.trim() || !pickAt;
-$("fname").oninput = check;
-$("found").querySelector(".chips").onclick = e => { if (e.target.tagName === "BUTTON") $("fslovo").value = e.target.textContent; };
+const check = () => $("fgo").disabled = !fv || !$("fname").value.trim() || !$("fslovo").value.trim() || !pickAt;
+$("fname").oninput = $("fslovo").oninput = check;
+$("found").querySelector(".chips").onclick = e => { if (e.target.tagName === "BUTTON") { $("fslovo").value = e.target.textContent; check(); } };
 $("found").querySelector(".x").onclick = () => { pickAt = null; close(); };
 $("fgo").onclick = () => { $("fgo").disabled = true; $("ferr").textContent = "";
   API("/new", "POST", {name:$("fname").value, slovo:$("fslovo").value, vid:fv, lon:pickAt[0], lat:pickAt[1]}).then(r => location.href = "/poselenie?p=" + r.id)
