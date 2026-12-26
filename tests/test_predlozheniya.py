@@ -66,6 +66,14 @@ def test_only_members_write(tmp_path, monkeypatch):
     monkeypatch.setattr(vhod, "on", lambda: True)
     r = TestClient(pause.app).post(API + "/new", json={"title": "x", "who": "x"}, headers=init_data(5, "Гость"))
     assert r.status_code == 403 and r.headers["X-Vhod"]
+    with closing(predlozheniya._db()) as c:  # вошёл через Telegram, но ещё не принят: имён не видит
+        vhod.admit(c, 6, "test")
+        with c:
+            pid = c.execute("INSERT INTO predl(by, title, who) VALUES(6, 'Сад', 'Всем')").lastrowid
+            c.execute("INSERT INTO predl_ans(pid, uid, kind, text) VALUES(?, 6, 'add', 'слово')", (pid,))
+    see = lambda uid: TestClient(pause.app).get(API + "/list", headers=init_data(uid, "Кто-то")).json()["list"][0]  # noqa: E731
+    assert see(5)["name"] == "" and see(5)["words"][0]["name"] == "" and "uid" not in see(5)["words"][0]
+    assert see(6)["name"] and see(6)["words"][0]["uid"] == 6
 
 
 def test_boss(monkeypatch):

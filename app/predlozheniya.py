@@ -14,7 +14,7 @@ from fastapi import APIRouter, Header, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 
-from . import admin_more, config, landing, nunu
+from . import admin_more, config, landing, nunu, vhod
 
 router = APIRouter()
 PATH = "/predlozheniya"
@@ -74,16 +74,17 @@ def all_(x_init_data: str | None = Header(default=None)):
     with closing(_db()) as c:
         rows = c.execute("SELECT p.*, u.name FROM predl p LEFT JOIN users u ON u.tg_id=p.by ORDER BY p.id DESC").fetchall()
         ans = c.execute("SELECT a.*, u.name FROM predl_ans a LEFT JOIN users u ON u.tg_id=a.uid ORDER BY a.at, a.rowid").fetchall()
+        own = bool(me) and (not vhod.on() or vhod.member(c, me))  # имена — только принятым в JoyDAO
     out = []
     for r in rows:
         mine = [a for a in ans if a["pid"] == r["id"]]
         out.append({**{k: r[k] for k in ("id", "title", "who", "first", "sign", "status", "note")}, "at": r["at"][:10],
-                    "seed": not r["by"], "name": (r["name"] or "Участник") if me and r["by"] else "", "own": bool(me) and r["by"] == me,
+                    "seed": not r["by"], "name": (r["name"] or "Участник") if own and r["by"] else "", "own": bool(me) and r["by"] == me,
                     "n": {k: sum(a["kind"] == k for a in mine) for k in KINDS},
                     "me": next((a["kind"] for a in mine if a["uid"] == me), ""),
-                    # номер автора ответа нужен только жалобе — и только вошедшему
-                    "words": [{"kind": a["kind"], "text": a["text"], "name": (a["name"] or "Участник") if me else "", "own": a["uid"] == me}
-                              | ({"uid": a["uid"]} if me else {}) for a in mine if a["text"]]})
+                    # номер автора ответа нужен только жалобе — и только участнику
+                    "words": [{"kind": a["kind"], "text": a["text"], "name": (a["name"] or "Участник") if own else "", "own": a["uid"] == me}
+                              | ({"uid": a["uid"]} if own else {}) for a in mine if a["text"]]})
     return {"login": bool(me), "boss": _boss(me), "list": out}
 
 
