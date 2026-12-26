@@ -179,6 +179,37 @@ def test_bottle(tmp_path, monkeypatch):
     assert c.get("/nunu/api/bottle", headers=boris).json() == {"gid": None}
 
 
+def test_bottles_limit(tmp_path, monkeypatch):
+    """Плавают до трёх своих бутылок; место освобождают пять уловов или «Вернуть на берег», улов при этом остаётся."""
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+
+    async def quiet(*a, **kw):
+        pass
+    monkeypatch.setattr(nunu, "_notify", quiet)
+    c, anton, olya = TestClient(pause.app), init_data(1, "Антон"), init_data(5, "Оля")
+    throw = lambda h=anton: c.post("/nunu/api/game", headers=h, json={"name": "А", "seed": 9, "mode": "hero", "s": [1] * 3, "bottle": True, "lv": 9})  # noqa: E731
+    mine = lambda h=anton: c.get("/nunu/api/bottle/mine", headers=h).json()  # noqa: E731
+    play = lambda gid, u: c.post(f"/nunu/api/game/{gid}/play", json={"name": "Н", "g": [1] * 3}, headers=init_data(u, "Н"))  # noqa: E731
+    assert mine() == {"sea": 0, "max": 3, "cap": 5, "list": []}
+    a, b, d = (throw().json()["id"] for _ in range(3))
+    assert throw().status_code == 409 and throw(olya).status_code == 200  # предел у каждого свой
+    assert c.post("/nunu/api/game", headers=anton, json={"name": "А", "seed": 9, "mode": "hero", "s": [1] * 3}).status_code == 200  # партии друзьям идут
+    assert mine()["sea"] == 3 and [x["id"] for x in mine()["list"]] == [d, b, a]
+    for u in range(10, 15):
+        play(a, u)
+    assert mine()["sea"] == 2 and mine()["list"][-1] | {"d": ""} == {"id": a, "d": "", "q": 3, "n": 5, "sea": False}
+    assert throw().status_code == 200 and throw().status_code == 409
+    play(b, 10)
+    assert c.post(f"/nunu/api/bottle/{b}/back", headers=olya).status_code == 404  # чужую вернуть нельзя
+    for gid in (b, d):
+        assert c.post(f"/nunu/api/bottle/{gid}/back", headers=anton).json() == {"ok": True}
+    v = c.get(f"/nunu/api/game/{b}", headers=anton).json()
+    assert v["back"] and len(v["plays"]) == 1
+    m = mine()
+    assert m["sea"] == 1 and b in [x["id"] for x in m["list"]] and d not in [x["id"] for x in m["list"]]  # пустая возвращённая не мешает
+    assert throw().status_code == 200
+
+
 def test_story_only_with_options(tmp_path, monkeypatch):
     """Только своя ситуация с вариантами: верный не виден до ответа, выбор варианта отмечается сам."""
     monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")

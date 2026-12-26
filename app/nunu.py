@@ -83,7 +83,7 @@ MIGRATE = ("ALTER TABLE games ADD COLUMN to_id INTEGER",  # партия кон�
            "ALTER TABLE plays ADD COLUMN guess TEXT",     # догадка друга своими словами
            "ALTER TABLE plays ADD COLUMN mark INTEGER",   # автор отметил: 2 понял, 1 почти, 0 по-своему
            "ALTER TABLE games ADD COLUMN bottle INTEGER",  # бутылка в море: угадывают незнакомцы
-           "ALTER TABLE games ADD COLUMN reported INTEGER",  # жалоба: бутылка больше не ловится
+           "ALTER TABLE games ADD COLUMN reported INTEGER",  # бутылка больше не ловится: 1 — жалоба, 2 — убрана 25.12, 3 — хозяин вернул на берег
            "ALTER TABLE games ADD COLUMN lv INTEGER",  # короткие партии (25.11): ступень лесенки, 9 — бутылка
            "ALTER TABLE games ADD COLUMN swaps TEXT",  # свои ситуации вместо карточек (23.12): {номер: {q, o, e}}
            "ALTER TABLE games ADD COLUMN adds TEXT",  # свои ответы автора: {номер карточки: {t, e}}
@@ -92,6 +92,7 @@ MIGRATE = ("ALTER TABLE games ADD COLUMN to_id INTEGER",  # партия кон�
            "ALTER TABLE plays ADD COLUMN pmark TEXT",  # pair: друг открыл ответы автора о себе
            "ALTER TABLE state ADD COLUMN rev INTEGER NOT NULL DEFAULT 0")  # версия состояния: устройства не затирают друг друга
 BOTTLE_CATCHES = 5  # ponytail: столько незнакомцев могут выловить одну бутылку; подстроить по данным
+BOTTLES_SEA = 3  # 26.12: столько своих бутылок плавает одновременно; место освобождают пять уловов или «Вернуть на берег»
 STORY_BOARDS = {2: 1.0, 1: 0.5}  # своя ситуация: понял — доска, почти — верёвочка
 
 
@@ -468,6 +469,12 @@ def _fit(answers: list, swaps: dict, adds: dict, adds2: dict) -> None:
                 raise HTTPException(422, "Такого ответа в карточке нет")
 
 
+def _afloat(c: sqlite3.Connection, uid: int) -> int:
+    """Сколько бутылок человека ещё можно выловить."""
+    return c.execute("""SELECT COUNT(*) FROM games g WHERE g.owner = ? AND g.bottle = 1 AND g.reported IS NULL
+        AND (SELECT COUNT(*) FROM plays p WHERE p.game_id = g.id) < ?""", (uid, BOTTLE_CATCHES)).fetchone()[0]
+
+
 @router.post("/game")
 async def new_game(body: GameIn, x_init_data: str | None = Header(default=None)):
     u = _user(x_init_data)
@@ -502,6 +509,8 @@ async def new_game(body: GameIn, x_init_data: str | None = Header(default=None))
         if c.execute("SELECT COUNT(*) FROM games WHERE owner=? AND created_at >= datetime('now','-1 day')",
                      (u.id,)).fetchone()[0] >= GAMES_DAY:
             raise HTTPException(429, "На сегодня партий хватит — продолжим завтра")
+        if body.bottle and _afloat(c, u.id) >= BOTTLES_SEA:
+            raise HTTPException(409, "В море уже плавают три твои бутылки")
         if body.to and (body.to == u.id or not _related(c, u.id, body.to)):
             body.to = None  # партию «кому-то» — только другу с карты; ссылкой делиться можно с кем угодно
         c.execute("INSERT INTO games(id, owner, name, seed, mode, s, g, to_id, story, bottle, lv, swaps, adds) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -551,6 +560,8 @@ def _view(c: sqlite3.Connection, gid: str, uid: int) -> dict:
     M = lambda p: {"om": json.loads(p["omark"] or "{}"), "pm": json.loads(p["pmark"] or "{}")} if pair else {}  # noqa: E731
     if mine or played:
         out |= {"s": json.loads(r["s"]), "g": json.loads(r["g"])}
+    if mine and r["bottle"] and r["reported"]:
+        out["back"] = True  # своя бутылка больше не плавает
     if r["story"]:  # как поступил автор — только тем, кто уже угадал
         st = json.loads(r["story"])
         hidden = {"q": st["q"], "real": st["real"], "only": st.get("only", False)}
@@ -1036,6 +1047,32 @@ def catch(x_init_data: str | None = Header(default=None)):
             ORDER BY (SELECT COUNT(*) FROM plays p WHERE p.game_id = g.id), RANDOM() LIMIT 1""",
                       {"me": u.id, "cap": BOTTLE_CATCHES}).fetchone()
     return {"gid": r["id"] if r else None}
+
+
+@router.get("/bottle/mine")
+def my_bottles(x_init_data: str | None = Header(default=None)):
+    """Свои бутылки: сколько плавает, сколько можно, кого уже выловили. Возвращённые на берег — только если их успели выловить."""
+    u = _user(x_init_data)
+    with closing(_db()) as c:
+        rows = c.execute("""SELECT g.id, g.s, g.reported, substr(g.created_at, 1, 10) AS d,
+            (SELECT COUNT(*) FROM plays p WHERE p.game_id = g.id) AS n
+            FROM games g WHERE g.owner = ? AND g.bottle = 1 AND (g.reported IS NULL OR g.reported = 3)
+            ORDER BY g.created_at DESC, g.rowid DESC""", (u.id,)).fetchall()
+        sea = _afloat(c, u.id)
+    return {"sea": sea, "max": BOTTLES_SEA, "cap": BOTTLE_CATCHES,
+            "list": [{"id": r["id"], "d": r["d"], "q": len(json.loads(r["s"])), "n": r["n"],
+                      "sea": not r["reported"] and r["n"] < BOTTLE_CATCHES} for r in rows if r["n"] or not r["reported"]]}
+
+
+@router.post("/bottle/{gid}/back")
+def bottle_back(gid: str, x_init_data: str | None = Header(default=None)):
+    """«Вернуть на берег»: своя бутылка больше не ловится, ответы тех, кто успел, остаются."""
+    u = _user(x_init_data)
+    with closing(_db()) as c, c:
+        if not c.execute("SELECT 1 FROM games WHERE id = ? AND owner = ? AND bottle = 1", (gid, u.id)).fetchone():
+            raise HTTPException(404, "Бутылка не найдена")
+        c.execute("UPDATE games SET reported = 3 WHERE id = ? AND reported IS NULL", (gid,))
+    return {"ok": True}
 
 
 class WishIn(BaseModel):

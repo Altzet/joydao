@@ -1407,12 +1407,14 @@ gBack();$("nw").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home
 app.querySelectorAll("button[data-p]").forEach(b=>b.onclick=()=>{const f=G.find(x=>x.id===+b.dataset.p),m=+b.dataset.m;API("/game/"+st.gid+"/mark","POST",{player:f.id,mark:m}).then(()=>{f.mark=m;save();heroShare()},()=>oops(go))})}
 const ansL=()=>`<div class="rsl">${st.s.slice(0,GN()).map((x,k)=>`<div class="res"><div class="s">${esc(sit(k).q)}</div><div>${esc(opt(sit(k),x))}</div></div>`).join("")}</div>`;
 /* своя бутылка (25.12): страничка в том же виде, что «Бутылка в море» — море, кто выловил, что внутри. Пять мест = BOTTLE_CATCHES в app/nunu.py */
-function bottleMine(G){const n=G.length,free=Math.max(0,5-n),q=GN();
-isPage("butylka","Твоя бутылка в море",n?"Бутылку выловили":"Бутылка плавает",free?(n?"О каждом, кто её выловит, бот пришлёт сообщение.":"Когда её выловят, бот пришлёт сообщение. Выловить могут до пяти человек."):"Она доплыла до всех пятерых.",`<div class="card"><div class="bth"><h2>Кто выловил</h2><span class="note">${n} из ${n+free}</span></div>
+function bottleMine(G){const n=G.length,back=st.back,free=back?0:Math.max(0,5-n),q=GN();
+isPage("butylka","Твоя бутылка в море",back?"Бутылка на берегу":n?"Бутылку выловили":"Бутылка плавает",back?"Её больше не выловят. Ответы тех, кто успел, остались здесь.":free?(n?"О каждом, кто её выловит, бот пришлёт сообщение.":"Когда её выловят, бот пришлёт сообщение. Выловить могут до пяти человек."):"Она доплыла до всех пятерых.",`<div class="card"><div class="bth"><h2>Кто выловил</h2><span class="note">${n} из ${Math.max(5,n)}</span></div>
 <div class="bts" aria-hidden="true">${G.map(f=>`<i class="hav" translate="no">${esc([...(f.name||"?")][0].toUpperCase())}</i>`).join("")+"<i></i>".repeat(free)}</div>
 ${n?G.map(f=>`<div class="res"><div class="bth"><b style="font-weight:500" translate="no">${esc(f.name)}</b><span class="note">${gF(f.gn,"понял","поняла","понимает")} тебя: ${f.g.filter((x,k)=>hit(sit(k),st.s[k],x)>0).length} из ${q}</span></div>${wishBox(f.wish,f.name,f.id)}</div>`).join(""):""}${free?`<button class="n" id="rf" style="align-self:flex-start">Обновить</button>`:""}</div>
 ${storyHero(G)}${fold("btin",0,`<b>Что внутри</b><span>${q} ${pl(q,["вопрос","вопроса","вопросов"])}</span>`,ansL())}
-<button class="main-btn wbtn" id="bc">Выловить бутылку</button><div class="ptiles" style="grid-template-columns:1fr">${isTile("bt","note","Бросить ещё одну","Записка о тебе","--sand","--sand-fg")}</div>`);
+<button class="main-btn wbtn" id="bc">Выловить бутылку</button><div class="ptiles" style="grid-template-columns:1fr">${isTile("bt","note","Бросить ещё одну","Записка о тебе","--sand","--sand-fg")}</div>${free?`<button class="g" id="bk" style="align-self:center">Вернуть на берег</button>`:""}`);
+if($("bk"))$("bk").onclick=()=>{const b=$("bk");if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Точно вернуть? Её больше не выловят";return}
+b.disabled=true;API("/bottle/"+st.gid+"/back","POST").then(()=>{st.back=1;save();go()},()=>oops(go))};
 nav.back=()=>world();if($("rf"))$("rf").onclick=go;$("bc").onclick=()=>catchBottle();$("bt").onclick=()=>bottleNew();wireWish(st.gid,()=>go());hSync()}
 function guessResult(){
 const H=st.friend,hn=esc(H.name),L=[cap1(MKf(H.gn)[0]),cap1(MKf(H.gn)[1]),"Точно в цель"];
@@ -3459,7 +3461,8 @@ function catchBottle(){busy("Закидываю сеть…");API("/bottle").the
 isPage("butylka","Бутылка в море","Море пока пустое","Все бутылки уже выловлены. Брось свою — её выловит кто-нибудь, кого ты ещё не знаешь.",`<button class="main-btn wbtn" id="bt">Бросить свою</button>`);
 $("bt").onclick=()=>bottleNew()},()=>oops(catchBottle))}
 /* бутылка в море (25.11): незнакомцам — только лёгкие вопросы разминки; сколько, 3–9, решает сам игрок */
-function bottleNew(){isPage("butylka","Бутылка в море","Сколько вопросов положить?","Вопросы о доверии, помощи и мечтах. Меньше — быстрее ответят, больше — лучше узнают тебя.",`<div class="card bnn" role="group" aria-label="Сколько вопросов">${[3,4,5,6,7,8,9].map(n=>`<button class="n" data-bn="${n}">${n}</button>`).join("")}</div>`);
+function bottleNew(){busy("Смотрю, есть ли место в море…");API("/bottle/mine").then(m=>m.sea>=m.max?bottleFull(m):bottleAsk(),()=>oops(bottleNew))}
+function bottleAsk(){isPage("butylka","Бутылка в море","Сколько вопросов положить?","Вопросы о доверии, помощи и мечтах. Меньше — быстрее ответят, больше — лучше узнают тебя.",`<div class="card bnn" role="group" aria-label="Сколько вопросов">${[3,4,5,6,7,8,9].map(n=>`<button class="n" data-bn="${n}">${n}</button>`).join("")}</div>`);
 app.querySelectorAll("[data-bn]").forEach(b=>b.onclick=()=>fresh("hero",{bottle:1,n:+b.dataset.bn}))}
 /* взаимная бутылка: мост, только если оба захотели (договорённость 07.11) */
 function wishBox(w,name,id){const n=esc(name);if(!w)return"";
@@ -3820,10 +3823,17 @@ const SEA_W={l:["Начнём с людей: позови друга или вы
 function seaHello(v,w){const d=SEA_W[w];card(`<h2>Это твой остров</h2>${v.own?`<p style="margin:0">Твоя записка уже плавает в море. Когда её выловят, бот напишет тебе.</p>`:""}
 ${v.gid?`<p style="margin:0">Автор записки из моря: ${esc(v.name)}. Посмотри, что у вас общего. Захотите оба, и появится мост.</p>`:""}
 ${d?`<p style="margin:0">${d[0]}</p><button class="main-btn" id="sw1">${d[1]}</button>`:""}<button class="${d?"n":"main-btn"}" id="mp">На карту</button>${v.gid?`<button class="n" id="sg">Открыть записку</button>`:""}`);$("mp").onclick=world;if(d)$("sw1").onclick=()=>withW(d[2]);if(v.gid)$("sg").onclick=()=>{busy("Открываю записку…");join(v.gid).then(go,()=>oops(world))}}
-function bottlePage(){isPage("butylka","Бутылка в море","Записка для знакомства","Через неё знакомятся с сообществом JoyDAO. Внутри ответы человека, которого ты ещё не знаешь.",`<button class="main-btn wbtn" id="bc">Выловить бутылку</button>
+function bottlePage(){isPage("butylka","Бутылка в море","Записка для знакомства","Через неё знакомятся с сообществом JoyDAO. Внутри ответы человека, которого ты ещё не знаешь.",`<button class="main-btn wbtn" id="bc">Выловить бутылку</button><div id="btm" hidden></div>
 <div class="card" style="gap:10px">${["Попробуй понять её хозяина.","Посмотри, что у вас общего.","Захотите оба, и появится мост."].map((t,i)=>`<div class="stp"><i>${i+1}</i><span>${t}</span></div>`).join("")}</div>
 <div class="ptiles" style="grid-template-columns:1fr">${isTile("bt","note","Бросить свою","Записка о тебе","--sand","--sand-fg")}</div>`);
-$("bc").onclick=()=>catchBottle();$("bt").onclick=()=>bottleNew();ev1("bottle_page")}
+$("bc").onclick=()=>catchBottle();$("bt").onclick=()=>bottleNew();ev1("bottle_page");
+const box=$("btm");API("/bottle/mine").then(m=>{if(!box.isConnected)return;const f=m.max-m.sea;$("bt").querySelector("small").textContent=f>0?`Можно бросить ещё ${f}`:"Все места в море заняты";
+if(m.list.length){box.outerHTML=myBottles(m,0);wireBottles()}},()=>{})}
+/* 26.12 свои бутылки: сколько плавает и сколько можно (BOTTLES_SEA в app/nunu.py), каждая открывается нажатием */
+const seaN=m=>m.sea>m.max?`в море ${m.sea}`:`в море ${m.sea} из ${m.max}`;
+function myBottles(m,open){return fold(open?"btfull":"btmy",open,`<b>Твои бутылки</b><span class="note">${seaN(m)}</span>`,`<div class="ptiles" style="grid-template-columns:1fr">${m.list.map(b=>`<button data-bt="${b.id}" style="min-height:56px"><span><b>${fmtD(b.d)}</b><small>${b.q} ${pl(b.q,["вопрос","вопроса","вопросов"])} · ${b.sea?"плавает":b.n<m.cap?"на берегу":"доплыла до всех"}</small></span><small style="margin-left:auto;flex:none">${`выловили: ${b.n} из ${Math.max(m.cap,b.n)}`}</small></button>`).join("")}</div>`)}
+function wireBottles(){app.querySelectorAll("[data-bt]").forEach(b=>b.onclick=()=>{busy("Открываю бутылку…");join(b.dataset.bt).then(go,()=>oops(bottlePage))})}
+function bottleFull(m){isPage("butylka","Бутылка в море","Все места в море заняты",`Одновременно плавают до ${m.max} твоих бутылок. Место освободится, когда бутылку выловят ${m.cap} человек или когда ты вернёшь её на берег: открой бутылку и нажми «Вернуть на берег».`,myBottles(m,1));wireBottles()}
 function invPage(){isPage("prichal","Позвать друга","Здесь будет остров друга","Друг откроет твою ссылку, его остров встанет рядом с твоим, и вы начнёте строить мост.",`<button class="main-btn wbtn" id="iv">Позвать друга</button>
 <div class="ptiles">${isTile("ih","two","Компания","Ссылка или QR на всех","--les","--les-fg")}${isTile("os","note","Случай из жизни","Как понял бы друг","--sand","--sand-fg")}</div>
 <p class="note" style="margin:0">За каждого, кто пришёл по твоему приглашению, у тебя на острове поселится лебедь, до трёх.</p>`);
@@ -4015,13 +4025,13 @@ function shareTG(M){ev("game_share",{mode:st.mode});if(!st.gid&&st.only&&!st.sto
 .then(()=>API("/game/"+st.gid)).then(v=>{const P=v.plays;
 if(st.to&&!P.length){cardH("Отправлено","На карту",`<h2>Партия ушла: ${esc(st.toName)}</h2><p style="margin:0">Бот уже прислал сообщение. ${M==="pair"?`Когда ${esc(st.toName)} ответит за тебя, вы оба откроете карточки о себе.`:`Когда ${esc(st.toName)} ответит, мост на карте подрастёт.`}</p><button class="n" id="rf" style="align-self:flex-start">Ответил? Проверить</button>`,()=>world());$("rf").onclick=go;return tail(M)}
 if(M==="pair"&&!isGrp()&&P.length||st.to&&P.length===1&&M==="duo"){st.friend=fp(P[0],st.seed);save();return go()}
-if(M==="hero"){st.guessers=P.map(p=>({id:p.id,name:p.name,g:p.g,guess:p.guess,mark:p.mark,wish:p.wish}));save();heroShare();return tail(M)}
+if(M==="hero"){st.guessers=P.map(p=>({id:p.id,name:p.name,g:p.g,guess:p.guess,mark:p.mark,wish:p.wish}));st.back=v.back?1:0;save();heroShare();return tail(M)}
 cardH("Готово","На карту",`<h2>${M!=="pair"?"Позови друга":isGrp()?"Компания: поймите меня":"Отправь другу"}</h2><p style="margin:0">${M!=="pair"?"Друг откроет ссылку в Telegram, ответит на те же карточки, и вы оба увидите мост.":isGrp()?"Кинь ссылку в общий чат или покажи QR-код. Каждый ответит за тебя, а ты откроешь, что о тебе думают.":"Друг ответит за тебя на такие же карточки. Потом каждый откроет, что о нём думают."}</p>
 ${linkBox(M==="pair"&&!isGrp()?"Ссылка для одного друга: твои ответы именно о нём. Когда ответ придёт, бот напишет.":"Когда друг ответит, бот пришлёт тебе сообщение.")}
 <div class="zone">Уже ответили</div>${P.length?`<div class="row">${P.map((p,k)=>`<button class="t" data-k="${k}">${esc(p.name)}</button>`).join("")}</div>`:`<p class="note" style="margin:0">Пока никто.</p>`}
 <div class="row"><button class="n" id="rf">Обновить</button><button class="n" id="rs">Начать заново</button></div>`,()=>world());
 wireLink(M==="pair"&&!isGrp()?"Мои ответы о тебе уже готовы. Ответь за меня — и откроем, что друг о друге думаем. Пара минут, вход через Telegram.":"Ответь на несколько карточек обо мне — и посмотрим, насколько мы понимаем друг друга. Пара минут, вход через Telegram.");$("rf").onclick=go;$("rs").onclick=()=>{st={name:st.name,s:[],g:[],friend:null};save();home()};
-app.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{st.friend=fp(P[+b.dataset.k],st.seed);save();go()});tail(M)},()=>oops(go))}
+app.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{st.friend=fp(P[+b.dataset.k],st.seed);save();go()});tail(M)},e=>e===409&&st.bottle?API("/bottle/mine").then(bottleFull,()=>oops(go)):oops(go))}
 /* друг пришёл по ссылке: его ответы уходят на сервер, в ответ приходят ответы хозяина */
 function sendPlay(){busy("Отправляю ответы…");API("/game/"+st.join+"/play","POST",{name:st.name,s:st.mode==="guess"||st.mode==="pair"?[]:st.s,g:st.g,guess:st.sg||null,adds:st.mode==="guess"?null:st.ad2||null})
 .then(v=>{st.friend={id:v.owner,name:v.name,gn:v.gn,s:v.s,g:v.g,seed:v.seed,op:v.my&&v.my.pm,th:v.my&&v.my.om};if(v.adds)st.ad=v.adds;st.story=v.story||null;st.smark=v.my?v.my.mark:null;st.wish=v.my&&v.my.wish;save();go()},e=>{if(e===409&&st.mode==="pair"){st={name:st.name,s:[],g:[],friend:null,taken:st.friend.name};save();return go()}oops(sendPlay)})}
@@ -4029,7 +4039,7 @@ const fp=(p,seed)=>({id:p.id,name:p.name,gn:p.gn,s:p.s,g:p.g,seed,guess:p.guess,
 async function join(sp,fid){ev("game_join");const v=await API("/game/"+sp),md=v.mode==="hero"?"guess":v.mode==="pair"?"pair":"duo";
 if(v.taken){st={name:st.name,s:[],g:[],friend:null,taken:v.name};save();return}
 if(v.mine){const p=v.mode!=="hero"&&(fid?v.plays.find(p=>p.id===fid):v.plays[v.plays.length-1]);st={name:v.name,seed:v.seed,s:v.s,g:v.mode==="hero"?v.s:v.g,mode:v.mode,started:1,planted:v.mode==="pair"?0:1,gid:v.id,glink:v.link,guessers:[],
-friend:p?fp(p,v.seed):null,story:v.story||null,only:v.story&&v.story.only?1:0,bottle:v.bottle,lv:v.lv,n:v.n,sw:v.swaps||null,ad:v.adds||null};save();return}
+friend:p?fp(p,v.seed):null,story:v.story||null,only:v.story&&v.story.only?1:0,bottle:v.bottle,back:v.back?1:0,lv:v.lv,n:v.n,sw:v.swaps||null,ad:v.adds||null};save();return}
 st=v.played?{name:v.my.name,seed:v.seed,s:md==="guess"?v.my.g:v.my.s,g:v.my.g,mode:md,started:1,planted:md==="pair"?0:1,join:sp,friend:{id:v.owner,name:v.name,gn:v.gn,s:v.s,g:v.g,seed:v.seed,op:v.my.pm,th:v.my.om},story:v.story||null,only:v.story&&v.story.only?1:0,sg:v.my.guess||"",smark:v.my.mark,bottle:v.bottle,wish:v.my.wish,lv:v.lv,n:v.n,sw:v.swaps||null,ad:v.adds||null,ad2:v.my.adds||null}
 :{name:st.name||tgName||"Друг",seed:v.seed,lv:v.lv,n:v.n,sw:v.swaps||null,ad:v.adds||null,...(v.story&&v.story.only?{s:Array(v.n||3).fill(PASS),g:Array(v.n||3).fill(PASS),only:1}:{s:[],g:[]}),mode:md,started:1,join:sp,friend:{id:v.owner,name:v.name,gn:v.gn,pending:1},story:v.story||null,bottle:v.bottle};save()}
 /* ---------- ярлык на рабочем столе (Telegram Bot API 8.0: addToHomeScreen) ----------
