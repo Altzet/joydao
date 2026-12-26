@@ -199,11 +199,11 @@ def funnel(req: Request, x_admin_key: str | None = Header(default=None)):
                           "plays": one(f"SELECT COUNT(*) FROM plays WHERE {rng}")})
         steps = [("В боте (открывали приложение)", one("SELECT COUNT(*) FROM users")),
                  ("Сохранили игру", len(st)), ("Есть мост с другом", len(bridged)),
-                 ("Сыграли партию с другом", len(played)), ("Посадили семя", len(planted)),
+                 ("Провели беседу с другом", len(played)), ("Посадили семя", len(planted)),
                  ("Хоть раз «Так и сделал»", len(did))]
         since = {k: one(f"SELECT datetime('now','-{n} day')") for k, n in (("d1", 1), ("d7", 7), ("d30", 30))}
         active = {k: sum(1 for s in st.values() if (s["at"] or "") >= t) for k, t in since.items()}
-    return {"steps": steps, "goal": {"name": "Сыграли партию с другом", "have": len(played), "want": 20},
+    return {"steps": steps, "goal": {"name": "Провели беседу с другом", "have": len(played), "want": 20},
             "active": active, "weeks": weeks}
 
 
@@ -253,7 +253,7 @@ async def set_me(req: Request, x_admin_key: str | None = Header(default=None)):
 
 
 # ---------- 4. Рассылка ----------
-SEGMENTS = {"all": "Все игроки", "quiet7": "Не заходили 7 дней и больше", "active7": "Заходили за последние 7 дней",
+SEGMENTS = {"all": "Все люди", "quiet7": "Не заходили 7 дней и больше", "active7": "Заходили за последние 7 дней",
             "bridged": "У кого есть мост", "nobridge": "У кого ещё нет моста"}
 _run = {"on": False, "sent": 0, "fail": 0, "total": 0}
 

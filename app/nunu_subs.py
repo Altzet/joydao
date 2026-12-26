@@ -54,7 +54,7 @@ def cfg_set(v: dict) -> dict:
 
 
 def rule_text(r: dict) -> str:
-    return (f"Голосование {r['hours']} ч. Ситуация войдёт в игру, если проголосуют не меньше {r['min']} "
+    return (f"Голосование {r['hours']} ч. Ситуация появится у всех, если проголосуют не меньше {r['min']} "
             f"{_pl(r['min'], 'человека', 'человек', 'человек')} и «за» будет не меньше {r['pct']}%."
             + (" Если голосов не хватит, голосование продлится один раз." if r.get("extend") else ""))
 
@@ -229,7 +229,7 @@ async def publish(sid: str) -> bool:
     bot = _bot()
     try:
         p = await bot.send_message(config.CHANNEL_ID, post_text(sc, r["sign"], rule), parse_mode="HTML")
-        q = await bot.send_poll(config.CHANNEL_ID, "Добавить эту ситуацию в JoyDAO?", ["Да, в игру", "Нет, доработать"],
+        q = await bot.send_poll(config.CHANNEL_ID, "Добавить эту ситуацию в JoyDAO?", ["Да, добавить", "Нет, доработать"],
                                 is_anonymous=True, reply_to_message_id=p.message_id)
     except Exception as e:
         log.warning("Публикация ситуации %s: %s", sid, e)
@@ -297,11 +297,11 @@ async def finish_due(now: datetime | None = None) -> None:
                 c.execute("UPDATE subs SET status=?, yes=?, no=?, idx=? WHERE id=?",
                           ("accepted" if v == "accept" else "declined", yes, no, idx, r["id"]))
             tot = yes + no
-            res = (f"✅ Принята: «за» {yes} из {tot}. Ситуация уже в игре — спасибо автору!" if v == "accept" else
+            res = (f"✅ Принята: «за» {yes} из {tot}. Ситуация уже в JoyDAO — спасибо автору!" if v == "accept" else
                    f"Итог: «за» {yes} из {tot}" + ("" if tot >= rule["min"] else f", а нужно не меньше {rule['min']} голосов")
                    + ". В этот раз ситуация не прошла.")
             await bot.send_message(config.CHANNEL_ID, res, reply_to_message_id=r["poll"])
-            await nunu._notify(r["uid"], (f"🎉 Твоя ситуация «{sc[0]}» принята: «за» {yes} из {tot}. Она уже в игре!"
+            await nunu._notify(r["uid"], (f"🎉 Твоя ситуация «{sc[0]}» принята: «за» {yes} из {tot}. Она уже в JoyDAO!"
                                           if v == "accept" else f"Голосование по «{sc[0]}» закончилось: «за» {yes} из {tot}. "
                                           "Ситуация не прошла — можно доработать и предложить новую через неделю."),
                                _link(r["post"]) or nunu.link())
