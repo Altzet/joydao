@@ -81,3 +81,29 @@ def test_tablo_needs(tmp_path, monkeypatch):
     assert cl.post(f"/mir/api/need/{nid}/close", headers=B).status_code == 404
     assert cl.post(f"/mir/api/need/{nid}/close", headers=A).json()["ok"]
     assert cl.get(f"/mir/api/p/{pid}/tablo").json()["needs"] == []
+
+
+def test_rename(tmp_path, monkeypatch):
+    """Название и слово места меняет любой житель, видно, чья правка; прежние названия сохраняются."""
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    cl = TestClient(pause.app)
+    A, B, G = (init_data(i, n) for i, n in [(1, "Аня"), (2, "Олег"), (9, "Гость")])
+    pid = cl.post("/mir/api/new", json={"name": "Долина", "vid": "reka", "lon": 1, "lat": 1, "slovo": "экодеревня"}, headers=A).json()["id"]
+    assert cl.get("/mir/api/list").json()[0]["slovo"] == "Экодеревня"
+    url = f"/mir/api/p/{pid}/imya"
+    assert cl.post(url, json={"name": "Х"}).status_code == 401
+    assert cl.post(url, json={"name": "Х"}, headers=G).status_code == 403  # гость
+    assert cl.post(url, json={"name": "  "}, headers=A).status_code == 400
+    assert cl.post("/mir/api/p/999/imya", json={"name": "Х"}, headers=A).status_code == 404
+    cl.post(f"/mir/api/p/{pid}/take", json={"n": 2}, headers=B)
+    assert cl.post(url, json={"name": " Тихий  берег ", "slovo": "община"}, headers=B).json() == {"name": "Тихий берег", "slovo": "Община"}
+    p = cl.get(f"/mir/api/p/{pid}", headers=A).json()
+    assert (p["name"], p["slovo"], p["edit"]["by"]) == ("Тихий берег", "Община", "Олег")
+    assert "edit" not in cl.get(f"/mir/api/p/{pid}").json()  # без входа имён не видно
+    assert cl.post(url, json={"name": "Долина"}, headers=A).json()["slovo"] == "Поселение"  # слово по умолчанию
+    s = cl.get("/mir/api/list").json()[0]
+    assert (s["name"], s["slovo"]) == ("Долина", "Поселение")
+    with closing(nunu._db()) as c, c:
+        assert c.execute("SELECT COUNT(*) FROM imena WHERE posel=?", (pid,)).fetchone()[0] == 3
+        c.execute("DELETE FROM imena")  # поселение, основанное до 26.12
+    assert cl.get(f"/mir/api/p/{pid}", headers=A).json()["slovo"] == "Поселение" and cl.get("/mir/api/list").json()[0]["slovo"] == "Поселение"

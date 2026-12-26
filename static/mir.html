@@ -21,6 +21,7 @@ button,a.b{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 
 .sheet input{width:100%;font:inherit;padding:11px 13px;border-radius:12px;border:1px solid #E3D3BB;background:#fff;margin:4px 0 12px}
 .vids{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.vids button{flex-direction:column;align-items:flex-start;background:#fff;box-shadow:inset 0 0 0 1px #E3D3BB;padding:10px;font-size:14px;text-align:left}
 .vids button b{font-size:15px}.vids button span{color:var(--muted);font-size:12px}.vids button.on{box-shadow:inset 0 0 0 2px var(--acc);background:#EEF6F1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}.chips button{padding:7px 11px;font-size:14px;border-radius:11px}
 .bar{height:8px;background:#EADFCB;border-radius:9px;overflow:hidden;margin:6px 0 10px}.bar i{display:block;height:100%;background:var(--acc)}
 #hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top));z-index:3;background:var(--ink);color:#FBF3E6;border-radius:14px;padding:10px 16px;font-size:15px;display:none}body.pick #hint{display:block}
 @media(max-width:700px){#demoBtn span,#newBtn span{display:none}#top a,#top button{white-space:nowrap}.sheet{left:8px;right:8px;bottom:8px;width:auto;padding:16px 18px 14px;max-height:70vh;overflow:auto}#top .t{display:none}.vids{grid-template-columns:1fr}}
@@ -32,6 +33,9 @@ button,a.b{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 
 <div class="sheet" id="found"><button class="x" aria-label="Закрыть">✕</button>
 <h2>Новое поселение</h2><p class="m">Поселение на 300 человек и около 30 га. Вид плана подбирается по местности.</p>
 <label>Название<input id="fname" maxlength="40" placeholder="Например: Солнечная долина"></label>
+<label>Как называть место — любое слово<input id="fslovo" maxlength="24" value="Поселение"></label>
+<div class="chips"><button type="button" class="b2">Поселение</button><button type="button" class="b2">Община</button><button type="button" class="b2">Деревня</button><button type="button" class="b2">Сообщество</button></div>
+<p class="m">Название и слово жители смогут поменять в любой момент.</p>
 <div class="vids">
 <button data-v="ravnina"><b>🌾 Равнина</b><span>кольца поместий вокруг общего центра</span></button>
 <button data-v="holmy"><b>⛰ Холмы</b><span>пять соседских общин по 5 поместий</span></button>
@@ -122,10 +126,10 @@ function show(s) {
     <div class="acts"><a class="b b2" href="/poselenie?vid=ravnina">🌾 Равнина</a><a class="b b2" href="/poselenie?vid=holmy">⛰ Холмы</a><a class="b b2" href="/poselenie?vid=reka">🏞 Река</a></div>
     <p class="m" style="margin-top:12px">${SET.length ? "Настоящие поселения — на карте. Нажми на любое, чтобы войти." : "Основай первое настоящее поселение: «＋ Основать»."}</p>`;
     $("info").classList.add("on"); return; }
-  b.innerHTML = `<h2>${esc(s.name)}</h2><p class="m">${ic} ${vt} · ${s.bright ? "живое поселение" : "заявка: станет ярким, когда займут 3 поместья"}</p>
+  b.innerHTML = `<h2>${esc(s.name)}</h2><p class="m">${esc(s.slovo)} · ${ic} ${vt} · ${s.bright ? "здесь уже живут" : "заявка: загорится ярко, когда займут 3 поместья"}</p>
     <div class="bar"><i style="width:${Math.round(s.taken / s.plots * 100)}%"></i></div>
     <p>Занято ${s.taken} из ${s.plots} поместий, жителей ${s.people}.</p>
-    <div class="acts"><a class="b b1" href="/poselenie?p=${s.id}">Войти в поселение →</a></div>`;
+    <div class="acts"><a class="b b1" href="/poselenie?p=${s.id}">Войти →</a></div>`;
   $("info").classList.add("on");
 }
 $("info").querySelector(".x").onclick = close;
@@ -139,9 +143,10 @@ document.querySelectorAll(".vids button").forEach(b => b.onclick = () => { fv = 
   $("fsee").href = "/poselenie?vid=" + fv; check(); });
 const check = () => $("fgo").disabled = !fv || !$("fname").value.trim() || !pickAt;
 $("fname").oninput = check;
+$("found").querySelector(".chips").onclick = e => { if (e.target.tagName === "BUTTON") $("fslovo").value = e.target.textContent; };
 $("found").querySelector(".x").onclick = () => { pickAt = null; close(); };
 $("fgo").onclick = () => { $("fgo").disabled = true; $("ferr").textContent = "";
-  API("/new", "POST", {name:$("fname").value, vid:fv, lon:pickAt[0], lat:pickAt[1]}).then(r => location.href = "/poselenie?p=" + r.id)
+  API("/new", "POST", {name:$("fname").value, slovo:$("fslovo").value, vid:fv, lon:pickAt[0], lat:pickAt[1]}).then(r => location.href = "/poselenie?p=" + r.id)
     .catch(e => { $("ferr").textContent = e.message; check(); }); };
 
 // ---------- загрузка ----------

@@ -3,6 +3,7 @@
 - Поселение основывает любой, кто вошёл: точка на карте, название, местность (равнина/холмы/река → вид плана).
   Основатель сразу занимает поместье №1. На карте поселение видно бледной заявкой, ярким — с 3 занятых поместий.
 - Поместье 1 га = 7–12 человек, родные или друзья — выбор хозяина: занимает свободное, зовёт своих ссылкой (подпись k), все — жители поместья.
+- Название и слово («поселение», «община», «деревня», своё) меняет любой житель, видно, чья правка (26.12); слово не склоняем.
 - Один человек живёт в одном поместье (ponytail: решение по умолчанию, открытый вопрос в ТЗ).
 - Мосты между жителями поселения — из мостов JoyDAO (friends), крепость — число общих дел (deeds.n).
 Вход — тот же, что у игры: X-Init-Data (Telegram) или «tglogin:» виджета сайта (nunu._user).
@@ -25,6 +26,7 @@ VIDY = ("ravnina", "holmy", "reka")
 PLOTS = {"ravnina": 24, "holmy": 25, "reka": 24}  # столько поместий в плане вида (static/poselenie.html, L.plots)
 BRIGHT = 3  # с стольких занятых поместий поселение на карте яркое
 ROD = 12  # людей в одном поместье
+SLOVO = "Поселение"  # как называется место, пока жители не выбрали своё слово
 MAX_OWN = 3  # заявок на поселение от одного человека
 
 SCHEMA = """
@@ -39,6 +41,9 @@ CREATE TABLE IF NOT EXISTS otkliki (nid INTEGER NOT NULL, uid INTEGER NOT NULL, 
     at TEXT DEFAULT (datetime('now')), PRIMARY KEY (nid, uid));
 CREATE TABLE IF NOT EXISTS otmetki (posel INTEGER NOT NULL, uid INTEGER NOT NULL, res TEXT NOT NULL, week TEXT NOT NULL,
     val REAL NOT NULL DEFAULT 0, note TEXT NOT NULL DEFAULT '', PRIMARY KEY (posel, uid, res, week));
+CREATE TABLE IF NOT EXISTS imena (id INTEGER PRIMARY KEY AUTOINCREMENT, posel INTEGER NOT NULL, by INTEGER NOT NULL,
+    name TEXT NOT NULL, slovo TEXT NOT NULL, at TEXT DEFAULT (datetime('now')));
+CREATE INDEX IF NOT EXISTS imena_posel ON imena(posel, id);
 """
 # табло РОЭ (10.12, решение пользователя): энергия и вода — расчёт модели по числу жителей, остальное — отметки жителей.
 # ponytail: нормы модели — грубые; подставить данные счётчиков, когда поселение станет настоящим
@@ -67,13 +72,26 @@ def _posel(c: sqlite3.Connection, pid: int) -> sqlite3.Row:
     return r
 
 
+def _imya(name: str, slovo: str) -> tuple[str, str]:
+    """Название и слово места — любые, лишь бы название было."""
+    name, slovo = " ".join(name.split())[:40], " ".join(slovo.split())[:24]
+    if not name:
+        raise HTTPException(400, "Впиши название")
+    return name, slovo[:1].upper() + slovo[1:] or SLOVO
+
+
+def _nazvat(c: sqlite3.Connection, pid: int, uid: int, name: str, slovo: str) -> None:
+    c.execute("INSERT INTO imena(posel, by, name, slovo) VALUES(?,?,?,?)", (pid, uid, name, slovo))
+
+
 @router.get("/list")
 def all_posel():
     """Все поселения для карты — без входа: карта открыта всем."""
     with closing(_db()) as c:
         rows = c.execute("""SELECT p.id, p.name, p.vid, p.lon, p.lat,
+            COALESCE((SELECT slovo FROM imena i WHERE i.posel=p.id ORDER BY i.id DESC LIMIT 1), ?) slovo,
             (SELECT COUNT(DISTINCT n) FROM zhiteli z WHERE z.posel=p.id) taken,
-            (SELECT COUNT(*) FROM zhiteli z WHERE z.posel=p.id) people FROM posel p""").fetchall()
+            (SELECT COUNT(*) FROM zhiteli z WHERE z.posel=p.id) people FROM posel p""", (SLOVO,)).fetchall()
     return [{**dict(r), "plots": PLOTS[r["vid"]], "bright": r["taken"] >= BRIGHT} for r in rows]
 
 
@@ -90,6 +108,8 @@ def one(pid: int, x_init_data: str | None = Header(default=None)):
         p = _posel(c, pid)
         z = c.execute("""SELECT z.uid, z.n, z.owner, COALESCE(u.name, 'Житель') name FROM zhiteli z
             LEFT JOIN users u ON u.tg_id=z.uid WHERE z.posel=? ORDER BY z.owner DESC, z.at""", (pid,)).fetchall()
+        im = c.execute("""SELECT i.slovo, i.at, COALESCE(u.name, 'Житель') by FROM imena i
+            LEFT JOIN users u ON u.tg_id=i.by WHERE i.posel=? ORDER BY i.id DESC LIMIT 1""", (pid,)).fetchone()
         home = {r["uid"]: r["n"] for r in z}
         mosty = []
         if me and home:
@@ -107,8 +127,10 @@ def one(pid: int, x_init_data: str | None = Header(default=None)):
             d["names"].append(r["name"])
             if r["owner"]:
                 d["owner"] = r["name"]
-    out = {"id": p["id"], "name": p["name"], "vid": p["vid"], "lon": p["lon"], "lat": p["lat"], "plots": list(plots.values()),
+    out = {"id": p["id"], "name": p["name"], "slovo": im["slovo"] if im else SLOVO, "vid": p["vid"], "lon": p["lon"], "lat": p["lat"], "plots": list(plots.values()),
            "total": PLOTS[p["vid"]], "mosty": mosty, "login": bool(me), "rod": ROD}
+    if me and im:
+        out["edit"] = {"by": im["by"], "at": im["at"][:10]}
     if mine:
         out["mine"] = dict(mine)
         if mine["posel"] == pid and mine["owner"]:
@@ -121,15 +143,16 @@ class NewIn(BaseModel):
     vid: str
     lon: float
     lat: float
+    slovo: str = ""
 
 
 @router.post("/new")
 def new(body: NewIn, x_init_data: str | None = Header(default=None)):
     """Основать поселение: основатель сразу занимает поместье №1."""
     u = nunu._user(x_init_data)
-    name = " ".join(body.name.split())[:40]
-    if not name or body.vid not in VIDY or not (-180 <= body.lon <= 180 and -60 <= body.lat <= 85):
-        raise HTTPException(400, "Нужны название, местность и точка на карте")
+    name, slovo = _imya(body.name, body.slovo)
+    if body.vid not in VIDY or not (-180 <= body.lon <= 180 and -60 <= body.lat <= 85):
+        raise HTTPException(400, "Нужны местность и точка на карте")
     with closing(_db()) as c, c:
         nunu._seen(c, u)
         if c.execute("SELECT COUNT(*) FROM posel WHERE founder=?", (u.id,)).fetchone()[0] >= MAX_OWN:
@@ -139,7 +162,29 @@ def new(body: NewIn, x_init_data: str | None = Header(default=None)):
         pid = c.execute("INSERT INTO posel(name, vid, lon, lat, founder) VALUES(?,?,?,?,?)",
                         (name, body.vid, round(body.lon, 3), round(body.lat, 3), u.id)).lastrowid
         c.execute("INSERT INTO zhiteli(uid, posel, n, owner) VALUES(?,?,1,1)", (u.id, pid))
+        _nazvat(c, pid, u.id, name, slovo)
     return {"id": pid}
+
+
+class ImyaIn(BaseModel):
+    name: str
+    slovo: str = ""
+
+
+@router.post("/p/{pid}/imya")
+def rename(pid: int, body: ImyaIn, x_init_data: str | None = Header(default=None)):
+    """Сменить название и слово места: любой житель, сколько угодно раз. Все прежние названия остаются в imena."""
+    u = nunu._user(x_init_data)
+    name, slovo = _imya(body.name, body.slovo)
+    with closing(_db()) as c, c:
+        _posel(c, pid)
+        nunu._muted(c, u.id)
+        if not c.execute("SELECT 1 FROM zhiteli WHERE uid=? AND posel=?", (u.id, pid)).fetchone():
+            raise HTTPException(403, "Название меняют жители. Займи поместье — и сможешь")
+        nunu._seen(c, u)
+        c.execute("UPDATE posel SET name=? WHERE id=?", (name, pid))
+        _nazvat(c, pid, u.id, name, slovo)
+    return {"name": name, "slovo": slovo}
 
 
 class TakeIn(BaseModel):

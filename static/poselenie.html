@@ -40,6 +40,9 @@ body.walk #hint{display:none}.h3{position:fixed;z-index:2;bottom:28px;font-size:
 .nd{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;box-shadow:inset 0 0 0 1px #EADFCB;font-size:14px}.nd .w{color:var(--muted);font-size:12px;margin-top:2px}.nd .a{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.nd .a button{padding:7px 11px;font-size:13px;border-radius:11px}
 #tablo form{display:grid;gap:6px;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:inset 0 0 0 1px #EADFCB;font-size:14px}#tablo input,#tablo select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid #E3D3BB;background:#fff;width:100%}#tablo .row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .lb .nb{background:#E2533F;color:#fff;border-radius:9px;padding:0 6px;margin-left:5px;font-size:11px}
+#ren{width:min(420px,calc(100% - 24px));border:0;border-radius:22px;padding:20px 22px 18px;background:#FFFAF1;color:var(--ink);box-shadow:0 24px 48px -20px rgba(43,30,18,.6)}#ren::backdrop{background:rgba(43,30,18,.4)}
+#ren h2{font:500 19px/1.25 Unbounded,sans-serif;margin:0 0 12px}#ren input{width:100%;font:inherit;padding:11px 13px;border-radius:12px;border:1px solid #E3D3BB;background:#fff;color:inherit;margin:4px 0 12px}#ren .m{color:var(--muted);font-size:14px;margin:0 0 10px}#ren .acts,.chips{display:flex;flex-wrap:wrap;gap:8px}.chips{gap:6px;margin:-4px 0 14px}.chips button{padding:7px 11px;font-size:14px;border-radius:11px}
+#top button.t{border:0;color:inherit}.rn{background:none;padding:4px 6px;color:var(--acc);font-size:14px;font-weight:600}
 @media(max-width:700px){#tablo{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:78vh}#vid span,#top button span,#home span{display:none}#vid a{padding:7px 9px}#walkBtn{padding:9px 10px}#tourBtn{padding:9px 11px}#card{left:8px;right:8px;bottom:8px;width:auto;padding:16px 18px 14px;max-height:58vh;overflow:auto}#card h2{font-size:18px}#card p{font-size:15px}#hint{display:none}#top .t{display:none}.lb{font-size:12px;padding:3px 8px}}
 </style></head><body>
 <canvas id="c"></canvas>
@@ -49,6 +52,12 @@ body.walk #hint{display:none}.h3{position:fixed;z-index:2;bottom:28px;font-size:
 <div id="hint">Тяни — двигаться · колесо или два пальца — ближе · правая кнопка или два пальца — повернуть · нажми на место — узнать о нём</div>
 <div class="h3" id="hm" style="left:18px"><span class="r3"><i></i></span>Тяни здесь —<br>идти</div><div class="h3" id="hl" style="right:18px;text-align:right"><span class="r3 sw">👆</span>Веди здесь —<br>смотреть</div><div id="stk" hidden><i></i></div>
 <div id="tablo"><button class="x" aria-label="Закрыть">✕</button><div class="body"></div></div>
+<dialog id="ren"><form><h2>Как зовётся это место</h2>
+<label>Название<input name="name" maxlength="40" required></label>
+<label>Как называть место — любое слово<input name="slovo" maxlength="24" placeholder="Поселение"></label>
+<div class="chips"><button type="button" class="b2">Поселение</button><button type="button" class="b2">Община</button><button type="button" class="b2">Деревня</button><button type="button" class="b2">Сообщество</button></div>
+<p class="m" id="rby"></p><p class="m" id="rerr" style="color:#B5523B"></p>
+<div class="acts"><button class="b b1">Сохранить</button><button type="button" class="b b2" id="rx">Отмена</button></div></form></dialog>
 <div id="intro"><div class="w"><h1>Поселение JoyDAO</h1>
 <p>Макет поселения на 300 человек и 30 га, где живут по правилам ресурсо-ориентированной экономики (РОЭ). Вид поселения зависит от местности: равнина, холмы или долина реки.</p>
 <p id="vidtx"></p>
@@ -614,7 +623,7 @@ function plotCard(n) {
     if (a === "login") login(() => location.reload());
     if (a === "take") API(`/p/${PD.id}/take`, "POST", {n, k:inv ? QS.get("k") : ""}).then(() => location.replace(`?p=${PD.id}&n=${n}`)).catch(err);
     if (a === "leave") API("/leave", "POST").then(() => location.replace(`?p=${PD.id}`)).catch(err);
-    if (a === "invite") { const u = `https://t.me/JOYDAO_bot/mosty?startapp=pos-${PD.id}-${n}-${me.k}`  /* 15.12: ссылки — в Telegram, там человек уже вошёл (static/nunu.html, DL) */, t = `Зову тебя жить в моё поместье в поселении «${PD.name}» — JoyDAO`;
+    if (a === "invite") { const u = `https://t.me/JOYDAO_bot/mosty?startapp=pos-${PD.id}-${n}-${me.k}`  /* 15.12: ссылки — в Telegram, там человек уже вошёл (static/nunu.html, DL) */, t = `Зову тебя жить в моё поместье. ${PD.slovo} «${PD.name}», JoyDAO`;
       const W = window.Telegram && Telegram.WebApp;
       if (W && W.initData) W.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(u)}&text=${encodeURIComponent(t)}`);
       else if (navigator.share) navigator.share({title:t, url:u}).catch(() => {});
@@ -632,12 +641,12 @@ function tabloOpen() { card.classList.remove("on"); shift(); TB.classList.add("o
 function tabloDraw() {
   const t = TD, b = TB.querySelector(".body"); if (!t) { b.innerHTML = "<p class='m'>Загружаю табло…</p>"; return; }
   const RN = Object.fromEntries(t.bars.map(x => [x.res, x]));
-  b.innerHTML = `<h2>📊 Табло РОЭ</h2><p class="m">${esc(PD.name)} · жителей ${t.people}. Энергия и вода — расчёт по плану поселения, остальное отмечают жители.</p>`
+  b.innerHTML = `<h2>📊 Табло РОЭ</h2><p class="m">${esc(PD.slovo)} «${esc(PD.name)}» · жителей ${t.people}.${t.resident ? ` <button class="rn" data-r="1">✎ Изменить название</button>` : ""}${PD.edit ? `<br>Название: правка ${esc(PD.edit.by)}, ${rdate()}.` : ""}<br>Энергия и вода — расчёт по плану, остальное отмечают жители.</p>`
     + t.bars.map(x => { const k = x.need ? Math.min(1, x.have / x.need) : 1, ok = x.have >= x.need;
       return `<div class="br"><div class="l"><b>${x.ic} ${x.t}</b><span>${num(x.have)} / ${num(x.need)} ${x.unit}${x.open ? ` · нужд ${x.open}` : ""}</span></div>
         <div class="t"><i style="width:${Math.max(4, k * 100)}%;background:${ok ? "#1F7A5C" : k > .6 ? "#E8A33D" : "#E2533F"}"></i></div></div>`; }).join("")
     + (t.skills ? `<p class="m" style="margin-top:8px">Умения жителей: ${esc(t.skills)}</p>` : "")
-    + `<h3>Нужды поселения</h3>` + (t.needs.length ? t.needs.map(n => `<div class="nd"><div>${RN[n.res].ic} ${esc(n.text)}${n.qty ? ` · ${num(n.qty)}` : ""}</div>
+    + `<h3>Нужды жителей</h3>` + (t.needs.length ? t.needs.map(n => `<div class="nd"><div>${RN[n.res].ic} ${esc(n.text)}${n.qty ? ` · ${num(n.qty)}` : ""}</div>
         <div class="w">${n.by ? esc(n.by) + " · " : ""}${n.until ? "к " + esc(n.until.split("-").reverse().slice(0, 2).join(".")) + " · " : ""}откликов ${n.otk}</div>
         <div class="a">${n.mine ? `<button class="b2" data-c="${n.id}">Закрыть: сделано</button>`
           : n.me ? `<span class="m">✓ Есть отклик: дело в твоём саду</span>`
@@ -655,6 +664,7 @@ function tabloDraw() {
 TB.querySelector(".x").onclick = () => TB.classList.remove("on");
 TB.addEventListener("click", e => { const d = e.target.dataset, err = x => TB.querySelector("#terr").textContent = x.message;
   if (d.l) login(() => location.reload());
+  if (d.r) renOpen();
   if (d.o) API(`/need/${d.o}/otklik`, "POST", {kind:d.k}).then(tabloLoad).catch(err);
   if (d.c) API(`/need/${d.c}/close`, "POST").then(tabloLoad).catch(err); });
 TB.addEventListener("submit", e => { e.preventDefault(); const f = new FormData(e.target), err = x => TB.querySelector("#terr").textContent = x.message;
@@ -662,14 +672,34 @@ TB.addEventListener("submit", e => { e.preventDefault(); const f = new FormData(
   const jobs = [["food", +f.get("food"), ""], ["ruki", +f.get("ruki"), ""], ["umeniya", 0, f.get("umeniya").trim()]].filter(([r, v, n]) => v || n);
   Promise.all(jobs.map(([res, val, note]) => API(`/p/${PD.id}/mark`, "POST", {res, val, note}))).then(tabloLoad).catch(err); });
 
+// ---------- название и слово места: меняет любой житель (26.12); слово ставим только в именительном падеже ----------
+const REN = document.getElementById("ren"), RF = REN.querySelector("form"), live = !!(PD && PD.mine && PD.mine.posel === PD.id);
+const rdate = () => PD.edit.at.split("-").reverse().slice(0, 2).join(".");
+function renOpen() { RF.elements.name.value = PD.name; RF.elements.slovo.value = PD.slovo; REN.querySelector("#rerr").textContent = "";
+  REN.querySelector("#rby").textContent = "Менять можно сколько угодно раз, это может любой житель." + (PD.edit ? ` Последняя правка: ${PD.edit.by}, ${rdate()}.` : ""); REN.showModal(); }
+REN.querySelector("#rx").onclick = () => REN.close();
+REN.querySelector(".chips").onclick = e => { if (e.target.tagName === "BUTTON") RF.elements.slovo.value = e.target.textContent; };
+RF.onsubmit = e => { e.preventDefault(); const b = RF.querySelector(".b1"); b.disabled = true;
+  API(`/p/${PD.id}/imya`, "POST", {name:RF.elements.name.value, slovo:RF.elements.slovo.value})
+    .then(() => API("/p/" + PD.id)).then(p => { PD.name = p.name; PD.slovo = p.slovo; PD.edit = p.edit; named(); REN.close(); })
+    .catch(x => REN.querySelector("#rerr").textContent = x.message).finally(() => b.disabled = false); };
+function named() { // название на всех видимых местах
+  const t = document.querySelector("#top .t"), w = document.querySelector("#intro .w"), roe = q(".roe");
+  t.textContent = PD.name + (live ? " ✎" : ""); document.title = `${PD.slovo} «${PD.name}» — JoyDAO`;
+  if (card.classList.contains("on") && q("#perr")) roe.textContent = PD.name;
+  if (w) { w.querySelector("h1").textContent = PD.name;
+    w.querySelector("p").textContent = `${PD.slovo} · местность: ${VIDY[VID].t.toLowerCase()}. Занято ${PD.plots.length} из ${PD.total} поместий, свободно ${PD.total - PD.plots.length}.`; }
+  if (TB.classList.contains("on")) tabloDraw();
+}
+
 if (PD) {
   const tb = document.getElementById("tabloBtn"); tb.hidden = false; tb.onclick = () => { document.getElementById("intro")?.remove(); TB.classList.contains("on") ? TB.classList.remove("on") : tabloOpen(); };
   tabloLoad();
-  document.querySelector("#top .t").textContent = PD.name; document.getElementById("vid").innerHTML = `<a href="/mir?p=${PD.id}">🗺<span> Карта мира</span></a>`;
+  if (live) { const t = document.createElement("button"); t.className = "t"; t.title = "Изменить название"; t.onclick = renOpen; document.querySelector("#top .t").replaceWith(t); }
+  document.getElementById("vid").innerHTML = `<a href="/mir?p=${PD.id}">🗺<span> Карта мира</span></a>`;
   document.getElementById("vidtx")?.remove();
-  const free = PD.total - PD.plots.length, w = document.querySelector("#intro .w");
-  w.querySelector("h1").textContent = PD.name || "Поселение JoyDAO";
-  w.querySelectorAll("p")[0].textContent = `Поселение JoyDAO, местность: ${VIDY[VID].t.toLowerCase()}. Занято ${PD.plots.length} из ${PD.total} поместий, свободно ${free}.`;
+  named(); const w = document.querySelector("#intro .w");
+  if (live) { const b = document.createElement("button"); b.className = "b b2"; b.textContent = "✎ Изменить название"; b.onclick = renOpen; w.querySelector(".acts").append(b); }
   w.querySelectorAll("p")[1].textContent = "Свободные поместья светятся — нажми, чтобы занять для себя и своих. Между соседями видны их мосты доверия.";
   if (+QS.get("n")) { document.getElementById("intro").remove(); plotCard(+QS.get("n")); }
   else if (QS.has("tablo")) { document.getElementById("intro").remove(); tabloOpen(); }
