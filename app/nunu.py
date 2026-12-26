@@ -1998,7 +1998,7 @@ def reminders_due(today: date, now: datetime | None = None, daily: bool = True, 
                 text = (f"Пора полить семена 🌱 Неделю ждут отметки: {len(old)}. "
                         "Загляни в сад: что из этого случилось в жизни?")
             elif max(str(s.get("d") or iso) for s in seeds) <= week_ago:
-                text = "Сад неделю без новых семян 🌱 Загляни в «Удиви себя» — посадим новые."
+                text = "Сад неделю без новых семян 🌱 Поставь новую цель — бот напомнит о первом шаге."
             else:
                 continue
             c.execute("INSERT INTO reminders VALUES(?, 'garden', ?) ON CONFLICT(tg_id, kind) DO UPDATE SET at=excluded.at",

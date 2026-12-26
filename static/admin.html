@@ -149,7 +149,7 @@ if($("#del"))$("#del").onclick=()=>{if(!confirm("Удалить эту нову�
 function trimC1(x){if(!x[4])x.length=Math.min(x.length,4);if(x.length===4&&!x[3])x.length=3;if(x.length===5&&x[3]==null)x[3]=0}
 /* ---------- дела недели ---------- */
 function deeds(){const m=$("#m"),i=Math.min(sel.SW,W.SW.length-1);
-m.innerHTML=`<h1>Дела недели</h1><p class="sub">«Удиви себя»: игрок выбирает дело и помеху, приложение подставляет план «если помеха — то действие». План нужен на каждую пару «дело × помеха».</p>
+m.innerHTML=`<h1>Дела недели</h1><p class="sub">«Новая цель»: человек выбирает дело и помеху, приложение подставляет план «если помеха — то действие». План нужен на каждую пару «дело × помеха».</p>
 <div class="box"><h3>Помехи</h3><div class="g3">${W.SO.map((o,j)=>`<div style="display:flex;gap:6px"><input data-so="${j}" value="${esc(o)}" maxlength="120">${W.SO.length>1?`<button class="s d" data-sod="${j}" title="Убрать">✕</button>`:""}</div>`).join("")}</div>
 <div class="bar" style="border:0;padding-top:4px"><button id="soadd">＋ Помеха</button><span class="hint">Последним в приложении всегда идёт «Свой вариант…».</span></div></div>
 <div class="split"><div class="list"><div class="tools"><button class="p" id="swadd" style="width:100%">＋ Новое дело</button></div><div class="rows">${W.SW.map((s,j)=>`<button class="row" data-i="${j}"${j===i?' aria-current="true"':""}><div class="m"><span>№${j+1}</span></div><div class="t">${esc(s)}</div></button>`).join("")}</div></div>
@@ -179,7 +179,7 @@ cyr=v=>/[А-Яа-яЁё]/.test(v),chk=async list=>{list=list.filter(el=>{if(cyr(
 try{const r=await api("x/i18n-check",{method:"POST",body:J({texts:list.map(e=>e.value)})});list.forEach((el,i)=>put(el,r.en[i],r.uk[i]))}catch(e){}};
 els.forEach(el=>{let t;el.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>chk([el]),700)})});chk(els)}
 /* ---------- названия ---------- */
-const TL={"title":"Название приложения (вкладка браузера)","nav.map":"Нижнее меню: карта","nav.garden":"Нижнее меню: сад","nav.week":"Нижнее меню: «Удиви себя»","nav.plot":"Нижнее меню: участок","nav.settings":"Нижнее меню: настройки","lv0":"Уровень 0 (разминка)","lv1":"Уровень 1 (кто я)"};
+const TL={"title":"Название приложения (вкладка браузера)","nav.map":"Нижнее меню: карта","nav.garden":"Нижнее меню: сад","nav.day":"Нижнее меню: сегодня","nav.week":"Кнопка «Новая цель» в саду","nav.plot":"Нижнее меню: участок","nav.settings":"Нижнее меню: настройки","lv0":"Уровень 0 (разминка)","lv1":"Уровень 1 (кто я)"};
 function texts(){const m=$("#m");m.innerHTML=`<h1>Названия</h1><p class="sub">Пустое поле — встроенное название. Новое название появится у игроков после публикации.</p><div class="box">
 ${Object.keys(TEXTS).map(k=>`<label>${esc(TL[k]||k)}</label><input data-t="${k}" value="${esc(W.T[k]||"")}" placeholder="${esc(TEXTS[k])}" maxlength="40">`).join("")}</div>`;
 m.oninput=e=>{const k=e.target.dataset.t;if(!k)return;const v=e.target.value.trim();if(v)W.T[k]=v;else delete W.T[k];touch()};rstAdd(m,e=>e.dataset.t?"t:"+e.dataset.t:null,()=>"")}

@@ -281,7 +281,7 @@ def test_reminders(tmp_path, monkeypatch):
                   (json.dumps({"nunu-seeds": [{"r": "z", "z": 0, "d": "2026-10-01", "life": None}]}),))
     r = nunu.reminders_due(date(2026, 11, 11))
     assert [u for u, _ in r] == [1, 1, 3, 4]
-    assert "Сегодня" in r[0][1] and "полить" in r[1][1] and "новые" in r[2][1] and "полить" not in r[3][1]
+    assert "Сегодня" in r[0][1] and "полить" in r[1][1] and "новую цель" in r[2][1] and "полить" not in r[3][1]
     assert nunu.reminders_due(date(2026, 11, 11)) == []
     assert nunu.reminders_due(date(2026, 11, 15)) == []
     assert len(nunu.reminders_due(date(2026, 11, 18))) == 3
