@@ -90,6 +90,21 @@ def test_party_from_friend(tmp_path, monkeypatch):
     assert c.get("/nunu/api/world", headers=x).status_code == 403  # чужая бутылка — не приглашение
 
 
+def test_taken_party_still_lets_in(tmp_path, monkeypatch):
+    """Ссылку на беседу отправили двоим: место занял первый, но второй тоже пришёл от друга и на тест не попадает."""
+    c, _ = _cl(tmp_path, monkeypatch)
+    a, b, x = init_data(1, "Марина"), init_data(2, "Друг"), init_data(3, "Второй")
+    with nunu._db() as db:
+        vhod.admit(db, 1, "old")
+    g = {"name": "М", "seed": 7, "mode": "pair", "s": [], "g": [0, 0, 0], "lv": 0}
+    gid = c.post("/nunu/api/game", headers=a, json=g).json()["id"]
+    assert c.get(f"/nunu/api/game/{gid}", headers=x).status_code == 200
+    assert c.get("/nunu/api/world", headers=x).status_code == 403  # место свободно: входит, когда ответит
+    assert c.post(f"/nunu/api/game/{gid}/play", headers=b, json={"name": "Д", "s": [], "g": [0, 0, 0]}).status_code == 200
+    assert c.get(f"/nunu/api/game/{gid}", headers=x).json()["taken"] is True
+    assert c.get("/nunu/api/world", headers=x).status_code == 200
+
+
 def test_old_people_stay(tmp_path, monkeypatch):
     monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
     with sqlite3.connect(tmp_path / "n.db") as db:
