@@ -627,6 +627,7 @@ async def play(gid: str, body: PlayIn, x_init_data: str | None = Header(default=
                       (gid, u.id, name, a_s, a_g, guess or None, auto,
                        json.dumps(adds, ensure_ascii=False) if adds else None))
         view = _view(c, gid, u.id)
+        pic = "bottle" if r["bottle"] else "guess" if pair or guess else bridge_pic(c, u.id, r["owner"])
         _seen(c, u)
         ga = _gn(c, u.id)
     V = lambda m, f, n: gw(ga, m, f, n)  # noqa: E731 — слово в роде того, кто сыграл
@@ -641,7 +642,7 @@ async def play(gid: str, body: PlayIn, x_init_data: str | None = Header(default=
             else f"{name} {V('ответил', 'ответила', 'отвечает')} за тебя в JoyDAO. Открой карточки и посмотри, что о тебе думают 🌉" if pair
             else f"{name} {V('ответил', 'ответила', 'отвечает')} в JoyDAO. Посмотри ваш мост 🌉")
     if first:  # повторный ответ того же игрока — без нового сообщения
-        _bg(_notify(r["owner"], text, link(f"{gid}_{u.id}"), pic="bottle" if r["bottle"] else "party"))  # сразу мост с ответившим
+        _bg(_notify(r["owner"], text, link(f"{gid}_{u.id}"), pic=pic))  # сразу мост с ответившим
     return view
 
 
@@ -698,8 +699,9 @@ async def open_cards(gid: str, body: OpenIn, x_init_data: str | None = Header(de
             n = sum(m["m"] == 2 for x in p for m in json.loads(x or "{}").values()) / 2
             c.execute("UPDATE plays SET boards=? WHERE game_id=? AND player=?", (n, gid, pid))
         total, ga = _pair_boards(c, u.id, body.player), _gn(c, u.id)
+        pic = bridge_pic(c, u.id, body.player)
     if done and (own or not _todo(g_other, p["omark"])):  # тому, кто своё уже открыл и ждёт; автору, ещё не открывшему, бот писал, когда друг ответил
-        _bg(_notify(body.player, f"{u.first_name} {gw(ga, 'открыл', 'открыла', 'открывает')} твои ответы. Посмотри, что совпало, и ваш мост 🌉", link(gid if own else f"{gid}_{u.id}"), pic="guess"))
+        _bg(_notify(body.player, f"{u.first_name} {gw(ga, 'открыл', 'открыла', 'открывает')} твои ответы. Посмотри, что совпало, и ваш мост 🌉", link(gid if own else f"{gid}_{u.id}"), pic=pic))
     return {"ok": True, "total": total}
 
 
@@ -744,6 +746,12 @@ def _pair_boards(c: sqlite3.Connection, a: int, b: int) -> float:
     x, y = sorted((a, b))
     d = c.execute("SELECT n FROM deeds WHERE a=? AND b=?", (x, y)).fetchone()
     return s + 3 * (d["n"] if d else 0)
+
+
+def bridge_pic(c: sqlite3.Connection, a: int, b: int) -> str:
+    """Картинка моста этих двоих — той ступени, что у них на карте (пороги STG в nunu.html): most1 канатный … most4 каменный."""
+    n = _pair_boards(c, a, b)
+    return f"most{1 + sum(n >= x for x in (10, 30, 60))}"
 
 
 class DeedIn(BaseModel):
@@ -929,7 +937,7 @@ async def accept(iid: str, x_init_data: str | None = Header(default=None)):
         gr, ga = _gn(c, r["owner"]), _gn(c, u.id)
     if new:
         _bg(_notify(r["owner"], f"{u.first_name} {gw(ga, 'пришёл на твою карту', 'пришла на твою карту', 'теперь на твоей карте')} в JoyDAO. Между вами канатный мост — "
-                                "начните беседу 🏝", f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", pic="friend"))
+                                "начните беседу 🏝", f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", pic="most1"))
     return {"friend": {"id": r["owner"], "name": n["name"] if n else "Друг", "gn": gr}}
 
 
@@ -991,11 +999,11 @@ def meet_ok(mid: str, uid: int, first_name: str) -> tuple[dict | None, list]:
     notes = []
     if new:  # и тому, кто знакомил: иначе он не узнает — чужой мост на его карте не виден
         notes.append((r["by"], f"{first_name} и {on} теперь на одном мосту 🌉 "
-                               f"Ты их {gw(gb, 'познакомил', 'познакомила', 'знакомишь')}.", link(), {"pic": "friend"}))
+                               f"Ты их {gw(gb, 'познакомил', 'познакомила', 'знакомишь')}.", link(), {"pic": "most1"}))
         # ссылка с тем же приглашением: повторное принятие ничего не меняет и открывает карту на этом мосту
         for to, nm in ((other, first_name), (uid, on)):
             notes.append((to, f"🌉 <b>Мост готов: ты и {html.escape(nm)}.</b>\nНачните первую беседу на взаимопонимание.",
-                          link(mid), {"pic": "friend", "html": True, "open": f"Открыть мост: {nm}"}))
+                          link(mid), {"pic": "most1", "html": True, "open": f"Открыть мост: {nm}"}))
     return {"friend": {"id": other, "name": on, "gn": go}, "bridge": both}, notes
 
 
@@ -1107,7 +1115,7 @@ async def wish(gid: str, body: WishIn, x_init_data: str | None = Header(default=
         return w
     if w["friends"]:
         _bg(_notify(body.other, f"Взаимная бутылка 🍾 {u.first_name} тоже захотел мост. Ваши острова теперь рядом",
-                    f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", pic="bottle"))
+                    f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}", pic="mutual"))
     else:
         _bg(_notify(body.other, f"{u.first_name} хочет построить с тобой мост 🍾 Захочешь тоже — острова окажутся рядом",
                     link(gid), pic="bottle"))
@@ -1874,15 +1882,14 @@ a{{font:600 18px system-ui;padding:14px 24px;border-radius:12px;background:#1F7A
 
 
 # ---------- картинки к сообщениям бота (25.11) ----------
-# Свои — у каждого вида сообщения (static/img/bot/<вид>.jpg — живопись из брендбука 04.12, погода — объёмный остров, tools/ostrov/pogoda.py); своё фото игрока — у его дела.
+# Свои — у каждого вида сообщения (static/img/bot/<вид>.jpg — объёмные острова в стиле карты: tools/ostrov/sceny.py и pogoda.py); своё фото игрока — у его дела.
 PICS = Path(__file__).resolve().parent.parent / "static" / "img" / "bot"
 _pic_ids: dict[str, str] = {}  # картинка уже в Telegram — дальше шлём по file_id, без повторной загрузки
 
 
 def pic_file(name: str) -> Path:
-    """Картинка вида сообщения: живописная .jpg, если есть, иначе старая .png."""
-    f = PICS / f"{name}.jpg"
-    return f if f.exists() else PICS / f"{name}.png"
+    """Картинка вида сообщения."""
+    return PICS / f"{name}.jpg"
 
 
 PID_RE = re.compile(r"[A-Za-z0-9_-]{4,16}")

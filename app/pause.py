@@ -213,7 +213,7 @@ async def help_button(cb: CallbackQuery):
             pass
         await cb.message.answer(_ut(cb)(text), parse_mode="HTML")
     for to, t, kw in notes:
-        await game._notify(to, t, kw.pop("url"), **({"pic": "joint"} | kw))
+        await game._notify(to, t, kw.pop("url"), **({"pic": "help"} | kw))
 
 
 @router.callback_query(F.data.startswith("mt:"))
