@@ -1,18 +1,29 @@
 """Вход в сообщество: тест в бутылке или ссылка друга; остальным приложение закрыто."""
+import hashlib
+import hmac
 import json
 import os
 import re
 import sqlite3
+import time
 from pathlib import Path
+from urllib.parse import quote
 
 os.environ.setdefault("BOT_TOKEN", "1:test")
 
-from app import nunu, vhod  # noqa: E402
+from app import config, nunu, vhod  # noqa: E402
 from tests.test_i18n_web import _dict  # noqa: E402
 from tests.test_more import _cl, passed  # noqa: E402
 from tests.test_nunu_server import init_data  # noqa: E402
 
 FIT = {o[0] for _, _, two in vhod.RULES for _, o in two}
+
+
+def site_login(uid, name):
+    d = {"id": uid, "first_name": name, "auth_date": int(time.time())}
+    check = "\n".join(f"{k}={d[k]}" for k in sorted(d))
+    d["hash"] = hmac.new(hashlib.sha256(config.BOT_TOKEN.encode()).digest(), check.encode(), hashlib.sha256).hexdigest()
+    return quote(json.dumps(d))
 
 
 def _answers(q, wrong=0):
@@ -63,6 +74,9 @@ def test_gate(tmp_path, monkeypatch):
         r = c.request(m, u, headers=x, json={} if m == "POST" else None)
         assert r.status_code == 403 and r.headers["x-vhod"] == "1", u
         assert c.request(m, u, headers=a, json={} if m == "POST" else None).status_code != 403, u
+    # на сайте /obmen шлёт вход заголовком X-Tg-Login — те же правила
+    assert c.post("/obmen/api/offer", json={}, headers={"X-Tg-Login": site_login(3, "Новый")}).status_code == 403
+    assert c.post("/obmen/api/offer", json={}, headers={"X-Tg-Login": site_login(1, "Марина")}).status_code == 422
     assert c.get("/nunu/api/world").status_code == 401 and c.get("/obmen/api/list", headers=x).status_code == 200
     # приглашение друга впускает
     iid = c.post("/nunu/api/invite", headers=a).json()["id"]
