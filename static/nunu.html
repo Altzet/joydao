@@ -230,6 +230,7 @@ body[data-scr=pass]{position:relative}body[data-scr=pass]::before{content:"";pos
 @media (min-width:700px){.kpick{grid-template-columns:repeat(4,1fr)}}
 .wz h2{font-size:1.375rem}.wz .row{flex-direction:column;align-items:stretch;gap:10px}.wz .row button,.wz .row label.n,.wz .main-btn{min-height:54px;font-size:1.0625rem;width:100%}
 .wz .row .n{border:2px solid var(--acc);color:var(--acc);font-weight:600;background:var(--card)}.wz .row .n[aria-pressed=true]{background:var(--acc);color:var(--acc-fg)}.wz .row button{justify-content:center;text-align:center}.wz .row .gsb{display:flex;justify-content:space-between;align-items:center;gap:4px;text-align:left;padding:10px;font-weight:500;hyphens:auto;hyphenate-limit-chars:14 4 4}.gsb>span{min-width:0;overflow-wrap:anywhere}.gsb::after{content:"▾";flex:none;transform:rotate(-90deg);transition:transform .2s}.gsb[aria-expanded=true]::after{transform:none}
+.gst{display:flex;gap:10px;align-items:flex-start;padding:7px 0;min-height:30px}label.gst{cursor:pointer}.gst>:first-child{flex:none;width:24px;text-align:center}.wz .gst input{height:24px;min-height:0;margin:2px 0 0;accent-color:var(--acc)}
 .gpas{width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
 .wz .row.wr{flex-direction:row;flex-wrap:wrap;gap:8px}.wz .row.wr button{width:auto;flex:1 1 auto;min-height:46px;padding:8px 6px;font-size:min(.9375rem,4.7vw);font-weight:500;border:1px solid var(--line);color:var(--fg);background:var(--card)}.wz .pf .row{flex-direction:row;align-items:center}.wz .err:empty{display:none}.wz .row.wr button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-fg)}.wz .row.wp{flex-direction:row}.wz .row.wp button{width:auto}.wz .row.wp input{flex:1 1 9rem;min-width:0}.wpl summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.9375rem}.wpl summary::after{content:"✎";color:var(--muted)}.wpl summary::-webkit-details-marker{display:none}
 .wz #pv{border-color:var(--line);color:var(--muted);font-weight:500}
@@ -774,8 +775,8 @@ let seen=ls.get("nunu-seen")||[];const markSeen=id=>{if(id&&!seen.includes(id)){
 /* целей может быть несколько; какая выбрана — помнит устройство (24.11: кнопки выбора целей наверху «Удиви себя») */
 const gSel=(v)=>{try{if(v!==undefined)localStorage.setItem("nunu-gsel",v);return localStorage.getItem("nunu-gsel")}catch(e){return null}};
 let goals=ls.get("nunu-goals")||[];const saveGoals=()=>ls.set("nunu-goals",goals),gAct=()=>goals.filter(g=>!g.done&&!g.gone),goalNow=()=>gAct().find(g=>g.id===gSel())||gAct()[0]||null,
-/* шаги к цели (28.12) — посаженные дела и то, что человек дописал в паспорте (g.notes); дерево растёт от сделанных дел */
-gSteps=g=>{const a=seeds.filter(x=>x.goal===g.id);return{all:a.length+(g.notes||[]).length,done:a.filter(x=>x.life).length}},
+/* шаги к цели (28.12) — посаженные дела и то, что человек дописал в паспорте (g.notes); дерево растёт от сделанных: дело отмечают в саду, заметку — галочкой в паспорте (n.done) */
+gSteps=g=>{const a=seeds.filter(x=>x.goal===g.id);return{all:a.length+(g.notes||[]).length,done:a.filter(x=>x.life).length+(g.notes||[]).filter(x=>x.done).length}},
 GST=[[0,"Семя"],[1,"Росток"],[3,"Саженец"],[6,"Молодое дерево"],[10,"Дерево"]],gStage=(n,done)=>done?"Урожай":GST.filter(x=>n>=x[0]).pop()[1];
 function goalTree(n,done){const lv=done?5:GST.filter(x=>n>=x[0]).length-1,h=[6,22,40,56,70,74][lv],tr=lv>=3?4:2.5,lf=[0,2,4,7,11,13][lv],L=[];
 for(let i=0;i<lf;i++){const a=i*2.39996,r=lv<3?6+i*2:10+(i%5)*5,y=100-h+8+Math.sin(a)*r*.55-(lv<3?i*3:0),x=60+Math.cos(a)*r;L.push(`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${lv<3?5:8}" ry="${lv<3?3:6}" fill="#1D7A5C" opacity="${(.65+(i%3)*.12).toFixed(2)}"/>`)}
@@ -790,6 +791,8 @@ return`<div aria-label="Сделано шагов: ${n.done}" style="display:fle
 function goalEnd(id,how){const x=goals.find(g=>g.id===id);if(x){x[how]=today();saveGoals()}}
 /* шаг к большой цели, записанный в паспорте; id — чтобы записи с двух устройств складывались, а не затирали друг друга */
 function goalNote(id,t){const x=goals.find(g=>g.id===id);t=String(t||"").trim().slice(0,200);if(!x||!t)return false;x.notes=[...(x.notes||[]),{id:"n"+Math.random().toString(36).slice(2,9),d:today(),t}];saveGoals();return true}
+/* новый объект, а не правка старого: слияние с сервером сравнивает записи */
+function goalNoteDone(id,nid,on){const x=goals.find(g=>g.id===id);if(!x)return;x.notes=(x.notes||[]).map(n=>{if(n.id!==nid)return n;const{done,...m}=n;return on?{...m,done:today()}:m});saveGoals()}
 function goalAsk(el,q,yes,no,onYes,onNo){el.innerHTML=`<span style="width:100%">${q}</span><button class="p" data-gok>${yes}</button><button class="n" data-gno>${no}</button>`;el.querySelector("[data-gok]").onclick=onYes;el.querySelector("[data-gno]").onclick=onNo}
 function goalEdit(back,sky0,fresh){const g=fresh?null:goalNow(),v=g?{...g}:{t:"",why:"",by:""},o=wxNew(g&&g.wx);let sky=!!(g&&g.wx)||!!sky0;
 const draw=()=>{app.innerHTML=`${pHead(g?"Большая цель":"Новая большая цель","Назад")}<div class="card"><div class="zone">К чему иду (одной фразой)</div><input id="gt" maxlength="80" placeholder="Напиши свою большую цель" value="${esc(v.t)}">
@@ -1105,8 +1108,8 @@ const picUI=()=>`<div class="zone">Фото к делу (по желанию)</d
 <div class="row" style="gap:6px"><label class="n" style="cursor:pointer">🖼 Из галереи<input type="file" accept="image/*" id="pgal" hidden></label>${picData?`<button class="n" id="pdel">Убрать</button>`:""}</div>
 <p class="note" style="margin:0">${API?"Фото будет на семени в саду и придёт с напоминанием от бота.":"Фото будет на семени в саду."}</p>`;
 /* 24.12 паспорт цели: нажал на цель — под ней раскрылось, зачем она, срок и шаги; нажал ещё раз — свернулось. gpas — id раскрытой */
-let gpas=null;const gPass=g=>{const n=gSteps(g),L=[...seeds.filter(x=>x.goal===g.id).map(x=>({s:x.d,d:x.life?x.life.d:x.due||x.d,t:String(x.r).split(". Если ")[0],i:x.life?(x.life.same?"🌸":"🌱"):"⏳"})),...(g.notes||[]).map(x=>({s:x.d,d:x.d,t:x.t,i:"👣"}))].reverse().sort((a,b)=>a.s<b.s?1:a.s>b.s?-1:0),  /* свежие сверху */
-li=x=>`<div style="display:flex;gap:8px;margin:6px 0 0"><span aria-hidden="true">${x.i}</span><span style="min-width:0;overflow-wrap:anywhere"><span translate="no">${esc(x.t)}</span> <span class="note" translate="no">${sd(x.d)}</span></span></div>`,
+let gpas=null;const gPass=g=>{const n=gSteps(g),L=[...seeds.filter(x=>x.goal===g.id).map(x=>({s:x.d,d:x.life?x.life.d:x.due||x.d,t:String(x.r).split(". Если ")[0],i:x.life?(x.life.same?"🌸":"🌱"):"⏳"})),...(g.notes||[]).map(x=>({s:x.d,d:x.done||x.d,t:x.t,n:x.id,on:!!x.done}))].reverse().sort((a,b)=>a.s<b.s?1:a.s>b.s?-1:0),  /* свежие сверху */
+li=x=>`<${x.n?"label":"div"} class="gst">${x.n?`<input type="checkbox" data-gnd="${esc(x.n)}"${x.on?" checked":""}>`:`<span aria-hidden="true">${x.i}</span>`}<span style="min-width:0;overflow-wrap:anywhere"><span translate="no">${esc(x.t)}</span> <span class="note" translate="no">${sd(x.d)}</span></span></${x.n?"label":"div"}>`,
 z=(t,v)=>`<div><div class="note" style="margin:0">${t}</div><div style="overflow-wrap:anywhere" translate="no">${v}</div></div>`;
 return`<div class="gpas" id="gpas"><div style="display:flex;gap:10px;align-items:center"><span style="flex:none;width:56px;height:56px" aria-hidden="true">${goalTree(n.done).replace('width="120" height="120"','width="56" height="56"')}</span><div><b style="font-weight:600">${gStage(n.done)}</b><div class="note" style="margin:0">Шагов: ${n.all}${n.done?" · сделано: "+n.done:""}</div></div></div>
 ${g.why?z("Зачем",esc(g.why)):""}${g.by?z("Срок",esc(fmtD(g.by))):""}${g.d?z("Посажена",esc(fmtD(g.d))):""}
@@ -1146,6 +1149,7 @@ c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d
 ["pgal"].forEach(id=>{if($(id))$(id).onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;shrink(f).then(d=>{picData=d;draw()},()=>{$("er").textContent="Не получилось открыть картинку"})}});
 if($("pdel"))$("pdel").onclick=()=>{picData="";draw()};if($("gadd"))$("gadd").onclick=()=>goalEdit(back2,false,true);
 if($("gnew"))$("gnew").onclick=()=>goalEdit(redraw);const gn=()=>$("gnt")&&goalNote(G.id,$("gnt").value);if($("gna")){$("gna").onclick=()=>{const y=scrollY;if(gn()){draw();scrollTo(0,y)}else $("gnt").focus()};$("gnt").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("gna").click()}}}
+app.querySelectorAll("[data-gnd]").forEach(b=>b.onchange=()=>{const y=scrollY,v=$("gnt").value,id=b.dataset.gnd,op=!!b.closest("details");goalNoteDone(G.id,id,b.checked);draw();$("gnt").value=v;const e=app.querySelector(`[data-gnd="${id}"]`);if(op)e.closest("details").open=true;scrollTo(0,y);e.focus({preventScroll:true})});  /* недописанная заметка и раскрытое «Ещё» остаются */
 if($("ged"))$("ged").onclick=()=>{gn();goalEdit(back2)};if($("gfin"))$("gfin").onclick=()=>{gn();goalAsk($("gfin").parentElement,"Цель достигнута?","Да, достигнута","Ещё иду к ней",()=>{goalEnd(G.id,"done");draw()},draw)};if($("gwx"))$("gwx").onclick=()=>goalEdit(redraw,true);
 app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{if(!ret)ret=cur;cur=b.dataset.go;draw()});
 if($("nx"))$("nx").onclick=()=>{gn();const m=need(cur);if(m){$("er").textContent=m;return}step(1)};
