@@ -5950,5 +5950,9 @@
 "Сплошная": "Solid",
 "Без крыши — каркас": "No roof, just the frame",
 "🍇 Каркас с виноградом": "🍇 Frame with grapevines",
-"Дуги повторяют форму крыши, выбранную выше. Цвет каркаса — в разделе «Стены и каркас».": "The ribs follow the roof shape chosen above. Set the frame colour under “Walls and frame”."
+"Дуги повторяют форму крыши, выбранную выше. Цвет каркаса — в разделе «Стены и каркас».": "The ribs follow the roof shape chosen above. Set the frame colour under “Walls and frame”.",
+"Отменять пока нечего": "No edits to undo yet",
+"Правка отменена": "Edit undone",
+"Развернуть": "Expand",
+"Уменьшить": "Make smaller"
 }
