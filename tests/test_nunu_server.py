@@ -580,7 +580,7 @@ def test_seed_pictures(tmp_path, monkeypatch):
         db.execute("INSERT INTO state(tg_id,data) VALUES(1,?)", (json.dumps({"nunu-seeds": seeds}),))
     r = {x[1].split("\n\n")[1]: x.pic for x in nunu.reminders_due(date(2026, 11, 11)) if "дело" in x[1]}
     assert str(r["с фото"]).endswith("p1abcd.jpg") and r["без фото"] == "deed"
-    assert all(nunu.pic_file(k).exists() for k in ("deed", "garden", "party", "guess", "joint", "friend", "meet",
+    assert all(nunu.pic_file(k).exists() for k in ("deed", "garden", "party", "guess", "joint", "most1", "most2", "most3", "most4", "mutual", "help", "meet",
                                                           "bottle", "visit", "exchange", "mood", "note", "sun", "rain", "snow", "frost", "wind"))
     f = nunu.seed_pic(1, "p1abcd")
     _os.utime(f, (0, 0))
@@ -877,3 +877,10 @@ def test_island_merits(tmp_path, monkeypatch):
     assert api.get("/nunu/api/isl/zz", headers=me).status_code == 404 and api.get("/nunu/api/isl/own").status_code == 401
     seen = nunu._merits_seen({**m, "own": 12, "fr": 2, "gu": 4, "go": 9})
     assert (seen["own"], seen["fr"], seen["gu"], seen["go"], seen["pl"]) == (10, 1, 0, 5, [1, 1, 0, 0])  # другу — ступени, не счёт
+
+
+def test_bridge_pic(monkeypatch):
+    """Картинка моста — той же ступени, что на карте: 0 / 10 / 30 / 60 досок."""
+    for n, pic in ((0, "most1"), (9.5, "most1"), (10, "most2"), (30, "most3"), (60, "most4"), (200, "most4")):
+        monkeypatch.setattr(nunu, "_pair_boards", lambda c, a, b, n=n: n)
+        assert nunu.bridge_pic(None, 1, 2) == pic

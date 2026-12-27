@@ -108,7 +108,7 @@ def _call(c, hid: str, uid: int):
 
 def _send(notes: list) -> None:
     for to, text, kw in notes:
-        nunu._bg(nunu._notify(to, text, kw.pop("url"), **({"pic": "joint"} | kw)))
+        nunu._bg(nunu._notify(to, text, kw.pop("url"), **({"pic": "help"} | kw)))
 
 
 def _invite(c, a, to: int, via: int | None) -> tuple:

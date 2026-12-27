@@ -3,7 +3,7 @@ import sys,math,random
 from PIL import Image,ImageDraw,ImageFilter
 import numpy as np
 X=lambda h:tuple(int(h[i:i+2],16) for i in(1,3,5))
-SKY={'sun':('#5FB4E6','#A9DAF0','#FFF0CF'),'rain':('#6F8093','#97A7B5','#C3CDD2'),'snow':('#8FB3D3','#BFD6E6','#F3E7DC'),'frost':('#0F1A40','#27386F','#6D6FA0'),'wind':('#7F9DB8','#B3C6D2','#EFE0C4')}
+SKY={'sun':('#5FB4E6','#A9DAF0','#FFF0CF'),'rain':('#6F8093','#97A7B5','#C3CDD2'),'snow':('#8FB3D3','#BFD6E6','#F3E7DC'),'frost':('#0F1A40','#27386F','#6D6FA0'),'wind':('#7F9DB8','#B3C6D2','#EFE0C4'),'zakat':('#7FB2DA','#F3C9B0','#FFD79A'),'vecher':('#3A3F7E','#A56F98','#FFB27A')}
 v,src,out=sys.argv[1:4];f=Image.open(src).convert('RGBA');W,H=f.size;u=W/1200;r=random.Random(8)
 a=np.asarray(f);hz=int(np.where(a[:,-W//12:,3].min(1)<=250)[0].max())+2  # линия горизонта: ниже неё кадр сплошной
 sky=[X(c) for c in SKY[v]];y=np.linspace(0,1,hz+2);g=np.stack([np.interp(y,(0,.55,1),[c[k] for c in sky]) for k in range(3)],1).astype(np.uint8)
@@ -15,6 +15,10 @@ def disc(x,y,R,s=2):
 def glow(x,y,R,bl,col,k):b.paste(col,(0,0,W,H),small(lambda d,q:d.ellipse([(x-R)*u*q,(y-R)*u*q,(x+R)*u*q,(y+R)*u*q],fill=255),bl).point(lambda p:int(p*k)))
 if v=='sun':
     glow(985,102,150,70,(255,236,170),.75);glow(985,102,80,26,(255,226,130),.8);b.paste((255,205,84),(0,0),disc(985,102,52));b.paste((255,226,128),(0,0),disc(979,95,40).filter(ImageFilter.GaussianBlur(9*u)))
+if v=='zakat':glow(985,115,150,70,(255,232,150),.9);b.paste((255,176,74),(0,0),disc(985,100,50));b.paste((255,206,110),(0,0),disc(980,94,38).filter(ImageFilter.GaussianBlur(9*u)))
+if v=='vecher':
+    glow(960,190,170,80,(255,190,120),.6)
+    for i in range(60):x,yy,q=r.random()*W,r.random()*hz*.55,r.uniform(.6,1.6)*u;ImageDraw.Draw(b).ellipse((x-q,yy-q,x+q,yy+q),fill=(236,220,226))
 if v=='snow':glow(900,150,60,60,(255,238,214),.7)
 if v=='wind':glow(985,170,60,60,(255,236,190),.8)
 if v=='frost':
@@ -46,8 +50,8 @@ if v=='snow':
         s=Image.new('L',(W,H),0);d=ImageDraw.Draw(s)
         for i in range(n):x,yy,q=r.random()*W,r.random()*H,r.uniform(q0,q1)*u;d.ellipse((x-q,yy-q,x+q,yy+q),fill=int(al*r.uniform(.6,1)))
         b.paste((255,255,255),(0,0,W,H),s.filter(ImageFilter.GaussianBlur(bl*u)))
-if v=='frost':  # тёплый свет окон и фонаря
-    n=np.asarray(b).astype(np.int16);m=Image.fromarray((((n[...,0]>205)&(n[...,2]<190)&(np.arange(H)[:,None]>hz*.8))*255).astype(np.uint8)).resize((W//4,H//4),Image.BOX).filter(ImageFilter.GaussianBlur(5*u)).resize((W,H),Image.BICUBIC);b.paste((255,178,84),(0,0,W,H),m.point(lambda p:min(150,int(p*1.3))))
+if v in('frost','vecher'):  # тёплый свет окон и фонаря
+    n=np.asarray(b).astype(np.int16);m=Image.fromarray((((n[...,0]>205)&(n[...,2]<190)&(np.arange(H)[:,None]>hz*.8))*255).astype(np.uint8)).resize((W//4,H//4),Image.BOX).filter(ImageFilter.GaussianBlur(5*u)).resize((W,H),Image.BICUBIC);b.paste((255,178,84),(0,0,W,H),m.point(lambda p:min(150 if v=='frost' else 80,int(p*(1.3 if v=='frost' else .7)))))
 if len(sys.argv)>4:
     z=Image.open(sys.argv[4]).convert('RGBA');z=z.resize((round(z.width*u),round(z.height*u)),Image.LANCZOS) if u!=1 else z;b.paste(z,(0,0),z)
 b.save(out,quality=88,optimize=True,progressive=True)
