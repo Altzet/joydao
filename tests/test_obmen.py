@@ -182,3 +182,22 @@ def test_pasport_druga(tmp_path, monkeypatch):
     c.post("/nunu/api/friend/1/deed", json={"pid": pid}, headers=olia)
     c.post("/nunu/api/friend/1/deed", json={"pid": "w1"}, headers=olia)
     assert fr(olia, 1)["st"] == [0, 1, 1] and fr(olia, 1)["boards"] == 6
+
+
+def test_dengami(tmp_path, monkeypatch):
+    """27.12: «Деньгами» — любая валюта словами автора; настройки, сохранённые раньше, получают способ сами."""
+    from app import admin_more
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    monkeypatch.setattr(nunu, "_bg", lambda coro: coro.close())
+    c = TestClient(pause.app)
+    old = {"hows": ["swap", "hours"], "types": ["food", "thing", "service"]}
+    assert admin_more._put("obmen", old)["hows"] == ["swap", "hours", "money"]
+    anton = init_data(1, "Антон")
+    r = c.post("/obmen/api/offer", json={"kind": "give", "type": "food", "title": "Яблоки", "how": "money",
+                                         "how_note": "0.0001 BTC", "circle": "all"}, headers=anton)
+    assert r.status_code == 200
+    o = c.get("/obmen/api/list", headers=anton).json()["offers"][0]
+    assert (o["how"], o["how_note"]) == ("money", "0.0001 BTC")
+    assert "Деньгами · 0.0001 BTC" in c.get(f"/obmen/o/{o['share']}").text
+    off = admin_more._obmen_cfg({"hows": ["swap"], "types": ["food"]})  # выключил в админке — остаётся выключенным
+    assert admin_more._put("obmen", off)["hows"] == ["swap"]

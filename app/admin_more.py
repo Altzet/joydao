@@ -29,7 +29,7 @@ STARTED = time.time()
 
 # ---------- настройки в admin_kv ----------
 DEFAULTS = {
-    "obmen": {"hows": ["gift", "swap", "hours"], "types": ["food", "thing", "service"], "max_open": 20,
+    "obmen": {"hows": ["gift", "swap", "hours", "money"], "types": ["food", "thing", "service"], "max_open": 20,
               "h1": "Делимся достатком",
               "lead": "То, что у тебя в избытке — урожай, вещи, умения, — кому-то рядом как раз нужно. "
                       "Сначала видят друзья по мостам, потом их друзья, потом все."},
@@ -51,7 +51,10 @@ def get(name: str) -> dict:
         with closing(nunu_admin._c()) as c:
             r = c.execute("SELECT v FROM admin_kv WHERE k=?", ("x:" + name,)).fetchone()
         if r:
-            d.update(json.loads(r[0]))
+            v = json.loads(r[0])
+            if name == "obmen" and "hows" in v and not v.get("money_known"):
+                v["hows"] = [*v["hows"], "money"]  # сохранено до 27.12, когда «Деньгами» ещё не было: способ включён
+            d.update(v)
     except (sqlite3.Error, ValueError):
         pass
     return d
@@ -155,7 +158,7 @@ def _obmen_cfg(b: dict) -> dict:
     types = [t for t in b.get("types", []) if t in DEFAULTS["obmen"]["types"]]
     if not hows or not types:
         raise HTTPException(422, "Нужен хотя бы один способ обмена и хотя бы один вид")
-    d.update(hows=hows, types=types, max_open=max(1, min(200, int(b.get("max_open") or 20))),
+    d.update(hows=hows, money_known=True, types=types, max_open=max(1, min(200, int(b.get("max_open") or 20))),
              h1=str(b.get("h1") or DEFAULTS["obmen"]["h1"])[:80], lead=str(b.get("lead") or DEFAULTS["obmen"]["lead"])[:400])
     return d
 
