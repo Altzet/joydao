@@ -178,7 +178,7 @@ body[data-scr=pass]{position:relative}body[data-scr=pass]::before{content:"";pos
 .oc{flex-flow:row wrap;padding:0;gap:0;overflow:hidden}.oc .op{flex:1 0 min(122px,31vw);min-height:132px;background:var(--sand) center/cover;color:var(--sand-fg);display:flex;align-items:center;justify-content:center}.oc .ob{padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0;flex:99 1 11rem}.oc .ob>*{overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:14 5 5}
 .oc h3,.om h3{margin:0;font:500 1.0625rem/1.25 var(--body)}.oc .main-btn{margin-top:auto;width:100%;text-align:center;border-radius:12px}.otg{font-size:.8125rem;font-weight:500}
 .om{flex-flow:row wrap;align-items:center;gap:4px 12px;padding:12px 14px;border-radius:18px}.om .op{flex:none;width:52px;height:52px;border-radius:12px;background:var(--sand) center/cover;color:var(--sand-fg);display:flex;align-items:center;justify-content:center}.om>span{flex:1 1 8rem;line-height:1.4;min-width:0;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:14 5 5}.om button{margin-left:auto;border:0;background:none;color:var(--acc);font-weight:500;padding:9px 4px}
-.of{display:flex;flex-direction:column;gap:6px}.of>b{font-weight:500;font-size:.9375rem}.of input{width:100%;min-height:48px;flex:none}.och{display:flex;gap:8px}.och button{flex:1;min-width:0;min-height:46px;padding:6px 4px;text-align:center;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--fg);overflow-wrap:anywhere;line-height:1.2}.och [aria-pressed=true]{border-color:var(--acc);background:var(--les);color:var(--les-fg);font-weight:500}
+.of{display:flex;flex-direction:column;gap:6px}.of>b{font-weight:500;font-size:.9375rem}.of input{width:100%;min-height:48px;flex:none}.och{display:flex;gap:8px}.och.four{display:grid;grid-template-columns:1fr 1fr}.och button{flex:1;min-width:0;min-height:46px;padding:6px 4px;text-align:center;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--fg);overflow-wrap:anywhere;line-height:1.2}.och [aria-pressed=true]{border-color:var(--acc);background:var(--les);color:var(--les-fg);font-weight:500}
 .ofp{position:relative;height:184px;border-radius:18px;background:var(--sand) center/cover;color:var(--sand-fg);display:flex;align-items:center;justify-content:center}.ofp label{background:var(--card);color:var(--fg);border-radius:22px;min-height:44px;padding:0 16px}.ofp.on label{position:absolute;right:12px;bottom:12px}
 .odi{height:min(88vw,400px);border-radius:20px;background:url(/img/most-korziny-780.webp) 50% 40%/cover}.odx{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.odx>span{flex:1 1 7rem;min-width:0;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:14 5 5}.odx b{display:block;font-weight:500}
 /* 24.12 паспорт своего острова: тот же вид, что у паспорта друга; разделы сворачиваются */
@@ -3919,8 +3919,8 @@ if(F.length){const upd=()=>{$("hgo").textContent=hCnt(on.size);$("hgo").disabled
 $("pbk").onclick=goBack;nav.back=()=>helpShow(r);hSync()}),e=>e===404?world():oops(()=>helpMore(id)))}
 /* обмен с одним другом. Данные и правила — app/obmen.py: отклик = общее дело, +3 доски, когда оба отметили */
 const OB=(p,d,raw)=>fetch("/obmen/api"+p,{method:d||raw?"POST":"GET",headers:{"X-Init-Data":AUTH,...(raw?{}:{"Content-Type":"application/json"})},body:raw||(d?JSON.stringify(d):undefined)}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw{s:r.status,t:typeof j.detail==="string"?j.detail:"Не получилось. Попробуй ещё раз."};return j}),
-OTAG=o=>o.kind==="seek"?"Ищу":o.kind==="skill"?"Умею":{swap:"Меняю",hours:"Часами",gift:"Дарю"}[o.how],
-OHOW=o=>o.how==="swap"?(o.how_note?`<span>Взамен:</span> <span translate="no">${esc(o.how_note)}</span>`:"Взамен — договоритесь"):o.how==="hours"?(o.how_note?`<span>Часами:</span> <span translate="no">${esc(o.how_note)}</span>`:"Часами"):o.kind==="give"?"":"В подарок",
+OTAG=o=>o.kind==="seek"?"Ищу":o.kind==="skill"?"Умею":{swap:"Меняю",money:"Деньгами",hours:"Часами",gift:"Дарю"}[o.how],
+OHOW=o=>o.how==="swap"?(o.how_note?`<span>Взамен:</span> <span translate="no">${esc(o.how_note)}</span>`:"Взамен — договоритесь"):o.how==="hours"?(o.how_note?`<span>Часами:</span> <span translate="no">${esc(o.how_note)}</span>`:"Часами"):o.how==="money"?(o.how_note?`<span>Сумма:</span> <span translate="no">${esc(o.how_note)}</span>`:"Сумму обсудите вместе"):o.kind==="give"?"":"В подарок",
 opic=(o,s)=>`<div class="op"${o.photos[0]?` style="background-image:url(/obmen/img/${o.photos[0]}.jpg)"`:""}>${o.photos[0]?"":pic(o.kind,s)}</div>`;
 let DW=null;
 function dealWith(fid){withFr(fid,f=>{busy("Открываю обмен…");OB("/with/"+fid).then(r=>{DW={fid,...r};if(f.ob)f.ob.new=0;setNav("deal");const fn=esc(f.name);
@@ -3933,21 +3933,21 @@ app.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>dealForm(fid,+b.datas
 app.querySelectorAll("[data-tk]").forEach(b=>b.onclick=()=>{const o=r.theirs.find(x=>x.id===+b.dataset.tk);b.disabled=true;OB("/offer/"+o.id+"/reply",{}).then(()=>{if(f.ob)f.ob.n=Math.max(0,f.ob.n-1);ev("offer_reply",{kind:o.kind});dealDone(fid,{title:o.title,kind:o.kind,how:o.how,how_note:o.how_note,username:o.username})},e=>{b.disabled=false;$("er").textContent=e.t||"Не получилось. Попробуй ещё раз."})})},
 e=>{if(e&&e.s===404)return location.href="/obmen";oops(()=>dealWith(fid))})})}
 function dealForm(fid,oid){withFr(fid,f=>{if(!DW||DW.fid!==fid)return dealWith(fid);const o=oid?DW.mine.find(x=>x.id===oid):null;if(oid&&!o)return dealWith(fid);
-setNav("deal");const hows=["swap","hours","gift"].filter(h=>DW.hows.includes(h)),v=o?{kind:o.kind,how:o.how,to:o.to}:{kind:"give",how:hows[0],to:fid};let ph=o?[...o.photos]:[],wait=0;
-const ch=(k,a)=>`<div class="och" role="group">${a.map(([x,l])=>`<button type="button" data-k="${k}" data-v="${x}">${l}</button>`).join("")}</div>`;
+setNav("deal");const hows=["swap","money","hours","gift"].filter(h=>DW.hows.includes(h)),v=o?{kind:o.kind,how:o.how,to:o.to}:{kind:"give",how:hows[0],to:fid};let ph=o?[...o.photos]:[],wait=0;
+const ch=(k,a)=>`<div class="och${a.length>3?" four":""}" role="group">${a.map(([x,l])=>`<button type="button" data-k="${k}" data-v="${x}">${l}</button>`).join("")}</div>`;
 app.innerHTML=`${pHead(o?"Твоё предложение":"Предложить своё","Обмен")}
 <div class="ofp" id="ofp"><label class="n"><span id="opl"></span><input type="file" accept="image/*" id="opf" hidden></label></div>
 <div class="of">${ch("kind",[["give","Отдам"],["seek","Ищу"],["skill","Умею"]])}</div>
 <label class="of"><b>Что это</b><input id="oti" maxlength="80"></label>
 <label class="of"><b>Пара слов, если нужно</b><input id="otx" maxlength="500" placeholder="Сколько, какое, на сколько времени"></label>
-<div class="of"><b id="ohl"></b>${ch("how",hows.map(h=>[h,{swap:"Меняю",hours:"Часами",gift:"Дарю"}[h]]))}</div>
+<div class="of"><b id="ohl"></b>${ch("how",hows.map(h=>[h,{swap:"Меняю",money:"Деньгами",hours:"Часами",gift:"Дарю"}[h]]))}</div>
 <label class="of" id="onw"><b id="onl"></b><input id="ono" maxlength="80"></label>
 <div class="of"><b>Кто увидит</b>${ch("to",[[fid,`Только ${esc(f.name)}`],[0,"Все друзья"]])}</div>
 <div class="err" id="er"></div><button class="main-btn wbtn" id="osv">${o?"Сохранить":"Предложить"}</button>${o?`<button class="n wbtn" id="odl">Убрать предложение</button>`:""}`;
 const draw=()=>{app.querySelectorAll("[data-k]").forEach(b=>b.setAttribute("aria-pressed",String(v[b.dataset.k])===b.dataset.v));
 $("oti").placeholder={give:"Например: яблоки, 10 кг",seek:"Например: дрель на выходные",skill:"Например: помогу с крышей"}[v.kind];
 $("ohl").textContent=v.kind==="give"?"Как отдашь":v.kind==="seek"?"Что взамен":"Как поможешь";$("onw").hidden=v.how==="gift";$("onw").style.display=v.how==="gift"?"none":"";
-$("onl").textContent=v.how==="hours"?"Сколько часов":v.kind==="seek"?"Что дашь взамен":"Что хочешь взамен";$("ono").placeholder=v.how==="hours"?"Около 2 ч":"Банка мёда, овощи…";
+$("onl").textContent=v.how==="hours"?"Сколько часов":v.how==="money"?"Сколько и в какой валюте":v.kind==="seek"?"Что дашь взамен":"Что хочешь взамен";$("ono").placeholder=v.how==="hours"?"Около 2 ч":v.how==="money"?"500 ₴, 20 $, 15 USDT…":"Банка мёда, овощи…";
 $("ofp").classList.toggle("on",!!ph[0]);$("ofp").style.backgroundImage=ph[0]?`url(/obmen/img/${ph[0]}.jpg)`:"";$("opl").textContent=wait?"Загружаю…":ph[0]?"🖼 Другое фото":"🖼 Фото из галереи"};
 app.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{v[b.dataset.k]=b.dataset.k==="to"?+b.dataset.v:b.dataset.v;draw()});
 if(o){$("oti").value=o.title;$("otx").value=o.text;$("ono").value=o.how_note}draw();
@@ -3963,7 +3963,7 @@ const want=v.kind==="skill"?"service":"thing",same=o&&o.kind===v.kind,type=same?
 OB(o?"/offer/"+o.id+"/edit":"/offer",{kind:v.kind,type,cat:same?o.cat:"",title,text:$("otx").value,place:o?o.place:"",how:v.how,how_note:$("ono").value,circle:o&&!o.to?o.circle:"bridge",photos:ph,to:v.to}).then(()=>{if(!o)ev("offer_create",{kind:v.kind,type});dealWith(fid)},bad)};
 if($("odl"))$("odl").onclick=()=>OB("/offer/"+o.id+"/close",{}).then(()=>dealWith(fid),bad);
 $("pbk").onclick=goBack;nav.back=()=>dealWith(fid);hSync()})}
-function dealDone(fid,o){withFr(fid,f=>{setNav("deal");const fn=esc(f.name),th=`<b translate="no">${esc(o.title)}</b>`,re=o.how==="gift"?`<b>В подарок</b>`:o.how_note?`<b translate="no">${esc(o.how_note)}</b>`:`<b>${o.how==="hours"?"Часами":"Договоритесь"}</b>`,s=o.kind==="seek";
+function dealDone(fid,o){withFr(fid,f=>{setNav("deal");const fn=esc(f.name),th=`<b translate="no">${esc(o.title)}</b>`,re=o.how==="gift"?`<b>В подарок</b>`:o.how_note?`<b translate="no">${esc(o.how_note)}</b>`:`<b>${{hours:"Часами",money:"Деньгами"}[o.how]||"Договоритесь"}</b>`,s=o.kind==="seek";
 app.innerHTML=`<div class="odi" role="img" aria-label="Двое идут по мосту с корзинами яблок"></div><h1>Почти договорились!</h1>
 <div class="card"><div class="odx"><span><span class="zone" translate="no">${fn}</span>${s?re:th}</span><span style="flex:none;color:var(--sad-fg);display:flex">${pic("deal",30)}</span><span style="text-align:right"><span class="zone">Ты</span>${s?th:re}</span></div>
 <div style="border-top:2px dashed var(--line);padding-top:12px">Дело уже в твоём саду, а друг получил сообщение от бота. Согласится — оно станет общим. Сделаете, и мост станет крепче на 3 доски, а в паспорте появится новый штамп.</div></div>

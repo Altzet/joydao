@@ -173,8 +173,8 @@ const CFG={{CFG}};
 const OPEN=null;  /* ссылка «Поделиться» /obmen/o/…: сервер подставляет предложение, открываем его сразу */
 let want=!!OPEN;  /* что включено в админке: способы обмена, виды, заголовок */
 const KIND={give:"Обмен",seek:"Ищу",skill:"Умею"},TYPE={food:"Продукты",thing:"Вещь",service:"Услуга"},
- HOW={swap:["Меняю на…","Напишу, что хотел бы получить"],hours:["Часами","Банк времени: час за час"],gift:["Дарю","Просто отдаю, ничего взамен"]}  /* порядок в форме: обмен первым и по умолчанию (05.12) */,
- CIRC={bridge:"Мостам",fof:"Друзьям друзей",all:"Всем"},REPW=["Продажа за деньги","Запрещённое или опасное","Оскорбление","Спам","Другое"],
+ HOW={swap:["Меняю на…","Напишу, что хотел бы получить"],money:["В денежном эквиваленте","Любая валюта или криптовалюта, на твой выбор"],hours:["Часами","Банк времени: час за час"],gift:["Дарю","Просто отдаю, ничего взамен"]}  /* порядок в форме: обмен первым и по умолчанию (05.12) */,
+ CIRC={bridge:"Мостам",fof:"Друзьям друзей",all:"Всем"},REPW=["Обман","Запрещённое или опасное","Оскорбление","Спам","Другое"],
  ICON={give:"M3 8h18v4H3zM5 12v9h14v-9M12 8v13M12 8c-1.5-3-5-3.5-5-1.5S10 8 12 8zM12 8c1.5-3 5-3.5 5-1.5S14 8 12 8z",
   seek:"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",skill:"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"};
 /* в форме и фильтре — только включённое; у старых предложений подписи остаются */
@@ -187,9 +187,9 @@ const EX=[{kind:"give",type:"food",cat:"veg",title:"Кабачки, 10 кг",tex
 {kind:"seek",type:"thing",cat:"tools",title:"Дрель на выходные",text:"Повесить полки. Верну в понедельник.",how:"swap",how_note:"банку мёда"},
 {kind:"skill",type:"service",cat:"repair",title:"Помогу с ремонтом крыши",text:"Есть опыт и свои инструменты.",how:"hours",how_note:"3 часа"},
 {kind:"give",type:"thing",cat:"kids",title:"Детские вещи 2–4 года",text:"Пакет: куртка, штаны, кофты.",how:"gift"}];
-/* «Отдам» → «Обмен» (05.12, решение пользователя). Метка карточки по способу: подарок — «Дарю», за часы — «Часами», иначе «Обмен» */
-const tagText=o=>o.kind==="give"&&o.how!=="swap"?(o.how==="gift"?"Дарю":"Часами"):KIND[o.kind];
-const howText=o=>o.how==="gift"?"Дарю":o.how==="swap"?"Меняю"+(o.how_note?" на "+o.how_note:""):"Часами"+(o.how_note?" · "+o.how_note:"");
+/* «Отдам» → «Обмен» (05.12, решение пользователя). Метка карточки по способу: подарок — «Дарю», за часы — «Часами», за деньги — «Деньгами», иначе «Обмен» */
+const tagText=o=>o.kind==="give"&&o.how!=="swap"?({gift:"Дарю",hours:"Часами",money:"Деньгами"}[o.how]):KIND[o.kind];
+const howText=o=>o.how==="gift"?"Дарю":o.how==="swap"?"Меняю"+(o.how_note?" на "+o.how_note:""):(o.how==="money"?"Деньгами":"Часами")+(o.how_note?" · "+o.how_note:"");
 /* 10.12: доверие к автору (app/doverie.py): «сделано 12 из 13»; число JOY чужим не отдаём, ступеней с 24.12 нет */
 const trustT=(o,full)=>{const t=o.trust;if(!t||o.rel==="me")return"";if(t.hold)return"доверие на проверке";returnt.total?"сделано "+t.done+" из "+t.total+" "+(t.total%10===1&&t.total%100!==11?"дела":"дел")+(full?" · с "+t.people+" "+(t.people===1?"человеком":"людьми"):""):"общих дел пока нет"};
 const relText=o=>!D.me?"Участник JoyDAO":o.rel==="me"?"Твоё предложение":o.rel==="bridge"?"Мост: ты и "+o.name:o.rel==="fof"?o.name+" · друг друга":o.name+" · новый человек";
@@ -210,7 +210,7 @@ try{if(!sessionStorage.getItem("jd-ev-login")){sessionStorage.setItem("jd-ev-log
 $("me").innerHTML=esc(r.me.name+" · мостов: "+r.me.bridges)+(TG?"":` · <a href="#" id="out">Выйти</a>`);if(!TG)$("out").onclick=e=>{e.preventDefault();logout()};list();openShared()},e=>{if(!TG&&!LOGIN())return;$("app").innerHTML=`<p class="empty">${esc(e)}</p>`})}
 
 /* Библиотека (29.11): обмен в виде каталога, как у больших маркетплейсов — разделы слева, поиск сверху, карточки с фото.
-Вместо цены — способ обмена: денег между участниками нет. Разделы сверяет сервер (obmen.CATS) */
+Вместо цены — способ обмена; «Деньгами» показывает сумму словами автора. Разделы сверяет сервер (obmen.CATS) */
 const GRP={food:["Продукты","🧺"],thing:["Вещи","📦"],service:["Услуги","🤝"]},
 CAT={veg:["food","Овощи и зелень","🥕"],fruit:["food","Фрукты и ягоды","🍎"],honey:["food","Мёд и заготовки","🍯"],bake:["food","Выпечка и хлеб","🍞"],dairy:["food","Молочное и яйца","🥚"],seeds:["food","Семена и рассада","🌱"],
 tools:["thing","Инструменты","🛠️"],garden:["thing","Для сада и дачи","🪴"],home:["thing","Для дома","🏠"],kids:["thing","Детское","🧸"],clothes:["thing","Одежда и обувь","👕"],books:["thing","Книги","📚"],tech:["thing","Техника","💻"],sport:["thing","Спорт и отдых","⚽"],
@@ -330,7 +330,7 @@ ${Object.entries(HOWF).map(([k,[l,h]])=>`<label class="opt"><input type="radio" 
 <button class="btn" id="pub">${o?"Сохранить":"Опубликовать"}</button><p class="err" id="er"></p>`);
 const hint={bridge:"Увидят только друзья, с кем у тебя мост.",fof:"Увидят друзья и их друзья.",all:"Увидят все участники JoyDAO."};
 const sync=()=>{document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",v[b.dataset.f]===b.dataset.v));$("ch").textContent=hint[v.circle];
- $("hnw").hidden=v.how==="gift";if($("ct").dataset.t!==v.type){$("ct").dataset.t=v.type;$("ct").innerHTML=Object.entries(CAT).filter(([,c])=>c[0]===v.type).map(([k,c])=>`<option value="${k}">${c[2]} ${c[1]}</option>`).join("")+`<option value="">Другое</option>`}$("hnl").textContent=v.how==="swap"?"На что меняешь":"Сколько часов";$("hn").placeholder=v.how==="swap"?"Банка мёда, овощи…":"Около 2 ч"};
+ $("hnw").hidden=v.how==="gift";if($("ct").dataset.t!==v.type){$("ct").dataset.t=v.type;$("ct").innerHTML=Object.entries(CAT).filter(([,c])=>c[0]===v.type).map(([k,c])=>`<option value="${k}">${c[2]} ${c[1]}</option>`).join("")+`<option value="">Другое</option>`}const[hl,hp]={swap:["На что меняешь","Банка мёда, овощи…"],money:["Сколько и в какой валюте","500 ₴, 20 $, 15 USDT…"],hours:["Сколько часов","Около 2 ч"]}[v.how]||["",""];$("hnl").textContent=hl;$("hn").placeholder=hp};
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{v[b.dataset.f]=b.dataset.v;sync()});
 document.querySelectorAll("input[name=how]").forEach(r=>r.onchange=()=>{v.how=r.value;sync()});sync();
 const PH=o?(o.photos||[]).map(id=>({id,url:"/obmen/img/"+id+".jpg"})):[],drawPh=()=>{$("phs").innerHTML=PH.map((p,i)=>`<div class="pt"><img src="${p.url}" alt=""${p.id?"":' style="opacity:.45"'}><button type="button" class="x" data-rm="${i}" aria-label="Убрать фото">${svg("M6 6l12 12M18 6L6 18",14)}</button></div>`).join("")+

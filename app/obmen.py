@@ -1,8 +1,8 @@
 """Делимся достатком: «Отдам», «Ищу», «Умею» — вещи и услуги между участниками JoyDAO.
 
 Вход тот же, что в игре (Telegram initData). Кто видит предложение, решает автор:
-мостам (друзья), друзьям друзей или всем. Денег нет: «Дарю», «Меняю на…» или «Часами» (банк времени) —
-модель ещё выбирается, поэтому все три варианта пока живут рядом.
+мостам (друзья), друзьям друзей или всем. Как отдаёт, решает он же: «Меняю на…», «Деньгами»
+(любая валюта или криптовалюта, пишет сам, 27.12), «Часами» (банк времени) или «Дарю». Деньги через JoyDAO не проходят.
 Отклик — сообщение автору от бота со ссылкой на откликнувшегося; дальше договариваются в Telegram.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ from . import admin_more, config, doverie, landing, nunu
 
 router = APIRouter()
 PAGE = Path(__file__).resolve().parent.parent / "static" / "obmen.html"
-KINDS, TYPES, HOWS, CIRCLES = ("give", "seek", "skill"), ("food", "thing", "service"), ("gift", "swap", "hours"), ("bridge", "fof", "all")
+KINDS, TYPES, HOWS, CIRCLES = ("give", "seek", "skill"), ("food", "thing", "service"), ("gift", "swap", "hours", "money"), ("bridge", "fof", "all")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS offers (id INTEGER PRIMARY KEY AUTOINCREMENT, owner INTEGER NOT NULL,
@@ -149,7 +149,8 @@ def shared(ref: str):
         return page()
     g, e = _guest(o), html.escape
     how = {"gift": "Дарю", "swap": "Меняю" + (f" на {o['how_note']}" if o["how_note"] else ""),
-           "hours": "Часами" + (f" · {o['how_note']}" if o["how_note"] else "")}[o["how"]]
+           "hours": "Часами" + (f" · {o['how_note']}" if o["how_note"] else ""),
+           "money": "Деньгами" + (f" · {o['how_note']}" if o["how_note"] else "")}[o["how"]]
     desc = f"{how}. {o['text']}".strip(". ")[:200]
     img = f"{landing.SITE}/obmen/img/{g['photos'][0]}.jpg" if g["photos"] else f"{landing.SITE}/img/obmen-og.png"
     body = page().body.decode()
@@ -360,7 +361,7 @@ async def _send_all(to: list[tuple[int, str]], url: str) -> None:
 
 
 VERB = {"give": "отдаёт", "seek": "ищет", "skill": "предлагает помочь:"}
-VERB_GIVE = {"swap": "меняет", "hours": "предлагает за часы"}  # «Отдам» с обменом — это обмен, а не подарок
+VERB_GIVE = {"swap": "меняет", "hours": "предлагает за часы", "money": "предлагает за деньги"}  # «Отдам» с обменом — это обмен, а не подарок
 
 
 def _tell_bridges(c, u, kind: str, how: str, title: str, only: int = 0) -> list[tuple[int, str]]:
