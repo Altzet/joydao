@@ -5945,5 +5945,10 @@
 "Ещё видят друзья друзей": "Friends of friends see it too",
 "Прилавок ждёт первое предложение: урожай, вещь или помощь.": "Your stall is waiting for its first offer: harvest, a thing or some help.",
 "выбранным друзьям": "selected friends",
-"Будущие друзья тоже увидят. Скрыть можно на базаре.": "Future friends will see it too. You can hide it at the bazaar."
+"Будущие друзья тоже увидят. Скрыть можно на базаре.": "Future friends will see it too. You can hide it at the bazaar.",
+"Кровля": "Roofing",
+"Сплошная": "Solid",
+"Без крыши — каркас": "No roof, just the frame",
+"🍇 Каркас с виноградом": "🍇 Frame with grapevines",
+"Дуги повторяют форму крыши, выбранную выше. Цвет каркаса — в разделе «Стены и каркас».": "The ribs follow the roof shape chosen above. Set the frame colour under “Walls and frame”."
 }
