@@ -89,24 +89,24 @@ def test_favicon():
     assert 'href="/favicon.ico"' in c.get("/").text
 
 
-def test_ugadai_door_opens_game_for_guest():
-    """Дверь «Взаимопонимание»: та же игра, гость начинает без входа."""
+def test_ugadai_door_asks_guest_to_sign_in():
+    """27.12: функции — только вошедшим через Telegram; у гостя экран входа, пробного режима нет."""
     r = TestClient(pause.app).get("/ugadai")
-    assert r.status_code == 200 and "Попробовать сразу" in r.text and "guestSave" in r.text
+    assert r.status_code == 200 and "Войди через Telegram" in r.text and "Попробовать сразу" not in r.text
     assert 'rel="canonical" href="https://joydao.org/pro-ugadai"' in r.text  # в поиске — статья про игру
     assert 'rel="canonical" href="https://joydao.org/en/pro-ugadai"' in TestClient(pause.app).get("/en/ugadai").text
 
 
-def test_sad_door_opens_garden_for_guest():
-    """Дверь «Сад намерений»: та же страница, гость сразу сажает семя."""
+def test_sad_door():
+    """Дверь «Сад намерений»: та же страница."""
     r = TestClient(pause.app).get("/sad")
-    assert r.status_code == 200 and "stepWeek(\"\")" in r.text
+    assert r.status_code == 200 and "function home(){if(API)return world();" in r.text
 
 
 def test_blizhe_door_for_couples():
-    """Дверь «Узнай ближе»: гость отвечает за близкого, ссылку шлёт после входа."""
+    """Дверь «Узнай ближе»: отвечаешь за близкого."""
     r = TestClient(pause.app).get("/blizhe")
-    assert r.status_code == 200 and "pairGuest" in r.text and "function pairWho(" in r.text
+    assert r.status_code == 200 and "function pairWho(" in r.text
 
 
 def test_trailing_slash_redirects():

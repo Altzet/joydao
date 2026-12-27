@@ -194,18 +194,20 @@ const howText=o=>o.how==="gift"?"Дарю":o.how==="swap"?"Меняю"+(o.how_no
 const trustT=(o,full)=>{const t=o.trust;if(!t||o.rel==="me")return"";if(t.hold)return"доверие на проверке";returnt.total?"сделано "+t.done+" из "+t.total+" "+(t.total%10===1&&t.total%100!==11?"дела":"дел")+(full?" · с "+t.people+" "+(t.people===1?"человеком":"людьми"):""):"общих дел пока нет"};
 const relText=o=>!D.me?"Участник JoyDAO":o.rel==="me"?"Твоё предложение":o.rel==="bridge"?"Мост: ты и "+o.name:o.rel==="fof"?o.name+" · друг друга":o.name+" · новый человек";
 
-/* 01.12 гость: каталог открыт сразу (предложения «всем», без имён); откликнуться и предложить — после входа */
-function login(why){sheet(`${close("Вход")}<h2>${esc(why)}</h2><p class="sub" style="margin:0">Войди через Telegram: бот передаст отклик, а обмен с другом достроит ваш мост.</p><div id="tgw"></div>
-<p class="sub" style="font-size:.875rem;margin:0">Или <a href="${esc(PLAY)}">открой обмен в приложении JoyDAO</a> в Telegram.</p>`);
-const sc=document.createElement("script");sc.async=true;sc.src="https://telegram.org/js/telegram-widget.js?22";
+/* 27.12 решение пользователя: обмен открыт только вошедшим через Telegram; гостю — экран входа. Ссылка «Поделиться» по-прежнему показывает своё предложение */
+function widget(id){const sc=document.createElement("script");sc.async=true;sc.src="https://telegram.org/js/telegram-widget.js?22";
 sc.setAttribute("data-telegram-login","{{BOT}}");sc.setAttribute("data-size","large");sc.setAttribute("data-radius","12");
-sc.setAttribute("data-request-access","write");sc.setAttribute("data-onauth","onTgAuth(user)");$("tgw").appendChild(sc)}
+sc.setAttribute("data-request-access","write");sc.setAttribute("data-onauth","onTgAuth(user)");$(id).appendChild(sc)}
+function gate(){$("me").textContent="";$("app").innerHTML=`<div class="promo"><div><h1>${esc(CFG.h1)}</h1><h2>Войди через Telegram</h2><p class="pr2">Функции JoyDAO открыты участникам с аккаунтом Telegram. Вход в один тап, и откроется то, за чем ты здесь.</p><div id="tgg" style="margin-top:14px"></div>
+<p class="pr2"><a href="${esc(PLAY)}">Открыть JoyDAO в Telegram</a></p></div><img src="/img/dver-obmen.webp" alt=""></div>`;widget("tgg")}
+function login(why){sheet(`${close("Вход")}<h2>${esc(why)}</h2><p class="sub" style="margin:0">Войди через Telegram: бот передаст отклик, а обмен с другом достроит ваш мост.</p><div id="tgw"></div>
+<p class="sub" style="font-size:.875rem;margin:0">Или <a href="${esc(PLAY)}">открой обмен в приложении JoyDAO</a> в Telegram.</p>`);widget("tgw")}
 window.onTgAuth=u=>{try{localStorage.setItem("obmen-login",encodeURIComponent(JSON.stringify(u)))}catch(e){}closeSheet();want=!!OPEN;load()};
 const openShared=()=>{if(want){want=false;item(D.offers.find(x=>x.id===OPEN.id)||OPEN)}};
 function logout(){try{localStorage.removeItem("obmen-login")}catch(e){}load()}
 
 function load(){API("/list").then(r=>{D=r;if(r.prefs&&r.prefs.theme)theme(r.prefs);
-if(!r.me){if(TG){$("me").innerHTML=`<a href="#" id="in">Войти</a>`;$("in").onclick=e=>{e.preventDefault();login("Войди, чтобы обмениваться")}}list();return openShared()}  /* на сайте «Войти» уже в шапке — второй не нужен */
+if(!r.me){gate();return openShared()}
 try{if(!sessionStorage.getItem("jd-ev-login")){sessionStorage.setItem("jd-ev-login",1);ev("login",{method:TG?"telegram_app":"telegram_site"})}}catch(e){}
 $("me").innerHTML=esc(r.me.name+" · мостов: "+r.me.bridges)+(TG?"":` · <a href="#" id="out">Выйти</a>`);if(!TG)$("out").onclick=e=>{e.preventDefault();logout()};list();openShared()},e=>{if(!TG&&!LOGIN())return;$("app").innerHTML=`<p class="empty">${esc(e)}</p>`})}
 
@@ -254,7 +256,7 @@ ${home?`<div class="promo"><div><h1>${esc(CFG.h1)}</h1><p>${esc(CFG.lead)}</p><p
 <div class="seg2" role="group" aria-label="Что">${[["all","Всё"],["give","Обмен"],["seek","Ищу"],["skill","Умею"]].map(([v,l])=>`<button class="chip" data-k="kind" data-v="${v}" aria-pressed="${F.kind===v}">${l}</button>`).join("")}</div>
 <label class="sel"><span class="sr">Порядок</span><select id="sort">${Object.entries(SORT).map(([k,l])=>`<option value="${k}"${F.sort===k?" selected":""}>${l}</option>`).join("")}</select></label></div></div>
 <div class="grid" id="grid"></div></section></div>`;
-wire($("app"));$("add").onclick=()=>D.me?form():login("Предложи своё");$("flt").onclick=()=>{sheet(`${close("Каталог и фильтры")}<div class="side-m">${aside()}</div>`);wire($("sheet"))};
+wire($("app"));$("add").onclick=()=>form();$("flt").onclick=()=>{sheet(`${close("Каталог и фильтры")}<div class="side-m">${aside()}</div>`);wire($("sheet"))};
 $("sort").onchange=e=>{F.sort=e.target.value;cards()};
 $("q").oninput=e=>{F.q=e.target.value;clearTimeout(list.t);list.t=setTimeout(()=>{$("count").previousSibling.data=ttl()+" ";cards();$("side").innerHTML=aside();wire($("side"))},180)};cards()}
 const pic=(o,big)=>o.photos&&o.photos.length?`<img src="/obmen/img/${o.photos[0]}.jpg" alt="" loading="lazy">`:`<span class="emo${big?" big":""}">${catIcon(o)}</span>`;

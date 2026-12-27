@@ -177,7 +177,7 @@ def shared(ref: str):
 def offers(x_init_data: str | None = Header(default=None),
            x_tg_login: str | None = Header(default=None), x_src: str | None = Header(default=None)):
     if not x_init_data and not x_tg_login:
-        return _guest_list()
+        return {"me": None, "prefs": {}, "offers": []}  # 27.12: каталог — только вошедшим; гость видит экран входа
     u = _who(x_init_data, x_tg_login)
     with closing(_db()) as c:
         nunu._seen(c, u)
@@ -206,15 +206,6 @@ def offers(x_init_data: str | None = Header(default=None),
         prefs = (json.loads(st["data"]) if st else {}).get("nunu-prefs") or {}  # тема из настроек игры, с любого устройства
         return {"me": {"id": u.id, "name": u.first_name, "bridges": len(fr)}, "offers": out,
                 "prefs": {k: prefs.get(k) for k in ("theme", "acc", "fs")}}
-
-
-def _guest_list() -> dict:
-    """Гость (01.12, «сначала польза»): видит предложения, открытые всем, но без имени, ника и места —
-    это для участников. Откликнуться и предложить своё — после входа через Telegram."""
-    with closing(_db()) as c:
-        rows = c.execute("""SELECT * FROM offers WHERE closed = 0 AND circle = 'all' AND to_id = 0
-            AND owner NOT IN (SELECT uid FROM sanctions WHERE level >= 3) ORDER BY id DESC LIMIT 500""").fetchall()
-    return {"me": None, "prefs": {}, "offers": [_guest(o) for o in rows]}
 
 
 def _ours(c, me: int, fid: int) -> tuple[list, list]:

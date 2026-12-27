@@ -97,9 +97,11 @@ LOGO = ('<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rec
         '<path d="M12 18v-5M12 14c-2 0-3-1-3-2.5 2 0 3 1 3 2.5zM12 14c2 0 3-1 3-2.5-2 0-3 1-3 2.5z" stroke="#2E7D5B" stroke-width="1.2" fill="none"/>'
         '<path d="M18.5 18.5q3.5-2.5 6.5-1" stroke="#BA7517" stroke-width="1.6" fill="none"/><ellipse cx="26" cy="19.5" rx="3" ry="1.6" fill="#F3E8CF"/></svg>')
 # raw-строка: иначе \b в регулярке JS становится символом backspace (кнопка бота в Telegram молчала до 09.12)
-TG_JS = r"""<script>(function(){var d;try{d=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){}
-if(!d&&!/tgWebAppData/.test(location.hash))return;
-document.querySelectorAll("a[data-web]").forEach(function(a){a.href=a.dataset.web;a.removeAttribute("data-web")});document.querySelectorAll(".web").forEach(function(a){a.hidden=true});
+# Вошёл (в Telegram или на сайте) — кнопки мостов открываются здесь же (data-web); гостя ведут в бота (27.12)
+TG_JS = r"""<script>(function(){var d,u;function web(){document.querySelectorAll("a[data-web]").forEach(function(a){a.href=a.dataset.web;a.removeAttribute("data-web")})}
+try{d=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){}
+if(!d&&!/tgWebAppData/.test(location.hash)){try{u=JSON.parse(decodeURIComponent(localStorage.getItem("obmen-login")||""));if(Date.now()/1e3-u.auth_date<30*86400)web()}catch(e){}return}
+web();
 document.querySelectorAll('a[href^="https://t.me/%(bot)s/"],a[href="/nunu"],a[href="/nunu?to=map"]').forEach(function(a){var m=a.classList.contains("play")||a.classList.contains("sp")||a.classList.contains("tb-m");a.href=m?"/nunu?to=map":"/nunu";if(a.classList.contains("play"))a.textContent="← На карту"});
 function go(){if(!window.Telegram)return;var W=Telegram.WebApp;W.ready();if(document.body.dataset.back!=="own")try{W.BackButton.show();W.BackButton.onClick(function(){history.length>1?history.back():location.href="/nunu"})}catch(e){}
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.origin===location.origin)return;e.preventDefault();
@@ -174,7 +176,7 @@ def default() -> dict:
         "hero": {"kicker": "Площадка JoyDAO", "title": "JoyDAO — мосты\nдоверия",
                  "sub": "",
                  "cta": "Выбрать мост", "cta2": "Во что мы верим", "img": ""},
-        "doors": {"title": "Попробуй сразу", "sub": "Выбери мост и начни сразу. Результат сохранишь потом, одним входом через Telegram.", "items": [
+        "doors": {"title": "Попробуй сразу", "sub": "Выбери мост и войди через Telegram в один тап.", "items": [
             MOST_DOVERIA,
             MOST_JOY,
             {"t": "Понимание", "d": "Ты отвечаешь на карточки за друга, а друг за тебя. Потом каждый открывает, что о нём думают. Вдвоём или всей компанией.", "img": "/img/dver-drug.webp", "u": "/ugadai"},
@@ -184,9 +186,9 @@ def default() -> dict:
             {"t": "Участок мечты", "d": "Нарисуй дом и сад своей мечты поверх снимка со спутника и пройдись по ним в 3D.", "img": "/img/dver-uchastok.webp", "u": "/nunu?startapp=plot"},
             {"t": "Полезные технологии", "d": "Инструменты, которые берегут время и технику. Бот предупредит об отключении света за 30 минут.", "img": "/img/dver-tech2.webp", "u": "/svet", "off": True}]},  # off — скрыт на главной, галочка в админке
         "start": {"title": "Как начать за 30 секунд", "items": [
-            {"t": "Выбери мост", "d": "Нажми на любой остров выше. Регистрация и анкета подождут: сначала попробуй."},
+            {"t": "Выбери мост", "d": "Нажми на любой остров выше. Вход через Telegram в один тап, без анкет."},
             {"t": "Сделай первый шаг", "d": "Ответь на пару вопросов, посади намерение на неделю или выложи то, чем готов поделиться."},
-            {"t": "Позови друга", "d": "Отправь ссылку другу: его ответы покажут, насколько вы понимаете друг друга. Результат сохранишь входом через Telegram."}]},
+            {"t": "Позови друга", "d": "Отправь ссылку другу: его ответы покажут, насколько вы понимаете друг друга."}]},
         "how": {"title": "Во что мы верим", "items": [
             {"t": "Доверие впереди сделки", "d": "Сначала мост, потом обмен. Доверие растёт понемногу: из сдержанных обещаний и дел, сделанных вместе."},
             {"t": "Ценность создают дела", "d": "Время, руки, умения, урожай и запасы — вот настоящее богатство. Час жизни одного человека равен часу другого."},
@@ -599,8 +601,7 @@ def render(lp: dict, path: str = "/") -> str:
         elif k == "cta":
             sub = "<p>%s</p>" % _p(b["sub"]) if b.get("sub") else ""
             parts.append(f'<section class="cta"><div class="w rv"><h2>{_p(b["title"])}</h2>{sub}'
-                         + (f'<a class="btn" href="https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}?startapp=d-map-site" data-web="{play}">{E(b["btn"] or "На карту")} →</a>'
-                            f'<p class="web" style="margin:18px 0 0"><a href="{play}">Нет Telegram? Открыть в браузере →</a></p>' if play.startswith("/") else  # 23.12: с сайта — в Telegram
+                         + (f'<a class="btn" href="https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}?startapp=d-map-site" data-web="{play}">{E(b["btn"] or "На карту")} →</a>' if play.startswith("/") else  # 23.12: с сайта — в Telegram
                             f'<a class="btn" href="{play}">{E(b["btn"] or "На карту")} →</a>') + '</div></section>')
         elif k == "faq" and b["items"]:
             parts.append(f'<section id="faq" class="alt"><div class="w faq"><h2 class="rv">{E(b["title"])}</h2>'

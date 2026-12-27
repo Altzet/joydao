@@ -703,14 +703,8 @@ function go(){setNav(null);if(st.taken)return takenCard();if(!st.name||!(st.seed
 if(M!=="guess"&&!st.only&&!st.pm&&meLeft().length)return proMe(()=>{st.pm=1;save();go()});
 if(st.join&&st.friend&&st.friend.pending)return st.story&&st.sg===undefined?storyGuess():sendPlay();
 if(API&&(M==="hero"||M==="duo"&&!st.friend))return shareTG(M);
-if(!API&&M==="duo"&&!st.friend)return duoGuest();  /* гость ответил о себе и о близком; ссылку ему — после входа, тогда go() сам отправит партию (shareTG) */
 if(M==="solo")soloResult();else if(M==="hero")heroShare();else if(M==="guess")guessResult();else result();tail(M)}
-function tail(M){if(st.bottle)return;app.insertAdjacentHTML("beforeend",`<div class="row"><button class="${API?"n":"main-btn"}" id="sw">Новая цель</button>${M!=="guess"?`<button class="n" id="gd">Сад добрых дел: ${seeds.filter(inGarden).length}</button>`:""}</div>`);$("sw").onclick=()=>stepWeek(curFid&&st.friend?st.friend.name:"");if(M!=="guess")$("gd").onclick=garden;if(!API)guestSave()}
-/* гость посадил семя — под садом предлагаем сохранить */
-{const g0=garden;garden=function(){g0();if(!API&&seeds.some(inGarden)&&!$("tgs"))guestSave()}}
-function duoGuest(){setNav(null);app.innerHTML=`<h1>Узнай ближе</h1><div class="card"><p style="margin:0">Твои ответы готовы: о себе и о том, как ответит близкий человек.</p>
-<p style="margin:0">Теперь очередь друга: он ответит о себе и о тебе, и вы увидите, где совпали, а где можно узнать друг друга ближе. Войди через Telegram — и сразу отправишь ему ссылку.</p></div>`;guestSave()}
-function guestSave(){app.insertAdjacentHTML("beforeend",`<div class="card"><h2>Сохранить твой остров?</h2><p style="margin:0">Войди через Telegram: всё останется с тобой на любом устройстве, бот напомнит о деле, а друга можно будет позвать на мост.</p><div id="tgs"></div></div>`);tgWidget("tgs")}
+function tail(M){if(st.bottle)return;app.insertAdjacentHTML("beforeend",`<div class="row"><button class="n" id="sw">Новая цель</button>${M!=="guess"?`<button class="n" id="gd">Сад добрых дел: ${seeds.filter(inGarden).length}</button>`:""}</div>`);$("sw").onclick=()=>stepWeek(curFid&&st.friend?st.friend.name:"");if(M!=="guess")$("gd").onclick=garden}
 /* семя -> дневник -> цветок: ответ в игре это намерение; цветок распускается, когда так же поступил в жизни */
 let seeds=ls.get("nunu-seeds")||[];const saveSeeds=()=>ls.set("nunu-seeds",seeds);
 let plot=ls.get("nunu-plot")||{};const savePlot=()=>{if(typeof PS==="object"&&PS.guest)return;ls.set("nunu-plot",plot)};
@@ -1164,8 +1158,8 @@ if(picData){PIC[pid]=picData;if(API)API("/seedpic/"+pid,"PUT",{data:picData}).th
 else{const L=ls.get("nunu-pics")||{};L[pid]=picData;raw("nunu-pics",L);seeds[seeds.length-1].lpic=1;saveSeeds()}}  /* гость: фото ждёт на устройстве, после входа уйдёт на сервер */
 const gd=guestDeed&&guestDeed.fid===fid?guestDeed.o:null;guestDeed=null;if(fid&&API)API("/friend/"+fid+"/plan","POST",{obj:gd,pid,text:r.split(". Если ")[0],due:own.due||null,at:own.due&&own.at||null,tz:new Date().getTimezoneOffset(),wx:seeds[seeds.length-1].wx||null}).catch(()=>{});loc?plotMap({fresh:seeds.length-1}):garden()}};draw()}
 /* вне Telegram: игра живёт в Telegram — там аккаунт, карта, друзья и сад на любом устройстве */
-/* 01.12 гость: сначала польза, потом аккаунт. Партия «про себя» идёт прямо в браузере, ответы копятся на устройстве;
-   после результата предлагаем сохранить через Telegram — при входе boot() сольёт их с сервером (mergeAll) */
+/* 27.12 решение пользователя: функции открыты только тем, кто вошёл через Telegram (прежде гость начинал без входа).
+   Нарисованное и посаженное до этого лежит в браузере — при входе boot() сольёт его с сервером (mergeAll) */
 function tgWidget(id){const sc=document.createElement("script");sc.async=true;sc.src="https://telegram.org/js/telegram-widget.js?22";
 [["data-telegram-login","JOYDAO_bot"],["data-size","large"],["data-radius","12"],["data-request-access","write"],["data-onauth","onTgAuth(user)"]].forEach(([k,v])=>sc.setAttribute(k,v));$(id).appendChild(sc)}
 /* дверь открывает свой режим сразу — при каждом переходе по ней (05.12: со странички двери «Начать партию»), один раз за загрузку;
@@ -1174,23 +1168,16 @@ let doorUsed=0;const navType=()=>{try{return performance.getEntriesByType("navig
 function doorNow(){const d=(location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe)/)||[])[1];if(!d||doorUsed)return null;doorUsed=1;const t=navType();return t&&t!=="navigate"?null:d}
 /* генератор на /esli-to передаёт план в адресе: ?to=week&what=…&obs=…&act=… */
 function prePlan(){const q=new URLSearchParams(location.search),g=(k,n)=>(q.get(k)||"").trim().slice(0,n);window.PRE={what:g("what",120),obs:g("obs",80),act:g("act",100)};return PRE.what}
-function home(){if(API)return world();setNav(null);
-if(new URLSearchParams(location.search).get("to")==="week")return stepWeek("",prePlan());  /* «Составить свой план» — гость сразу в «Удиви себя» */
-if(new URLSearchParams(location.search).get("startapp")==="plot")return plotMap();  /* сайт (01.12): участок пробуют без входа — хранится в браузере, «Сохранить» = вход через Telegram */
-const dr=doorNow();if(dr)return pairWho(dr);  /* двери «Понимание» и «Узнай ближе»: за кого отвечаешь — и сразу карточки */
-if(/^\/(?:en\/|uk\/)?sad/.test(location.pathname))return seeds.some(inGarden)?garden():stepWeek("");  /* дверь «Сад намерений»: гость сразу сажает первое семя */
-if(new URLSearchParams(location.search).get("to")==="trust"){  /* 23.12 «Посмотреть свой JOY» без входа: JOY живёт в аккаунте; после входа тот же адрес открывает «Моё доверие» */
-app.innerHTML=`<h1>JOY — мера доверия</h1><div class="card"><p style="margin:0">JOY хранится в твоём аккаунте. Войди через Telegram, и увидишь, из каких дел он сложился.</p>
-<div id="tgw"></div><a class="n tgo" href="https://t.me/JOYDAO_bot/mosty?startapp=d-trust-site">Открыть JoyDAO в Telegram</a></div><a class="n tgo" href="/pro-joy">Что такое JOY</a>`;
-return tgWidget("tgw")}
-if(st.started&&st.seed>=0&&st.g.length<GN())return go();  /* гость перезагрузил страницу посреди партии — продолжаем */
-app.innerHTML=`<h1>Понимание</h1><div class="card"><p style="margin:0">Ты отвечаешь за друга, друг отвечает за тебя. Потом каждый открывает карточки о себе и видит, что о нём думают.</p>
-<p style="margin:0">Семь карточек, ответ в один тап. Прямо здесь, без анкет и паролей.</p>
-<button class="main-btn" id="try">Попробовать сразу</button></div>
-<div class="card"><p style="margin:0">Уже с нами? Войди через Telegram — здесь будут твой остров, мосты к друзьям и сад.</p>
-<div id="tgw"></div><a class="n tgo" href="https://t.me/JOYDAO_bot/mosty">Открыть JoyDAO в Telegram</a></div>
-<p class="note">Компас, а не рентген: JoyDAO показывает, как тебя видят другие и что из этого ты узнаёшь в себе. В основе — окно Джохари (Лафт и Ингэм, 1955).</p>`;
-$("try").onclick=()=>pairWho();tgWidget("tgw")}
+function home(){if(API)return world();setNav(null);document.body.classList.remove("on-map");
+/* вошёл виджетом — страница перезагрузится по тому же адресу и откроет то, за чем пришли; кнопка в Telegram ведёт на тот же мост */
+const q=new URLSearchParams(location.search),to=q.get("to"),sp=q.get("startapp")||"",dr=(location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe|sad)/)||[])[1],
+k=dr==="sad"||to==="week"?"week":dr||(to==="trust"?"trust":sp==="plot"?"plot":"map"),
+t={week:"Сад намерений",ugadai:"Понимание",blizhe:"Узнай ближе",trust:"JOY — мера доверия",plot:"Мой участок",map:"JoyDAO"}[k],
+own=seeds.length||st.g.length||plot.sides||Object.values(plot).some(v=>v&&v.objs&&v.objs.length);
+app.innerHTML=`<h1>${t}</h1><div class="card"><h2>Войди через Telegram</h2><p style="margin:0">Функции JoyDAO открыты участникам с аккаунтом Telegram. Вход в один тап, и откроется то, за чем ты здесь.</p>
+${own?`<p style="margin:0">Всё, что ты уже сделал(а) в этом браузере, перейдёт в твой аккаунт.</p>`:""}
+<div id="tgw"></div>${prePlan()?"":`<a class="n tgo" href="https://t.me/JOYDAO_bot/mosty?startapp=${/^[\w-]+$/.test(sp)&&sp!=="plot"?sp:"d-"+k+"-site"}">Открыть JoyDAO в Telegram</a>`}</div>`;
+tgWidget("tgw")}
 window.onTgAuth=u=>{try{localStorage.setItem("obmen-login",encodeURIComponent(JSON.stringify(u)))}catch(e){}location.reload()};
 /* 23.12 (решение пользователя): вопрос о друге говорит прямо о друге, пояснений над ним нет — одна фраза «Как, по-твоему, поступит …?».
 Ключ — вопрос о себе, дальше: вопрос о друге ({} — имя, всегда в именительном падеже, род друга может быть не указан), 1 — «поступит», 0 — «ответит»,
@@ -1397,7 +1384,7 @@ setNav("pass");app.innerHTML=`${gHead("Твои ответы")}<section class="c
 <button class="main-btn wbtn" id="hm">Позвать друга: пойми меня</button>
 ${fold("soa",0,"<b>Твои ответы</b>",ansL())}<div class="row"><button class="n" id="nw">Ещё беседа</button></div>`;
 gBack();$("nw").onclick=()=>fresh("solo");
-$("hm").onclick=()=>{if(!API){const c=$("tgs");if(c)c.parentNode.scrollIntoView({behavior:"smooth"});return}  /* гостю друга позвать — после входа */
+$("hm").onclick=()=>{
 fresh("hero",{seed:st.seed,sw:st.sw,ad:st.ad,lv:st.lv,n:st.n,s:st.s,g:st.g,planted:1,pm:st.pm})}}  /* те же карточки и ответы → сразу ссылка «поймите меня» */
 /* все отвечают за меня: герой отвечает, собирает коды друзей, видит рейтинг */
 function heroShare(){ev1("game_answered",{mode:st.mode},"ga"+st.seed);
@@ -1515,14 +1502,12 @@ ${F.length?`<div class="row" id="pwf">${F.map(f=>`<button class="n" data-f="${f.
 <button class="main-btn" id="pwg">Начать</button>`);
 app.querySelectorAll("#pwf button").forEach(b=>b.onclick=()=>{const f=F.find(x=>x.id===+b.dataset.f);fresh("pair",{...o,to:f.id,toName:f.name})});
 const go1=()=>fresh("pair",{...o,toName:$("pwn").value.trim()});$("pwg").onclick=go1;$("pwn").onkeydown=e=>{if(e.key==="Enter")go1()}}
-function pairGo(){if(!API)return pairGuest();
+function pairGo(){
 if(st.join&&st.friend&&st.friend.pending)return sendPlay();
 if(!st.friend)return shareTG("pair");
 const f=st.friend;f.op=f.op||{};f.th=f.th||{};const k=pKeys(f.g).find(k=>!f.op[k]);
 if(k!==undefined)return reveal(k);
 pairResult();tail("pair")}
-function pairGuest(){const n=st.toName?esc(st.toName):"";app.innerHTML=`<h1>${n?"Готово: "+n:"Готово"}</h1><div class="card"><p style="margin:0">Твои ответы за друга сохранены. Теперь отправь ему ссылку: он ответит за тебя, и вы оба откроете, что друг о друге думаете.</p>
-<p style="margin:0">Войди через Telegram — ссылка появится сразу, а когда друг ответит, бот тебе напишет.</p><div id="tgs"></div></div>`;tgWidget("tgs")}
 /* раскрытие: сначала вопрос и золотая карточка, под ней — что друг думает обо мне */
 function reveal(k){const f=st.friend,fn=esc(f.name),s=sit(k),K=pKeys(f.g),i=K.indexOf(k),g=f.g[k],lt=esc((f.name||"?")[0].toUpperCase());
 app.innerHTML=`${i?"":`<div class="rvp" style="background-image:url(/img/ponimanie-ruki.webp)" role="img" aria-label="Двое тянут друг другу руки с двух островов"></div><h1 class="rvt">${fn} ${gF(f.gn,"ответил","ответила","отвечает")} про тебя</h1><p class="rvt">Открывай карточки по одной: в каждой то, что о тебе думают.</p>`}
@@ -2309,13 +2294,6 @@ function plotSwitch(id){const cur=plot.pid||"p1";if(id===cur)return;const alt=(p
 const nx=alt.splice(i,1)[0],{alt:_a,pid:_p,pname:_n,...was}=plot;alt.push({id:cur,name:plot.pname||"Мой участок",data:was});
 seeds.forEach(x=>{if(x.loc){x.loff=x.loc;x.lp=cur;delete x.loc}else if(x.loff&&x.lp===id){x.loc=x.loff;delete x.loff;delete x.lp}});
 plot={...(nx.data||{}),pid:id,pname:nx.name,alt};PS.sel=null;PS.seed=null;PS.hist=[];saveSeeds();savePlot()}
-/* пробный участок без входа (01.12): рисуется и хранится в этом браузере; после входа через Telegram он уходит в аккаунт
-(boot сливает несохранённое с сервером). ponytail: если в аккаунте уже есть свой участок, поля сливаются — отдельный проект не заводим */
-function pTry(){const w=$("mapw");if(!w)return;const b=document.createElement("div");b.id="gsv";b.className="card";
-b.style.cssText=(innerWidth<640?"position:absolute;right:62px;top:44px;":"position:absolute;left:50%;top:10px;transform:translateX(-50%);")+"margin:0;padding:8px 10px 8px 14px;flex-direction:row;align-items:center;gap:10px;z-index:6;width:max-content;max-width:calc(100% - 150px);box-shadow:0 4px 16px rgba(0,0,0,.12)";
-b.innerHTML=`${innerWidth<640?"":`<span style="font-size:14px">Пробный участок: он хранится в этом браузере</span>`}<button class="main-btn" id="gsvb" style="padding:6px 14px;flex:none;width:auto">💾 Сохранить</button>`;w.appendChild(b);
-$("gsvb").onclick=()=>{b.style.flexDirection="column";b.style.width="min(420px,calc(100% - 150px))";b.style.alignItems="stretch";b.innerHTML=`<p style="margin:0">Войди через Telegram — участок сохранится в аккаунте, и рисовать можно дальше с любого устройства, в том числе в JoyDAO в Telegram.</p><p class="note" style="margin:0">Уже есть участок в аккаунте? Тогда пробный объединится с ним: всё нарисованное здесь добавится к нему.</p><div id="tgw2"></div><button class="n" id="gsvx" style="align-self:flex-start">Позже</button>`;
-tgWidget("tgw2");$("gsvx").onclick=()=>{b.remove();pTry()}}}
 function plotPick(){if(typeof PS==="object"&&PS.guest)guestExit();setNav("plot");const L=plotList(),nm=n=>String(n||"").trim().slice(0,40);
 app.innerHTML=`${pHead("Мой участок","Назад")}<p class="note" style="margin:0">Можно вести до ${PMAX} проектов: свой участок, дачу родителей, участок мечты. Гости видят тот, что открыт сейчас.</p>
 ${L.map(x=>`<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><input data-pn="${x.id}" value="${esc(x.name)}" maxlength="40" aria-label="Название проекта" style="flex:1;min-width:0">
@@ -2499,7 +2477,7 @@ for(let i=1;i<=pN();i++){const e=$("es-"+i);if(e)e.disabled=true}}
 /* замок объекта: закрыт — янтарный, открыт — зелёный; дужка тоже разная */
 function pLockBtn(o){return`<button class="n pi olk" id="olk" aria-pressed="${!!o.lk}" aria-label="${o.lk?"Открепить":"Закрепить"}">${pic(o.lk?"lock":"unlock",24)}</button>`}
 function pLock(o){pHist();o.lk=o.lk?0:1;try{TG.HapticFeedback.impactOccurred("light")}catch(e){}pSave();pDraw();pPanel()}
-async function plot3d(){setNav("plot");nav.back=()=>plotMap();document.body.classList.add("on-map");const HQ=p3HQ(),DM=PS.guest&&PS.guest.demo;
+async function plot3d(){setNav("plot");nav.back=()=>API?plotMap():location.href="/uchastok";document.body.classList.add("on-map");const HQ=p3HQ(),DM=PS.guest&&PS.guest.demo;
 app.innerHTML=`<div id="mapw" class="pw" style="background:#BFE3F2;touch-action:none"><canvas id="c3" style="width:100%;height:100%;display:block;touch-action:none"></canvas>
 <div class="pcomp" id="cmp3" aria-hidden="true" style="left:14px;top:14px"></div><div class="mctl"><button id="x3" aria-label="Назад к карте">✕</button><button id="b3" aria-label="Вид сверху">🦅</button><button id="l3" aria-label="Скрыть подписи" style="font-size:15px">🏷</button><button id="q3" aria-label="Показать подсказки">?</button>${fsBtn()}</div><div id="stk" hidden style="position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(255,255,255,.18);pointer-events:none"><i style="position:absolute;left:34px;top:34px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.9)"></i></div>
 <div id="ch3" style="position:absolute;left:50%;top:45%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none"></div>
@@ -3170,7 +3148,7 @@ sz=Math.max(30,Math.min(44,Math.floor((lim-g*(n-1))/n)));w.style.setProperty("--
 function pMode(m){PS.cmsg=null;PS.side=null;PS.doorO=null;PS.shp=PS.shv=null;PS.emo=false;const again=m!=="add"&&m!=="move"&&PS.tool===m&&!PS.pal;PS.draft=PS.meas=PS.rect=PS.own=PS.at=null;PS.sel=PS.seed=PS.place=null;PS.unlock=false;const sh=$("sh");
 if(m==="add"){PS.pal=!PS.pal;PS.tool="move";if(sh)sh.classList.toggle("min",!PS.pal)}else{PS.pal=false;PS.tool=again?"move":m;if(sh)sh.classList.toggle("min",PS.tool!=="sat")}
 pDraw();pPanel()}
-function pPanel(){const pn=$("pn");if(!pn)return;pModes();if(!API&&!PS.guest&&!$("gsv"))pTry();if(PS.guest)return pGuestPanel(pn);const chip=(id,t,on,cls)=>`<button class="${on?"t":"n"}${cls?" "+cls:""}" id="${id}" aria-pressed="${!!on}">${t}</button>`;
+function pPanel(){const pn=$("pn");if(!pn)return;pModes();if(PS.guest)return pGuestPanel(pn);const chip=(id,t,on,cls)=>`<button class="${on?"t":"n"}${cls?" "+cls:""}" id="${id}" aria-pressed="${!!on}">${t}</button>`;
 let h="";
 if(PS.shp){const o=pO(PS.shp);if(!o){PS.shp=null;return pPanel()}const A=pShA(o),mn=A.cl?3:2,vi=PS.shv!=null&&A.V[PS.shv]?PS.shv:null;
 pn.innerHTML=`<div class="prow"><span style="flex:1">✏️ Форма · ${esc(o.n)}</span><button class="n pi" id="shx" aria-label="Готово">✓</button></div>
@@ -3436,12 +3414,12 @@ plot:'<rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M3.5 12.5h
 mosty:'<path d="M3 15c3-5 15-5 18 0"/><path d="M3 15v4M21 15v4M7.5 11.6V19M12 10.6V19M16.5 11.6V19M3 19h18"/>',
 sad:'<path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6z"/><path d="M12 14c0-3.5 2.5-5.5 7-5.5 0 3.5-2.5 5.5-7 5.5z"/>',
 more:'<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>'};
-const NAV=[["day","Сегодня","day",()=>API?dayScreen():home()],["garden","Сад","sad",()=>API||seeds.some(inGarden)?garden():stepWeek("")],
-["map","Карта","mosty",()=>API?world():home()],["plot","Участок","plot",()=>plotMap()],["more","Ещё","more",()=>$("navx").classList.toggle("on")]];
+const NAV=[["day","Сегодня","day",()=>API?dayScreen():home()],["garden","Сад","sad",()=>API?garden():home()],
+["map","Карта","mosty",()=>API?world():home()],["plot","Участок","plot",()=>API?plotMap():home()],["more","Ещё","more",()=>$("navx").classList.toggle("on")]];
 const MORE=()=>[...(API?[["settings",TX["nav.settings"]||"Настройки",()=>settings()]]:[]),["/opros","Опрос доверия"],["/predlozheniya","Предложения"],["/#ostrova","Сайт JoyDAO"]];
 NAV.forEach(n=>{n[1]=TX["nav."+n[0]]||n[1]});
 /* шапка сайта на компьютере (19.12): те же пункты, что в нижнем меню, «Ещё» — выпадающий список; языки и вход — как в шапке сайта.
-   «Войти» — тот же виджет Telegram, что у «Сохранить» гостя (tgWidget → onTgAuth) */
+   «Войти» — тот же виджет Telegram, что на экране входа (tgWidget → onTgAuth) */
 function hdrEl(pick){const h=document.createElement("header");h.id="hdr";let u=null;try{u=SITE&&JSON.parse(decodeURIComponent(SITE))}catch(e){}
 h.innerHTML=`<a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#86C3D4"/><ellipse cx="12" cy="20" rx="8" ry="4" fill="#F3E8CF"/><ellipse cx="12" cy="18.5" rx="6" ry="2.8" fill="#A9D872"/><path d="M12 18v-5M12 14c-2 0-3-1-3-2.5 2 0 3 1 3 2.5zM12 14c2 0 3-1 3-2.5-2 0-3 1-3 2.5z" stroke="#2E7D5B" stroke-width="1.2" fill="none"/><path d="M18.5 18.5q3.5-2.5 6.5-1" stroke="#BA7517" stroke-width="1.6" fill="none"/><ellipse cx="26" cy="19.5" rx="3" ry="1.6" fill="#F3E8CF"/></svg><span translate="no">JoyDAO</span></a>
 <nav class="hm" aria-label="Разделы сайта">${NAV.map(([k,l])=>`<button data-n="${k}"${k==="more"?' aria-haspopup="true"':""}>${l}${k==="more"?' <span aria-hidden="true">▾</span>':""}</button>`).join("")}<div id="hdx"></div></nav>
