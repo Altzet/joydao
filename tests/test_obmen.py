@@ -201,3 +201,54 @@ def test_dengami(tmp_path, monkeypatch):
     assert "Деньгами · 0.0001 BTC" in c.get(f"/obmen/o/{o['share']}").text
     off = admin_more._obmen_cfg({"hows": ["swap"], "types": ["food"]})  # выключил в админке — остаётся выключенным
     assert admin_more._put("obmen", off)["hows"] == ["swap"]
+
+
+def test_bazar(tmp_path, monkeypatch):
+    """«Базар» на карте: одно предложение — нескольким друзьям на выбор, поимённо."""
+    monkeypatch.setattr(nunu, "DB", tmp_path / "n.db")
+    sent = []
+
+    async def note(uid, text, url, **kw):
+        sent.append(uid)
+    monkeypatch.setattr(nunu, "_notify", note)
+
+    def bg(coro):
+        try:
+            coro.send(None)
+        except StopIteration:
+            pass
+        coro.close()
+    monkeypatch.setattr(nunu, "_bg", bg)
+    c = TestClient(pause.app)
+    anton, boria, olia, chuzhoy = (init_data(i, n) for i, n in ((1, "Антон"), (2, "Боря"), (3, "Оля"), (4, "Чужой")))
+    with nunu._db() as db:
+        db.executemany("INSERT INTO friends(a, b) VALUES(?, ?)", [(1, 2), (1, 3)])
+    offer = {"kind": "give", "type": "food", "title": "Яблоки", "how": "gift", "circle": "bridge"}
+    sees = lambda h: [o["id"] for o in c.get("/obmen/api/with/1", headers=h).json()["theirs"]]  # noqa: E731
+    who = lambda h, oid, fid, see: c.post(f"/obmen/api/offer/{oid}/who", json={"fid": fid, "see": see}, headers=h).status_code  # noqa: E731
+
+    a = c.post("/obmen/api/offer", json=offer | {"hide": [2, 77]}, headers=anton).json()["id"]
+    assert sent == [3]  # скрыто от Бори — бот ему и не пишет
+    assert sees(olia) == [a] and sees(boria) == []
+    assert c.get("/obmen/api/list", headers=boria).json()["offers"] == []
+    assert c.post(f"/obmen/api/offer/{a}/reply", json={}, headers=boria).status_code == 404
+    assert c.get("/obmen/api/mine", headers=anton).json()["mine"][0]["who"] == {"2": 0}
+
+    assert who(anton, a, 2, True) == 200 and sees(boria) == [a]
+    assert who(boria, a, 3, False) == 404 and who(anton, a, 4, True) == 404  # чужое предложение и не друг
+    assert who(anton, a, 3, False) == 200 and sees(olia) == []
+    assert c.post(f"/obmen/api/offer/{a}/edit", json=offer | {"title": "Груши"}, headers=anton).status_code == 200
+    assert sees(olia) == [] and sees(boria) == [a]  # правка текста выбор друзей не трогает
+
+    b = c.post("/obmen/api/offer", json=offer | {"to": 3}, headers=anton).json()["id"]
+    assert who(anton, b, 2, True) == 200 and b in sees(boria) and b in sees(olia)
+    assert c.get("/obmen/api/list", headers=boria).json()["offers"] and b not in [
+        o["id"] for o in c.get("/obmen/api/list", headers=boria).json()["offers"]]  # на общей странице личного нет
+    c.post(f"/obmen/api/offer/{b}/edit", json=offer, headers=anton)  # «только Оле» → «всем друзьям»: выбор по именам снят
+    assert next(o for o in c.get("/obmen/api/mine", headers=anton).json()["mine"] if o["id"] == b)["who"] == {}
+
+    al = c.post("/obmen/api/offer", json=offer | {"circle": "all"}, headers=anton).json()["id"]
+    who(anton, al, 3, False)
+    assert al not in [o["id"] for o in c.get("/obmen/api/list", headers=olia).json()["offers"]]
+    assert al in [o["id"] for o in c.get("/obmen/api/list", headers=chuzhoy).json()["offers"]]
+    assert c.get("/obmen/api/mine").status_code == 401

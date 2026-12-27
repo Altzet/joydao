@@ -51,6 +51,18 @@ if which=='bottle':
     b=B();b.lathe([(.372,.58),(.385,.6),(.385,.74),(.372,.76)],RIB,N,32);
     b.obj('rib',bev=0)
     star(1.3,-1.15,.36,ORG,.4);shell(-1.35,-1.0,1.7,WHT);shell(-.75,-1.45,1.2,PINK);rk(-1.75,.6,1.1);rk(-1.5,.9,.7,STONEL);flw([(1.1,1.15),(.8,1.3),(-.3,1.4),(-.6,1.25),(1.35,.95)])
+elif which=='bazar':
+    for (x,y,sc,r) in ((-.62,.55,1.55,.18),(.85,.62,1.35,-.3)):
+        n0=len(ROOT.objects);shop(0,0,.0);S_=T(x,y,Z(x,y))@RZ(r)@SC(sc)@T(0,0,-Z(0,0))
+        for o in list(ROOT.objects)[n0:]:o.matrix_world=S_@o.matrix_world
+    b=B()
+    for x,y,m,r in ((-.95,-.72,RED,.2),(-.45,-.95,ORG,-.15),(.35,-.7,YEL,.1),(.95,-.55,GRN,-.25)):crate(b,T(x,y,Z(x,y))@RZ(r)@SC(1.7),m)
+    b.obj('crates',bev=.01)
+    b=B()
+    for sx,sy in((-1.75,.0),(1.75,.15)):
+        P=T(sx,sy,Z(sx,sy));b.box(.08,.08,1.5,WOOD,P);lantern(b,P@T(0,0,1.42)@SC(1.7))
+    bunting(b,Vector((-1.75,0,Z(-1.75,0)+1.45)),Vector((1.75,.15,Z(1.75,.15)+1.45)),.3,11,.15);b.obj('bunt',bev=0)
+    star(1.45,-1.0,.3,ORG,.4);shell(-1.45,-1.05,1.4,WHT);flw([(-1.5,.75),(1.5,.75),(-1.3,1.05),(.1,1.35),(1.3,1.05)])
 else:
     M0=pier(.25,-1.45,.0);boat(1.45,-2.15,.45)
     arch(-.35,.05,.0,1.35)

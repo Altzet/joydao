@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS offers (id INTEGER PRIMARY KEY AUTOINCREMENT, owner I
 CREATE TABLE IF NOT EXISTS offer_replies (offer INTEGER NOT NULL, by INTEGER NOT NULL, text TEXT NOT NULL DEFAULT '',
     created_at TEXT DEFAULT (datetime('now')), PRIMARY KEY (offer, by));
 CREATE TABLE IF NOT EXISTS offer_seen (uid INTEGER NOT NULL, owner INTEGER NOT NULL, last INTEGER NOT NULL, PRIMARY KEY (uid, owner));
+CREATE TABLE IF NOT EXISTS offer_who (offer INTEGER NOT NULL, uid INTEGER NOT NULL, see INTEGER NOT NULL, PRIMARY KEY (offer, uid));
 CREATE TABLE IF NOT EXISTS offer_photos (id TEXT PRIMARY KEY, owner INTEGER NOT NULL, created_at TEXT DEFAULT (datetime('now')));
 """
 MIGRATE = ("ALTER TABLE offers ADD COLUMN cat TEXT NOT NULL DEFAULT ''",     # раздел каталога (29.11, «Библиотека»)
@@ -90,8 +91,16 @@ def _rel(owner: int, me: int, fr: set, fof: set) -> str:
     return "me" if owner == me else "bridge" if owner in fr else "fof" if owner in fof else "all"
 
 
-def _visible(o, rel: str, me: int = 0) -> bool:
-    """Автор выбрал круг: bridge — только мосты, fof — ещё их друзья, all — все. to_id — только этот друг."""
+def _see(c, uid: int) -> dict[int, int]:
+    """«Базар» (27.12): кому автор открыл или скрыл предложение поимённо — для этого человека: предложение → 1/0."""
+    return {r["offer"]: r["see"] for r in c.execute("SELECT offer, see FROM offer_who WHERE uid=?", (uid,))}
+
+
+def _visible(o, rel: str, me: int, see: dict[int, int]) -> bool:
+    """Автор выбрал круг: bridge — только мосты, fof — ещё их друзья, all — все. to_id — только этот друг.
+    Выбор по именам (see, из _see того же me) главнее круга."""
+    if rel != "me" and o["id"] in see:
+        return bool(see[o["id"]])
     if o["to_id"]:
         return rel == "me" or o["to_id"] == me
     return rel == "me" or CIRCLES.index(rel) <= CIRCLES.index(o["circle"])
@@ -174,6 +183,7 @@ def offers(x_init_data: str | None = Header(default=None),
         nunu._seen(c, u)
         nunu.mark_src(c, u.id, x_src)
         fr, fof = _circles(c, u.id)
+        see = _see(c, u.id)
         rows = c.execute("""SELECT o.*, COALESCE(n.name, 'Участник') AS name,
                 EXISTS (SELECT 1 FROM offer_replies r WHERE r.offer = o.id AND r.by = ?) AS replied,
                 (SELECT COUNT(*) FROM offer_replies r WHERE r.offer = o.id) AS replies
@@ -183,7 +193,7 @@ def offers(x_init_data: str | None = Header(default=None),
         out, tk, tr = [], doverie.cfg(), {}
         for o in rows:
             rel = _rel(o["owner"], u.id, fr, fof)
-            if _visible(o, rel, u.id):
+            if _visible(o, rel, u.id, see):
                 if o["owner"] not in tr:
                     tr[o["owner"]] = doverie.public(doverie.trust(c, o["owner"], tk))
                 out.append({k: o[k] for k in ("id", "kind", "type", "cat", "title", "text", "place", "how", "how_note",
@@ -213,8 +223,23 @@ def _ours(c, me: int, fid: int) -> tuple[list, list]:
         FROM offers o WHERE o.closed=0 AND o.owner IN (?, ?)
         AND o.owner NOT IN (SELECT uid FROM sanctions WHERE level >= 3) ORDER BY o.id DESC""",
                      (me, me, fid)).fetchall()
-    return ([o for o in rows if o["owner"] == fid and _visible(o, "bridge", me)],
-            [o for o in rows if o["owner"] == me and _visible(o, "bridge", fid)])
+    his, my = _see(c, me), _see(c, fid)
+    return ([o for o in rows if o["owner"] == fid and _visible(o, "bridge", me, his)],
+            [o for o in rows if o["owner"] == me and _visible(o, "bridge", fid, my)])
+
+
+def _row(o) -> dict:
+    return {k: o[k] for k in ("id", "kind", "type", "cat", "title", "text", "place", "how", "how_note", "circle", "username")} \
+        | {"to": o["to_id"], "photos": [p for p in o["photos"].split(",") if p]}
+
+
+def _who_map(c, uid: int) -> dict[int, dict[int, int]]:
+    """Мои открытые предложения: кому поимённо открыто (1) или скрыто (0)."""
+    out: dict[int, dict[int, int]] = {}
+    for r in c.execute("SELECT w.offer, w.uid, w.see FROM offer_who w JOIN offers o ON o.id=w.offer "
+                       "WHERE o.owner=? AND o.closed=0", (uid,)):
+        out.setdefault(r["offer"], {})[r["uid"]] = r["see"]
+    return out
 
 
 def fresh(me: int, ids) -> dict[int, dict]:
@@ -241,11 +266,42 @@ def with_friend(fid: int, x_init_data: str | None = Header(default=None),
             with c:
                 c.execute("INSERT INTO offer_seen(uid, owner, last) VALUES(?,?,?) "
                           "ON CONFLICT(uid, owner) DO UPDATE SET last=excluded.last", (u.id, fid, theirs[0]["id"]))
-    row = lambda o: {k: o[k] for k in ("id", "kind", "type", "cat", "title", "text", "place", "how", "how_note",  # noqa: E731
-                                       "circle", "username")} \
-        | {"to": o["to_id"], "photos": [p for p in o["photos"].split(",") if p], "replied": bool(o["replied"])}
+        who = _who_map(c, u.id)
     cfg = admin_more.get("obmen")
-    return {"theirs": [row(o) for o in theirs], "mine": [row(o) for o in mine], "hows": cfg["hows"], "types": cfg["types"]}
+    return {"theirs": [_row(o) | {"replied": bool(o["replied"])} for o in theirs],
+            "mine": [_row(o) | {"who": who.get(o["id"], {})} for o in mine], "hows": cfg["hows"], "types": cfg["types"]}
+
+
+@router.get("/obmen/api/mine")
+def mine(x_init_data: str | None = Header(default=None), x_tg_login: str | None = Header(default=None)):
+    """«Базар» на карте: все мои открытые предложения и кому из друзей каждое открыто."""
+    u = _who(x_init_data, x_tg_login)
+    with closing(_db()) as c:
+        rows = c.execute("SELECT * FROM offers WHERE owner=? AND closed=0 ORDER BY id DESC", (u.id,)).fetchall()
+        who = _who_map(c, u.id)
+    cfg = admin_more.get("obmen")
+    return {"mine": [_row(o) | {"who": who.get(o["id"], {})} for o in rows], "hows": cfg["hows"], "types": cfg["types"]}
+
+
+class WhoIn(BaseModel):
+    fid: int
+    see: bool
+
+
+@router.post("/obmen/api/offer/{oid}/who")
+def who_sees(oid: int, body: WhoIn, x_init_data: str | None = Header(default=None),
+             x_tg_login: str | None = Header(default=None)):
+    """Открыть или скрыть своё предложение одному другу. Бот об этом не пишет: друг увидит его в паспорте."""
+    u = _who(x_init_data, x_tg_login)
+    with closing(_db()) as c:
+        if not c.execute("SELECT 1 FROM offers WHERE id=? AND owner=? AND closed=0", (oid, u.id)).fetchone():
+            raise HTTPException(404, "Нет такого предложения")
+        if not nunu._related(c, u.id, body.fid):
+            raise HTTPException(404, "Друг не найден")
+        with c:
+            c.execute("INSERT INTO offer_who(offer, uid, see) VALUES(?,?,?) "
+                      "ON CONFLICT(offer, uid) DO UPDATE SET see=excluded.see", (oid, body.fid, int(body.see)))
+    return {"ok": True}
 
 
 class OfferIn(BaseModel):
@@ -260,6 +316,7 @@ class OfferIn(BaseModel):
     cat: str = ""
     photos: list[str] = Field(default_factory=list, max_length=MAX_PHOTOS)
     to: int = 0  # только этому другу (паспорт друга); 0 — всему кругу
+    hide: list[int] = Field(default_factory=list, max_length=500)  # «Базар»: новое предложение сразу скрыто от этих друзей
 
 
 @router.post("/obmen/api/photo")
@@ -332,7 +389,9 @@ async def create(body: OfferIn, x_init_data: str | None = Header(default=None),
         with c:
             cur = c.execute("INSERT INTO offers(kind, type, cat, title, text, place, how, how_note, circle, photos, to_id, owner, username) "
                             "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)", (*_fields(body, ph), u.id, u.username or ""))
-        to = _tell_bridges(c, u, body.kind, body.how, body.title.strip(), body.to)
+            c.executemany("INSERT OR IGNORE INTO offer_who(offer, uid, see) VALUES(?,?,0)",
+                          [(cur.lastrowid, f) for f in set(body.hide) if f != body.to and nunu._related(c, u.id, f)])
+        to = _tell_bridges(c, u, body.kind, body.how, body.title.strip(), body.to, set(body.hide))
     if to:
         nunu._bg(_send_all(to, nunu.link(f"ob{u.id}")))
     return {"id": cur.lastrowid}
@@ -346,6 +405,9 @@ def edit(oid: int, body: OfferIn, x_init_data: str | None = Header(default=None)
     with closing(_db()) as c:
         ph = _check(c, u, body)
         with c:
+            # сменил «кто увидит» целиком — прежний выбор по именам больше не действует
+            c.execute("DELETE FROM offer_who WHERE offer IN (SELECT id FROM offers WHERE id=? AND owner=? AND closed=0 AND to_id<>?)",
+                      (oid, u.id, body.to))
             n = c.execute("UPDATE offers SET kind=?, type=?, cat=?, title=?, text=?, place=?, how=?, how_note=?, circle=?, photos=?, to_id=? "
                           "WHERE id=? AND owner=? AND closed=0", (*_fields(body, ph), oid, u.id)).rowcount
     if not n:
@@ -364,12 +426,12 @@ VERB = {"give": "отдаёт", "seek": "ищет", "skill": "предлагае
 VERB_GIVE = {"swap": "меняет", "hours": "предлагает за часы", "money": "предлагает за деньги"}  # «Отдам» с обменом — это обмен, а не подарок
 
 
-def _tell_bridges(c, u, kind: str, how: str, title: str, only: int = 0) -> list[tuple[int, str]]:
+def _tell_bridges(c, u, kind: str, how: str, title: str, only: int = 0, hide: set = frozenset()) -> list[tuple[int, str]]:
     """Новое предложение — друзьям по мостам: обмен начинается с тех, кого знаешь.
     Не чаще раза в день от одного человека одному другу — иначе это спам, а не повод.
     only — предложение одному другу: пишем только ему и своим счётом, чтобы весть «всем» его не заглушила."""
     today, out = date.today().isoformat(), []
-    fr = {only} if only else _circles(c, u.id)[0]
+    fr = {only} if only else _circles(c, u.id)[0] - hide
     with c:
         for f in sorted(fr):
             if c.execute("INSERT INTO reminders VALUES(?, ?, ?) ON CONFLICT(tg_id, kind) DO UPDATE SET at=excluded.at "
@@ -420,7 +482,7 @@ async def reply(oid: int, body: ReplyIn, x_init_data: str | None = Header(defaul
         fr, fof = _circles(c, u.id)
         if o and nunu._related(c, u.id, o["owner"]):
             fr = fr | {o["owner"]}  # играли вместе — тоже друг на карте, даже без записи о мосте
-        if not o or o["owner"] == u.id or not (_visible(o, _rel(o["owner"], u.id, fr, fof), u.id)
+        if not o or o["owner"] == u.id or not (_visible(o, _rel(o["owner"], u.id, fr, fof), u.id, _see(c, u.id))
                                                  or body.link.startswith(f"{oid}-") and _by_link(c, body.link)):
             raise HTTPException(404, "Нет такого предложения")
         with c:
