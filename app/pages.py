@@ -29,9 +29,9 @@ main.r .go{display:inline-block;margin:1.4em 0 .4em}main.r .demo3d img{display:b
 # Стоит вне body, чтобы правки текста в админке его не убирали.
 DEMO3D = """<p class="acts d3"><a class="btn" href="/nunu?demo">Открыть пример в 3D</a><a class="btn" href="/nunu?startapp=plot">Нарисовать свой участок</a></p>
 <a class="demo3d" href="/nunu?demo"><img src="/img/uchastok-maket.webp" alt="Пример участка в 3D: дом, дорожки из плитки, пруд в камнях, грядки, теплицы, клумбы и деревья" width="1260" height="1120"></a>
-<p class="src" style="text-align:center">Пример можно покрутить, приблизить, выбрать время года и пройтись по дорожкам. Свой участок рисуется сразу, без входа; чтобы сохранить его, войдите через Telegram.</p>"""
+<p class="src" style="text-align:center">Пример можно покрутить, приблизить, выбрать время года и пройтись по дорожкам. Чтобы нарисовать свой участок, войдите через Telegram.</p>"""
 
-# гость (02.12): свой план «если — то» составляется сразу, без входа — дверь «Сад намерений» (/sad), семя хранится в браузере
+# свой план «если — то» составляется прямо в статье; посадить его в сад — после входа через Telegram (27.12), план едет в адресе
 PLAN = """<section class="gen" id="plan" aria-labelledby="genh"><h2 id="genh">Составь свой план за минуту</h2>
 <label for="g-what">Что хочешь делать?</label><input id="g-what" maxlength="120" placeholder="Например: гулять по вечерам">
 <label for="g-when">Когда и где? Ситуация, которая будет сигналом</label><input id="g-when" maxlength="80" placeholder="Например: приду домой после работы">
@@ -39,7 +39,7 @@ PLAN = """<section class="gen" id="plan" aria-labelledby="genh"><h2 id="genh">С
 <label for="g-act">Если помешает, что ты сделаешь?</label><input id="g-act" maxlength="100" placeholder="Например: сделаю хотя бы 5 минут">
 <div class="gout" id="g-out" aria-live="polite"></div>
 <p class="acts"><a class="btn" id="g-go" href="/nunu?to=week">Посадить в саду намерений</a><button type="button" class="btn g" id="g-copy">Скопировать план</button></p>
-<p class="src">Первый план сажается сразу, без входа. Чтобы сохранить его и получать напоминания, войдите через Telegram.</p></section>
+<p class="src">Чтобы посадить план и получать напоминания, войдите через Telegram.</p></section>
 <script>(function(){var $=function(i){return document.getElementById(i)},chips=["Устану","Забуду","Испортится погода","Мало времени","Захочется отложить"];$("g-chips").innerHTML=chips.map(function(c){return '<button type="button">'+c+'</button>'}).join("");
  $("g-chips").onclick=function(e){var b=e.target.closest("button");if(!b)return;$("g-obs").value=b.textContent;upd()};
  var lc=function(x){return x&&!/^I\\b/.test(x)?x[0].toLowerCase()+x.slice(1):x},v=function(i){return $(i).value.trim().replace(/[.!]$/,"")};
@@ -280,7 +280,7 @@ PAGES = {
 <li><b>Всё открыто.</b> Код лежит в открытом доступе (<a href="https://github.com/Altzet/joydao">github.com/Altzet/joydao</a>, AGPL-3.0), правила подсчёта JOY — в <a href="/rules#doverie">своде правил</a>. Каждый может проверить, как устроены мосты, обмен и доверие.</li>
 <li><b>Ценность создают дела.</b> Доски моста и JOY появляются только из настоящих дел, которые подтвердил другой человек.</li>
 <li><b>Каждый ценен.</b> Мы видим в людях людей, без делений на богатых и бедных. Счёт дел показывает опыт, а ценен каждый. У каждого есть что дать.</li>
-<li><b>Сначала польза.</b> Любой мост можно попробовать сразу, без регистрации и анкет. Храним только нужное для работы, а удалить свои данные можно в Настройках.</li>
+<li><b>Сначала польза.</b> Вход в один тап через Telegram, без анкет. Храним только нужное для работы, а удалить свои данные можно в Настройках.</li>
 <li><b>Деньги — инструмент.</b> Они остаются там, где они есть и где они полезны. А в сообществе каждого узнают по делам: что сделал и сдержал ли слово.</li></ol>
 <h2>Что можно сделать сегодня</h2>
 <p>Новую меру ценности строят люди, по одному мосту за раз.</p>
@@ -483,7 +483,7 @@ def rel(k: str, title: str = "Ещё по теме") -> str:
     return f'<style>{REL_CSS}</style><h2>{title}</h2><div class="rel">{a}</div>'
 
 
-# 23.12 кнопки статей на мосты — в Telegram (как на страничках мостов), под ними запасная ссылка в браузер.
+# 23.12 кнопки статей на мосты — в Telegram (как на страничках мостов), а кто вошёл на сайте, тому — здесь же (landing.TG_JS).
 # «Посадить в саду намерений» на /esli-to остаётся в браузере: она несёт с собой составленный план, в ссылку Telegram он не помещается.
 _BTN = re.compile(r'<a class="btn" href="(/ugadai|/blizhe|/sad|/obmen|/nunu\?startapp=plot)">')
 _P_BTN = re.compile(r'<p class="acts[^"]*">.*?</p>', re.S)
@@ -495,9 +495,7 @@ def to_tg(s: str, slug: str) -> str:
         b = _BTN.search(m[0])
         if not b:
             return m[0]
-        k = INTRO_BY_URL[b[1]]
-        return (_BTN.sub(lambda x: f'<a class="btn" href="{tg_link(INTRO_BY_URL[x[1]], "site-" + slug)}" data-web="{x[1]}">', m[0])
-                + f'<p class="src web"><a href="{INTRO[k]["u"]}">Нет Telegram? Открыть в браузере →</a></p>')
+        return _BTN.sub(lambda x: f'<a class="btn" href="{tg_link(INTRO_BY_URL[x[1]], "site-" + slug)}" data-web="{x[1]}">', m[0])
     return _P_BTN.sub(one, s)
 
 
@@ -595,7 +593,7 @@ INTRO = {
                "lead": "Вопросы о жизненных ситуациях. Ты отвечаешь за друга, друг отвечает за тебя. Потом каждый открывает карточки о себе и видит, что о нём думают.",
                "pts": ["Открываешь ответ и отмечаешь: друг тебя понял или не совсем. Можно дописать, как на самом деле.",
                        "Каждый понятый ответ укрепляет мост между вами: мост и есть мера взаимопонимания.",
-                       "Семь карточек, пара минут, начать можно сразу, без входа. А для компании есть одна ссылка в общий чат: каждый ответит за тебя."]},
+                       "Семь карточек, пара минут. А для компании есть одна ссылка в общий чат: каждый ответит за тебя."]},
     "blizhe": {"st": "Узнай ближе — вопросы для пары, чтобы лучше понять друг друга · JoyDAO", "sd": "Вопросы для пары, чтобы узнать друг друга лучше: отвечаете друг за друга, открываете ответы и говорите о важном — о мечтах, привычках, ценностях.",
                "t": "Узнай ближе", "u": "/blizhe", "img": "/img/dver-para.webp", "go": "Начать вопросы",
                "lead": "Вопросы для двоих: ты отвечаешь за близкого человека, а он за тебя. Потом каждый открывает, что о нём думает другой, и есть о чём поговорить.",
@@ -608,7 +606,7 @@ INTRO = {
             "lead": "Посади намерение на неделю — например, «гулять по вечерам» — и выполняй его маленькими делами, в своём темпе.",
             "pts": ["План «если — то» связывает дело с понятной ситуацией, и оно запускается почти само.",
                     "Каждое сделанное дело растит росток: путь к цели видно сразу.",
-                    "Первое намерение сажается сразу, без входа; напоминания приходят в Telegram."]},
+                    "Напоминания приходят в Telegram."]},
     "obmen": {"st": "Обмен вещами, урожаем и умениями по уровню доверия — дарю, меняю, банк времени · JoyDAO", "sd": "Обмен вещами, урожаем и умениями с любым человеком: дарю, меняю на нужное или помогаю своим временем — банк времени. Уровень доверия у каждого на виду: он растёт с каждым состоявшимся делом.",
               "t": "Обмен", "u": "/obmen", "img": "/img/dver-obmen.webp", "go": "Открыть обмен",
               "lead": "Урожай, вещи и умения: поделись тем, что есть в избытке, и найди нужное у соседей и друзей.",
@@ -621,7 +619,7 @@ INTRO = {
                  "lead": "Нарисуй дом и сад своей мечты поверх снимка со спутника и пройдись по ним в 3D.",
                  "pts": ["Чертёж в метрах: дом, грядки, теплица, пруд, деревья и ещё около 30 видов объектов.",
                          "Солнце и тени по сезону и часу подсказывают лучшее место для грядок и отдыха.",
-                         "Рисуешь сразу, без входа; сохранить — одним входом через Telegram."]},
+                         "Участок хранится в аккаунте: рисуй с любого устройства."]},
     "tech": {"t": "Полезные технологии", "u": "/svet", "img": "/img/dver-tech2.webp", "go": "Проверить свой график",
              "to": "/svet#check", "more": ("/svet", "Подробнее о графиках отключений"),
              "lead": "Инструменты, которые берегут время, силы и технику. Первый — бот предупреждает об отключении света за 30 и 10 минут.",
@@ -644,8 +642,8 @@ INTRO = {
                     "Займи поместье в 1 га и позови родных или друзей; между соседями растут мосты.",
                     "Табло ресурсов видно каждому: нужды поселения, отклик «Возьмусь» и общие дела."]},
 }
-# 15.12 решение пользователя: с сайта мосты открываются в Telegram (там человек уже вошёл), браузер — запасной ссылкой.
-# Метка «site» видна в админке «Откуда приходят». В самом Telegram кнопки ведут по data-web (landing.TG_JS).
+# 15.12 решение пользователя: с сайта мосты открываются в Telegram (там человек уже вошёл), а кто вошёл на сайте, тому — здесь же (27.12).
+# Метка «site» видна в админке «Откуда приходят». У вошедших кнопки ведут по data-web (landing.TG_JS).
 TG_DOOR = {"ugadai": "ugadai", "blizhe": "blizhe", "sad": "week", "obmen": "obmen", "uchastok": "plot", "mir": "mir", "joy": "trust"}
 
 
@@ -654,7 +652,7 @@ def tg_link(k: str, src: str = "site") -> str:
 
 
 INTRO_BY_URL = {v["u"]: k for k, v in INTRO.items()} | {"/uchastok": "uchastok", "/poselenie": "mir"}  # шестой мост «Поселение» стал «Миром» (10.12)  # в админке остров «Участок мечты» может вести на статью
-INTRO_CSS = """main.dv .web[hidden]{display:none}main.dv{max-width:980px;margin:0 auto;padding:32px clamp(20px,4vw,48px) 96px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+INTRO_CSS = """main.dv{max-width:980px;margin:0 auto;padding:32px clamp(20px,4vw,48px) 96px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
 main.dv img{width:100%;height:auto;border-radius:22px;box-shadow:0 24px 48px -24px rgba(43,30,18,.55)}main.dv h1{font-size:2.2rem;line-height:1.15;margin:.15em 0 .35em}
 main.dv .kick{color:var(--acc);font-weight:600;font-size:15px}main.dv .lead{font-size:18px;color:var(--muted);margin:0 0 18px}
 main.dv ul{list-style:none;padding:0;margin:0 0 26px}main.dv li{position:relative;padding:0 0 12px 30px;font-size:17px;line-height:1.5}
@@ -684,7 +682,6 @@ def intro(k: str, draft: dict | None = None) -> HTMLResponse:
     desc = p.get("sd") or p["lead"]  # для поиска — описание с запросами людей (18.12), иначе вступление
     web, tg = p.get("to", p["u"]), tg_link(k)
     go = f'href="{tg}" data-web="{web}"' if tg else f'href="{web}"'
-    web = f'<a class="more web" href="{web}">Нет Telegram? Открыть в браузере →</a><br>' if tg else ""
     return HTMLResponse(f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(p.get("st") or p["t"] + " — что это и зачем · JoyDAO")}</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="website"><meta property="og:title" content="{E(p["t"])} · JoyDAO"><meta property="og:description" content="{E(desc)}">
@@ -694,7 +691,7 @@ def intro(k: str, draft: dict | None = None) -> HTMLResponse:
 <main class="dv"><img {_src(p["img"], "(max-width:760px) 92vw, 460px")} alt="" width="840" height="560" fetchpriority="high">
 <div>{f'<span class="kick">Мост {n}</span>' if n else ""}<h1>{E(p["t"])}</h1><p class="lead">{E(p["lead"])}</p>
 <ul>{"".join(f"<li>{E(x)}</li>" for x in p["pts"])}</ul>
-<div class="acts"><a class="btn" {go}>{E(p["go"])} →</a><a class="btn g" href="/#doors">← Ко всем мостам</a></div>{web}{more}
+<div class="acts"><a class="btn" {go}>{E(p["go"])} →</a><a class="btn g" href="/#doors">← Ко всем мостам</a></div>{more}
 <label><input type="checkbox" id="skip"> Сразу открывать этот мост</label></div>
 <div class="slo rl">{rel("pro-" + k)}</div>
 <p class="slo">JoyDAO — мосты доверия</p></main>

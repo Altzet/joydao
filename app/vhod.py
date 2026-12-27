@@ -121,7 +121,8 @@ def shut(method: str, path: str) -> bool:
 
 async def gate(request: Request, call_next):
     """Вошёл через Telegram, но ещё не в сообществе — 403 с меткой X-Vhod: приложение по ней ведёт к бутылке."""
-    who = request.headers.get("x-init-data")
+    who, site = request.headers.get("x-init-data"), request.headers.get("x-tg-login")
+    who = who or (nunu.SITE + site if site else None)  # /obmen на сайте шлёт вход своим заголовком
     if not who or not shut(request.method, request.url.path) or not on():
         return await call_next(request)
     try:

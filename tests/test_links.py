@@ -22,7 +22,9 @@ def test_related_links_open():
 def test_article_buttons_lead_to_telegram():
     t = TestClient(pause.app).get("/voprosy-dlya-pary").text
     assert re.search(r'href="https://t\.me/[^"]+startapp=d-blizhe-site-voprosy-dlya-pary" data-web="/blizhe"', t)
-    assert '<p class="src web"><a href="/blizhe">' in t
+    for u in ("/voprosy-dlya-pary", "/uchastok", "/pro-uchastok", "/pro-sad", "/o-joydao"):  # 27.12: обхода через браузер нет
+        assert "Открыть в браузере" not in TestClient(pause.app).get(u).text, u
+    assert "obmen-login" in landing.TG_JS  # вошёл на сайте — мост открывается здесь же
     assert 'data-web="/nunu?startapp=plot"' in TestClient(pause.app).get("/uchastok").text
     m = TestClient(pause.app).get("/manifest").text
     assert '<a href="/pro-ugadai">' in m and '<a href="/ugadai">' not in m
