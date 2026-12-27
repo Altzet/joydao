@@ -361,6 +361,7 @@ FORGET = ("DELETE FROM members WHERE uid=:u", "DELETE FROM vhod_wait WHERE uid=:
           "DELETE FROM reminders WHERE tg_id=:u", "DELETE FROM reports WHERE by=:u",
           "DELETE FROM invited WHERE guest=:u OR inviter=:u",
           "DELETE FROM offer_replies WHERE by=:u OR offer IN (SELECT id FROM offers WHERE owner=:u)",
+          "DELETE FROM offer_who WHERE uid=:u OR offer IN (SELECT id FROM offers WHERE owner=:u)",
           "DELETE FROM offers WHERE owner=:u", "DELETE FROM offer_seen WHERE uid=:u OR owner=:u", "DELETE FROM mood_ask WHERE tg_id=:u", "DELETE FROM mood_no WHERE tg_id=:u",
           "DELETE FROM predl_ans WHERE uid=:u OR pid IN (SELECT id FROM predl WHERE by=:u)", "DELETE FROM predl WHERE by=:u",
           "DELETE FROM subs WHERE uid=:u", "DELETE FROM opros_golos WHERE uid=:u", "DELETE FROM opros_strana WHERE uid=:u",

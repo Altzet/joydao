@@ -8,11 +8,11 @@
 
 Новый лист класть в `static/img` под новым именем: браузер держит картинки 7 дней.
 
-## Островки «бутылка» и «позвать»
+## Островки «бутылка», «позвать» и «базар»
 
 Сцена — `ostrovki.py`, её запускает `isl.py` (скопировать в `/tmp/m/dio.py`):
-`python isl.py mode=dio stage=5 it=bottle w=720 h=600 spp=28 out=/tmp/m/bottle.png` (второй — `it=inv`).
-Готовые картинки — `static/img/ostrovok-butylka.webp` и `ostrovok-prichal.webp`, на карту их ставит `artIslet` в nunu.html.
+`python isl.py mode=dio stage=5 it=bottle w=720 h=600 spp=28 out=/tmp/m/bottle.png` (остальные — `it=inv` и `it=bazar`).
+Готовые картинки — `static/img/ostrovok-butylka.webp`, `ostrovok-prichal.webp` и `ostrovok-bazar.webp`, на карту их ставит `artIslet` в nunu.html.
 
 ## Виды сада (Настройки → «Вид сада»)
 

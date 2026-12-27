@@ -109,7 +109,7 @@ def _target(c, uid: int, kind: str, ref: str) -> tuple[int, str]:
         from . import obmen
         r = c.execute("SELECT * FROM offers WHERE id=? AND closed=0", (int(ref) if ref.isdigit() else -1,)).fetchone()
         if r:
-            if not obmen._visible(r, obmen._rel(r["owner"], uid, *obmen._circles(c, uid)), uid):
+            if not obmen._visible(r, obmen._rel(r["owner"], uid, *obmen._circles(c, uid)), uid, obmen._see(c, uid)):
                 raise HTTPException(403, "Это предложение тебе не показывали")
             return r["owner"], f"{r['title']}: {r['text']}"
     elif kind == "predl":  # предложение сообществу; «предложение:человек» — его ответ
