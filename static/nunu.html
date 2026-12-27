@@ -130,6 +130,11 @@ input,textarea,select{font:inherit;padding:9px 12px;border-radius:10px;border:1p
 #tfav{position:absolute;left:calc(var(--pb,44px) + 36px);top:96px;z-index:6;display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(255,248,231,.8);box-shadow:0 2px 10px rgba(0,0,0,.12);max-width:calc(100% - var(--pb,44px) - 100px);overflow-x:auto}
 #tfav button{flex:none;width:36px;height:36px;border-radius:9px;border:0;background:none;color:#3B2F1A;font-size:18px;display:flex;align-items:center;justify-content:center;padding:0}#tfav button[aria-pressed="true"]{background:var(--acc);color:var(--acc-fg)}
 .pw #sh.min{max-height:84px}@media(min-width:900px) and (min-height:560px){body[data-scr=plot] .pw #sh{left:66px;right:auto;width:400px;max-height:calc(100% - 150px)}body[data-scr=plot] .pw #sh.min{max-height:84px}}  /* большой экран: карточка сбоку, участок виден целиком */
+#shg{position:sticky;top:-8px;z-index:3;display:flex;align-items:center;justify-content:center;flex:none;min-height:40px;margin:-8px 0 -6px;background:var(--card);touch-action:none;cursor:grab}#shg #grab{width:120px;height:40px;margin:0;touch-action:none;cursor:inherit}#shg #grab::before{margin:0 auto}
+#shh{position:absolute;right:0;top:2px;min-height:36px;padding:4px 12px;font-size:.875rem}#sh.min{touch-action:none}#sh.min #shg{min-height:16px;margin:0}#sh.min #grab{height:16px}#sh.min #shh{display:none}
+body[data-scr=plot] .pw #sh.max:not(.min){position:fixed;inset:0;width:auto;max-height:none;z-index:50;border-radius:0;border:0;overscroll-behavior:contain;padding:0 max(16px,calc(50vw - 320px)) calc(16px + env(safe-area-inset-bottom,0px))}
+body[data-scr=plot] .pw #sh.max:not(.min) #shg{top:0;margin:0;padding-top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}body[data-scr=plot] .pw #sh.max #shh{top:auto;bottom:2px}
+#psay{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:9;padding:8px 14px;border-radius:12px;background:rgba(43,33,18,.9);color:#FFF8E7;font-size:.875rem;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}#psay.on{opacity:1}
 .pi{min-width:42px;min-height:44px;text-align:center;padding:4px;flex:none}.olk{display:inline-flex;align-items:center;justify-content:center;background:var(--les);border-color:var(--les-b,#1D9E75);color:var(--les-fg)}.olk[aria-pressed="true"]{background:#E8A33D;border-color:#C27F1E;color:#3B2508}
 .pslope{position:absolute;left:60px;top:22px;display:flex;align-items:center;gap:4px;font-size:11px;color:#1F4E66;background:rgba(255,248,231,.85);border-radius:10px;padding:3px 8px 3px 4px;pointer-events:none}.pslope:empty{display:none}
 .pcomp{position:absolute;left:10px;top:10px;pointer-events:none}.pscale{position:absolute;left:10px;top:60px;font-size:11px;color:#3B2F1A;background:rgba(255,248,231,.78);border-radius:6px;padding:2px 6px;pointer-events:none}
@@ -2122,8 +2127,17 @@ r={what:o.n,oid:o.id};if(t==="beds")r.type=({warmbed:"Тёплая",raised:"Вы
 rows.push(r);pBack(o)}
 /* ↶ откатывает весь участок: объекты, число углов, стороны, диагонали, снимок (одинаковые подряд не копим) */
 const pSnap=()=>J({o:pM().objs,n:(plot.site||{}).n,s:plot.sides,d:plot.diags,t:plot.sat});
-function pHist(h){h=h||pSnap();if(PS.hist[PS.hist.length-1]!==h)PS.hist.push(h);if(PS.hist.length>40)PS.hist.shift()}
-function pUndo(){let h;while((h=PS.hist.pop())===pSnap());if(!h)return false;h=JSON.parse(h);if(Array.isArray(h))h={o:h,n:(plot.site||{}).n,s:plot.sides,d:plot.diags,t:plot.sat};
+function pHist(h){h=h||pSnap();if(PS.hist[PS.hist.length-1]!==h)PS.hist.push(h);if(PS.hist.length>40)PS.hist.shift();pUb()}
+/* 27.12: история правок переживает закрытие приложения (раньше после открытия ↶ молчала). Берём её, только если участок тот же, что был при записи;
+   не больше 400 тыс. знаков — место в браузере нужнее самому участку. pNz: пустые {} панель дописывает сама, это не правка */
+const pNz=h=>JSON.stringify(JSON.parse(h),(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)&&!Object.keys(v).length?undefined:v);
+function pKeep(){if(PS.guest)return;const h=[];let n=0;for(let i=PS.hist.length-1;i>=0&&(n+=PS.hist[i].length)<4e5;i--)h.unshift(PS.hist[i]);raw("nunu-ph",h.length?{p:plot.pid||"p1",c:pSnap(),h}:undefined)}
+function pHLoad(){if(PS.hL)return;PS.hL=1;if(PS.hist.length)return;const r=ls.get("nunu-ph");try{if(r&&r.p===(plot.pid||"p1")&&pNz(r.c)===pNz(pSnap()))PS.hist=r.h}catch(e){}}
+const pCanUndo=()=>!PS.guest&&!!(PS.draft&&PS.draft.length||PS.hist.length);
+function pUb(){const b=$("pu");if(b){const on=pCanUndo();b.style.opacity=on?"":".45";b.setAttribute("aria-disabled",String(!on))}}
+let pSayT=0;function pSay(t){const w=$("mapw");if(!w)return;let e=$("psay");if(!e){e=document.createElement("div");e.id="psay";e.setAttribute("role","status");w.appendChild(e)}e.textContent=t;e.classList.add("on");clearTimeout(pSayT);pSayT=setTimeout(()=>e.classList.remove("on"),1800)}
+function pUndo(){if(PS.guest)return false;if(PS.draft&&PS.draft.length){PS.draft.pop();return true}  /* линия или фигура ещё чертится — убираем последнюю точку */
+let h;const now=pNz(pSnap());while((h=PS.hist.pop())&&pNz(h)===now);if(!h){pKeep();return false}h=JSON.parse(h);if(Array.isArray(h))h={o:h,n:(plot.site||{}).n,s:plot.sides,d:plot.diags,t:plot.sat};
 pM().objs=h.o;plot.site=plot.site||{};h.n==null?delete plot.site.n:plot.site.n=h.n;for(const[k,v]of[["sides",h.s],["diags",h.d],["sat",h.t]])v==null?delete plot[k]:plot[k]=v;
 pM().objs.forEach(pBack);if(PS.sel&&!pO(PS.sel))PS.sel=null;pSave();return true}
 /* въезд и калитка стоят на границе: сторона i, сколько метров от угла i (её начала), ширина */
@@ -2140,7 +2154,7 @@ return best.slice(1)}
 const pBase=o=>o.pts?o.pts[0]:o.side?pEdgeSeg(o)[0]:[o.x,o.y];
 function pGateTxt(){const g=pM().objs.filter(o=>o.side);if(!g.length)return;plot.site=plot.site||{};
 plot.site.gate=g.map(o=>o.on?`${o.n}: на заборе «${(pO(o.on)||{}).n||"забор"}», ширина ${pm1(o.w)} м`:`${o.n}: сторона ${o.side}, ${pm1(o.at)} м от угла ${o.side}, ширина ${pm1(o.w)} м`).join("; ")}
-const pSave=()=>{pGateTxt();savePlot()};
+const pSave=()=>{pGateTxt();savePlot();pKeep()};
 
 /* ---------- рисунок ---------- */
 function pObjSvg(o,sel){const K=pK(o),[f,s]=PC[K[8]]||PC.own,mob=!o.fix,da=mob?' stroke-dasharray="5 4"':"",ve=' vector-effect="non-scaling-stroke"';
@@ -2309,13 +2323,27 @@ const id=b.dataset.pd;plot.alt=(plot.alt||[]).filter(x=>x.id!==id);seeds.forEach
 [["ptpl","tple",PGA],["ptpl2","tple2",PGF]].forEach(([b,e,P0])=>$(b).onclick=()=>{if(L.length>=PMAX){$(e).textContent=`Проектов уже ${PMAX}. Удали ненужный — и план встанет новым проектом.`;return}pTpl(P0)});
 if($("padd"))$("padd").onclick=()=>{const v=nm($("pnew").value);if(!v){$("pne").textContent="Придумай название";return}
 const id=pid();plot.alt=[...(plot.alt||[]),{id,name:v,data:{}}];if(!plot.pid)plot.pid="p1";plotSwitch(id);plotMap()}}
-function plotMap(opt){opt=opt||{};setNav("plot");ev1("plot_open");document.body.classList.add("on-map");document.body.classList.toggle("guest",!!PS.guest);if(!PS.guest){pSync();if(API&&!opt.noComm)API("/plot/comments").then(c=>{myComm=c;if($("pm")&&!PS.guest){pDraw();pPanel()}},()=>{})}if(opt.fresh!=null){PS.fresh=opt.fresh;PS.seed=opt.fresh;PS.sel=null}
+function plotMap(opt){opt=opt||{};setNav("plot");ev1("plot_open");document.body.classList.add("on-map");document.body.classList.toggle("guest",!!PS.guest);if(!PS.guest){pSync();pHLoad();pKeep();if(API&&!opt.noComm)API("/plot/comments").then(c=>{myComm=c;if($("pm")&&!PS.guest){pDraw();pPanel()}},()=>{})}if(opt.fresh!=null){PS.fresh=opt.fresh;PS.seed=opt.fresh;PS.sel=null}
 app.innerHTML=`<div id="mapw" class="pw" style="background:#D3DEC6">${pArt()}<div class="mctl"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button><button id="zm" aria-label="Весь участок">◎</button><button id="p3b" aria-label="Пройтись в 3D" style="font-size:14px;font-weight:600">3D</button><button id="pu" aria-label="Отменить">↶</button>${fsBtn()}</div>
 <div class="pcomp" aria-hidden="true">${pComp()}</div><button id="pvw" aria-label="Вид карты: спутник или схема" style="position:absolute;right:62px;top:10px;font-size:12px;color:#3B2F1A;background:rgba(255,248,231,.88);border:0;border-radius:10px;padding:6px 9px;line-height:1.1;text-align:right">${pVwTxt()}</button><div class="pslope" id="pslope">${pSlopeChip()}</div><div class="pscale" id="pscale"></div><div class="pmode" id="pmode" role="toolbar" aria-label="Режимы карты"></div>
-${PS.guest?`<div class="gbar"><span>🏡 В гостях: <b>${esc(PS.guest.name)}</b></span><button class="n" id="ghome">Домой</button></div>`:""}<div class="card min" id="sh"><button id="grab" aria-label="Свернуть или развернуть"></button><div id="pn" style="display:flex;flex-direction:column;gap:12px"></div></div></div>`;
-fitMap();pPanel();pCtl();pModeFit();addEventListener("resize",pModeFit);$("grab").onclick=()=>$("sh").classList.toggle("min");if($("ghome"))$("ghome").onclick=()=>{guestExit();world()};
+${PS.guest?`<div class="gbar"><span>🏡 В гостях: <b>${esc(PS.guest.name)}</b></span><button class="n" id="ghome">Домой</button></div>`:""}<div class="card min" id="sh"><div id="shg"><button id="grab" aria-label="Развернуть"></button><button class="n" id="shh">Скрыть</button></div><div id="pn" style="display:flex;flex-direction:column;gap:12px"></div></div></div>`;
+fitMap();pPanel();pCtl();pModeFit();addEventListener("resize",pModeFit);pSheet();if($("ghome"))$("ghome").onclick=()=>{guestExit();world()};
 $("sh").addEventListener("click",e=>{const s=e.currentTarget;if(s.classList.contains("min")&&!e.target.closest("button,input,select,label,a"))s.classList.remove("min")});
 if(opt.fresh!=null){try{TG&&TG.HapticFeedback&&TG.HapticFeedback.notificationOccurred("success")}catch(e){}setTimeout(()=>{PS.fresh=null},1400)}}
+/* шторка участка (27.12): свёрнута → до половины → на весь экран. Полоску тянут или нажимают, «Скрыть» сворачивает до конца;
+   «Назад» с полного экрана возвращает половину. Кнопки панели, которым нужна карта, сами ставят min — тогда max снимается */
+function pSheet(){const sh=$("sh"),g=$("shg"),C=sh.classList,at=()=>C.contains("min")?0:C.contains("max")?2:1,half=()=>set(1);let d=null,drag=false;
+const lab=()=>$("grab").setAttribute("aria-label",at()===2?"Уменьшить":"Развернуть"),
+set=n=>{C.toggle("min",n===0);C.toggle("max",n===2);if(n!==1)sh.scrollTop=0};
+new MutationObserver(()=>{if(C.contains("min")&&C.contains("max"))return C.remove("max");lab();if(!sh.isConnected)return;
+if(at()===2){if(nav.back!==half){nav.back=half;hSync()}}else if(nav.back===half){nav.back=null;hSync()}}).observe(sh,{attributes:true,attributeFilter:["class"]});
+$("grab").onclick=()=>set(at()===1?2:1);$("shh").onclick=()=>set(0);
+sh.addEventListener("pointerdown",e=>{drag=false;if(e.button||!(g.contains(e.target)&&e.target.id!=="shh"||at()===0&&!e.target.closest("input,select")))return;d={y:e.clientY,h:sh.offsetHeight,n:at(),id:e.pointerId};["pointermove","pointerup","pointercancel"].forEach((t,i)=>document.addEventListener(t,i?end:move))});
+const move=e=>{if(!d||e.pointerId!==d.id)return;const dy=e.clientY-d.y;if(!drag){if(Math.abs(dy)<7)return;drag=true}
+if(d.n===2)sh.style.top=Math.max(0,dy)+"px";else{sh.style.maxHeight="none";sh.style.height=Math.max(56,Math.min($("mapw").clientHeight-16,d.h-dy))+"px"}},  /* слушаем весь документ: мышь на компьютере уходит со шторки раньше, чем та успеет подвинуться */
+end=e=>{if(!d||e.pointerId!==d.id)return;const dy=e.clientY-d.y,n=d.n,H=$("mapw").clientHeight;d=null;["pointermove","pointerup","pointercancel"].forEach((t,i)=>document.removeEventListener(t,i?end:move));sh.style.top=sh.style.height=sh.style.maxHeight="";if(!drag||e.type==="pointercancel")return;
+if(n===2)set(dy>H*.55?0:dy>50?1:2);else if(dy<-30)set(n===1||-dy>H*.5?2:1);else if(dy>30)set(0)};
+sh.addEventListener("click",e=>{if(drag){drag=false;e.stopImmediatePropagation();e.preventDefault()}},true)}
 function pCtl(){const svg=$("pm"),{W,H,X0,Y0,key}=pDim(),pad=Math.max(2.5,Math.max(W-X0,H-Y0)*(pSatOn()?.3:.12)),base={x:X0-pad,y:Y0-pad,w:W-X0+2*pad,h:H-Y0+2*pad};
 const fit=()=>{const r=svg.getBoundingClientRect(),sh=$("sh"),cw=r.width||360,ch=r.height||600,vis=sh&&!sh.classList.contains("min")&&sh.offsetWidth>r.width*.6?Math.max(.35,Math.min(1,(sh.getBoundingClientRect().top-r.top-8)/ch)):1,
 L=62,k=Math.min((cw-L-8)/base.w,ch*vis/base.h),w=cw/k,h=ch/k;  /* слева место под кнопки режимов */
@@ -2379,7 +2407,7 @@ $("zi").onclick=()=>{const[c,d]=mid();zoomAt(c,d,1.6)};$("zo").onclick=()=>{cons
 $("p3b").onclick=()=>plot3d();
 $("pvw").onclick=()=>{const b=$("pvw"),go=on=>{pHist();plot.sat=plot.sat||{k:1};plot.sat.on=on;pSave();pSatDraw();pDraw();pPanel()};if(pSatOn())return go(0);if(pLL())return go(1);
 b.textContent="Ищу координаты…";pSlope((r,msg)=>{if(r)return go(1);b.innerHTML=pVwTxt();PS.more=true;$("sh").classList.remove("min");pPanel();const e=$("sate");if(e)e.textContent=msg})};$("zm").onclick=()=>{const f=fit();flyTo(f.x+f.w/2,f.y+f.h/2,f.w)};
-$("pu").onclick=()=>{const k=pDim().key;if(!pUndo()){try{TG.HapticFeedback.notificationOccurred("warning")}catch(e){}return}if(pDim().key!==k)return plotMap();pSatDraw();pDraw();pPanel()};
+$("pu").onclick=()=>{const k=pDim().key;if(!pUndo()){try{TG.HapticFeedback.notificationOccurred("warning")}catch(e){}pUb();return pSay("Отменять пока нечего")}if(pDim().key!==k)plotMap();else{pSatDraw();pDraw();pPanel()}pSay("Правка отменена")};
 PS.mid=mid;PS.fly=flyTo;PS.dbl=(p)=>{const now=Date.now();if(now-lastTap<320){zoomAt(p[0],p[1],1.8);lastTap=0;return true}lastTap=now;return false}}
 /* режим входов и окон: нажал на вход/окно — его настройки; на стену — новый вход или окно (что выбрано) */
 /* правка формы: точки тянутся, середина стороны выгибает её дугой; тап по середине — новая точка */
@@ -3148,7 +3176,7 @@ sz=Math.max(30,Math.min(44,Math.floor((lim-g*(n-1))/n)));w.style.setProperty("--
 function pMode(m){PS.cmsg=null;PS.side=null;PS.doorO=null;PS.shp=PS.shv=null;PS.emo=false;const again=m!=="add"&&m!=="move"&&PS.tool===m&&!PS.pal;PS.draft=PS.meas=PS.rect=PS.own=PS.at=null;PS.sel=PS.seed=PS.place=null;PS.unlock=false;const sh=$("sh");
 if(m==="add"){PS.pal=!PS.pal;PS.tool="move";if(sh)sh.classList.toggle("min",!PS.pal)}else{PS.pal=false;PS.tool=again?"move":m;if(sh)sh.classList.toggle("min",PS.tool!=="sat")}
 pDraw();pPanel()}
-function pPanel(){const pn=$("pn");if(!pn)return;pModes();if(PS.guest)return pGuestPanel(pn);const chip=(id,t,on,cls)=>`<button class="${on?"t":"n"}${cls?" "+cls:""}" id="${id}" aria-pressed="${!!on}">${t}</button>`;
+function pPanel(){const pn=$("pn");if(!pn)return;pModes();pUb();if(PS.guest)return pGuestPanel(pn);const chip=(id,t,on,cls)=>`<button class="${on?"t":"n"}${cls?" "+cls:""}" id="${id}" aria-pressed="${!!on}">${t}</button>`;
 let h="";
 if(PS.shp){const o=pO(PS.shp);if(!o){PS.shp=null;return pPanel()}const A=pShA(o),mn=A.cl?3:2,vi=PS.shv!=null&&A.V[PS.shv]?PS.shv:null;
 pn.innerHTML=`<div class="prow"><span style="flex:1">✏️ Форма · ${esc(o.n)}</span><button class="n pi" id="shx" aria-label="Готово">✓</button></div>

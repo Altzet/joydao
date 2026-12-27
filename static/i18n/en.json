@@ -5961,5 +5961,9 @@
 "Вход в один тап через Telegram, без анкет. Храним только нужное для работы, а удалить свои данные можно в Настройках.": "One-tap sign-in with Telegram, no forms. We keep only what is needed to work, and you can delete your data in Settings.",
 "Семь карточек, пара минут. А для компании есть одна ссылка в общий чат: каждый ответит за тебя.": "Seven cards, a couple of minutes. For a group there is one link for the shared chat: everyone answers for you.",
 "Напоминания приходят в Telegram.": "Reminders come in Telegram.",
-"Участок хранится в аккаунте: рисуй с любого устройства.": "Your plot is kept in your account: draw from any device."
+"Участок хранится в аккаунте: рисуй с любого устройства.": "Your plot is kept in your account: draw from any device.",
+"Отменять пока нечего": "No edits to undo yet",
+"Правка отменена": "Edit undone",
+"Развернуть": "Expand",
+"Уменьшить": "Make smaller"
 }
