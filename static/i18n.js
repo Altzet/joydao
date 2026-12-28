@@ -22,7 +22,7 @@ function pick(){
 }
 var AUTO=false,lang=pick(),D={},P=[],CYR=/[А-Яа-яЁё]/,done=new WeakMap();
 /* опросы: названия профессий сервер отдаёт на языке адреса — /opros без /en/, /uk/ при английском или украинском переводился бы наполовину */
-if(lang!=="ru"&&/^\/opros(\/[\w-]+)?\/?$/.test(location.pathname)&&!/[?&]lang=/.test(location.search))location.replace("/"+lang+location.pathname+location.search+location.hash);
+if(lang!=="ru"&&/^\/(opros(\/[\w-]+)?|kak-sprosit)\/?$/.test(location.pathname)&&!/[?&]lang=/.test(location.search))location.replace("/"+lang+location.pathname+location.search+location.hash);
 var I=window.I18N={lang:lang,auto:AUTO,names:NM,loc:{ru:"ru-RU",uk:"uk-UA",en:"en-GB"}[lang],
   set:function(l){var ok=true;try{localStorage.setItem("lang",l);localStorage.setItem("lang-set","1")}catch(e){ok=false}var u=location.href.replace(/([?&])lang=\w+&?/,"$1").replace(/[?&]$/,"");
     if(!ok)u+=(u.indexOf("?")<0?"?":"&")+"lang="+l;
