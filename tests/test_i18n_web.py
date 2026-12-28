@@ -167,6 +167,10 @@ def test_stati_i_svet_uk(monkeypatch):
     assert "<table>" in e and 'href="/poselenie"' in e and "/kak-naiti-ekoposelenie<" in cl.get("/sitemap.xml").text
     assert all('href="/kak-naiti-ekoposelenie"' in cl.get(p).text for p in ("/", "/kak-sozdat-soobshchestvo", "/pro-mir", "/uchastok"))
     assert 'href="/kak-naiti-ekoposelenie"' not in cl.get("/uk/").text + cl.get("/uk/uchastok").text
+    for u, near in (("/kak-naiti-druzei", ("/pro-ugadai", "/kak-sozdat-soobshchestvo")), ("/komu-mozhno-doveryat", ("/opros", "/pro-joy"))):  # 28.12: друзья и доверие
+        assert "Вопросы" in cl.get(u).text and u + "<" in cl.get("/sitemap.xml").text
+        assert all(f'href="{u}"' in cl.get(p).text for p in ("/", *near))
+        assert f'href="{u}"' not in cl.get("/uk/").text + cl.get("/uk/opros").text
     u = cl.get("/uk/svet/kyiv/1.1").text
     assert "Графік відключень світла: черга 1.1, Київ" in u and 'hreflang="uk"' in u and 'href="/uk/svet/kyiv/1.1"' in u
     assert "Черга 1.1 — графік відключень світла, Київ" in u
