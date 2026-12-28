@@ -52,3 +52,11 @@ def test_name_button_opens_settings():
     game = Path(pause.__file__).parent.parent.joinpath("static/nunu.html").read_text("utf-8")
     assert '<button class="me" data-n="settings"' in game and 'b.dataset.n==="settings")settings()' in game
     assert 'a.href="/nunu?to=settings"' in landing.ME_JS and 'get("to")==="settings"' in game
+
+
+def test_name_dot_has_mood_colors():
+    """28.12: огонёк у имени — цвета настроения; на сайте те же, что в игре."""
+    from app import landing, pause
+    game = Path(pause.__file__).parent.parent.joinpath("static/nunu.html").read_text("utf-8")
+    mood = re.findall(r'"(#\w{6})"\]', re.search(r"const MOOD=(.*)", game)[1])
+    assert len(mood) == 4 and mood == json.loads(re.search(r"var C=(\[[^]]+\])", landing.ME_JS)[1])
