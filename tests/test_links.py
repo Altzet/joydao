@@ -49,3 +49,25 @@ def test_external_links_open_in_new_window():
     c = TestClient(pause.app)
     for u in ("/", "/o-joydao", "/manifest", "/rules", "/opros", "/svet", "/mir", "/poselenie", "/obmen", "/predlozheniya", *("/" + k for k in pages.PAGES)):
         assert 'a.target="_blank"' in c.get(u).text, u
+
+
+def test_kak_sprosit():
+    """28.12: справочник «Как спросить» на трёх языках: у каждой темы и страны есть запрос, у /en/ нет русского текста."""
+    from app import sprosit
+    n = len(sprosit.T["ru"]["topics"]["rights"])
+    for lang, t in sprosit.T.items():
+        assert t.keys() == sprosit.T["ru"].keys() and tuple(t["topics"]) == sprosit.TOPICS, lang
+        assert all(len(x) == n and all(x) for x in t["topics"].values()) and all(len(t[k]) == len(sprosit.T["ru"][k]) for k in ("ask", "w", "faq", "rules", "pairs", "ver")), lang
+    for cc, c in sprosit.CC.items():
+        assert tuple(c["q"]) == sprosit.TOPICS and set(sprosit.TOPICS) - {"people"} <= set(c["to"]), cc
+        assert all(u.startswith("https://") or not u and tel for xs in c["to"].values() for _, u, tel in xs), cc
+    cl = TestClient(pause.app)
+    ru, uk, en = (cl.get(p + "/kak-sprosit").text for p in ("", "/uk", "/en"))
+    assert "Как спросить, чтобы найти ответ" in ru and "Як запитати, щоб знайти відповідь" in uk and "How to ask so you find an answer" in en
+    assert 'href="https://joydao.org/en/kak-sprosit"' in en and 'hreflang="uk"' in ru and "/uk/kak-sprosit<" in cl.get("/sitemap.xml").text
+    main = re.sub(r"<script.*?</script>", "", en[en.index("<main"):], flags=re.S)
+    assert not re.search("[А-Яа-я]", re.sub(r"<li>.*?</li>|<a [^>]*>[^<]*</a>", "", main)), re.findall("[А-Яа-я ]{3,}", main)
+    m = re.sub(r"<script.*?</script>", "", uk[uk.index("<main"):uk.index('class="rel"')], flags=re.S)
+    assert all(sprosit.html.escape(x) in m for r in sprosit.T["uk"]["faq"] for x in r)  # словарь сайта украинский текст не портит
+    assert not re.search("[ыэъё]", re.sub(r'<ul class="kl">.*?</ul>|<[^>]*>', "", m))  # в списках — названия служб на языке страны
+    assert all('href="/kak-sprosit"' in cl.get(p).text for p in ("/", "/komu-mozhno-doveryat", "/opros"))

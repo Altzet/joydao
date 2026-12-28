@@ -672,21 +672,21 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
 REL_T = {"/pro-ugadai": "Понимание: вопросы для друзей", "/pro-blizhe": "Узнай ближе: вопросы для двоих", "/pro-sad": "Сад намерений: цель на неделю",
          "/pro-obmen": "Обмен вещами, урожаем и умениями", "/pro-uchastok": "Участок мечты: дом и сад в 3D", "/pro-mir": "Мир JoyDAO: карта поселений",
          "/pro-tech": "Полезные технологии", "/pro-joy": "JOY: как мы меряем доверие", "/opros": "Опрос доверия: ответы по странам",
-         "/voprosy-dlya-pary": "100 вопросов для пары", "/bank-vremeni": "Банк времени: что это и как работает", "/kak-sozdat-soobshchestvo": "Как создать сообщество взаимопомощи", "/kak-naiti-ekoposelenie": "Как найти экопоселение или общину", "/kak-naiti-druzei": "Как найти друзей взрослому", "/komu-mozhno-doveryat": "Кому можно доверять", "/esli-to": "План «если — то»: как довести дело до конца",
+         "/voprosy-dlya-pary": "100 вопросов для пары", "/bank-vremeni": "Банк времени: что это и как работает", "/kak-sozdat-soobshchestvo": "Как создать сообщество взаимопомощи", "/kak-naiti-ekoposelenie": "Как найти экопоселение или общину", "/kak-naiti-druzei": "Как найти друзей взрослому", "/komu-mozhno-doveryat": "Кому можно доверять", "/esli-to": "План «если — то»: как довести дело до конца", "/kak-sprosit": "Как спросить: справочник вопросов для любой страны",
          "/uchastok": "Планировщик участка: подробный рассказ", "/svet": "Графики отключений света", "/manifest": "Манифест JoyDAO", "/rules": "Свод правил", "/predlozheniya": "Предложения сообщества",
          "/ot-avtora": "От автора"}
 RU_ONLY = {"/voprosy-dlya-pary", "/bank-vremeni", "/kak-sozdat-soobshchestvo", "/kak-naiti-ekoposelenie", "/kak-naiti-druzei", "/komu-mozhno-doveryat"}
-REL = {"uchastok": ("/pro-uchastok", "/kak-naiti-ekoposelenie", "/pro-mir", "/esli-to"), "esli-to": ("/pro-sad", "/pro-ugadai", "/uchastok"),
+REL = {"kak-sprosit": ("/komu-mozhno-doveryat", "/kak-naiti-druzei", "/kak-sozdat-soobshchestvo", "/opros", "/pro-ugadai", "/manifest"), "uchastok": ("/pro-uchastok", "/kak-naiti-ekoposelenie", "/pro-mir", "/esli-to"), "esli-to": ("/pro-sad", "/pro-ugadai", "/uchastok"),
        "voprosy-dlya-pary": ("/komu-mozhno-doveryat", "/pro-ugadai", "/opros", "/esli-to"), "bank-vremeni": ("/kak-sozdat-soobshchestvo", "/pro-joy", "/pro-mir", "/manifest"),
        "kak-naiti-ekoposelenie": ("/kak-sozdat-soobshchestvo", "/pro-mir", "/uchastok", "/manifest"),
-       "kak-naiti-druzei": ("/komu-mozhno-doveryat", "/kak-sozdat-soobshchestvo", "/pro-ugadai", "/voprosy-dlya-pary"),
-       "komu-mozhno-doveryat": ("/kak-naiti-druzei", "/opros", "/pro-joy", "/kak-sozdat-soobshchestvo"),
+       "kak-naiti-druzei": ("/kak-sprosit", "/komu-mozhno-doveryat", "/kak-sozdat-soobshchestvo", "/pro-ugadai", "/voprosy-dlya-pary"),
+       "komu-mozhno-doveryat": ("/kak-sprosit", "/kak-naiti-druzei", "/opros", "/pro-joy", "/kak-sozdat-soobshchestvo"),
        "kak-sozdat-soobshchestvo": ("/kak-naiti-druzei", "/kak-naiti-ekoposelenie", "/bank-vremeni", "/predlozheniya", "/pro-mir", "/manifest"),
-       "svet": ("/pro-tech", "/pro-obmen", "/pro-ugadai"), "svet/": ("/pro-ugadai", "/pro-blizhe", "/pro-obmen"),
+       "svet": ("/kak-sprosit", "/pro-tech", "/pro-obmen", "/pro-ugadai"), "svet/": ("/pro-ugadai", "/pro-blizhe", "/pro-obmen"),
        "manifest": ("/pro-mir", "/predlozheniya", "/kak-sozdat-soobshchestvo", "/rules"), "rules": ("/manifest", "/pro-joy", "/pro-obmen"), "ot-avtora": ("/manifest", "/pro-mir", "/pro-ugadai"),
        "pro-ugadai": ("/kak-naiti-druzei", "/pro-blizhe", "/opros"), "pro-blizhe": ("/voprosy-dlya-pary", "/pro-ugadai"), "pro-sad": ("/pro-uchastok", "/pro-ugadai"),
        "pro-obmen": ("/bank-vremeni", "/kak-sozdat-soobshchestvo", "/pro-joy"), "pro-uchastok": ("/kak-naiti-ekoposelenie", "/pro-mir", "/pro-sad"), "pro-tech": ("/pro-uchastok", "/pro-obmen"),
-       "pro-joy": ("/komu-mozhno-doveryat", "/opros", "/pro-obmen"), "pro-mir": ("/kak-naiti-ekoposelenie", "/kak-sozdat-soobshchestvo", "/pro-uchastok", "/manifest"), "opros": ("/komu-mozhno-doveryat", "/pro-ugadai", "/pro-blizhe", "/pro-joy")}
+       "pro-joy": ("/komu-mozhno-doveryat", "/opros", "/pro-obmen"), "pro-mir": ("/kak-naiti-ekoposelenie", "/kak-sozdat-soobshchestvo", "/pro-uchastok", "/manifest"), "opros": ("/kak-sprosit", "/komu-mozhno-doveryat", "/pro-ugadai", "/pro-blizhe", "/pro-joy")}
 REL_CSS = """.rel{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 24px}.rel a{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,250,241,.75);color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}.rel a:hover{border-color:var(--acc)}.mf .rel{justify-content:center}html:not([lang=ru]) [data-ru]{display:none}"""
 
 
