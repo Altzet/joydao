@@ -159,6 +159,10 @@ def test_stati_i_svet_uk(monkeypatch):
     v = cl.get("/voprosy-dlya-pary").text
     assert v.count("<li>") >= 100 and 'translate="no"' in v and "бесплатн" not in v
     assert "Банк времени" in cl.get("/bank-vremeni").text
+    k = cl.get("/kak-sozdat-soobshchestvo").text  # 28.12: статья о сообществе взаимопомощи
+    assert "семь шагов" in k and 'href="/predlozheniya"' in k and 'translate="no"' in k and "/kak-sozdat-soobshchestvo<" in cl.get("/sitemap.xml").text
+    assert all('href="/kak-sozdat-soobshchestvo"' in cl.get(p).text for p in ("/", "/bank-vremeni", "/pro-mir", "/manifest"))
+    assert 'href="/kak-sozdat-soobshchestvo"' not in cl.get("/uk/").text + cl.get("/en/pro-mir").text
     u = cl.get("/uk/svet/kyiv/1.1").text
     assert "Графік відключень світла: черга 1.1, Київ" in u and 'hreflang="uk"' in u and 'href="/uk/svet/kyiv/1.1"' in u
     assert "Черга 1.1 — графік відключень світла, Київ" in u
