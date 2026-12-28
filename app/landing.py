@@ -34,7 +34,7 @@ text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
 .site .langs a:hover,.site .langs a[aria-current]{color:var(--ink,#1F2A24)}.site .langs a[aria-current]{font-weight:600}
 @media(max-width:860px){header.site nav{order:3;width:calc(100% + 16px);margin:0 -8px;flex-wrap:wrap;overflow:visible}.site nav a{padding:6px 9px;font-size:14px}.site .play{margin-left:auto}}
 .site .me{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 10px 0 4px;border-radius:99px;text-decoration:none;color:var(--ink,#2B231B);font-size:14px;font-weight:600;white-space:nowrap;background:none;border:1px solid var(--line,#EEDDC2);cursor:pointer;font-family:inherit}
-.site .me i{width:28px;height:28px;border-radius:50%;background:var(--acc-soft,#E6F2EA) center/cover;color:var(--acc,#1F7A5C);display:flex;align-items:center;justify-content:center;font-style:normal}
+.site .me i{width:28px;height:28px;border-radius:50%;box-sizing:border-box;flex:none;color:#F0A81E;display:flex;background:center/cover}.site .me i.ph{border:2px solid;box-shadow:0 0 7px currentColor}.site .me i svg{width:100%}
 .site .me.out{padding:0 14px;color:var(--acc,#1F7A5C)}.site .me[hidden]{display:none}
 .me-err{position:fixed;z-index:30;top:64px;left:12px;right:12px;max-width:420px;margin:0 auto;padding:14px 16px;border-radius:14px;background:#17120E;color:#FBF3E6;font-size:15px;line-height:1.45;box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}
 .me-err a{color:#F0B455;font-weight:600}
@@ -69,12 +69,16 @@ TABS = (("/nunu?to=day", "Сегодня", "day"), ("/sad", "Сад", "sad"), ("
 # профиль в шапке: вход общий для всего сайта (localStorage "obmen-login", его же читают /obmen и /nunu, живёт 30 дней).
 # Вошёл — аватар и имя открывают настройки (28.12); нет — «Войти» в один тап: окно Telegram (кто уже входил в этом
 # браузере, только подтверждает). Внутри Telegram вход и так автоматический — кнопка не нужна.
+# Кружок у имени — огонёк цвета настроения (28.12), как meDot в static/nunu.html; цвета — MOOD оттуда же, отметки лежат в браузере
 # ponytail: браузер не может сам прочитать вход в приложении Telegram — это закрыто самим Telegram
 ME_JS = """<script>(function(){var b=document.querySelector(".site .me"),d,u;try{d=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){}
 if(d||/tgWebAppData/.test(location.hash))return;b.hidden=false;
 try{u=JSON.parse(decodeURIComponent(localStorage.getItem("obmen-login")||""));if(Date.now()/1e3-u.auth_date>30*86400)u=null}catch(e){u=null}
 if(u){var a=document.createElement("a");a.className="me";a.href="/nunu?to=settings";a.title="Настройки";var i=document.createElement("i"),n=document.createElement("b");
-if(u.photo_url)i.style.backgroundImage="url("+JSON.stringify(u.photo_url)+")";else i.textContent=(u.first_name||"?")[0];n.textContent=u.first_name||"Профиль";
+i.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><circle cx="10" cy="10" r="9.8" opacity=".3"/><circle cx="10" cy="10" r="7" opacity=".5"/><circle cx="10" cy="10" r="4.6"/><circle cx="10" cy="10" r="2.7" fill="#FFFBE0"/></svg>';
+try{var C=["#F2B544","#5DCAA5","#F0997B","#9C93E6"],q=-1,h=72;JSON.parse(localStorage.getItem("nunu-mood")||"[]").forEach(function(m){var t=(Date.now()-Date.parse(m.t))/36e5;if(C[m.q]&&t>=0&&t<h){h=t;q=m.q}});if(q>=0)i.style.color=C[q]}catch(e){}
+if(u.photo_url){var f=new Image();f.onload=function(){i.textContent="";i.className="ph";i.style.backgroundImage="url("+JSON.stringify(f.src)+")"};f.src=u.photo_url}
+n.textContent=u.first_name||"Профиль";
 a.append(i,n);b.replaceWith(a);return}
 function ld(f){var s=document.createElement("script");s.src="https://telegram.org/js/telegram-widget.js?22";s.onload=f;s.onerror=function(){s.remove();if(f)no()};document.head.appendChild(s)}
 function no(){if(document.querySelector(".me-err"))return;var e=document.createElement("p"),a=document.createElement("a");e.className="me-err";e.setAttribute("role","alert");
