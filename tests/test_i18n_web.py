@@ -163,6 +163,10 @@ def test_stati_i_svet_uk(monkeypatch):
     assert "семь шагов" in k and 'href="/predlozheniya"' in k and 'translate="no"' in k and "/kak-sozdat-soobshchestvo<" in cl.get("/sitemap.xml").text
     assert all('href="/kak-sozdat-soobshchestvo"' in cl.get(p).text for p in ("/", "/bank-vremeni", "/pro-mir", "/manifest"))
     assert 'href="/kak-sozdat-soobshchestvo"' not in cl.get("/uk/").text + cl.get("/en/pro-mir").text
+    e = cl.get("/kak-naiti-ekoposelenie").text  # 28.12: статья о поиске экопоселения
+    assert "<table>" in e and 'href="/poselenie"' in e and "/kak-naiti-ekoposelenie<" in cl.get("/sitemap.xml").text
+    assert all('href="/kak-naiti-ekoposelenie"' in cl.get(p).text for p in ("/", "/kak-sozdat-soobshchestvo", "/pro-mir", "/uchastok"))
+    assert 'href="/kak-naiti-ekoposelenie"' not in cl.get("/uk/").text + cl.get("/uk/uchastok").text
     u = cl.get("/uk/svet/kyiv/1.1").text
     assert "Графік відключень світла: черга 1.1, Київ" in u and 'hreflang="uk"' in u and 'href="/uk/svet/kyiv/1.1"' in u
     assert "Черга 1.1 — графік відключень світла, Київ" in u
