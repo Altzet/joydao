@@ -67,13 +67,13 @@ IC = {"mosty": '<path d="M3 15c3-5 15-5 18 0"/><path d="M3 15v4M21 15v4M7.5 11.6
 # меню приложения (23.12), то же в static/nunu.html (NAV/NI): «Карта» по центру, страницы сайта — в «Ещё»
 TABS = (("/nunu?to=day", "Сегодня", "day"), ("/sad", "Сад", "sad"), ("/nunu?to=map", "Карта", "mosty"), ("/nunu?startapp=plot", "Участок", "plot"))
 # профиль в шапке: вход общий для всего сайта (localStorage "obmen-login", его же читают /obmen и /nunu, живёт 30 дней).
-# Вошёл — аватар и имя ведут на свой остров; нет — «Войти» в один тап: окно Telegram (кто уже входил в этом
+# Вошёл — аватар и имя открывают настройки (28.12); нет — «Войти» в один тап: окно Telegram (кто уже входил в этом
 # браузере, только подтверждает). Внутри Telegram вход и так автоматический — кнопка не нужна.
 # ponytail: браузер не может сам прочитать вход в приложении Telegram — это закрыто самим Telegram
 ME_JS = """<script>(function(){var b=document.querySelector(".site .me"),d,u;try{d=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){}
 if(d||/tgWebAppData/.test(location.hash))return;b.hidden=false;
 try{u=JSON.parse(decodeURIComponent(localStorage.getItem("obmen-login")||""));if(Date.now()/1e3-u.auth_date>30*86400)u=null}catch(e){u=null}
-if(u){var a=document.createElement("a");a.className="me";a.href="/nunu?to=map";a.title="Мой остров";var i=document.createElement("i"),n=document.createElement("b");
+if(u){var a=document.createElement("a");a.className="me";a.href="/nunu?to=settings";a.title="Настройки";var i=document.createElement("i"),n=document.createElement("b");
 if(u.photo_url)i.style.backgroundImage="url("+JSON.stringify(u.photo_url)+")";else i.textContent=(u.first_name||"?")[0];n.textContent=u.first_name||"Профиль";
 a.append(i,n);b.replaceWith(a);return}
 function ld(f){var s=document.createElement("script");s.src="https://telegram.org/js/telegram-widget.js?22";s.onload=f;s.onerror=function(){s.remove();if(f)no()};document.head.appendChild(s)}
