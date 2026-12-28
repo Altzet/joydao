@@ -44,3 +44,11 @@ def test_bottom_menu_is_the_app_menu():
     game = Path(pause.__file__).parent.parent.joinpath("static/nunu.html").read_text("utf-8")
     nav = game[game.index("const NAV=["):game.index("const MORE=")]
     assert [m for m in re.findall(r'\["\w+","([^"]+)"', nav)] == names
+
+
+def test_name_button_opens_settings():
+    """28.12: кнопка с аватаром и именем в шапке открывает настройки — в игре и на страницах сайта."""
+    from app import landing, pause
+    game = Path(pause.__file__).parent.parent.joinpath("static/nunu.html").read_text("utf-8")
+    assert '<button class="me" data-n="settings"' in game and 'b.dataset.n==="settings")settings()' in game
+    assert 'a.href="/nunu?to=settings"' in landing.ME_JS and 'get("to")==="settings"' in game
