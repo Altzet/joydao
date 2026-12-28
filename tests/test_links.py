@@ -42,3 +42,10 @@ def test_queue_links_keep_language_and_ru_only_hidden():
     out = i18n_web.page(s, "uk", "/svet/kyiv")
     assert 'href="/uk/svet/kyiv/1.1"' in out and "/bank-vremeni" not in out
     assert "/bank-vremeni" in i18n_web.page(s, "ru", "/svet/kyiv")
+
+
+def test_external_links_open_in_new_window():
+    """28.12: правило пользователя. Обработчик стоит на каждой странице сайта."""
+    c = TestClient(pause.app)
+    for u in ("/", "/o-joydao", "/manifest", "/rules", "/opros", "/svet", "/mir", "/poselenie", "/obmen", "/predlozheniya", *("/" + k for k in pages.PAGES)):
+        assert 'a.target="_blank"' in c.get(u).text, u
