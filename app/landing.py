@@ -98,7 +98,11 @@ LOGO = ('<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rec
         '<path d="M18.5 18.5q3.5-2.5 6.5-1" stroke="#BA7517" stroke-width="1.6" fill="none"/><ellipse cx="26" cy="19.5" rx="3" ry="1.6" fill="#F3E8CF"/></svg>')
 # raw-строка: иначе \b в регулярке JS становится символом backspace (кнопка бота в Telegram молчала до 09.12)
 # Вошёл (в Telegram или на сайте) — кнопки мостов открываются здесь же (data-web); гостя ведут в бота (27.12)
-TG_JS = r"""<script>(function(){var d,u;function web(){document.querySelectorAll("a[data-web]").forEach(function(a){a.href=a.dataset.web;a.removeAttribute("data-web")})}
+# 28.12 правило пользователя: ссылки на внешние ресурсы открываются в новом окне. Один обработчик на все страницы, видит и ссылки из админки;
+# свой бот (t.me/…JoyDAO_bot) — это сам JoyDAO, он открывается как прежде. Внутри Telegram ссылки ведёт go().
+TG_JS = r"""<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");
+if(!a||!/^https?:$/.test(a.protocol)||a.origin===location.origin||/^https:\/\/t\.me\/\w*joydao_bot\b/i.test(a.href))return;a.target="_blank";a.relList.add("noopener")},true);
+(function(){var d,u;function web(){document.querySelectorAll("a[data-web]").forEach(function(a){a.href=a.dataset.web;a.removeAttribute("data-web")})}
 try{d=JSON.parse(sessionStorage.getItem("__telegram__initParams")||"{}").tgWebAppData}catch(e){}
 if(!d&&!/tgWebAppData/.test(location.hash)){try{u=JSON.parse(decodeURIComponent(localStorage.getItem("obmen-login")||""));if(Date.now()/1e3-u.auth_date<30*86400)web()}catch(e){}return}
 web();
