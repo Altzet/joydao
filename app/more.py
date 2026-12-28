@@ -117,7 +117,8 @@ def page() -> HTMLResponse:
     s = (DIR / "index.html").read_text(encoding="utf-8")
     files = [[f"/more/{n}?v={_v(n)}", (DIR / n).stat().st_size] for n in FILES]
     links = "".join(f'<li><a href="{u}">{t}</a></li>'
-                    for u, t in (*landing.menu(), ("/rules", "Правила"), ("/predlozheniya", "Предложения"), ("/obmen", "Обмен"), ("/o-joydao", "Подробно о JoyDAO")) if u not in ("/", "/ot-avtora"))
+                    for u, t in (*landing.menu(), ("/rules", "Правила"), ("/predlozheniya", "Предложения"), ("/obmen", "Обмен"), ("/o-joydao", "Подробно о JoyDAO")) if u not in ("/", "/ot-avtora")) \
+        + '<li><a data-ru href="/kak-sozdat-soobshchestvo">Как создать сообщество</a></li>'  # статья только на русском: на /uk/ и /en/ ссылку убирает i18n_web
     for k, v in (("%BOTID%", config.BOT_TOKEN.split(":")[0]), ("<!--HEAD-->", landing.seo_head(nunu_admin.live_lp() | {"off": ["faq"]})), ("<!--LINKS-->", links),
                  ("<!--TG-->", landing.tg_js()), ("%FILES%", json.dumps(files)),
                  ("%BOT%", f"https://t.me/{config.BOT_USERNAME}/{config.NUNU_APP}")):
