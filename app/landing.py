@@ -513,7 +513,7 @@ ICON = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="pr
 
 
 # 23.12 страницы, на которые с главной больше ничего не ведёт; третье поле — статья только на русском
-FOOT = (("/svet", "Графики света", 0), ("/pro-mir", "Мир JoyDAO", 0), ("/voprosy-dlya-pary", "100 вопросов для пары", 1), ("/bank-vremeni", "Банк времени", 1), ("/kak-sozdat-soobshchestvo", "Как создать сообщество", 1))
+FOOT = (("/svet", "Графики света", 0), ("/pro-mir", "Мир JoyDAO", 0), ("/voprosy-dlya-pary", "100 вопросов для пары", 1), ("/bank-vremeni", "Банк времени", 1), ("/kak-sozdat-soobshchestvo", "Как создать сообщество", 1), ("/kak-naiti-ekoposelenie", "Как найти экопоселение", 1))
 OLD_SEO = {"JoyDAO — игры для друзей и пар, сад намерений и обмен без денег", "JoyDAO — сообщество обмена без денег и игры для друзей"}
 
 

@@ -265,6 +265,68 @@ PAGES = {
                 ("Где искать людей, если знакомых мало?", "Там, где уже что-то делают вместе: на курсах, в волонтёрских группах, в клубах по интересам. Начните с одного человека и одного дела."),
                 ("Можно ли создать сообщество, если все живут в разных городах?", "Да. Созванивайтесь в один и тот же день, помогайте советом, уроками, работой за компьютером. О встрече вживую договоритесь отдельно.")],
     },
+    # 28.12: статья под запросы «экопоселение», «родовые поместья», «община для жизни» (текст согласован с пользователем)
+    "kak-naiti-ekoposelenie": {
+        "title": "Как найти экопоселение или общину для жизни: список и советы · JoyDAO",
+        "desc": "Экопоселения, родовые поместья и общины, куда можно приехать в гости и остаться: Украина, Европа, США. Как выбрать место, о чём спросить до поездки и как понять, что вы подходите друг другу.",
+        "h1": "Как найти экопоселение или общину для жизни",
+        "img": "/img/dver-poselenie.webp",
+        "body": """<p class="lead">Хочется жить среди людей, с которыми есть общие дела, и ближе к земле. Такие места есть, и многие из них принимают гостей. Мы собрали действующие экопоселения и общины, а ещё вопросы, которые стоит задать до поездки. Начинать лучше с гостевого визита.</p>
+<h2>Какие бывают поселения</h2>
+<ul><li><b>Экопоселение.</b> Люди живут рядом, берегут природу и многое делают вместе: огород, стройку, энергию от солнца. Дом и доход обычно у каждого свои.</li>
+<li><b>Родовые поместья.</b> У каждой семьи свой участок, часто около гектара, с домом, садом и огородом. Соседи помогают друг другу и собираются на праздники.</li>
+<li><b>Община с общей кассой.</b> Доход складывают вместе и вместе решают, на что его тратить.</li>
+<li><b>Кохаузинг.</b> У каждой семьи своё жильё, а кухня, двор или мастерская общие. Бывает и в городе.</li></ul>
+<h2>Где искать в Украине</h2>
+<p>Сеть <a href="https://genukraine.com.ua/" rel="nofollow noopener">GEN Ukraine</a> объединяет больше 60 поселений и инициатив. У неё есть <a href="https://map.genukraine.com.ua/" rel="nofollow noopener">карта</a> и <a href="https://genukraine.com.ua/katalog/" rel="nofollow noopener">каталог</a>. Вот несколько мест, с которых можно начать:</p>
+<ul><li><b>Простір Любові</b>, Житомирская область. Живут вместе больше 17 лет, соседи помогают друг другу. Можно пожить в общем доме.</li>
+<li><b>Ємельянівка</b>, Житомирская область. Родовые поместья, общий дом, поездки в город вместе.</li>
+<li><b>Радарія</b>, Киевская область, 80 км от Киева. Ждут людей, которые ценят добрососедство и природу.</li>
+<li><b>Буша</b>, Винницкая область. Общие рабочие дни (толоки), есть генератор и интернет, подходит для удалённой работы.</li>
+<li><b><a href="https://rubryka.com/en/article/ekoposelennya-zeleni-kruchi/" rel="nofollow noopener">Зелені Кручі</a></b>, Киевская область. У каждой семьи свой дом, новых соседей принимают, когда согласны все (сведения 2024 года).</li></ul>
+<p>Контакты координаторов первых четырёх мест есть на <a href="https://genukraine.com.ua/proyekty/spilni-prostory/" rel="nofollow noopener">странице о временном жилье</a>.</p>
+<h2>Где искать в Европе и США</h2>
+<table><tr><th>Место</th><th>Что там</th><th>Как приехать</th></tr>
+<tr><td><a href="https://suderbyn.se/ecovillage/" rel="nofollow noopener">Suderbyn</a>, Швеция, Готланд</td><td>15–25 человек, общий огород, машины и велосипеды. Говорят по-английски</td><td><a href="https://suderbyn.se/contact/apply-to-visit-and-stay/" rel="nofollow noopener">Пробный год</a>, от 20 часов общих дел в неделю</td></tr>
+<tr><td><a href="https://www.tamera.org/" rel="nofollow noopener">Tamera</a>, Португалия</td><td>Около 160 жителей, внутри экономика дара</td><td><a href="https://www.tamera.org/visit/" rel="nofollow noopener">Гостевой сезон</a>, курсы и дни открытых дверей</td></tr>
+<tr><td><a href="https://siebenlinden.org/en/ecovillage-2/sieben-linden/" rel="nofollow noopener">Sieben Linden</a>, Германия</td><td>Кооператив, больше 100 га земли и леса, дома из соломы</td><td><a href="https://siebenlinden.org/en/visit-us/" rel="nofollow noopener">Информационные дни</a>, курс, пробный срок. Понадобится немецкий</td></tr>
+<tr><td><a href="https://svanholm.dk/english/" rel="nofollow noopener">Svanholm</a>, Дания</td><td>Община с общим доходом в 60 км от Копенгагена</td><td>Можно начать волонтёром. Понадобится датский</td></tr>
+<tr><td><a href="https://www.dancingrabbit.org/about-dancing-rabbit-ecovillage/about-us-overview/" rel="nofollow noopener">Dancing Rabbit</a>, США, Миссури</td><td>У каждого свой дом и доход, машины общие</td><td><a href="https://www.dancingrabbit.org/ecovillage-life/residency-membership/" rel="nofollow noopener">Гостевая программа</a>, потом полгода проживания</td></tr>
+<tr><td><a href="https://www.twinoaks.org/" rel="nofollow noopener">Twin Oaks</a>, США, Вирджиния</td><td>Общий доход, труд считают часами</td><td><a href="https://www.twinoaks.org/twinoaks-visits-60/visit-tour/visitor-program" rel="nofollow noopener">Три недели в гостях</a>, затем пробное членство</td></tr></table>
+<p>Больше мест по всему миру есть в <a href="https://www.ic.org/directory/" rel="nofollow noopener">каталоге Foundation for Intentional Community</a>.</p>
+<h2>Эксперименты: новые способы жить вместе</h2>
+<p>Есть места, где только пробуют новое устройство общей жизни. Может быть, одно из них подойдёт именно вам.</p>
+<ul><li><b><a href="https://www.traditionaldreamfactory.com/citizenship" rel="nofollow noopener">Traditional Dream Factory</a></b>, Португалия, Абела. Деревня-ДАО: жители голосуют, а присутствие и вклад каждого учитывают. Чтобы стать участником, нужно прожить там 14 дней, получить поручительство трёх человек и купить от 30 токенов $TDF. Дома для постоянной жизни <a href="https://www.traditionaldreamfactory.com/roadmap" rel="nofollow noopener">ещё на стадии проекта</a>. Цена токена может меняться, поэтому сначала съездите в гости.</li>
+<li><b><a href="https://onecommunityglobal.org/resource-based-economy/" rel="nofollow noopener">One Community</a></b>, США. Хотят построить жизнь на ресурсо-ориентированной экономике и ищут <a href="https://onecommunityglobal.org/one-community-membership/" rel="nofollow noopener">40 первых жителей</a>. Деньги на землю ещё собирают, а чертежи и планы уже открыты для всех.</li></ul>
+<h2>Как выбрать своё место</h2>
+<ol><li><b>Решите, что для вас главное.</b> Земля и дом, люди рядом, школа для детей, удалённая работа. Двух-трёх пунктов хватит, чтобы сократить список.</li>
+<li><b>Выберите страну и язык.</b> На каком языке вам легко шутить и спорить, на том легче и жить вместе.</li>
+<li><b>Напишите и расскажите о себе.</b> Кто вы, что умеете, что ищете. Живое письмо на несколько фраз читают охотнее.</li>
+<li><b>Приезжайте в обычные дни.</b> Праздник покажет место красивым, а будни покажут, как там живут. Хорошо увидеть и зиму.</li>
+<li><b>Поработайте вместе.</b> За неделю общих дел станет ясно, легко ли вам с этими людьми.</li>
+<li><b>Дайте себе время.</b> Сначала поживите в гостях, а продажу квартиры и крупные взносы решайте потом.</li></ol>
+<h2>О чём спросить до поездки</h2>
+<ul><li>Есть ли сейчас место и для кого?</li>
+<li>Сколько стоит месяц и что в это входит?</li>
+<li>На кого оформлены земля и дома?</li>
+<li>Как принимают решения и как решают споры?</li>
+<li>Сколько часов в неделю общие дела?</li>
+<li>Что будет с вложенными деньгами, если человек уедет?</li>
+<li>Можно ли поговорить с теми, кто уже уехал?</li></ul>
+<p>Там, где людям есть что рассказать, на такие вопросы отвечают спокойно. По земле и договорам посоветуйтесь с юристом в той стране.</p>
+<h2>Можно начать там, где вы живёте</h2>
+<p>Переезд требует времени, а своих людей можно собирать уже сейчас. Позовите нескольких друзей, сделайте вместе первое дело. Как это устроить, мы рассказали в статье «<a href="/kak-sozdat-soobshchestvo">Как создать сообщество взаимопомощи</a>».</p>
+<p>JoyDAO — сообщество друзей, которые понимают друг друга и помогают друг другу. Своего поселения на земле у нас пока нет, оно в планах на будущее. Зато в «Мире JoyDAO» можно отметить место, где вы хотели бы жить с друзьями, и пройтись по поселению в 3D.</p>
+<p class="acts"><a class="btn" href="/poselenie">Пройтись по поселению в 3D</a> <a class="btn g" href="/mir">Открыть карту мира</a></p>
+<p>Давайте сделаем сегодня первый шаг: выберите одно место из списка и напишите туда письмо.</p>
+<p class="src">Сведения взяты с сайтов самих поселений и сети GEN 28 декабря 2026 года. Условия меняются, поэтому перед поездкой уточните их письмом.</p>""",
+        "faq": [
+                ("Сколько стоит жить в экопоселении?", "Везде по-разному: где-то платят за комнату и еду, где-то покупают участок, где-то складывают доход вместе. Спросите о цене месяца и о взносе при вступлении."),
+                ("Можно ли приехать в экопоселение в гости?", "Во многие да, но почти везде сначала пишут и договариваются о датах."),
+                ("Чем экопоселение отличается от родовых поместий?", "В родовых поместьях каждая семья живёт на своём участке, часто около гектара. В экопоселении общего обычно больше: земля, техника, иногда кухня. Часто одно и то же место называют и так, и так."),
+                ("Можно ли переехать с детьми?", "Да, во многих поселениях живут семьи. Спросите, где учатся дети и далеко ли врач."),
+                ("Что делать, если подходящего места рядом нет?", "Собрать свой круг друзей там, где вы живёте, и съездить в гости туда, где уже получилось.")],
+    },
     "manifest": {
         "title": "Манифест JoyDAO — мосты доверия",
         "desc": "Доверие — основа JoyDAO: мосты доверия и путь от дефицита к изобилию: понимаем друг друга, доверяем друг другу, делимся достатком, разумно распоряжаемся тем, что у нас есть. Доверие меряем в JOY — его дают только настоящие дела.",
@@ -508,18 +570,19 @@ def render(slug: str, draft: dict | None = None) -> HTMLResponse:
 REL_T = {"/pro-ugadai": "Понимание: вопросы для друзей", "/pro-blizhe": "Узнай ближе: вопросы для двоих", "/pro-sad": "Сад намерений: цель на неделю",
          "/pro-obmen": "Обмен вещами, урожаем и умениями", "/pro-uchastok": "Участок мечты: дом и сад в 3D", "/pro-mir": "Мир JoyDAO: карта поселений",
          "/pro-tech": "Полезные технологии", "/pro-joy": "JOY: как мы меряем доверие", "/opros": "Опрос доверия: ответы по странам",
-         "/voprosy-dlya-pary": "100 вопросов для пары", "/bank-vremeni": "Банк времени: что это и как работает", "/kak-sozdat-soobshchestvo": "Как создать сообщество взаимопомощи", "/esli-to": "План «если — то»: как довести дело до конца",
+         "/voprosy-dlya-pary": "100 вопросов для пары", "/bank-vremeni": "Банк времени: что это и как работает", "/kak-sozdat-soobshchestvo": "Как создать сообщество взаимопомощи", "/kak-naiti-ekoposelenie": "Как найти экопоселение или общину", "/esli-to": "План «если — то»: как довести дело до конца",
          "/uchastok": "Планировщик участка: подробный рассказ", "/svet": "Графики отключений света", "/manifest": "Манифест JoyDAO", "/rules": "Свод правил", "/predlozheniya": "Предложения сообщества",
          "/ot-avtora": "От автора"}
-RU_ONLY = {"/voprosy-dlya-pary", "/bank-vremeni", "/kak-sozdat-soobshchestvo"}
-REL = {"uchastok": ("/pro-uchastok", "/pro-mir", "/esli-to"), "esli-to": ("/pro-sad", "/pro-ugadai", "/uchastok"),
+RU_ONLY = {"/voprosy-dlya-pary", "/bank-vremeni", "/kak-sozdat-soobshchestvo", "/kak-naiti-ekoposelenie"}
+REL = {"uchastok": ("/pro-uchastok", "/kak-naiti-ekoposelenie", "/pro-mir", "/esli-to"), "esli-to": ("/pro-sad", "/pro-ugadai", "/uchastok"),
        "voprosy-dlya-pary": ("/pro-ugadai", "/opros", "/esli-to"), "bank-vremeni": ("/kak-sozdat-soobshchestvo", "/pro-joy", "/pro-mir", "/manifest"),
-       "kak-sozdat-soobshchestvo": ("/bank-vremeni", "/predlozheniya", "/pro-mir", "/manifest"),
+       "kak-naiti-ekoposelenie": ("/kak-sozdat-soobshchestvo", "/pro-mir", "/uchastok", "/manifest"),
+       "kak-sozdat-soobshchestvo": ("/kak-naiti-ekoposelenie", "/bank-vremeni", "/predlozheniya", "/pro-mir", "/manifest"),
        "svet": ("/pro-tech", "/pro-obmen", "/pro-ugadai"), "svet/": ("/pro-ugadai", "/pro-blizhe", "/pro-obmen"),
        "manifest": ("/pro-mir", "/predlozheniya", "/kak-sozdat-soobshchestvo", "/rules"), "rules": ("/manifest", "/pro-joy", "/pro-obmen"), "ot-avtora": ("/manifest", "/pro-mir", "/pro-ugadai"),
        "pro-ugadai": ("/pro-blizhe", "/opros"), "pro-blizhe": ("/voprosy-dlya-pary", "/pro-ugadai"), "pro-sad": ("/pro-uchastok", "/pro-ugadai"),
-       "pro-obmen": ("/bank-vremeni", "/kak-sozdat-soobshchestvo", "/pro-joy"), "pro-uchastok": ("/pro-mir", "/pro-sad"), "pro-tech": ("/pro-uchastok", "/pro-obmen"),
-       "pro-joy": ("/opros", "/pro-obmen"), "pro-mir": ("/kak-sozdat-soobshchestvo", "/pro-uchastok", "/manifest"), "opros": ("/pro-ugadai", "/pro-blizhe", "/pro-joy")}
+       "pro-obmen": ("/bank-vremeni", "/kak-sozdat-soobshchestvo", "/pro-joy"), "pro-uchastok": ("/kak-naiti-ekoposelenie", "/pro-mir", "/pro-sad"), "pro-tech": ("/pro-uchastok", "/pro-obmen"),
+       "pro-joy": ("/opros", "/pro-obmen"), "pro-mir": ("/kak-naiti-ekoposelenie", "/kak-sozdat-soobshchestvo", "/pro-uchastok", "/manifest"), "opros": ("/pro-ugadai", "/pro-blizhe", "/pro-joy")}
 REL_CSS = """.rel{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 24px}.rel a{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,250,241,.75);color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}.rel a:hover{border-color:var(--acc)}.mf .rel{justify-content:center}html:not([lang=ru]) [data-ru]{display:none}"""
 
 
