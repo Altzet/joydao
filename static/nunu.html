@@ -2148,7 +2148,7 @@ function pKeep(){if(PS.guest)return;const h=[];let n=0;for(let i=PS.hist.length-
 function pHLoad(){if(PS.hL)return;PS.hL=1;if(PS.hist.length)return;const r=ls.get("nunu-ph");try{if(r&&r.p===(plot.pid||"p1")&&pNz(r.c)===pNz(pSnap()))PS.hist=r.h}catch(e){}}
 const pCanUndo=()=>!PS.guest&&!!(PS.draft&&PS.draft.length||PS.hist.length);
 function pUb(){const b=$("pu");if(b){const on=pCanUndo();b.style.opacity=on?"":".45";b.setAttribute("aria-disabled",String(!on))}}
-let pSayT=0;function pSay(t){const w=$("mapw");if(!w)return;let e=$("psay");if(!e){e=document.createElement("div");e.id="psay";e.setAttribute("role","status");w.appendChild(e)}e.textContent=t;e.classList.add("on");clearTimeout(pSayT);pSayT=setTimeout(()=>e.classList.remove("on"),1800)}
+let pSayT=0;function pSay(t,ms){const w=$("mapw");if(!w)return;let e=$("psay");if(!e){e=document.createElement("div");e.id="psay";e.setAttribute("role","status");w.appendChild(e)}e.textContent=t;e.classList.add("on");clearTimeout(pSayT);pSayT=setTimeout(()=>e.classList.remove("on"),ms||1800)}
 function pUndo(){if(PS.guest)return false;if(PS.draft&&PS.draft.length){PS.draft.pop();return true}  /* линия или фигура ещё чертится — убираем последнюю точку */
 let h;const now=pNz(pSnap());while((h=PS.hist.pop())&&pNz(h)===now);if(!h){pKeep();return false}h=JSON.parse(h);if(Array.isArray(h))h={o:h,n:(plot.site||{}).n,s:plot.sides,d:plot.diags,t:plot.sat};
 pM().objs=h.o;plot.site=plot.site||{};h.n==null?delete plot.site.n:plot.site.n=h.n;for(const[k,v]of[["sides",h.s],["diags",h.d],["sat",h.t]])v==null?delete plot[k]:plot[k]=v;
@@ -2335,8 +2335,50 @@ app.querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>{if(!b.dataset.ok){b.
 const id=b.dataset.pd;plot.alt=(plot.alt||[]).filter(x=>x.id!==id);seeds.forEach(x=>{if(x.lp===id){delete x.loff;delete x.lp}});saveSeeds();savePlot();plotPick()});
 [["ptpl","tple",PGA],["ptpl2","tple2",PGF]].forEach(([b,e,P0])=>$(b).onclick=()=>{if(L.length>=PMAX){$(e).textContent=`Проектов уже ${PMAX}. Удали ненужный — и план встанет новым проектом.`;return}pTpl(P0)});
 if($("padd"))$("padd").onclick=()=>{const v=nm($("pnew").value);if(!v){$("pne").textContent="Придумай название";return}
-const id=pid();plot.alt=[...(plot.alt||[]),{id,name:v,data:{}}];if(!plot.pid)plot.pid="p1";plotSwitch(id);plotMap()}}
-function plotMap(opt){opt=opt||{};setNav("plot");ev1("plot_open");document.body.classList.add("on-map");document.body.classList.toggle("guest",!!PS.guest);if(!PS.guest){pSync();pHLoad();pKeep();if(API&&!opt.noComm)API("/plot/comments").then(c=>{myComm=c;if($("pm")&&!PS.guest){pDraw();pPanel()}},()=>{})}if(opt.fresh!=null){PS.fresh=opt.fresh;PS.seed=opt.fresh;PS.sel=null}
+const id=pid();plot.alt=[...(plot.alt||[]),{id,name:v,data:{}}];if(!plot.pid)plot.pid="p1";PS.qs=0;plotSwitch(id);plotMap()}}
+/* быстрый старт (29.12): вместо пустой карты новичок выбирает размер и что хочется, план собирается сам и сразу правится.
+Готовые гектары и пустая карта — рядом: выбор всегда за человеком */
+const pEmpty=()=>!plot.sides&&!plot.diags&&!plot.sat&&!(pM().objs||[]).length&&!Object.entries(plot.site||{}).some(([k,v])=>k!=="n"&&k!=="gate"&&v)&&!seeds.some(x=>x.loc)&&PS.place==null&&PS.tool==="move",
+QS=[[20,20,"4 сотки"],[20,30,"6 соток"],[25,40,"10 соток"],[30,50,"15 соток"],[50,50,"25 соток"]],
+QW=[["house","🏠","Дом",1],["bath","🛖","Баня"],["glass","🌱","Теплица",1],["beds","🥬","Грядки",1],["fruit","🍎","Плодовый сад",1],["rest","⛱️","Беседка",1],["pond","🦆","Пруд"],["kids","🎠","Детский уголок"],["garage","🚗","Гараж"]];
+/* расстановка: каждому объекту — желаемое место в долях участка; берём ближайшее свободное. Улица и въезд сверху, грядки снизу на солнце */
+function pLay(W,H,w){const A=W*H,objs=[],used=[],miss=[],lw=1.2,cx=psnap(W*.6),has=k=>w.includes(k),
+free=(x,y,a,b,g)=>!used.some(u=>x<u[0]+u[2]+g&&u[0]<x+a+g&&y<u[1]+u[3]+g&&u[1]<y+b+g),
+spot=(a,b,px,py,m,g)=>{let best=null;for(let y=m;y+b<=H-m+1e-6;y+=.5)for(let x=m;x+a<=W-m+1e-6;x+=.5){const d=Math.hypot(x+a/2-px*W,y+b/2-py*H);if((!best||d<best[0])&&free(x,y,a,b,g))best=[d,x,y]}if(best)used.push([best[1],best[2],a,b]);return best&&best.slice(1)},
+put=(k,n,x,y,a,b,more)=>objs.push({id:pid(),k,n,x:psnap(x),y:psnap(y),w:a,h:b,hh:PK[k][5],fix:PK[k][6],...more}),
+one=(k,n,sizes,px,py,m,g,more)=>{for(const[a,b]of sizes){const p=spot(a,b,px,py,m,g);if(p){put(k,n,p[0],p[1],a,b,more);return p}}return null},
+no=k=>miss.push(QW.find(q=>q[0]===k)[2]);
+const ph=psnap(H*.7);used.push([cx-lw/2,0,lw,ph]);
+if(has("house")&&!one("house","Дом",[...(A>=1200?[[10,8]]:[]),...(A>=500?[[8,6]]:[]),[6,5],[5,4],[4,3]],.3,.2,Math.min(W,H)<18?1:3,.4,{hh:6,d3:{mat:"der",rc:"#7A3B2A"}}))no("house");
+if(has("garage")&&!one("garage","Гараж",[[4,6],[3.5,5]],.85,.12,1,.6))no("garage");
+if(has("bath")&&!one("shed","Баня",[[5,4],[4,3]],.88,.36,1,1,{hh:3}))no("bath");
+if(has("beds")){let ok=0;for(const c of A>=900?[4,3,2]:[3,2]){const p=spot(4,c*1.8-.6,.25,.88,1,.8);if(p){for(let i=0;i<c;i++)put("bed","Грядка",p[0],p[1]+i*1.8,4,1.2);ok=1;break}}if(!ok)no("beds");else one("compost","Компост",[[1.5,1.5]],.03,.98,.5,.4)}
+if(has("glass")&&!one("greenhouse","Теплица",[[6,3],[4,3],[3,2]],.72,.92,1,.8,{d3:{var:"arch"}}))no("glass");
+if(has("pond")&&!one("pond","Пруд",[...(A>=900?[[7,5]]:[]),[4,3],[3,2]],.28,.56,1,1))no("pond");
+if(has("rest")&&!one("gazebo","Беседка",[[3,3]],.42,.6,1,.8))no("rest");
+if(has("kids")){if(one("swing","Качели",[[2,1.5]],.2,.44,1,1))one("lawn","Газон",[[4,3],[3,2]],.2,.5,1,.4);else no("kids")}
+if(has("fruit")){const N=Math.max(2,Math.min(12,Math.round(A/110))),sp=[["Яблоня","apple"],["Груша","pear"],["Вишня","cherry"]];let i=0;while(i<N&&one("fruit",sp[i%3][0],[[3,3]],.85,.55,2,1,{d3:{sp:sp[i%3][1]}}))i++;if(!i)no("fruit")}
+for(let i=0;i<3;i++)one("flowers","Клумба",[[1.5,1.5]],.45,.4,.5,.4);
+for(let i=0;i<4;i++)one("bush","Куст",[[1.2,1.2]],i%2?.95:.05,.3+i*.15,.5,.5);
+const gw=Math.min(3.5,psnap(W/5));objs.push({id:pid(),k:"gate",n:"Въезд, ворота",side:1,at:psnap(cx-gw/2),w:gw,fix:1},{id:pid(),k:"path",n:"Дорожка",pts:[[cx,0],[cx,ph]],lw,fix:1,d3:{pm:"tile"}});
+return{objs,miss}}
+function plotQuick(){PS.qk=0;document.body.classList.remove("on-map");const on=new Set(PS.qw||QW.filter(q=>q[3]).map(q=>q[0]));let[a0,b0]=PS.qab||[20,30];
+app.innerHTML=`${pHead("Мой участок","Назад")}<div class="card"><h2>Твой участок за минуту</h2><p class="note" style="margin:0">Выбери размер и что хочется видеть. План соберётся сам, потом двигай и меняй всё, что захочешь.</p>
+<div class="zone">Размер</div><div class="row" id="qsz">${QS.map(([a,b,t],i)=>`<button class="n" data-q="${i}">${t}</button>`).join("")}</div>
+<div class="pgrid"><div class="pf"><label class="zone" for="qa">Вдоль улицы, м</label><input id="qa" inputmode="decimal" maxlength="5" value="${a0}"></div><div class="pf"><label class="zone" for="qb">Вглубь, м</label><input id="qb" inputmode="decimal" maxlength="5" value="${b0}"></div></div>
+<div class="zone">Что будет на участке</div><div class="row" id="qwh">${QW.map(([k,e,t])=>`<button data-w="${k}">${e} <span>${t}</span></button>`).join("")}</div>
+<span class="err" id="qe" role="alert"></span><div style="position:sticky;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:2;background:var(--card);padding:8px 0"><button class="main-btn" id="qgo" style="width:100%;text-align:center">Собрать мой план</button></div></div>
+<div class="card"><h2>Или начни иначе</h2><button class="n" id="ptpl" style="text-align:left">🏡 Начать с готового плана: семейное поместье 1 га</button><button class="n" id="ptpl2" style="text-align:left">🔮 Начать с готового плана: поместье будущего</button><button class="n" id="qno" style="text-align:left">✏️ Пустая карта: рисовать с нуля</button></div>`;
+const mark=()=>{const a=pnum($("qa").value),b=pnum($("qb").value);app.querySelectorAll("[data-q]").forEach(x=>{const q=QS[+x.dataset.q],y=q[0]===a&&q[1]===b;x.className=y?"t":"n";x.setAttribute("aria-pressed",y)});
+app.querySelectorAll("[data-w]").forEach(x=>{const y=on.has(x.dataset.w);x.className=y?"t":"n";x.setAttribute("aria-pressed",y)})};mark();
+$("pbk").onclick=goBack;$("qa").oninput=$("qb").oninput=mark;
+app.querySelectorAll("[data-q]").forEach(x=>x.onclick=()=>{const q=QS[+x.dataset.q];$("qa").value=q[0];$("qb").value=q[1];$("qe").textContent="";mark()});
+app.querySelectorAll("[data-w]").forEach(x=>x.onclick=()=>{const k=x.dataset.w;on.has(k)?on.delete(k):on.add(k);mark()});
+$("ptpl").onclick=()=>pTpl(PGA);$("ptpl2").onclick=()=>pTpl(PGF);$("qno").onclick=()=>{PS.qs=1;plotMap({noComm:1})};
+$("qgo").onclick=()=>{const a=pnum($("qa").value),b=pnum($("qb").value),ok=x=>x!=null&&x>=8&&x<=200;if(!ok(a)||!ok(b)){$("qe").textContent="Сторона — от 8 до 200 м. Другой размер — на пустой карте.";return}
+const r=pLay(a,b,[...on]);PS.qw=[...on];PS.qab=[a,b];pHist();plot.site={...(plot.site||{}),n:"4"};plot.sides={1:{l:pm1(a)},2:{l:pm1(b)}};pM().objs=r.objs;PS.sel=null;PS.qk=1;ev("plot_draw");ev("plot_quick");pSave();plotMap({noComm:1});
+pSay(r.miss.length?"План готов. Места не хватило: "+r.miss.map(x=>I18N.t(x)).join(", "):"План готов. Нажми на объект, чтобы изменить",r.miss.length?5000:3000)}}
+function plotMap(opt){opt=opt||{};setNav("plot");ev1("plot_open");document.body.classList.add("on-map");document.body.classList.toggle("guest",!!PS.guest);if(!PS.guest){pSync();pHLoad();pKeep();if(API&&!opt.noComm)API("/plot/comments").then(c=>{myComm=c;if($("pm")&&!PS.guest){pDraw();pPanel()}},()=>{});if(opt.fresh==null&&!PS.qs&&pEmpty())return plotQuick()}if(opt.fresh!=null){PS.fresh=opt.fresh;PS.seed=opt.fresh;PS.sel=null}
 app.innerHTML=`<div id="mapw" class="pw" style="background:#D3DEC6">${pArt()}<div class="mctl"><button id="zi" aria-label="Приблизить">+</button><button id="zo" aria-label="Отдалить">−</button><button id="zm" aria-label="Весь участок">◎</button><button id="p3b" aria-label="Пройтись в 3D" style="font-size:14px;font-weight:600">3D</button><button id="pu" aria-label="Отменить">↶</button>${fsBtn()}</div>
 <div class="pcomp" aria-hidden="true">${pComp()}</div><button id="pvw" aria-label="Вид карты: спутник или схема" style="position:absolute;right:62px;top:10px;font-size:12px;color:#3B2F1A;background:rgba(255,248,231,.88);border:0;border-radius:10px;padding:6px 9px;line-height:1.1;text-align:right">${pVwTxt()}</button><div class="pslope" id="pslope">${pSlopeChip()}</div><div class="pscale" id="pscale"></div><div class="pmode" id="pmode" role="toolbar" aria-label="Режимы карты"></div>
 ${PS.guest?`<div class="gbar"><span>🏡 В гостях: <b>${esc(PS.guest.name)}</b></span><button class="n" id="ghome">Домой</button></div>`:""}<div class="card min" id="sh"><div id="shg"><button id="grab" aria-label="Развернуть"></button><button class="n" id="shh">Скрыть</button></div><div id="pn" style="display:flex;flex-direction:column;gap:12px"></div></div></div>`;
@@ -2983,10 +3025,10 @@ kd=e=>{const k=KC[e.code];if(!k||e.target.closest&&e.target.closest("input,selec
 kx=()=>{me.keys={};me.mv=[0,0]},rs=()=>{const w=cv.clientWidth,h=cv.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
 /* вид сверху наискосок (29.11): весь участок как на ландшафтном плане; нажатие на предмет работает и тут */
 const bdMax=()=>BIG?span*2:1.6*Math.max(D.W-D.X0,D.H-D.Y0)*.53/Math.tan(Math.atan(Math.tan(Math.PI/8)*Math.min(1,cam.aspect))),bird=on=>{me.bird=on;me.mv=[0,0];stk.hidden=true;S.fog.far=on?4000:260;ground.visible=!on;catcher.visible=on;cam.fov=on?BIG?36:45:70;cam.updateProjectionMatrix();setSun(+t3.value);
-if(on&&!BIG&&!me.fit){me.fit=1;me.bd=bdMax()/1.6}  /* узкий экран: отойти так, чтобы участок вошёл по ширине */
+if(on&&!BIG&&!me.fit){me.fit=1;me.bd=bdMax()/(PS.q3?1.15:1.6)}  /* узкий экран: отойти так, чтобы участок вошёл по ширине */
 $("b3").textContent=on?"🚶":"🦅";$("b3").setAttribute("aria-label",on?"Пройтись по участку":"Вид сверху");
 $("ch3").style.display=on?"none":"";["hm","hl","hp"].forEach(id=>{const e=$(id);if(e)e.style.display=on?"none":""});if(!on){cam.rotation.order="YXZ";labs.k=1;labs.forEach(s=>s.scale.set(2.6,.49,1))}};
-$("b3").onclick=()=>bird(!me.bird);if(BIG)bird(1);
+$("b3").onclick=()=>bird(!me.bird);if(BIG||PS.q3)bird(1);PS.q3=0;
 /* время года: листва, цветение, голые ветки — без пересборки сцены */
 const si=m=>Math.floor(m%12/3),tc=new T.Color(),season=mo=>{p3Mo=mo;const au=mo>=9&&mo<=11;fol.forEach(f=>{const[c,op]=p3Ssn(mo,f.sp,f.kind,f.c0);f.m.color.setHex(c).offsetHSL(0,0,f.l);f.ms.forEach(k=>k.visible=op>=.5);for(let i=0;i<f.im.count;i++)f.im.setColorAt(i,tc.setHex(c).offsetHSL(f.offs[2*i]*(au?4:1),0,f.offs[2*i+1]));f.im.instanceColor.needsUpdate=true;if(f.gr)f.gr.visible=mo>=7&&mo<=10});shNew();
 document.querySelectorAll("#ss3 [data-mo]").forEach(b=>{const on=si(+b.dataset.mo)===si(mo);b.className=on?"t":"n";b.setAttribute("aria-pressed",String(on))})};
@@ -3370,11 +3412,11 @@ $("osd").onclick=()=>{const b=o.pts?o.pts[0]:[o.x+o.w/2,o.y+o.h/2];pPlantAt(b,o)
 /* дом карточки: зачем открывать — что пора, что взошло, и одна большая кнопка «посадить» */
 const{real}=pDim(),here=seeds.map((x,k)=>[x,k]).filter(([x])=>x.loc),wait=here.filter(([x])=>!x.life),bloom=here.filter(([x])=>x.life&&x.life.same).length,
 dueN=wait.filter(([x])=>pDue(x)),tray=seeds.map((x,k)=>[x,k]).filter(([x])=>!x.loc&&!x.loff&&!x.life&&x.place).sort((a,b)=>(b[0].step?1:0)-(a[0].step?1:0)).slice(0,6),sun=pSun(),th=pTheta();
-h=`<div class="row" style="justify-content:space-between;align-items:center"><button class="n" id="ppick" style="padding-left:10px;padding-right:10px"><b style="font-weight:600">${esc(plot.pname||"Мой участок")}</b> ▾</button><span class="note">🌱 ${wait.length} · 🌸 ${bloom}</span>${API?`<button class="n" id="pinv">👋 Пригласить гостей</button>`:""}</div>
+h=`<div class="row" style="justify-content:space-between;align-items:center"><button class="n" id="ppick" style="padding-left:10px;padding-right:10px"><b style="font-weight:600">${esc(plot.pname||"Мой участок")}</b> ▾</button>${PS.qk?`<button class="main-btn" id="pq3" style="padding:10px 12px">Открыть в 3D</button>`:`<span class="note">🌱 ${wait.length} · 🌸 ${bloom}</span>`}${API?`<button class="n" id="pinv">👋 Пригласить гостей</button>`:""}</div>
 ${dueN.length?`<button class="n" id="pdue" style="text-align:left">💧 Пора: <b style="font-weight:500">${esc(dueN[0][0].r.slice(0,70))}</b>${dueN.length>1?` и ещё ${dueN.length-1}`:""}</button>`:""}
 ${real?"":plot.sides||pN()!==4?`<button class="n" id="psides" style="text-align:left">📐 ${esc(pShapeTxt())} Стороны и диагонали — в анкете.</button>`:`<div class="pgrid"><p class="note pf w" style="margin:0">Впиши стороны участка — карта станет в настоящем масштабе. Не прямоугольник — 📋 анкета, там любое число углов.</p><div class="pf"><label class="zone" for="sa">Сторона 1, м</label><input id="sa" inputmode="decimal" maxlength="7" placeholder="30"></div><div class="pf"><label class="zone" for="sb">Сторона 2, м</label><input id="sb" inputmode="decimal" maxlength="7" placeholder="20"></div><span class="err pf w" id="serr" role="alert"></span></div>`}
 ${real&&(pDim().err||pDim().guess&&pN()>3)?`<button class="n" id="psides" style="text-align:left">📐 ${esc(pShapeTxt())}</button>`:""}
-${(pM().objs||[]).length||plot.sides?"":`<button class="n" id="ptpl" style="text-align:left">🏡 Начать с готового плана: семейное поместье 1 га</button><button class="n" id="ptpl2" style="text-align:left">🔮 Начать с готового плана: поместье будущего</button>`}
+${(pM().objs||[]).length||plot.sides?"":`<button class="n" id="pqk" style="text-align:left">🏡 Собрать план за минуту или взять готовый</button>`}
 <div class="seg2"><button class="main-btn" id="psd">🌱 Посадить намерение</button><button class="n" id="pad">＋ Объект</button></div>
 <button class="n" id="pmo" aria-expanded="${!!PS.more}" style="text-align:center">${PS.more?"Солнце, слои, анкета ▴":"Солнце, слои, анкета ▾"}</button>${PS.more?`
 <div class="zone">Солнце и тени</div><div class="row">${chip("su-","Выкл",!PS.sun)}${chip("su-w","Зима",PS.sun==="w")}${chip("su-m","Весна, осень",PS.sun==="m")}${chip("su-s","Лето",PS.sun==="s")}</div>
@@ -3394,7 +3436,7 @@ ${(()=>{const j=Object.entries(plot.meas||{}).sort((a,b)=>String(b[1].t).localeC
 ${tray.length?`<div class="zone">Семена из сада ждут места — нажми и выбери, где им расти</div><div class="row">${tray.map(([x,k])=>`<button class="n" data-tr="${k}">🌱 ${esc(x.r.slice(0,34))}${x.r.length>34?"…":""}</button>`).join("")}</div>`:""}`;
 pn.innerHTML=h;
 $("psd").onclick=()=>pMode("plant");$("pad").onclick=()=>pMode("add");$("pmo").onclick=()=>{PS.more=!PS.more;pPanel()};
-if($("ppick"))$("ppick").onclick=plotPick;if($("pinv"))$("pinv").onclick=pInvite;if($("ptpl"))$("ptpl").onclick=()=>pTpl(PGA);if($("ptpl2"))$("ptpl2").onclick=()=>pTpl(PGF);if($("pdue"))$("pdue").onclick=()=>{PS.seed=dueN[0][1];pDraw();pPanel()};
+if($("ppick"))$("ppick").onclick=plotPick;if($("pq3"))$("pq3").onclick=()=>{PS.qk=0;PS.q3=1;p3Mo=7;plot3d()};if($("pinv"))$("pinv").onclick=pInvite;if($("pqk"))$("pqk").onclick=plotQuick;if($("pdue"))$("pdue").onclick=()=>{PS.seed=dueN[0][1];pDraw();pPanel()};
 pn.querySelectorAll("[data-tr]").forEach(b=>b.onclick=()=>{PS.place=+b.dataset.tr;$("sh").classList.add("min");pPanel()});
 if($("sa")){/* 18.12: одна сторона — вторая из подсказки; неверное число — сказать, а не молчать. Пока палец в соседнем поле — ждём */
  const sv=()=>setTimeout(()=>{const A=$("sa"),B=$("sb");if(!A||[A,B].includes(document.activeElement))return;const ra=A.value.trim(),rb=B.value.trim();if(!ra&&!rb)return;
@@ -4235,7 +4277,7 @@ if(new URLSearchParams(location.search).get("to")==="map"){try{sessionStorage.re
 if(!inv&&!(dp&&doorUsed===0&&navType()==="navigate")&&hRestore())return;  /* вернулись со страницы сайта — на тот же экран; переход в дверь (со странички двери) — в саму дверь */
 if(sp==="obmen"){let d;try{d=sessionStorage.getItem("nunu-ob");sessionStorage.setItem("nunu-ob",1)}catch(e){}if(d)return world();location.href="/obmen";return}  /* назад из обмена, открытого ссылкой, — на карту, а не снова в обмен */
 if(/^ob\d+$/.test(sp||"")){let d;try{d=sessionStorage.getItem("nunu-"+sp);sessionStorage.setItem("nunu-"+sp,1)}catch(e){}return d?world():dealWith(+sp.slice(2))}  /* бот: новое предложение или отклик — сразу в обмен с этим другом */
-if(sp==="garden")return garden();if(sp==="plot")return SITE?plotMap():plotPick();  /* ссылки бота: напоминания — в сад, гости и общее дело на участке — на участок */
+if(sp==="garden")return garden();if(sp==="plot")return SITE||pEmpty()&&!(plot.alt||[]).length?plotMap():plotPick();  /* ссылки бота: напоминания — в сад, гости и общее дело на участке — на участок */
 const meetGo=async id=>{const r=await API("/meet/"+id+"/accept","POST");if(r.bridge){focus=r.friend.id;return world()}
 card(`<h2>Приглашение принято</h2><p style="margin:0">Мост появится, когда ${esc(r.friend.name)} тоже откроет приглашение. Бот напишет тебе.</p><button class="main-btn" id="mp">На карту</button>`);$("mp").onclick=world};
 if(/^h[0-9a-f]{8}$/.test(sp||""))return helpOpen(sp);  /* бот: просьба о помощи */
