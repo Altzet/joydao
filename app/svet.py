@@ -40,8 +40,8 @@ log = logging.getLogger("svet")
 KYIV = ZoneInfo("Europe/Kyiv")
 YS = "https://app.yasno.ua/api/blackout-service/public/shutdowns/"
 MIRROR = "https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/{}.json"
-# Черновцы: сайт облэнерго отвечает только из Украины. Этот набор собирает сервер в Украине каждые 15 минут. В MIRROR Черновцы тоже есть,
-# но 29.12 там пропали вечерние отключения, поэтому берём отсюда
+# Черновцы: сайт облэнерго отвечает только из Украины. Этот набор собирает сервер в Украине каждые 15 минут.
+# Запасной — тот же MIRROR: 29.12 часы в обоих совпали
 SVIT = "https://raw.githubusercontent.com/ABovsh/svitlyachok-data/main/data/{}.json"
 # место: название, (регион, ДСО) Yasno, файл зеркала, сайт, где узнать очередь,
 # свой источник облэнерго: ("inneti", адрес API, вид картинки, есть ли поиск по адресу) | ("loe", адрес) | ("mk", адрес)

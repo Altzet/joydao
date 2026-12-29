@@ -735,6 +735,17 @@ def _bar(iv, day) -> str:
             + '</div><div class="hrs">' + "".join(f"<span>{h:02d}</span>" for h in range(0, 24, 3)) + "</div>")
 
 
+MON = ("января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря")
+# «Отправить соседу» (29.12): на телефоне — окно «Поделиться» с любым мессенджером, иначе и в Telegram — выбор чата Telegram.
+# Даты в тексте нет: ссылку откроют и завтра, а страница всегда показывает свежий график
+SV_SHARE = """<a class="btn g" id="sosed" href="https://t.me/share/url?url={url}" target="_blank" rel="noopener">Отправить соседу</a>
+<script>(function(){var a=document.getElementById("sosed"),u=document.querySelector("link[rel=canonical]").href,t=document.querySelector("h1").textContent;
+a.href="https://t.me/share/url?url="+encodeURIComponent(u)+"&text="+encodeURIComponent(t);
+a.addEventListener("click",function(e){try{gtag("event","svet_share")}catch(x){}
+if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData||!navigator.share||!matchMedia("(pointer:coarse)").matches)return;
+e.preventDefault();e.stopPropagation();navigator.share({title:t,url:u}).catch(function(){})})})()</script>"""
+
+
 def svet_page(reg: str, grp: str = "") -> HTMLResponse:
     from datetime import datetime, timedelta
     from . import svet
@@ -747,36 +758,38 @@ def svet_page(reg: str, grp: str = "") -> HTMLResponse:
         raise HTTPException(404)
     now = datetime.now(svet.KYIV)
     today, tm = now.date(), now.date() + timedelta(days=1)
+    dt = lambda d: f"{d.day} {MON[d.month - 1]}"
     got = datetime.fromtimestamp(svet.CACHE.get(reg, (now.timestamp(),))[0], svet.KYIV).strftime("%H:%M")
     path = f"/svet/{reg}" + (f"/{grp}" if grp else "")
+    share = SV_SHARE.replace("{url}", landing.SITE + path)
     if grp:
         iv, days = sch.get(grp, []), dd.get(grp, set())
         h1 = f"График отключений света: очередь {grp}, {name}"
-        title = f"Очередь {grp} — график отключений света, {name} · Графік відключень світла"
+        title = f"График отключений света {dt(today)}: очередь {grp}, {name} · Графік відключень світла"
         desc = f"Когда выключат свет в очереди {grp} ({name}) сегодня и завтра. Бот JoyDAO предупредит за 30 минут."
 
         def day(d, word):
             if d not in days:
                 no = svet.why(reg, grp, d)
-                return f'<div class="day"><h2>{word}</h2><p>{E(svet.WHY[no][0].upper() + svet.WHY[no][1:])}.' + (" Бот пришлёт его, как только появится." if no == "none" else "") + "</p></div>"
+                return f'<div class="day"><h2>{word}, {dt(d)}</h2><p>{E(svet.WHY[no][0].upper() + svet.WHY[no][1:])}.' + (" Бот пришлёт его, как только появится." if no == "none" else "") + "</p></div>"
             m = svet.off_min(iv, d)
-            return (f'<div class="day"><h2>{word}</h2><p>{E(svet.day_text(iv, d, word, True))}</p>'
+            return (f'<div class="day"><h2>{word}, {dt(d)}</h2><p>{E(svet.day_text(iv, d, word, True))}</p>'
                     + (f"<p>Без света {E(svet.dur(m))}</p>{_bar(iv, d)}" if m else "") + "</div>")
         body = ((f'<p class="now">{E(svet.now_text(iv, now))}</p>' if today in days else "")
                 + day(today, "Сегодня") + day(tm, "Завтра")
-                + f'<p class="acts"><a class="btn" href="https://t.me/JOYDAO_bot?start=svet-{reg}-{grp.replace(".", "_")}">💡 Предупреждать об очереди {grp} в Telegram</a></p>'
+                + f'<p class="acts"><a class="btn" href="https://t.me/JOYDAO_bot?start=svet-{reg}-{grp.replace(".", "_")}">💡 Предупреждать об очереди {grp} в Telegram</a> {share}</p>'
                 + f'<h2>Другие очереди: {E(name)}</h2><div class="chips">'
                 + "".join(f'<a href="/svet/{reg}/{g}"{" class=on" if g == grp else ""}>{g}</a>' for g in gs) + "</div>")
     else:
         h1 = f"Графики отключений света: {name}"
-        title = f"Графики отключений света сегодня — {name} · Графік відключень світла"
+        title = f"Графики отключений света {dt(today)} — {name} · Графік відключень світла"
         desc = f"Все очереди ({name}): когда выключат свет сегодня и завтра. Бот JoyDAO предупредит за 30 минут."
         rows = "".join(f'<tr><td><a href="/svet/{reg}/{g}">Очередь {g}</a></td><td>'
                        + E(svet.spans(sch.get(g, []), today) or "свет весь день" if today in dd.get(g, set()) else svet.WHY[svet.why(reg, g, today)])
                        + "</td></tr>" for g in gs)
-        body = (f'<p>Сегодня, по очередям. Нажми свою очередь — там полоса дня, график на завтра и кнопка бота.</p>'
+        body = (f'<h2>Сегодня, {dt(today)}</h2><p>Нажми свою очередь: там полоса дня, график на завтра и кнопка бота.</p>'
                 f'<table class="lst">{rows}</table>'
-                f'<p class="acts"><a class="btn" href="https://t.me/JOYDAO_bot?start=svet">💡 Предупреждать в Telegram</a></p>')
+                f'<p class="acts"><a class="btn" href="https://t.me/JOYDAO_bot?start=svet">💡 Предупреждать в Telegram</a> {share}</p>')
     others = "".join(f'<a href="/svet/{k}"{" class=on" if k == reg else ""}>{E(v[0])}</a>' for k, v in svet.REG.items())
     url = landing.SITE + path
     return HTMLResponse(svet.links(f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">{landing.I18N}<meta name="viewport" content="width=device-width,initial-scale=1">
