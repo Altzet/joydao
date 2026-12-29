@@ -90,6 +90,22 @@ def test_gate(tmp_path, monkeypatch):
     assert c.get("/nunu/api/world", headers=x).status_code == 200
 
 
+def test_personal_first(tmp_path, monkeypatch):
+    """29.12 новичок без теста: сад, план и участок работают, люди закрыты."""
+    c, _ = _cl(tmp_path, monkeypatch)
+    x = init_data(3, "Новый")
+    assert c.put("/nunu/api/state", headers=x, json={"data": {"plot": {"objs": [1]}}, "base": 0}).json()["ok"]
+    r = c.get("/nunu/api/state", headers=x).json()
+    assert r["data"]["plot"]["objs"] == [1] and r["vhod"] is True  # сохранил участок, но в сообщество этим не вошёл
+    for m, u in (("GET", "/nunu/api/plot/comments"), ("GET", "/nunu/api/trust/0"), ("GET", "/nunu/api/sat"), ("GET", "/nunu/api/seedpic/ab-c_1"),
+                 ("DELETE", "/nunu/api/seedpic/ab-c_1")):
+        assert "x-vhod" not in c.request(m, u, headers=x).headers, u
+    assert not vhod.shut("POST", "/nunu/api/slope") and not vhod.shut("GET", "/nunu/api/tile/18/1/2")
+    for m, u in (("GET", "/nunu/api/trust/1"), ("GET", "/nunu/api/visit/1"), ("GET", "/nunu/api/portrait/1"), ("POST", "/nunu/api/friend/1/deed"),
+                 ("GET", "/nunu/api/help"), ("POST", "/nunu/api/invite?plot=1"), ("POST", "/nunu/api/visit/1/comment")):
+        assert c.request(m, u, headers=x, json={} if m == "POST" else None).headers.get("x-vhod") == "1", u
+
+
 def test_party_from_friend(tmp_path, monkeypatch):
     c, _ = _cl(tmp_path, monkeypatch)
     a, b, x = init_data(1, "Марина"), init_data(2, "Друг"), init_data(3, "Новый")
