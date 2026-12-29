@@ -175,5 +175,7 @@ def test_stati_i_svet_uk(monkeypatch):
     assert "Графік відключень світла: черга 1.1, Київ" in u and 'hreflang="uk"' in u and 'href="/uk/svet/kyiv/1.1"' in u
     assert "Черга 1.1 — графік відключень світла, Київ" in u
     assert cl.get("/uk/svet/nema").status_code == 404
+    from app import i18n_web
+    assert i18n_web.localized("/svet/chernivtsi/12") and not i18n_web.localized("/svet/chernivtsi/123")  # у Черновцов очереди без точки
     sm = cl.get("/sitemap.xml").text
     assert all(x in sm for x in ("/voprosy-dlya-pary<", "/bank-vremeni<", "/uk/svet/kyiv<")) and "/uk/bank-vremeni" not in sm
