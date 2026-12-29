@@ -738,11 +738,11 @@ def _bar(iv, day) -> str:
 def svet_page(reg: str, grp: str = "") -> HTMLResponse:
     from datetime import datetime, timedelta
     from . import svet
-    if reg not in svet.REG or (grp and not __import__("re").fullmatch(r"\d{1,2}\.\d", grp)):
+    if reg not in svet.REG or (grp and not __import__("re").fullmatch(r"\d{1,2}(\.\d)?", grp)):
         raise HTTPException(404)
     E, name = html.escape, svet.REG[reg][0]
     sch, dd = svet.schedule(reg)
-    gs = svet.groups(sch)
+    gs = svet.groups(sch, reg)
     if grp and grp not in gs:
         raise HTTPException(404)
     now = datetime.now(svet.KYIV)
@@ -757,7 +757,8 @@ def svet_page(reg: str, grp: str = "") -> HTMLResponse:
 
         def day(d, word):
             if d not in days:
-                return f'<div class="day"><h2>{word}</h2><p>График готовится — бот пришлёт его, как только облэнерго опубликует.</p></div>'
+                no = svet.why(reg, grp, d)
+                return f'<div class="day"><h2>{word}</h2><p>{E(svet.WHY[no][0].upper() + svet.WHY[no][1:])}.' + (" Бот пришлёт его, как только появится." if no == "none" else "") + "</p></div>"
             m = svet.off_min(iv, d)
             return (f'<div class="day"><h2>{word}</h2><p>{E(svet.day_text(iv, d, word, True))}</p>'
                     + (f"<p>Без света {E(svet.dur(m))}</p>{_bar(iv, d)}" if m else "") + "</div>")
@@ -771,7 +772,7 @@ def svet_page(reg: str, grp: str = "") -> HTMLResponse:
         title = f"Графики отключений света сегодня — {name} · Графік відключень світла"
         desc = f"Все очереди ({name}): когда выключат свет сегодня и завтра. Бот JoyDAO предупредит за 30 минут."
         rows = "".join(f'<tr><td><a href="/svet/{reg}/{g}">Очередь {g}</a></td><td>'
-                       + E(svet.spans(sch.get(g, []), today) or "свет весь день" if today in dd.get(g, set()) else "график готовится")
+                       + E(svet.spans(sch.get(g, []), today) or "свет весь день" if today in dd.get(g, set()) else svet.WHY[svet.why(reg, g, today)])
                        + "</td></tr>" for g in gs)
         body = (f'<p>Сегодня, по очередям. Нажми свою очередь — там полоса дня, график на завтра и кнопка бота.</p>'
                 f'<table class="lst">{rows}</table>'

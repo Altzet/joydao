@@ -5978,5 +5978,15 @@
 "Развернуть": "Expand",
 "Уменьшить": "Make smaller",
 "Как спросить: справочник вопросов для любой страны": "How to ask: a guide to finding help in any country",
-"Как спросить": "How to ask"
+"Как спросить": "How to ask",
+"аварийные отключения, графики сейчас не действуют": "emergency outages, schedules are not in effect right now",
+"Аварийные отключения, графики сейчас не действуют.": "Emergency outages, schedules are not in effect right now.",
+"{}: аварийные отключения, графики сейчас не действуют": "{}: emergency outages, schedules are not in effect right now",
+"график сюда не загрузился, он есть на сайте облэнерго": "the schedule did not load here, see the power company's website",
+"График сюда не загрузился, он есть на сайте облэнерго.": "The schedule did not load here, see the power company's website.",
+"{}: график сюда не загрузился, он есть на сайте облэнерго": "{}: the schedule did not load here, see the power company's website",
+"облэнерго пока не публиковало график": "the power company has not published a schedule yet",
+"Облэнерго пока не публиковало график.": "The power company has not published a schedule yet.",
+"{}: облэнерго пока не публиковало график": "{}: the power company has not published a schedule yet",
+"Облэнерго пока не публиковало график. Бот пришлёт его, как только появится.": "The power company has not published a schedule yet. The bot will send it as soon as it appears."
 }

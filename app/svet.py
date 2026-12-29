@@ -109,6 +109,20 @@ def merge(iv: list) -> list:
     return out
 
 
+def yasno_emergency(j: dict) -> dict:
+    """{очередь: {дни}}, когда вместо графика действуют аварийные (экстренные) отключения."""
+    out = {}
+    for g, v in j.items():
+        for d in (v.get("today"), v.get("tomorrow")) if isinstance(v, dict) else ():
+            if d and d.get("date") and "Emergency" in str(d.get("status") or ""):
+                out.setdefault(g, set()).add(datetime.fromisoformat(d["date"]).date())
+    return out
+
+
+# Объявление на сайте ДТЭК для всей области. Если названы город или район, часы остальных в силе — такое не трогаем.
+EMERG_RE = re.compile(r"(?i)^\W*за наказом нек.{0,40}?введені екстрені відключення електроенергії\s*\.")
+
+
 def from_yasno(j: dict) -> tuple[dict, set]:
     """({очередь: [(начало, конец)]}, {очередь: {дни с готовым графиком}}) из Yasno: минуты от полуночи, Definite = свет выключат.
     Дни — у каждой очереди свои: одна уже с графиком, другая ещё ждёт."""
@@ -249,7 +263,7 @@ def from_text(text: str) -> tuple[dict, dict]:
 def from_loe(src: tuple, get=_get) -> tuple[dict, dict]:
     """Львовоблэнерго: пункты «Today» и «Tomorrow» с графиком текстом (rawHtml)."""
     groups, days = {}, {}
-    for m in get(src[1])[0].get("menuItems") or []:
+    for m in get(f"{src[1]}&_={int(time.time())}")[0].get("menuItems") or []:
         if m.get("name") in ("Today", "Tomorrow") and m.get("rawHtml"):
             g, d = from_text(m["rawHtml"])
             for k, iv in g.items():
@@ -385,6 +399,18 @@ def from_cv(src: tuple, get=_get) -> tuple[dict, dict]:
     return groups, days
 
 
+# Почему у дня нет графика (29.12): раньше на всё был один ответ «график ещё готовится»
+EMERG: dict = {}  # место: {очередь: {дни с аварийными отключениями}}
+SHUT: set = set()  # места, чей источник сейчас не отвечает серверу и данных нет
+WHY = {"emergency": "аварийные отключения, графики сейчас не действуют",
+       "shut": "график сюда не загрузился, он есть на сайте облэнерго",
+       "none": "облэнерго пока не публиковало график"}
+
+
+def why(reg: str, grp: str, day: date) -> str:
+    return "emergency" if day in EMERG.get(reg, {}).get(grp, ()) else "shut" if reg in SHUT else "none"
+
+
 SRC = {"inneti": from_inneti, "loe": from_loe, "mk": from_mk, "ck": from_cherkasy, "page": from_html, "cv": from_cv}
 
 
@@ -394,22 +420,35 @@ def schedule(reg: str, get=_get) -> tuple[dict, dict]:
     if hit and time.time() - max(hit[0], FAILED.get(reg, 0)) < TTL:  # источник молчал — не ждать тайм-аут на каждом запросе
         return hit[1]
     _, ys, mirror, _, inn = REG[reg]
-    data = ({}, {})
+    data, emerg, bad = ({}, {}), {}, False
     if inn:
         try:
             data = SRC[inn[0]](inn, get)
         except Exception as e:
+            bad = True
             log.info("Облэнерго %s: %s", reg, e)
     if ys:
         try:
-            data = from_yasno(get(f"{YS}regions/{ys[0]}/dsos/{ys[1]}/planned-outages"))
+            j = get(f"{YS}regions/{ys[0]}/dsos/{ys[1]}/planned-outages")
+            data, emerg = from_yasno(j), yasno_emergency(j)
         except Exception as e:
+            bad = True
             log.info("Yasno %s: %s", reg, e)
     if not data[0] and mirror:
         try:
-            data = from_mirror(get(MIRROR.format(mirror)))
+            j = get(MIRROR.format(mirror))
+            data = from_mirror(j)
+            if EMERG_RE.match(str((j.get("attention") or {}).get("text") or "")):
+                today = datetime.now(KYIV).date()
+                emerg = {g: {today} for g in data[0]}
+                data = ({g: [x for x in iv if x[0].date() != today] for g, iv in data[0].items()},
+                        {g: d - {today} for g, d in data[1].items()})
         except Exception as e:
+            bad = True
             log.info("Зеркало %s: %s", reg, e)
+    if data[0] or not bad:
+        EMERG[reg] = emerg
+    (SHUT.add if bad and not data[0] else SHUT.discard)(reg)
     if data[0] or not hit:
         CACHE[reg] = (time.time(), data)
     else:  # старые данные остаются, время «проверено» — их; повтор — через TTL
@@ -461,9 +500,9 @@ def plot_ll(uid: int):
 
 
 # ---------- тексты ----------
-def groups(sch: dict) -> list:
+def groups(sch: dict, reg: str = "") -> list:
     return sorted(sch, key=lambda g: tuple(int(x) for x in g.split(".") if x.isdigit())) or \
-        [f"{a}.{b}" for a in range(1, 7) for b in (1, 2)]
+        ([str(n) for n in range(1, 13)] if reg == "chernivtsi" else []) or [f"{a}.{b}" for a in range(1, 7) for b in (1, 2)]
 
 
 def web(reg: str = "", grp: str = "") -> dict:
@@ -472,12 +511,12 @@ def web(reg: str = "", grp: str = "") -> dict:
         return {"regs": [[k, v[0]] for k, v in REG.items()]}
     sch, dd = schedule(reg)
     inn, ys = REG[reg][4], REG[reg][1]
-    out = {"groups": groups(sch), "site": REG[reg][3],
+    out = {"groups": groups(sch, reg), "site": REG[reg][3],
            "addr": "city" if inn and inn[0] == "inneti" and inn[3] else "street" if ys and not inn else ""}
     if grp in out["groups"] or re.fullmatch(r"\d{1,2}\.\d", grp):  # очередь по адресу может быть вне списка
         d, iv, days = datetime.now(KYIV).date(), sch.get(grp, []), dd.get(grp, set())
         t = d + timedelta(days=1)
-        out["days"] = [day_text(iv, d, "Сегодня", d in days)] + ([day_text(iv, t, "Завтра", True)] if t in days else [])
+        out["days"] = [day_text(iv, d, "Сегодня", d in days, why(reg, grp, d))] + ([day_text(iv, t, "Завтра", True)] if t in days else [])
     return out
 
 
@@ -563,9 +602,9 @@ def spans(iv: list, day) -> str:
     return ", ".join(out)
 
 
-def day_text(iv: list, day, word: str, known: bool) -> str:
+def day_text(iv: list, day, word: str, known: bool, no: str = "none") -> str:
     if not known:
-        return f"{word}: график ещё готовится"
+        return f"{word}: {WHY[no]}"
     s = spans(iv, day)
     return f"{word} свет выключат: {s}" if s else f"{word} по графику свет весь день 💡"
 
@@ -593,9 +632,9 @@ def bar(iv: list, day) -> str:
     return f"00 {''.join(cells[:12])}\n12 {''.join(cells[12:])}"
 
 
-def day_block(iv: list, day, word: str, known: bool) -> str:
+def day_block(iv: list, day, word: str, known: bool, no: str = "none") -> str:
     """Строка дня + сколько без света + полоса."""
-    t = day_text(iv, day, word, known)
+    t = day_text(iv, day, word, known, no)
     m = off_min(iv, day) if known else 0
     return f"{t}\nБез света {dur(m)}\n{bar(iv, day)}" if m else t
 
@@ -611,10 +650,10 @@ def now_text(iv: list, now: datetime) -> str:
     return "Сейчас свет есть ✅"
 
 
-def short_now(iv: list, now: datetime, known: bool) -> str:
+def short_now(iv: list, now: datetime, known: bool, no: str = "none") -> str:
     """Одна строка про дополнительный адрес."""
     if not known:
-        return "график готовится"
+        return WHY[no]
     cur = next(((a, b) for a, b in iv if a <= now < b), None)
     if cur:
         return f"света нет до {cur[1].strftime('%H:%M')}"
@@ -888,7 +927,7 @@ async def status(m: Message, uid: int, lang: str) -> None:
     got = CACHE.get(s["reg"], (time.time(),))[0]
     t = (f"💡 Предупреждаю об отключениях, очередь {s['grp']}\n{where}\nЗа {leads_text(s['leads'])} мин до отключения\n\n"
          + (now_text(iv, now) + "\n\n" if now.date() in days else "")
-         + day_block(iv, now.date(), "Сегодня", now.date() in days) + "\n\n"
+         + day_block(iv, now.date(), "Сегодня", now.date() in days, why(s["reg"], s["grp"], now.date())) + "\n\n"
          + (day_block(iv, tm, "Завтра", True) if tm in days else "Завтра: пришлю график, как только его опубликуют")
          + f"\n\nПроверено в {datetime.fromtimestamp(got, KYIV).strftime('%H:%M')}\n{ASIDE}")
     with closing(_db()) as c:
@@ -897,7 +936,7 @@ async def status(m: Message, uid: int, lang: str) -> None:
         t += "\n\nДругие адреса:"
     for p in more:
         sch2, dd2 = await asyncio.to_thread(schedule, p["reg"])
-        t += f"\n{p['name']} — {p['grp']} · {short_now(sch2.get(p['grp'], []), now, now.date() in dd2.get(p['grp'], set()))}"
+        t += f"\n{p['name']} — {p['grp']} · {short_now(sch2.get(p['grp'], []), now, now.date() in dd2.get(p['grp'], set()), why(p['reg'], p['grp'], now.date()))}"
     rows = [[("📍 Сменить адрес", "sv:chg"), ("⏱ За сколько минут", "sv:lm")],
             [("💡 Сообщать о включении" + (" ✓" if s.get("up") else ""), "sv:up")]]
     rows += [[(f"✖ {p['name']}", f"sv:del:{p['n']}")] for p in more]
@@ -924,7 +963,7 @@ async def region_chosen(m: Message, uid: int, lang: str, reg: str) -> None:
 async def queues(m: Message, uid: int, lang: str, reg: str) -> None:
     PEND.pop(uid, None)
     sch, _ = await asyncio.to_thread(schedule, reg)
-    gs = groups(sch)
+    gs = groups(sch, reg)
     rows = [[(g, f"sv:g:{reg}:{g}") for g in gs[i:i + 6]] for i in range(0, len(gs), 6)]
     await _say(m, f"📍 {REG[reg][0]}\nВыбери свою очередь. Её видно на сайте по адресу 👇", lang,
                [[("Узнать очередь по адресу", REG[reg][3])]] + rows)
@@ -956,7 +995,7 @@ async def cmd(msg: Message):
 
 async def from_link(m, uid: int, lang: str, start: str) -> None:
     """svet-<место>-<очередь с _ вместо точки> (страница очереди на сайте) — сразу подписка, если её ещё нет; иначе меню."""
-    q = re.fullmatch(r"svet-([a-z-]+)-(\d{1,2}_\d)", start or "")
+    q = re.fullmatch(r"svet-([a-z-]+)-(\d{1,2}(?:_\d)?)", start or "")
     if q and q[1] in REG and not sub_of(uid):
         return await subscribed(m, uid, lang, q[1], q[2].replace("_", "."))
     await status(m, uid, lang)
