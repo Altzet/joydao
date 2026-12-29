@@ -109,8 +109,10 @@ def admit(c: sqlite3.Connection, uid: int, how: str) -> None:
         c.execute("DELETE FROM vhod_wait WHERE uid=?", (uid,))
 
 
-# Новичку открыто только то, без чего не войти: своё состояние, ссылка друга, партия друга, записка с моря, удаление данных
-OPEN = re.compile(r"/nunu/api/(state|hit|forget|sea/\w+|invite/\w+(/accept)?|meet/\w+/accept|game/\w+(/play)?|svet.*)$")
+# 29.12 решение пользователя: личное открыто сразу после Telegram (сад, план, участок, своё фото к делу, своё доверие),
+# а тест стоит перед тем, где есть другие люди. Ещё открыто то, без чего не войти: ссылка друга, партия друга, записка с моря
+OPEN = re.compile(r"/nunu/api/(state|hit|forget|sea/\w+|invite/\w+(/accept)?|meet/\w+/accept|game/\w+(/play)?|svet.*"
+                  r"|seedpic/[\w-]+|slope|sat|tile/.*|plot/comments|trust/0)$")
 
 
 def shut(method: str, path: str) -> bool:
@@ -120,7 +122,7 @@ def shut(method: str, path: str) -> bool:
 
 
 async def gate(request: Request, call_next):
-    """Вошёл через Telegram, но ещё не в сообществе — 403 с меткой X-Vhod: приложение по ней ведёт к бутылке."""
+    """Вошёл через Telegram, но ещё не в сообществе — 403 с меткой X-Vhod: приложение по ней объясняет, что дальше люди, и предлагает тест."""
     who, site = request.headers.get("x-init-data"), request.headers.get("x-tg-login")
     who = who or (nunu.SITE + site if site else None)  # /obmen на сайте шлёт вход своим заголовком
     if not who or not shut(request.method, request.url.path) or not on():

@@ -74,7 +74,7 @@ def test_texts_translated():
     g, _ = svet.from_yasno(YASNO)
     d = date(2026, 12, 7)
     texts = [svet.INTRO, svet.ABOUT_REG, svet.warn_text(30, "1.1", T(7, 6), T(7, 11)), "Сохрани работу и выключи компьютер 💻",
-             svet.day_text(g["1.1"], d, "Сегодня", True), svet.day_text([], d, "Завтра", True), svet.day_text([], d, "Сегодня", True), svet.day_text([], d, "Сегодня", False),
+             svet.day_text(g["1.1"], d, "Сегодня", True), svet.day_text([], d, "Завтра", True), svet.day_text([], d, "Сегодня", True), *(svet.day_text([], d, "Сегодня", False, no) for no in svet.WHY), *svet.WHY.values(),
              "🗓 График на завтра, очередь 1.1", "🔄 График изменился, очередь 1.1", "✅ Готово: очередь 1.1",
              "💡 Предупреждаю об отключениях, очередь 19.1", "📍 Киев", "За 30 и 10 мин до отключения",
              "За 60 и 15 мин", "За 5 мин", "📍 Сменить адрес", "⏱ За сколько минут", "Выключить предупреждения", "⚙ Настроить",
@@ -115,6 +115,30 @@ def test_fallback_to_mirror(monkeypatch):
         return {"fact": {"data": {ts: {"GPV1.1": {"1": "no"}}}}}
     g, days = svet.schedule("kyiv", get)
     assert g["1.1"] == [(T(7, 0), T(7, 1))] and svet.schedule("kyiv", None)[0] == g  # второй раз — из памяти
+
+
+def test_no_schedule_reason(monkeypatch):
+    """29.12: аварийные, молчащий источник и «графика не публиковали» — три разных ответа."""
+    for n in ("CACHE", "EMERG", "FAILED"):
+        monkeypatch.setattr(svet, n, {})
+    monkeypatch.setattr(svet, "SHUT", set())
+    now = datetime.now(K)
+    day = {"slots": [], "date": now.replace(hour=0, minute=0, second=0, microsecond=0).isoformat(), "status": "EmergencyShutdowns"}
+    svet.schedule("kyiv", lambda u: {"1.1": {"today": day}})
+    assert svet.web("kyiv", "1.1")["days"] == ["Сегодня: аварийные отключения, графики сейчас не действуют"]
+    svet.schedule("lviv", lambda u: [{"menuItems": [{"name": "Today", "rawHtml": ""}]}])
+    assert svet.web("lviv", "1.1")["days"] == ["Сегодня: облэнерго пока не публиковало график"]
+    def closed(u, raw=False):
+        raise OSError("403")
+    svet.schedule("chernivtsi", closed)
+    d = svet.web("chernivtsi", "1")
+    assert d["groups"][-1] == "12" and d["days"] == ["Сегодня: график сюда не загрузился, он есть на сайте облэнерго"]
+    ts = str(int(now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()))
+    mir = lambda text: lambda u: {"attention": {"text": text}, "fact": {"data": {ts: {"GPV1.1": {"1": "no"}}}}}
+    svet.schedule("odesa", mir("За наказом НЕК Укренерго введені екстрені відключення електроенергії.\nГрафіки не діють."))
+    assert "аварийные" in svet.web("odesa", "1.1")["days"][0]
+    svet.schedule("kyiv-region", mir("У Броварському районі введені екстрені відключення електроенергії."))
+    assert svet.web("kyiv-region", "1.1")["days"] == ["Сегодня свет выключат: 00:00–01:00"]
 
 
 def _gpv_png(off: dict) -> bytes:

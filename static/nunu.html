@@ -475,9 +475,15 @@ sync.rev=null;clearTimeout(pushT);try{localStorage.clear()}catch(e){}  /* дал
 app.innerHTML=`<h1>Данные удалены</h1><div class="card"><p style="margin:0">Всё, что JoyDAO хранил о тебе, стёрто. Если захочешь вернуться, JoyDAO начнётся с чистого острова.</p><button class="main-btn" id="fgx" style="align-self:flex-start">Закрыть</button></div>`;
 $("fgx").onclick=()=>{try{if(TG&&TG.close){TG.close();return}}catch(e){}location.href="/"}}).catch(()=>{go.disabled=false;go.textContent="Не получилось. Попробовать ещё раз"})}}
 function siteOut(){try{localStorage.removeItem("obmen-login")}catch(e){}location.reload()}
-const API=AUTH?(p,m="GET",d)=>fetch("/nunu/api"+p,{method:m,headers:{"X-Init-Data":AUTH,"X-Src":SRC,"Content-Type":"application/json"},body:d&&JSON.stringify(d)}).then(r=>r.ok?r.json():r.headers.get("X-Vhod")?toSea():Promise.reject(r.status)):null;
-/* 25.12 вход в сообщество — тест в бутылке или ссылка друга (app/vhod.py). Кто ещё не вошёл, тому к морю; обещание не завершается: страница уже уходит */
-const toSea=()=>{location.replace("/?vhod=1");return new Promise(()=>{})};
+const API=AUTH?(p,m="GET",d)=>fetch("/nunu/api"+p,{method:m,headers:{"X-Init-Data":AUTH,"X-Src":SRC,"Content-Type":"application/json"},body:d&&JSON.stringify(d)}).then(r=>r.ok?r.json():r.headers.get("X-Vhod")?vhodAsk():Promise.reject(r.status)):null;
+/* 25.12 вход в сообщество — тест в бутылке или ссылка друга (app/vhod.py). 29.12 решение пользователя: свой план, сад и участок открыты сразу после Telegram,
+   тест стоит перед тем, где есть другие люди: карта, беседы, бутылки, обмен, помощь. NEW — человек ещё не вошёл в сообщество.
+   Сервер закрыл ручку — вместо экрана объяснение и выбор; обещание не завершается, прежний экран уже сменился */
+let NEW=0;
+function vhodAsk(){NEW=1;hist=[];hNow=null;hRoot="dayScreen";setNav(null);ev1("vhod_ask");
+cardH("Вместе с людьми","Назад",`<h2>Здесь начинается общение</h2><p style="margin:0">На карте, в беседах, обмене и помощи тебя ждут живые люди. Поэтому сначала пять ситуаций из жизни: так мы поймём, подходят ли тебе наши договорённости. Это пара минут.</p>
+<p class="note" style="margin:0">Твой план и участок остаются с тобой в любом случае. По личной ссылке друга вход открыт сразу.</p><button class="main-btn" id="vhg">Перейти к ситуациям</button><button class="n" id="vhd">Вернуться к своему</button>`);
+$("vhg").onclick=()=>{ev("vhod_go");location.href="/?vhod=1"};$("vhd").onclick=()=>dayScreen();return new Promise(()=>{})}
 let pushT,tgName="";
 /* настройки: тема, цвет акцента, размер текста; живут в аккаунте вместе с садом */
 const ACC={teal:["Бирюза","#1D7A5C","#fff","#5DCAA5","#04342C"],coral:["Коралл","#B5482A","#fff","#F0997B","#4A1B0C"],blue:["Синий","#1F6FB8","#fff","#85B7EB","#042C53"],
@@ -577,7 +583,7 @@ fetch("/nunu/api/state",{method:"PUT",headers:{"X-Init-Data":AUTH,"Content-Type"
 if(r.ok){setSync(j.rev,data);if(J(mine())===J(data))setDirty(false)}
 else if(r.status===409&&j.detail){const s=j.detail.data;adopt(mergeAll(sync.base,mine(),s));setSync(j.detail.rev,s);rerender();again=true}
 if(again){again=false;if(dirty)flush()}}).catch(()=>{pushing=false})}  /* нет сети — останется dirty, уйдёт при следующем опросе */
-function pull(){if(!API||pushing||sync.rev==null)return;API("/state?since="+sync.rev).then(r=>{const got=takeInbox(r.inbox);
+function pull(){if(!API||pushing||sync.rev==null)return;API("/state?since="+sync.rev).then(r=>{const got=takeInbox(r.inbox);NEW=r.vhod?1:0;
 if(!r.same&&r.data!==undefined){const s=r.data;adopt(dirty?mergeAll(sync.base,mine(),s):s);setSync(r.rev,s);if(got)takeInbox([]);rerender()}else if(got)rerender();
 if(dirty)flush()}).catch(()=>{})}
 setInterval(()=>{if(document.visibilityState==="visible")pull()},15000);
@@ -986,7 +992,7 @@ return G.map((L,k)=>{if(!L.length)return"";L.sort((a,b)=>b[1].at-a[1].at);const 
 return`<div class="ptl${hid?" off":""}"><i aria-hidden="true">${TH[k][0]}</i><div><small>${TH[k][2]}</small>${one(L[0])}${L.length>1?`<details><summary>Ещё: ${L.length-1}</summary>${L.slice(1).map(x=>`<div>${one(x)}</div>`).join("")}</details>`:""}</div>${f?"":`<button class="pth" data-pth="${k}" aria-pressed="${!!hid}">${hid?"Показать":"Скрыть"}</button>`}</div>`}).join("")}
 const ptBox=()=>`<div data-pt>${ptRows(prefs.pt||{})}</div><p class="note" style="margin:0">Портрет видят друзья, с которыми есть мост. Скрытую строку видишь только ты.</p>`,
 ptDraw=()=>app.querySelectorAll("[data-pt]").forEach(d=>{const op=[...d.querySelectorAll(".ptl")].map(x=>!!x.querySelector("details[open]"));d.innerHTML=ptRows(prefs.pt||{});d.querySelectorAll(".ptl").forEach((x,k)=>{const t=x.querySelector("details");if(t&&op[k])t.open=true})}),
-ptNames=()=>{const F=W&&W.friends||[];if(API&&Object.values(prefs.pt||{}).some(e=>(e.w||[]).some(i=>!F.some(x=>x.id===i))))API("/world").then(w=>{W=w;ptDraw()},()=>{})};  /* имена друзей — с карты: в портрете только номера */
+ptNames=()=>{const F=W&&W.friends||[];if(API&&!NEW&&Object.values(prefs.pt||{}).some(e=>(e.w||[]).some(i=>!F.some(x=>x.id===i))))API("/world").then(w=>{W=w;ptDraw()},()=>{})};  /* имена друзей — с карты: в портрете только номера */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pth]");if(!b)return;const k=b.dataset.pth,h={...(prefs.ph||{})};if(h[k])delete h[k];else h[k]=1;prefs.ph=h;ls.set("nunu-prefs",prefs);ptDraw();const n=app.querySelector(`[data-pth="${k}"]`);if(n)n.focus()});
 function portrait(f){setNav(null);if(f){busy("Открываю портрет…");return API("/portrait/"+f.id).then(d=>{const fn=esc(f.name),h=ptRows(d.lines,{id:f.id});
 app.innerHTML=`${pHead("Как меня понять","Назад")}<div class="card"><h2 translate="no">${fn}</h2>${h||`<p style="margin:0">Здесь пока пусто. Начните беседу: ты ответишь за друга, друг отметит, что правда, и появятся первые строки.</p>`}</div>${h?"":`<button class="main-btn wbtn" id="ptg">Новая беседа</button>`}`;
@@ -4163,7 +4169,7 @@ return`<section class="card dstep" id="dst"><span class="note">Мой шаг</sp
 ${dayMv===x.pid?`<div class="row">${[["Завтра",1],["В субботу",-1]].map(([l,k])=>`<button class="n" data-dm="${dPlus(k)}">${l}</button>`).join("")}</div><label class="pf"><span class="zone">Другой день</span><input type="date" id="dmd" min="${today()}"></label><button class="n" id="dmx">Оставить как есть</button>`
 :`<div class="dtwo"><button class="main-btn" style="align-self:auto" id="ddn">Сделано</button><button class="n" id="dmv">${x.due?"Перенести":"Назначить день"}</button></div>`}
 ${solo.length>1?`<button class="hmore" id="dgr" style="padding-left:0">Ещё в саду: ${solo.length-1}</button>`:""}</section>`}
-function dayDraw(){const F=W.friends,H=W.help||{asks:[],mine:[]},O=dayOpen(),duo=O.filter(x=>x.with||x.fid),solo=O.filter(x=>!x.with&&!x.fid),step=dayStep(solo),
+function dayDraw(){const F=W?W.friends:[],H=W&&W.help||{asks:[],mine:[]},O=dayOpen(),duo=O.filter(x=>x.with||x.fid),solo=O.filter(x=>!x.with&&!x.fid),step=dayStep(solo),
 row=(k,v,n,id,h,t,on)=>`<button class="hrow" data-${k}="${v}">${hAv(n,id)}<span><b>${h}</b><small>${t}</small></span>${pic("next",18)}</button>`,
 wait=[...H.asks.filter(a=>!a.ans).map(hAsk),...H.mine.filter(a=>a.yes.length).map(hMy),
 ...F.filter(f=>f.turn==="me").map(f=>row("dj",f.gid+"|"+f.id,f.name,f.id,`<span translate="no">${esc(f.name)}</span>`,f.open?"Ответы о тебе готовы, открой карточки":"Вопросы ждут твоего ответа")),
@@ -4171,25 +4177,28 @@ wait=[...H.asks.filter(a=>!a.ans).map(hAsk),...H.mine.filter(a=>a.yes.length).ma
 ...F.filter(f=>(f.ob||{}).new).map(f=>row("do",f.id,f.name,f.id,`<span translate="no">${esc(f.name)}</span>`,"Новое в обмене"))],
 deal=[...H.asks.filter(a=>a.ans==="y").map(hAsk),...duo.map(x=>row("dg",1,x.with||"?",x.fid,esc(dayT(x)),`${x.due?dayWhen(x):"Без срока"}${x.with?` · <span>вместе:</span> <span translate="no">${esc(x.with)}</span>`:""}`))],
 sec=(t,L)=>L.length?`<section class="dsec"><h2>${t}</h2>${L.slice(0,dayAll?99:3).join("")}${L.length>3&&!dayAll?`<button class="hmore" data-da>Ещё ${L.length-3}</button>`:""}</section>`:"",
-aim=dayWay("dgl","Дойти до своей цели","Разбей её на маленькие шаги и отмечай сделанное. Бот напомнит о шаге в нужный день.","Поставить цель",1),fresh1=!step&&!F.length&&!wait.length&&!deal.length;
-let h;if(fresh1)h=`<header><h1>С чего начнём?</h1><p class="note" style="margin:6px 0 0;font-size:1rem">Выбери одно, остальное подождёт.</p></header>${aim}
+aim=dayWay("dgl","Дойти до своей цели","Разбей её на маленькие шаги и отмечай сделанное. Бот напомнит о шаге в нужный день.","Поставить цель",1),fresh1=!step&&!F.length&&!wait.length&&!deal.length,
+/* новичку — то, что можно одному; к людям ведёт одна дверь, за ней объяснение и тест */
+solo1=NEW?dayWay("dpt","Спланировать участок","Нарисуй дом, сад и грядки на своей земле или на участке мечты и пройдись по нему в 3D.","Открыть участок"):"",
+ppl=NEW?dayWay("dvh","Найти своих людей","Понимать близких, помогать друг другу, обмениваться вещами и умениями.","Узнать, как войти"):"";
+let h;if(fresh1)h=`<header><h1>С чего начнём?</h1><p class="note" style="margin:6px 0 0;font-size:1rem">Выбери одно, остальное подождёт.</p></header>${aim}${NEW?solo1+ppl:`
 ${dayWay("dpr","Лучше понять близкого человека","Ответьте на вопросы друг о друге и сравните ответы. Нужно минут пять.","Выбрать, с кем")}
-${dayWay("dbt","Найти своих людей","Прочитай записку человека из сообщества. Захотите оба, и вы станете друзьями в JoyDAO.","Познакомиться")}<button class="hmore" id="dmp" style="align-self:center">Сначала осмотреться на карте</button>`;
+${dayWay("dbt","Найти своих людей","Прочитай записку человека из сообщества. Захотите оба, и вы станете друзьями в JoyDAO.","Познакомиться")}<button class="hmore" id="dmp" style="align-self:center">Сначала осмотреться на карте</button>`}`;
 else{const sum=i=>F.reduce((a,f)=>a+((f.st||[])[i]||0),0),d=sum(1),x=sum(2),nm=(n,w)=>`<span class="nw">${n} <span>${pl(n,w)}</span></span>`,P=F.slice(0,3),X=[[64,46],[270,52],[322,28]];
 h=`<header><h1>Сегодня</h1><p class="note" style="margin:6px 0 0;font-size:1rem" translate="no">${cap1(new Date().toLocaleDateString((window.I18N&&I18N.loc)||"ru-RU",{weekday:"long",day:"numeric",month:"long"}))}</p></header>${step||aim}${sec("Ждут тебя",wait)}${sec("Договорились",deal)}
-${F.length?`<section class="card dppl"><svg viewBox="0 0 360 96" aria-hidden="true">${P.map((f,i)=>`<path d="M170 54L${X[i][0]} ${X[i][1]+4}" stroke="#8B6B3E" stroke-width="4"/><path d="M170 54L${X[i][0]} ${X[i][1]+4}" stroke="#D9A866" stroke-width="2.5" stroke-dasharray="3 1.5"/>`).reverse().join("")}${P.map((f,i)=>islArt(X[i][0],X[i][1],i===2?15:24,f)).reverse().join("")}${islArt(170,50,32)}</svg>
+${NEW?solo1+ppl:F.length?`<section class="card dppl"><svg viewBox="0 0 360 96" aria-hidden="true">${P.map((f,i)=>`<path d="M170 54L${X[i][0]} ${X[i][1]+4}" stroke="#8B6B3E" stroke-width="4"/><path d="M170 54L${X[i][0]} ${X[i][1]+4}" stroke="#D9A866" stroke-width="2.5" stroke-dasharray="3 1.5"/>`).reverse().join("")}${P.map((f,i)=>islArt(X[i][0],X[i][1],i===2?15:24,f)).reverse().join("")}${islArt(170,50,32)}</svg>
 <div><span><b>Твои люди</b><span class="note">${nm(F.length,["друг","друга","друзей"])}${d?" · "+nm(d,["дело","дела","дел"]):""}${x?" · "+nm(x,["обмен","обмена","обменов"]):""}</span></span><button class="n" id="dmp">Открыть карту</button></div></section>`
 :`<section class="card dway"><h2>Твои люди</h2><p class="note">Вместе идти к цели легче. Позови друга или познакомься с кем-нибудь из сообщества.</p><div class="dtwo"><button class="main-btn" style="align-self:auto" id="div">Позвать друга</button><button class="n" id="dbt">Познакомиться</button></div></section>`}`}
 const y=scrollY;app.innerHTML=`<div class="dday" style="display:flex;flex-direction:column;gap:16px">${h}</div>`;scrollTo(0,y);
 const on=(id,f)=>{if($(id))$(id).onclick=f},x0=solo[0],mv=d=>{const k=dayPid(x0.pid);if(k>=0&&d>=today())dayMove(seeds[k],d);dayMv=null;dayDraw()};
-hWire(app);on("dgl",()=>goalEdit(()=>dayScreen(),false,true));on("dpr",()=>pairWho());on("dbt",()=>bottlePage());on("div",()=>invite());on("dmp",()=>world());
+hWire(app);on("dgl",()=>goalEdit(()=>dayScreen(),false,true));on("dpr",()=>pairWho());on("dbt",()=>bottlePage());on("dpt",()=>plotMap());on("dvh",()=>vhodAsk());on("div",()=>invite());on("dmp",()=>world());
 on("dnx",()=>{curFid=null;stepWeek("");const b=app.querySelector('[data-kd="goal"]');if(b){b.click();if($("nx"))$("nx").click()}});on("dgr",()=>{gview="wait";gf="all";garden()});
 on("ddn",()=>{const k=dayPid(x0.pid);if(k<0)return dayDraw();markSeed(k,true,"");sprouted($("dst"),true,seeds[k],()=>{if(nav.cur==="day")dayScreen()})});
 on("dmv",()=>{dayMv=x0.pid;dayDraw()});on("dmx",()=>{dayMv=null;dayDraw()});if($("dmd"))$("dmd").onchange=()=>$("dmd").value&&mv($("dmd").value);
 app.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>mv(b.dataset.dm));app.querySelectorAll("[data-da]").forEach(b=>b.onclick=()=>{dayAll=true;dayDraw()});
 app.querySelectorAll("[data-dg]").forEach(b=>b.onclick=()=>{gview="wait";gf="friend";gfg=gfx="";garden()});app.querySelectorAll("[data-do]").forEach(b=>b.onclick=()=>dealWith(+b.dataset.do));
 app.querySelectorAll("[data-dj]").forEach(b=>b.onclick=()=>{const[g,f]=b.dataset.dj.split("|");busy("Открываю беседу…");join(g,+f).then(go,()=>oops(dayScreen))})}
-function dayScreen(){setNav("day");dayMv=null;dayAll=false;ev1("day_open");if(W)dayDraw();else busy("Собираю твой день…");
+function dayScreen(){setNav("day");dayMv=null;dayAll=false;ev1("day_open");if(NEW)return dayDraw();if(W)dayDraw();else busy("Собираю твой день…");
 API("/world").then(w=>{W=w;w.friends.forEach(f=>bridges["id:"+f.id]=f.boards);raw("nunu-bridges",bridges);if(nav.cur==="day"&&!dayMv&&!app.querySelector(".grow"))dayDraw()},()=>{if(!W&&nav.cur==="day")oops(dayScreen)})}
 async function boot(){if(/[?&]demo\b/.test(location.search))return demo3d();if(!API)return home();setTimeout(hsMaybe,6000);busy("Загружаю твой остров…");
 try{const r=await API("/state"),d=r.data;tgName=r.name||"";try{if(!sessionStorage.getItem("jd-ev-login")){sessionStorage.setItem("jd-ev-login",1);ev("login",{method:TG&&TG.initData?"telegram_app":"telegram_site"})}}catch(e){}
@@ -4201,20 +4210,20 @@ takeInbox(r.inbox);
 /* на новом устройстве язык взят из Telegram — берём выбранный раньше, а не затираем его */
 if(window.I18N&&I18N.auto&&["ru","uk","en"].includes(prefs.lang)&&prefs.lang!==I18N.lang)I18N.set(prefs.lang);
 else if(window.I18N&&prefs.lang!==I18N.lang){prefs.lang=I18N.lang;ls.set("nunu-prefs",prefs);setDirty(true)}
-/* новичку без приглашения — к бутылке; ссылка друга (мост, партия, знакомство) и записка с моря впускают сами */
+/* ссылка друга (мост, партия, знакомство) и записка с моря впускают сами; остальным новичкам — свой план и участок (NEW) */
 /* 26.12 личную ссылку помним на устройстве, пока человек не вошёл: ушёл читать правила, нажал «Не сейчас» или открыл приложение из меню —
    его снова встречает приглашение друга, а не тест. inv важнее адреса страницы (?to=map на обратном пути с /rules) */
 let inv=null;try{if(r.vhod){const q=new URLSearchParams(location.search),L=[TG&&(TG.initDataUnsafe||{}).start_param,q.get("startapp")];
 inv=L.find(x=>/^(i[0-9a-f]{8}p?|m[0-9a-f]{8}|[0-9a-f]{8}(_\d+)?)$/.test(x||""))||null;const sea=[...L,q.get("sea")].some(x=>/^sea[0-9a-f]{16}[lpcu]?$/.test(x||""));
 if(inv)localStorage.setItem("jd-inv",inv);else if(!sea)inv=localStorage.getItem("jd-inv")||null;
-if(!inv&&!sea)return toSea()}else localStorage.removeItem("jd-inv")}catch(e){if(r.vhod&&!inv)return toSea()}
+if(!inv){NEW=1;hRoot="dayScreen"}}else localStorage.removeItem("jd-inv")}catch(e){if(r.vhod&&!inv){NEW=1;hRoot="dayScreen"}}
 if(dirty)flush();
 if(!rulesOk())await new Promise(res=>rulesGate(res));
 const sp0=TG?(TG.initDataUnsafe||{}).start_param:new URLSearchParams(location.search).get("startapp"),dp=(location.pathname.match(/^\/(?:en\/|uk\/)?(ugadai|blizhe|sad)/)||[])[1],
   sp=inv||dp?inv||(dp==="sad"?"garden":null):(sp0&&sp0.indexOf("src_")!==0&&!/^sea[0-9a-f]{16}[lpcu]?$/.test(sp0)&&!DL?sp0:null);  /* адрес двери главнее: start_param в Telegram живёт всё окно (открыли из напоминания — «garden») */
 /* 24.12 с моря на главной (app/more.py): записка гостя и его ответы ждали входа. Сервер отдаёт их один раз, дальше ссылка просто открывает карту */
 const seaT=new URLSearchParams(location.search).get("sea")||(/^sea[0-9a-f]{16}[lpcu]?$/.test(sp0||"")?sp0:"");
-if(/^sea[0-9a-f]{16}[lpcu]?$/.test(seaT)){if(location.search.includes("sea="))history.replaceState(null,"","/nunu");const v=await API("/sea/"+seaT.slice(0,19),"POST").catch(()=>null);if(v&&v.new)return seaHello(v,seaT[19]);if(r.vhod)return toSea()}
+if(/^sea[0-9a-f]{16}[lpcu]?$/.test(seaT)){if(location.search.includes("sea="))history.replaceState(null,"","/nunu");const v=await API("/sea/"+seaT.slice(0,19),"POST").catch(()=>null);if(v&&v.new){NEW=0;return seaHello(v,seaT[19])}if(r.vhod)return vhodAsk()}
 if(inv)try{sessionStorage.removeItem("nunu-back");if(location.search)history.replaceState(null,"","/nunu")}catch(e){}
 if(new URLSearchParams(location.search).get("to")==="week"){const pw=prePlan();try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}curFid=null;return stepWeek("",pw)}  /* «Составить свой план» на сайте (/esli-to) — в «Удиви себя» */
 if(new URLSearchParams(location.search).get("startapp")==="plot"){try{sessionStorage.removeItem("nunu-back");history.replaceState(null,"","/nunu")}catch(e){}return plotMap()}  /* «Нарисовать свой участок» с сайта: в Telegram start_param окна свой, а прошлый экран восстанавливался — всегда редактор участка */

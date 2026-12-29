@@ -314,7 +314,7 @@ def get_state(since: int | None = None, x_init_data: str | None = Header(default
         with c:
             c.execute("DELETE FROM inbox WHERE tg_id=?", (u.id,))
         _seen(c, u)
-        new = {"vhod": True} if vhod.on() and not vhod.member(c, u.id) else {}  # ещё не вошёл в сообщество: приложение ведёт к бутылке
+        new = {"vhod": True} if vhod.on() and not vhod.member(c, u.id) else {}  # ещё не вошёл в сообщество: приложение открывает только личное
     rev = r["rev"] if r else 0
     if since is not None and since == rev:
         return {"same": True, "rev": rev, "name": u.first_name, "inbox": inbox, **new, **({"meets": meets} if meets else {})}

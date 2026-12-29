@@ -94,7 +94,7 @@ _RU_ONLY = re.compile(r'<a data-ru [^>]*>[^<]*</a>')  # ссылка на ста
 
 def localized(path: str) -> bool:
     """Есть ли у адреса версии /uk/… и /en/…: страницы из LOC и все опросы «Опроса доверия»."""
-    if re.fullmatch(r"/svet/[a-z-]+(/\d{1,2}\.\d)?", path):  # 19.12: графики областей и очередей — /uk/svet/kyiv/1.1 (люди ищут «графік відключень»)
+    if re.fullmatch(r"/svet/[a-z-]+(/\d{1,2}(\.\d)?)?", path):  # 19.12: графики областей и очередей — /uk/svet/kyiv/1.1 (люди ищут «графік відключень»)
         from . import svet
         return path.split("/")[2] in svet.REG
     return path in LOC or path == "/opros" or path.startswith("/opros/") and "/" not in path[7:] and path[7:] not in ("karta.json", "api")
