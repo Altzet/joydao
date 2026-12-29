@@ -40,6 +40,9 @@ log = logging.getLogger("svet")
 KYIV = ZoneInfo("Europe/Kyiv")
 YS = "https://app.yasno.ua/api/blackout-service/public/shutdowns/"
 MIRROR = "https://raw.githubusercontent.com/uapowerguardkit/outage-data-ua/main/data/{}.json"
+# Черновцы: сайт облэнерго отвечает только из Украины. Этот набор собирает сервер в Украине каждые 15 минут. В MIRROR Черновцы тоже есть,
+# но 29.12 там пропали вечерние отключения, поэтому берём отсюда
+SVIT = "https://raw.githubusercontent.com/ABovsh/svitlyachok-data/main/data/{}.json"
 # место: название, (регион, ДСО) Yasno, файл зеркала, сайт, где узнать очередь,
 # свой источник облэнерго: ("inneti", адрес API, вид картинки, есть ли поиск по адресу) | ("loe", адрес) | ("mk", адрес)
 REG = {
@@ -55,8 +58,8 @@ REG = {
     "lviv": ("Львовская область", None, None, "https://poweron.loe.lviv.ua",
              ("loe", "https://api.loe.lviv.ua/api/menus?page=1&type=photo-grafic")),
     "mykolaiv": ("Николаевская область", None, None, "https://off.energy.mk.ua", ("mk", "https://off.energy.mk.ua/api")),
-    "zaporizhzhia": ("Запорожская область", None, None, "https://www.zoe.com.ua/outage/", ("page", "https://www.zoe.com.ua/outage/")),
-    "chernivtsi": ("Черновицкая область", None, None, "https://oblenergo.cv.ua/shutdowns/", ("cv", "https://oblenergo.cv.ua/shutdowns/")),
+    "zaporizhzhia": ("Запорожская область", None, "zaporizhzhia", "https://www.zoe.com.ua/outage/", ("page", "https://www.zoe.com.ua/outage/")),
+    "chernivtsi": ("Черновицкая область", None, "svit:chernivtsi", "https://oblenergo.cv.ua/shutdowns/", ("cv", "https://oblenergo.cv.ua/shutdowns/")),
     "cherkasy": ("Черкасская область", None, None, "https://www.cherkasyoblenergo.com",
                  ("ck", "https://www.cherkasyoblenergo.com/api/v1")),
 }
@@ -163,6 +166,22 @@ def from_mirror(j: dict) -> tuple[dict, dict]:
                     if off:
                         m = (h - 1) * 60 + half
                         iv.append((at(base, m), at(base, m + 30)))
+    return {g: merge(iv) for g, iv in out.items()}, days
+
+
+def from_svit(j: dict, now: datetime | None = None) -> tuple[dict, dict]:
+    """48 получасов на очередь: 0 — отключение, 1 — свет, 3 — возможно заживлены (не предупреждаем, как в from_cv).
+    checked обновляется хотя бы раз в час: молчит больше трёх часов — сборщик встал, такому графику не верим."""
+    if (now or datetime.now(KYIV)) - datetime.fromisoformat(j["checked"]) > timedelta(hours=3):
+        raise ValueError("данные давно не проверялись")
+    out, days = {}, {}
+    for d, gs in (j.get("days") or {}).items():
+        base = datetime.fromisoformat(d)
+        for g, s in gs.items():
+            if len(s) != 48:
+                raise ValueError(f"не 48 получасов: {d} {g}")
+            days.setdefault(g, set()).add(base.date())
+            out.setdefault(g, []).extend((at(base, a * 30), at(base, b * 30)) for a, b in _runs(c == "0" for c in s))
     return {g: merge(iv) for g, iv in out.items()}, days
 
 
@@ -401,7 +420,8 @@ def from_cv(src: tuple, get=_get) -> tuple[dict, dict]:
 
 # Почему у дня нет графика (29.12): раньше на всё был один ответ «график ещё готовится»
 EMERG: dict = {}  # место: {очередь: {дни с аварийными отключениями}}
-SHUT: set = set()  # места, чей источник сейчас не отвечает серверу и данных нет
+SHUT: set = set()  # места, чей источник сейчас не отвечает серверу и данных на сегодня нет
+SILENT: dict[str, float] = {}  # когда сайт облэнерго последний раз не ответил, а у места есть зеркало
 WHY = {"emergency": "аварийные отключения, графики сейчас не действуют",
        "shut": "график сюда не загрузился, он есть на сайте облэнерго",
        "none": "облэнерго пока не публиковало график"}
@@ -421,11 +441,13 @@ def schedule(reg: str, get=_get) -> tuple[dict, dict]:
         return hit[1]
     _, ys, mirror, _, inn = REG[reg]
     data, emerg, bad = ({}, {}), {}, False
-    if inn:
+    if inn and mirror and time.time() - SILENT.get(reg, 0) < 3 * 3600:  # сайт закрыт для сервера — не ждать его каждые 5 минут, сразу зеркало
+        bad = True
+    elif inn:
         try:
             data = SRC[inn[0]](inn, get)
         except Exception as e:
-            bad = True
+            bad, SILENT[reg] = True, time.time()
             log.info("Облэнерго %s: %s", reg, e)
     if ys:
         try:
@@ -436,8 +458,9 @@ def schedule(reg: str, get=_get) -> tuple[dict, dict]:
             log.info("Yasno %s: %s", reg, e)
     if not data[0] and mirror:
         try:
-            j = get(MIRROR.format(mirror))
-            data = from_mirror(j)
+            svit = mirror.startswith("svit:")
+            j = get(SVIT.format(mirror[5:]) if svit else MIRROR.format(mirror))
+            data = (from_svit if svit else from_mirror)(j)
             if EMERG_RE.match(str((j.get("attention") or {}).get("text") or "")):
                 today = datetime.now(KYIV).date()
                 emerg = {g: {today} for g in data[0]}
@@ -448,7 +471,7 @@ def schedule(reg: str, get=_get) -> tuple[dict, dict]:
             log.info("Зеркало %s: %s", reg, e)
     if data[0] or not bad:
         EMERG[reg] = emerg
-    (SHUT.add if bad and not data[0] else SHUT.discard)(reg)
+    (SHUT.add if bad and not any(datetime.now(KYIV).date() in d for d in data[1].values()) else SHUT.discard)(reg)
     if data[0] or not hit:
         CACHE[reg] = (time.time(), data)
     else:  # старые данные остаются, время «проверено» — их; повтор — через TTL

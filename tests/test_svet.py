@@ -119,7 +119,7 @@ def test_fallback_to_mirror(monkeypatch):
 
 def test_no_schedule_reason(monkeypatch):
     """29.12: аварийные, молчащий источник и «графика не публиковали» — три разных ответа."""
-    for n in ("CACHE", "EMERG", "FAILED"):
+    for n in ("CACHE", "EMERG", "FAILED", "SILENT"):
         monkeypatch.setattr(svet, n, {})
     monkeypatch.setattr(svet, "SHUT", set())
     now = datetime.now(K)
@@ -139,6 +139,33 @@ def test_no_schedule_reason(monkeypatch):
     assert "аварийные" in svet.web("odesa", "1.1")["days"][0]
     svet.schedule("kyiv-region", mir("У Броварському районі введені екстрені відключення електроенергії."))
     assert svet.web("kyiv-region", "1.1")["days"] == ["Сегодня свет выключат: 00:00–01:00"]
+
+
+def test_closed_sites_use_mirrors(monkeypatch):
+    """29.12: сайты Запорожья и Черновцов серверу не отвечают — берём копии с GitHub, закрытый сайт зря не ждём."""
+    for n in ("CACHE", "EMERG", "FAILED", "SILENT"):
+        monkeypatch.setattr(svet, n, {})
+    monkeypatch.setattr(svet, "SHUT", set())
+    now, urls = datetime.now(K), []
+    d0 = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    cv = {"checked": now.isoformat(), "days": {f"{now:%Y-%m-%d}": {"1": "1" * 48, "12": "1" * 16 + "00003" + "1" * 25 + "00"}}}
+    def get(u, raw=False):
+        urls.append(u)
+        if "githubusercontent" not in u:
+            raise OSError("403")
+        return cv if "svitlyachok" in u else {"fact": {"data": {str(int(d0.timestamp())): {"GPV2.1": {"7": "second", "8": "no"}}}}}
+    svet.schedule("zaporizhzhia", get)
+    assert svet.web("zaporizhzhia", "2.1")["days"] == ["Сегодня свет выключат: 06:30–08:00"]
+    svet.schedule("chernivtsi", get)
+    assert svet.web("chernivtsi", "12")["days"] == ["Сегодня свет выключат: 08:00–10:00, 23:00–24:00"]
+    assert "chernivtsi" not in svet.SHUT and len(urls) == 4
+    svet.CACHE.clear()
+    svet.schedule("chernivtsi", get)
+    assert len(urls) == 5 and "github" in urls[-1]
+    svet.CACHE.clear()
+    cv["checked"] = (now - timedelta(hours=4)).isoformat()  # сборщик встал — график не выдумываем
+    svet.schedule("chernivtsi", get)
+    assert "не загрузился" in svet.web("chernivtsi", "12")["days"][0]
 
 
 def _gpv_png(off: dict) -> bytes:
