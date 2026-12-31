@@ -1,7 +1,6 @@
 """Бот JoyDAO — обычный режим JoyDAO: в личке зовёт в игру, сам ставит себе имя, «О боте»,
 описание и кнопку меню «Играть»; игра — /nunu, её сервер — app/nunu.py.
-Старый JoyDao (знакомства, нумерология, рассылки, агент канала, турниры) — LEGACY=1 в .env.
-ponytail: файл называется pause.py по истории — переименовать, когда LEGACY уйдёт совсем."""
+Файл называется pause.py по истории: старый JoyDao (знакомства, нумерология) удалён 31.12.2026, см. docs/LEGACY.md."""
 from __future__ import annotations
 
 import asyncio
@@ -635,7 +634,6 @@ async def setup_profile(bot: Bot) -> None:
 async def clear_old_descriptions(bot: Bot) -> None:
     """Профиль на украинском и английском — из PROFILE; старые описания знакомств на прочих языках снимаем
     (пустая строка — человек видит русский профиль)."""
-    from .i18n import REMOVED
     for lang, (name, about, desc) in PROFILE.items():
         try:
             if (await bot.get_my_name(language_code=lang)).name != name:
@@ -646,7 +644,7 @@ async def clear_old_descriptions(bot: Bot) -> None:
                 await bot.set_my_description(desc, language_code=lang)
         except Exception:
             log.exception("Не удалось обновить профиль бота (%s)", lang)
-    for lang in ("ru", *REMOVED):
+    for lang in ("ru", "zh", "hi", "es", "ar"):  # на этих языках раньше были описания
         try:
             await bot.set_my_description("", language_code=lang)
             await bot.set_my_short_description("", language_code=lang)

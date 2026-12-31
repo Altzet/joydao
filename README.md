@@ -69,11 +69,12 @@ app/nunu_reports.py жалобы ⚑
 app/nunu_admin.py  админка /nunu/admin: ситуации, карточки, дела, лендинг, версии
 app/landing.py, app/pages.py, app/rules.py   сайт: лендинг, SEO-страницы, правила
 app/pause.py       бот JoyDAO: профиль, кнопка приложения, запуск фоновых задач
+app/ai.py          запрос к Claude (проверка ситуаций)
 app/main.py        точка входа
 tests/             pytest
 ```
 
-Старый JoyDao (портрет по дате рождения, совместимость, знакомства, JOY energy и монета на TON) не удалён: включается `LEGACY=1`, описание — в [docs/LEGACY.md](docs/LEGACY.md).
+Старый JoyDao (портрет по дате рождения, совместимость, знакомства, JOY energy) удалён из кода 31.12.2026; что это было и монета на TON — в [docs/LEGACY.md](docs/LEGACY.md).
 
 ---
 
