@@ -1,9 +1,8 @@
-"""Слой БД. SQLite для MVP; интерфейс изолирован — миграция на PostgreSQL
-сводится к замене этого модуля."""
+"""База старого JoyDao (suisai.db): сам бот удалён 31.12.2026, данные людей лежат здесь.
+Нужна, чтобы стирать их по просьбе человека (nunu.forget) и разослать анонс (/announce)."""
 from __future__ import annotations
 
 import sqlite3
-from datetime import date, datetime
 from pathlib import Path
 
 DB_PATH = Path(__file__).parent.parent / "suisai.db"
@@ -63,7 +62,7 @@ CREATE TABLE IF NOT EXISTS events (
     created_at TEXT DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS events_ev_ts ON events(event, created_at);
--- JOY energy: журнал начислений и трат (баланс = сумма), см. app/joy.py.
+-- JOY energy: журнал начислений и трат (баланс = сумма).
 -- При удалении аккаунта НЕ чистится: иначе удалил-зарегистрировался = новый JOY.
 CREATE TABLE IF NOT EXISTS joy_ledger (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -116,8 +115,6 @@ CREATE TABLE IF NOT EXISTS signups_source (
 );
 """
 
-REFERRAL_DAILY_CAP = 5
-
 # Колонки, добавленные после первого релиза (ALTER идемпотентен через try)
 _MIGRATIONS = [
     "ALTER TABLE users ADD COLUMN username TEXT DEFAULT ''",
@@ -128,12 +125,6 @@ _MIGRATIONS = [
     "ALTER TABLE users ADD COLUMN lang TEXT DEFAULT ''",  # язык интерфейса (пусто — как в Telegram)
     "ALTER TABLE users ADD COLUMN member_at TEXT DEFAULT ''",  # сдан тест принципов — участник клуба
 ]
-
-GOALS = ("love", "friend", "business")
-
-
-def goals_of(user) -> list[str]:
-    return [g for g in (user["goals"] or "love").split(",") if g in GOALS] if user else []
 _migrated = False
 
 
@@ -157,40 +148,6 @@ def connect() -> sqlite3.Connection:
     return conn
 
 
-def is_dating(user) -> bool:
-    """Анкета в сообществе заполнена (пол, фото; «кого ищу» — только для цели «любовь»).
-    До этого человек — «лёгкий» пользователь: портрет и проверки доступны, ленты «Люди» — нет."""
-    if not (user and user["gender"] and user["photo_id"]):
-        return False
-    return bool(user["seek"]) or "love" not in goals_of(user)
-
-
-def community_size() -> int:
-    """Сколько людей с готовой анкетой видно в лентах."""
-    with connect() as c:
-        return c.execute("SELECT COUNT(*) FROM users WHERE active=1").fetchone()[0]
-
-
-def upsert_user(tg_id: int, **fields) -> None:
-    with connect() as c:
-        cols = ", ".join(fields)
-        ph = ", ".join("?" * len(fields))
-        upd = ", ".join(f"{k}=excluded.{k}" for k in fields)
-        c.execute(
-            f"INSERT INTO users (tg_id, {cols}) VALUES (?, {ph}) "
-            f"ON CONFLICT(tg_id) DO UPDATE SET {upd}",
-            (tg_id, *fields.values()),
-        )
-
-
-def update_user(tg_id: int, **fields) -> None:
-    """Обновить поля существующего пользователя (upsert с неполным набором полей
-    в SQLite падает на NOT NULL ещё до ON CONFLICT)."""
-    with connect() as c:
-        sets = ", ".join(f"{k}=?" for k in fields)
-        c.execute(f"UPDATE users SET {sets} WHERE tg_id=?", (*fields.values(), tg_id))
-
-
 def delete_user(tg_id: int) -> None:
     """Удалить аккаунт и все следы в ленте/лайках/рефералах. Платежи-благодарности
     остаются для учёта, но обезличиваются."""
@@ -205,259 +162,3 @@ def delete_user(tg_id: int) -> None:
         c.execute("DELETE FROM pair_quiz WHERE user_id=? OR other_id=?", (tg_id, tg_id))
         c.execute("DELETE FROM profile_nudges WHERE user_id=?", (tg_id,))
         c.execute("UPDATE thanks SET user_id=0, message='' WHERE user_id=?", (tg_id,))
-
-
-def get_user(tg_id: int) -> sqlite3.Row | None:
-    with connect() as c:
-        return c.execute("SELECT * FROM users WHERE tg_id=?", (tg_id,)).fetchone()
-
-
-SKIP_DAYS = 7  # пропущенный человек снова появится в ленте через неделю
-
-
-def daily_candidates(tg_id: int, limit: int | None = None, rank=None, goal: str = "love") -> list[sqlite3.Row]:
-    """Лента: все подходящие анкеты, без дневного лимита.
-    Не показываем: себя, тех, кому уже поставлен лайк, и пропущенных за последние SKIP_DAYS дней.
-    «Любовь» и «бизнес» — только те, кто выбрал эту цель (для любви ещё и пол / «кого ищу» с обеих сторон);
-    «дружба» — все с анкетой, пол и цель не важны.
-    rank(row) -> число: порядок ленты (по умолчанию — случайно); limit — сколько отдать."""
-    me = get_user(tg_id)
-    if not me:
-        return []
-    params: list = [tg_id, tg_id, f"-{SKIP_DAYS} days"]
-    goal_cond = ""
-    if goal != "friend":
-        goal_cond = "AND (',' || COALESCE(u.goals, 'love') || ',') LIKE ?"
-        params.append(f"%,{goal},%")
-    gender_cond = ""
-    if goal == "love":
-        seek = me["seek"]
-        gender_cond = ("AND (u.seek = 'any' OR u.seek = ?)" + ("" if seek == "any" else " AND u.gender = ?"))
-        params.append(me["gender"])
-        if seek != "any":
-            params.append(seek)
-    with connect() as c:
-        rows = c.execute(
-            f"""SELECT u.* FROM users u
-                WHERE u.tg_id != ? AND u.active = 1
-                AND u.tg_id NOT IN (SELECT to_id FROM likes WHERE from_id=?
-                                    AND (is_like = 1 OR created_at > datetime('now', ?)))
-                {goal_cond} {gender_cond}
-                ORDER BY RANDOM()""",
-            params,
-        ).fetchall()
-        # ponytail: ранжируем всех подходящих в Python — O(N) на запрос,
-        # хватит до ~10k анкет; дальше — предрасчёт ЧС/миссии в колонки и SQL-фильтр.
-        if rank:
-            rows.sort(key=rank, reverse=True)
-        rows = rows[:limit] if limit else rows
-        today = date.today().isoformat()
-        # «показан» нужен лайку и фото: лайкать и смотреть фото можно только тех, кто был в ленте
-        c.executemany(
-            "INSERT OR REPLACE INTO shown (user_id, candidate_id, day, goal) VALUES (?,?,?,?)",
-            [(tg_id, r["tg_id"], today, goal) for r in rows],
-        )
-        return list(rows)
-
-
-def was_shown(user_id: int, candidate_id: int) -> bool:
-    with connect() as c:
-        return c.execute("SELECT 1 FROM shown WHERE user_id=? AND candidate_id=?",
-                         (user_id, candidate_id)).fetchone() is not None
-
-
-def set_like(from_id: int, to_id: int, is_like: bool) -> bool:
-    """Сохранить симпатию. Возвращает True, если это взаимный матч.
-
-    Защита от случайного разрыва: «пропустить» не перезаписывает уже
-    поставленный лайк — иначе один ошибочный тап уничтожал бы матч.
-    Отменить осознанно можно кнопкой «Вернуть» (undo_last_like)."""
-    with connect() as c:
-        existing = c.execute(
-            "SELECT is_like FROM likes WHERE from_id=? AND to_id=?", (from_id, to_id)
-        ).fetchone()
-        if not is_like and existing and existing["is_like"] == 1:
-            # уже лайкнут — игнорируем случайный «пропуск», сохраняем симпатию
-            mutual = c.execute(
-                "SELECT 1 FROM likes WHERE from_id=? AND to_id=? AND is_like=1",
-                (to_id, from_id),
-            ).fetchone()
-            return mutual is not None
-        c.execute(
-            "INSERT OR REPLACE INTO likes (from_id, to_id, is_like) VALUES (?,?,?)",
-            (from_id, to_id, int(is_like)),
-        )
-        if not is_like:
-            return False
-        row = c.execute(
-            "SELECT 1 FROM likes WHERE from_id=? AND to_id=? AND is_like=1",
-            (to_id, from_id),
-        ).fetchone()
-        return row is not None
-
-
-def undo_last_like(tg_id: int) -> int | None:
-    """Отменить последнее действие (лайк/пропуск): удаляет запись из likes и shown,
-    чтобы кандидат снова появился в ленте. Возвращает tg_id восстановленного."""
-    with connect() as c:
-        row = c.execute(
-            "SELECT to_id FROM likes WHERE from_id=? ORDER BY rowid DESC LIMIT 1", (tg_id,)
-        ).fetchone()
-        if not row:
-            return None
-        to_id = row["to_id"]
-        c.execute("DELETE FROM likes WHERE from_id=? AND to_id=?", (tg_id, to_id))
-        c.execute("DELETE FROM shown WHERE user_id=? AND candidate_id=?", (tg_id, to_id))
-        return to_id
-
-
-def get_matches(tg_id: int) -> list[sqlite3.Row]:
-    with connect() as c:
-        return c.execute(
-            """SELECT u.* FROM users u WHERE u.tg_id IN (
-                 SELECT l1.to_id FROM likes l1
-                 JOIN likes l2 ON l2.from_id = l1.to_id AND l2.to_id = l1.from_id
-                 WHERE l1.from_id=? AND l1.is_like=1 AND l2.is_like=1)""",
-            (tg_id,),
-        ).fetchall()
-
-
-def add_thanks(user_id: int, amount: int, message: str = "") -> None:
-    with connect() as c:
-        c.execute("INSERT INTO thanks (user_id, amount, message) VALUES (?,?,?)",
-                  (user_id, amount, message))
-
-
-def thanks_wall(limit: int = 20) -> list[sqlite3.Row]:
-    with connect() as c:
-        return c.execute(
-            """SELECT t.amount, t.message, t.created_at, u.name FROM thanks t
-               JOIN users u ON u.tg_id = t.user_id
-               ORDER BY t.id DESC LIMIT ?""",
-            (limit,),
-        ).fetchall()
-
-
-# --- Реферальная программа ---
-
-def create_referral(referrer_id: int, referred_id: int) -> None:
-    """Зафиксировать переход по реферальной ссылке (до завершения анкеты)."""
-    with connect() as c:
-        c.execute(
-            "INSERT OR IGNORE INTO referrals (referrer_id, referred_id) VALUES (?,?)",
-            (referrer_id, referred_id),
-        )
-
-
-def confirm_referral(referred_id: int) -> int | None:
-    """Подтвердить реферал при завершении анкеты приглашённым и начислить бонус
-    обоим на сегодня (капается REFERRAL_DAILY_CAP). Возвращает id пригласившего, если реферал был."""
-    with connect() as c:
-        row = c.execute(
-            "SELECT * FROM referrals WHERE referred_id=? AND status='pending'", (referred_id,)
-        ).fetchone()
-        if not row:
-            return None
-        c.execute(
-            "UPDATE referrals SET status='confirmed', confirmed_at=datetime('now') WHERE id=?",
-            (row["id"],),
-        )
-        today = date.today().isoformat()
-        for uid in (row["referrer_id"], referred_id):
-            c.execute(
-                """INSERT INTO referral_bonus (user_id, day, bonus) VALUES (?,?,1)
-                   ON CONFLICT(user_id, day) DO UPDATE SET bonus = MIN(bonus + 1, ?)""",
-                (uid, today, REFERRAL_DAILY_CAP),
-            )
-        return row["referrer_id"]
-
-
-def bonus_today(tg_id: int) -> int:
-    """Сколько дополнительных кандидатов начислено пользователю сегодня."""
-    with connect() as c:
-        r = c.execute(
-            "SELECT bonus FROM referral_bonus WHERE user_id=? AND day=?",
-            (tg_id, date.today().isoformat()),
-        ).fetchone()
-        return r["bonus"] if r else 0
-
-
-def referral_partners(tg_id: int) -> list[int]:
-    """Люди, связанные с этим пользователем реферальной программой (для статистики; из ленты не исключаются)."""
-    with connect() as c:
-        rows = c.execute(
-            "SELECT referrer_id, referred_id FROM referrals WHERE referrer_id=? OR referred_id=?",
-            (tg_id, tg_id),
-        ).fetchall()
-        out = {r["referrer_id"] for r in rows} | {r["referred_id"] for r in rows}
-        out.discard(tg_id)
-        return list(out)
-
-
-def referral_count(tg_id: int) -> int:
-    """Сколько друзей по ссылке этого пользователя подтвердили анкету."""
-    with connect() as c:
-        r = c.execute(
-            "SELECT COUNT(*) c FROM referrals WHERE referrer_id=? AND status='confirmed'",
-            (tg_id,),
-        ).fetchone()
-        return r["c"]
-
-
-# --- Метки источника (UTM-подобная атрибуция каналов продвижения) ---
-
-def record_source(tg_id: int, source: str) -> None:
-    """Зафиксировать, из какого канала пришёл новый пользователь (/start src_<источник>)."""
-    with connect() as c:
-        c.execute(
-            "INSERT OR IGNORE INTO signups_source (tg_id, source) VALUES (?,?)",
-            (tg_id, source[:50]),
-        )
-
-
-def source_stats() -> list[sqlite3.Row]:
-    """Сколько переходов и сколько завершённых анкет дал каждый источник."""
-    with connect() as c:
-        return c.execute(
-            """SELECT s.source AS source, COUNT(*) AS opened,
-                      SUM(CASE WHEN u.tg_id IS NOT NULL THEN 1 ELSE 0 END) AS completed
-               FROM signups_source s LEFT JOIN users u ON u.tg_id = s.tg_id
-               GROUP BY s.source ORDER BY opened DESC"""
-        ).fetchall()
-
-
-# --- События воронки (основа самообучения и недельного отчёта) ---
-
-def log_event(user_id: int, event: str, meta: str = "") -> None:
-    with connect() as c:
-        c.execute("INSERT INTO events (user_id, event, meta) VALUES (?,?,?)",
-                  (user_id, event, str(meta)[:100]))
-
-
-FUNNEL = ["start", "birth", "pair_open", "pair_done", "profile_done", "like", "match"]
-
-
-def funnel(days: int = 7) -> dict[str, int]:
-    """Уникальные пользователи на каждом шаге воронки за N дней."""
-    with connect() as c:
-        rows = c.execute(
-            """SELECT event, COUNT(DISTINCT user_id) n FROM events
-               WHERE created_at >= datetime('now', ?) GROUP BY event""",
-            (f"-{days} days",),
-        ).fetchall()
-    got = {r["event"]: r["n"] for r in rows}
-    return {e: got.get(e, 0) for e in FUNNEL}
-
-
-def source_conversion(prefix: str = "", days: int = 60) -> dict[str, tuple[int, int]]:
-    """Источник → (переходов, дошли до даты рождения). Для выбора тем постов."""
-    with connect() as c:
-        rows = c.execute(
-            """SELECT s.source, COUNT(*) opened,
-                      SUM(CASE WHEN u.tg_id IS NOT NULL THEN 1 ELSE 0 END) done
-               FROM signups_source s LEFT JOIN users u ON u.tg_id = s.tg_id
-               WHERE s.source LIKE ? AND s.created_at >= datetime('now', ?)
-               GROUP BY s.source""",
-            (prefix + "%", f"-{days} days"),
-        ).fetchall()
-    return {r["source"]: (r["opened"], r["done"] or 0) for r in rows}

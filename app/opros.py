@@ -400,7 +400,7 @@ def page_list(req: Request):
                               "Уровень доверия к полицейским, врачам, судьям, учителям, журналистам в разных странах. Ответь на опрос через Telegram и смотри рейтинг доверия профессиям "
                               "от уважения до позора и карту доверия по странам.", "/opros", ld)
                         # 18.12 просьба пользователя: на широком экране три колонки — категории слева (свёрнуты), посередине заголовок и карта, справа рейтинг
-                        + f'<main class="r op ls"><div class="mid"><section class="hero"><p class="lbl">🌉 Опрос доверия</p><h1>Доверие к профессиям по странам</h1>'
+                        + '<main class="r op ls"><div class="mid"><section class="hero"><p class="lbl">🌉 Опрос доверия</p><h1>Доверие к профессиям по странам</h1>'
                         '<p class="lead">Нажми на свою страну: увидишь, каким профессиям там доверяют, и ответишь сам.</p></section>'
                         + WORLD + f'<section class="hero">{WHY}{LEAD.format(uchastniki()) if uchastniki() else ""}</section>{HOW}</div>{rate}'
                         f'<section class="card cats"><h2>Категории опросов</h2>{grouped}</section></main><div class="relw">{pages.rel("opros")}</div>'

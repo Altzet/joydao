@@ -168,11 +168,11 @@ async def moderate(sc: list) -> dict | None:
     """None — ИИ недоступен (нет ключа или ошибка): ситуация ждёт решения владельца."""
     if not config.ANTHROPIC_API_KEY:
         return None
-    from .agent import _ask
+    from . import ai
     text = (f"Тема: {sc[0]}\nСитуация: {sc[1]}\n" + "\n".join(
         f"{n}: {sc[i + 2][0]} / {sc[i + 2][1]}" for i, (_, n) in enumerate(ZN)))
     try:
-        out = await _ask(MOD, text, max_tokens=300)
+        out = await ai.ask(MOD, text, max_tokens=300)
         m = re.search(r"\{.*\}", out, re.S)
         r = json.loads(m.group(0)) if m else {}
         return {"ok": bool(r.get("ok")), "reason": str(r.get("reason") or "")[:300]}

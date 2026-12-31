@@ -26,7 +26,7 @@ from . import admin_more, config, doverie, landing, nunu
 
 router = APIRouter()
 PAGE = Path(__file__).resolve().parent.parent / "static" / "obmen.html"
-KINDS, TYPES, HOWS, CIRCLES = ("give", "seek", "skill"), ("food", "thing", "service"), ("gift", "swap", "hours", "money"), ("bridge", "fof", "all")
+KINDS, CIRCLES = ("give", "seek", "skill"), ("bridge", "fof", "all")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS offers (id INTEGER PRIMARY KEY AUTOINCREMENT, owner INTEGER NOT NULL,

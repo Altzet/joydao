@@ -1,6 +1,5 @@
 """Ситуации участников: право только у прошедшего всё, проверка ИИ, честный подсчёт, принятая — в игре."""
 import asyncio
-import json
 import os
 from types import SimpleNamespace as NS
 

@@ -44,7 +44,7 @@ Do not perform broad style rewrites or package-wide refactors while solving a sc
 - Прочитай `CLAUDE.md` в корне репозитория до работы.
 - Сервер: Python 3.10 (FastAPI + aiogram 3, SQLite). Синтаксис новее 3.10 (например, одинаковые кавычки внутри f-строки) роняет сайт. Проверка: `python3.11 -m py_compile app/*.py`.
 - Игра — один большой файл `static/nunu.html` (HTML + JS без сборки). Ищи нужное место grep'ом, не читай файл целиком.
-- Тесты: `BOT_TOKEN=1:test python3 -m pytest -q` (7 старых падений в `tests/test_joy.py` — норма).
+- Тесты: `BOT_TOKEN=1:test python3 -m pytest -q`.
 - Тексты для людей — живой русский (+ UK/EN в `static/i18n`). Русский текст не правь через `sed` с классами букв — правь Python'ом или точной строкой.
 - На сервер не ходи и ничего не выкладывай: это делает пользователь сам.
 - Отвечай по-русски.

@@ -83,7 +83,7 @@ CHECK = """<section class="gen" id="check" aria-labelledby="sch"><h2 id="sch">П
    if("grp" in d)return pick(d.grp);if(!d.list.length&&A.st==="street"&&!f&&$("s-q").value.trim()===q)return tm=setTimeout(s,1500,1);if(!d.list.length)return msg(A.st==="house"?"Такой дом пока не нашёл. Напиши номер ещё раз, например 12 или 12А":A.st==="street"?"Такую улицу пока не нашёл. Если её переименовали, напиши старое название: облэнерго часто знает только его":"Пока не нашёл. Напиши часть названия");
    msg("");$("s-list").innerHTML=d.list.map(function(x){return '<button type="button" data-id="'+E(x[0])+'">'+E(x[1])+"</button>"}).join("")})},400)};
  $("s-list").onclick=function(e){var b=e.target.closest("button");if(!b)return;var id=b.dataset.id;
-  if(A.st==="city"){A.cid=id;A.city=b.textContent.replace(/ \(.*$/,"");step("street")}else if(A.st==="street"){A.sid=id;step("house")}
+  if(A.st==="city"){A.cid=id;A.city=b.textContent.replace(/ \\(.*$/,"");step("street")}else if(A.st==="street"){A.sid=id;step("house")}
   else{A.st="group";addr(id).then(function(d){A.st="house";d.err?msg("Поиск по адресу сейчас отдыхает. Выбери очередь сам 👇"):pick(d.grp)})}};
  function get(q){return fetch((q.step?"/svet/addr?":"/svet/api?")+new URLSearchParams(q)).then(function(r){return r.json()})}
  $("s-reg").onchange=function(){$("s-grp").value="";show()};$("s-grp").onchange=show;setInterval(function(){$("s-reg").value&&show()},300000)})()</script>"""
