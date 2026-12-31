@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 
 DB_PATH = Path(__file__).parent.parent / "suisai.db"
@@ -370,38 +370,6 @@ def confirm_referral(referred_id: int) -> int | None:
                 (uid, today, REFERRAL_DAILY_CAP),
             )
         return row["referrer_id"]
-
-
-def bonus_today(tg_id: int) -> int:
-    """Сколько дополнительных кандидатов начислено пользователю сегодня."""
-    with connect() as c:
-        r = c.execute(
-            "SELECT bonus FROM referral_bonus WHERE user_id=? AND day=?",
-            (tg_id, date.today().isoformat()),
-        ).fetchone()
-        return r["bonus"] if r else 0
-
-
-def referral_partners(tg_id: int) -> list[int]:
-    """Люди, связанные с этим пользователем реферальной программой (для статистики; из ленты не исключаются)."""
-    with connect() as c:
-        rows = c.execute(
-            "SELECT referrer_id, referred_id FROM referrals WHERE referrer_id=? OR referred_id=?",
-            (tg_id, tg_id),
-        ).fetchall()
-        out = {r["referrer_id"] for r in rows} | {r["referred_id"] for r in rows}
-        out.discard(tg_id)
-        return list(out)
-
-
-def referral_count(tg_id: int) -> int:
-    """Сколько друзей по ссылке этого пользователя подтвердили анкету."""
-    with connect() as c:
-        r = c.execute(
-            "SELECT COUNT(*) c FROM referrals WHERE referrer_id=? AND status='confirmed'",
-            (tg_id,),
-        ).fetchone()
-        return r["c"]
 
 
 # --- Метки источника (UTM-подобная атрибуция каналов продвижения) ---

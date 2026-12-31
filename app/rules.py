@@ -10,7 +10,7 @@ from contextlib import closing
 
 from fastapi import APIRouter, Header, Request
 
-from . import landing, nunu, nunu_admin
+from . import nunu, nunu_admin
 
 log = logging.getLogger(__name__)
 RULES_V = 4  # 23.12: портрет «Как меня понять» видят друзья на мосту

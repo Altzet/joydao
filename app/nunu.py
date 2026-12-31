@@ -877,18 +877,6 @@ def deed_answer(data: str, uid: int) -> tuple[str, tuple[int, str] | None]:
     return reply, (r["by"], note) if first else None
 
 
-_MONTHS = ("января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября",
-           "ноября", "декабря")
-
-
-def _ru_date(iso: str) -> str:
-    try:
-        d = date.fromisoformat(iso)
-    except ValueError:
-        return iso
-    return f"{d.day} {_MONTHS[d.month - 1]}"
-
-
 @router.post("/invite")
 def invite(plot: int = 0, x_init_data: str | None = Header(default=None)):
     """Позвать друга: сначала он приходит на карту, потом вы вместе играете.
@@ -1790,7 +1778,6 @@ async def _card(bot, uid: int, first: str, lang: str, plot: bool) -> bytes:
     import asyncio
     import io
     from . import doverie, invite_card
-    from . import i18n_web as i18n
     with closing(_db()) as c:
         r = c.execute("SELECT name FROM users WHERE tg_id=?", (uid,)).fetchone()
         t = doverie.trust(c, uid)

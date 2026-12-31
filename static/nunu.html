@@ -790,9 +790,6 @@ const fr=done?[[48,46],[72,40],[60,58],[42,62],[78,60]].map(([x,y])=>`<circle cx
 return`<svg class="gtree" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="${gStage(n,done)}"><ellipse cx="60" cy="104" rx="40" ry="8" fill="#C9A66B" opacity=".5"/>
 ${lv?`<path d="M60 102 C60 ${102-h/2} ${lv>=3?58:61} ${102-h*.8} 60 ${102-h}" stroke="#8A5A2B" stroke-width="${tr}" fill="none" stroke-linecap="round"/>`:`<ellipse cx="60" cy="99" rx="6" ry="4" fill="#8A5A2B"/>`}${L.join("")}${fr}</svg>`}
 function dPlus(n){const d=new Date(today()+"T12:00");if(n<0)n=(6-d.getDay()+7)%7;d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}  /* «Сегодня / Завтра / В субботу» */
-/* тропинка: сделанные шаги — залитые кружки, начатые — пунктир, следующий — пустой «+» (Bandura & Schunk 1981: близкие подцели; Kivetz и др. 2006: видимый путь) */
-function gPath(n){const k=Math.min(n.done,7),w=Math.min(n.all-n.done,3),c="width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;font-weight:600;flex:none";
-return`<div aria-label="Сделано шагов: ${n.done}" style="display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 0">${n.done>7?`<span style="${c};color:var(--muted)">…</span>`:""}${Array.from({length:k},(_,i)=>`<span style="${c};background:var(--acc);color:var(--acc-fg)">${n.done-k+i+1}</span>`).join("")}${`<span style="${c};border:1.5px dashed var(--acc);color:var(--acc)">·</span>`.repeat(w)}<span style="${c};border:1.5px dashed var(--muted);color:var(--muted)">+</span></div>`}
 /* 24.12: закрыть цель (done — достигнута, gone — отпущена). Вопрос — кнопками на странице: системное окно confirm в Telegram бывает немым */
 function goalEnd(id,how){const x=goals.find(g=>g.id===id);if(x){x[how]=today();saveGoals()}}
 /* шаг к большой цели, записанный в паспорте; id — чтобы записи с двух устройств складывались, а не затирали друг друга */
@@ -916,7 +913,7 @@ const PIC={},picURL=pid=>PIC[pid]?Promise.resolve(PIC[pid]):(ls.get("nunu-pics")
 flushPics=()=>{if(!API)return;const L=ls.get("nunu-pics")||{};Object.keys(L).forEach(pid=>API("/seedpic/"+pid,"PUT",{data:L[pid]}).then(()=>{const x=seeds.find(v=>v.pid===pid);if(x){x.pic=1;delete x.lpic;saveSeeds()}
 const M=ls.get("nunu-pics")||{};PIC[pid]=M[pid];delete M[pid];raw("nunu-pics",M)},()=>{}))};
 const GORD=["stats","ins","goals","how","list","scene"],gOrder=()=>{const o=((window.NUNU_GARDEN||{}).order||[]).filter(k=>GORD.includes(k));return[...new Set([...o,...GORD])]};
-function garden(){setNav("garden");ev1("garden_open");const mineN=seeds.filter(x=>x.mine&&inView(x)).length,inN=seeds.filter(inView).length;
+function garden(){setNav("garden");ev1("garden_open");const inN=seeds.filter(inView).length;
 const G=seeds.filter(inGarden),up=G.filter(x=>x.life&&x.life.same).length,other=G.filter(x=>x.life&&!x.life.same).length,tile=v=>`data-v="${v}" role="button" tabindex="0" aria-pressed="${gview===v}"`;
 const ins0=insight(),P={};let h=``;P.stats=`<div class="card fold"><div class="isl"><div ${tile("bloom")} style="background:var(--sad);color:var(--sad-fg)"><span class="note" style="color:inherit"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${GC[0]};margin-right:5px;vertical-align:-1px"></i>Взошло</span><b>${up}</b>${lc(SAME())}</div>
 <div ${tile("other")} style="background:var(--sk);color:var(--sk-fg)"><span class="note" style="color:inherit"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${GC[1]};margin-right:5px;vertical-align:-1px"></i>Проросло иначе</span><b>${other}</b>в жизни по-другому</div>

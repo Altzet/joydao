@@ -338,10 +338,8 @@ def _p(s: str) -> str:
 LEAF = '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 34V18" stroke="#1D7A5C" stroke-width="2.5" stroke-linecap="round"/><path d="M20 22c0-7 5-11 12-11 0 7-5 11-12 11zM20 26c0-5-4-8-10-8 0 5 4 8 10 8z" fill="#1D7A5C"/></svg>'
 
 # ---------- двери = парящие острова, связанные мостами ----------
-# Порядок пути: понимание строит мост, по мосту идут общие дела и обмен. Шаг подписан по адресу двери;
-# чужие адреса из админки — без подписи. На ПК острова в ряд волной (% сцены 1200×640),
+# Порядок пути: понимание строит мост, по мосту идут общие дела и обмен. На ПК острова в ряд волной (% сцены 1200×640),
 # на телефоне столбиком змейкой (остров + подпись в строку), высота — по тексту.
-ISL_STEP = {"/ugadai": "Пойми", "/blizhe": "Стань ближе", "/sad": "Вырасти", "/obmen": "Поделись", "/nunu?startapp=plot": "Построй мечту", "/uchastok": "Построй мечту", "/poselenie": "Увидь будущее", "/mir": "Увидь будущее", "/svet": "Будь готов"}
 
 
 def _bridges(pts, w, h, iw, rim, sag, cls):
@@ -423,12 +421,6 @@ function go(){h.classList.remove("ld")}Promise.all(ps).then(go);setTimeout(go,40
 
 HERO_IMG = "/img/glavnaya.webp"  # сад на парящем острове (картинка пользователя); своя из админки — поверх
 
-PHONE = """<div class="phone" aria-hidden="true"><div class="scr"><div class="ph-top"><b>JoyDAO</b><span>4 / 10</span></div>
-<div class="ph-bar"><i style="width:40%"></i></div><div class="ph-c">Друзья</div>
-<div class="ph-q">Ночь, костёр в горах, гитара по кругу. Доходит до тебя: «Давай, твоя очередь!»</div>
-<div class="ph-o">Спою, как умею</div><div class="ph-o on">Передам гитару дальше</div><div class="ph-o">Попрошу научить аккорд</div>
-<div class="ph-b">Дальше</div></div></div>"""
-
 CSS = """*{box-sizing:border-box}html{scroll-behavior:smooth}
 :root{--bg:#FBF3E6;--card:#FFFAF1;--ink:#2B231B;--muted:#6B5F51;--line:#EEDDC2;--acc:#1F7A5C;--acc-h:#18634B;--acc-fg:#fff;--acc-soft:#E6F2EA;--amber:#E8A33D;--amber-ink:#94560F;--amber-soft:#FCEBD0}
 body{margin:0;font:17px/1.6 "Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
@@ -441,12 +433,6 @@ h1,h2{font-family:Unbounded,"Golos Text",system-ui,sans-serif;font-weight:500}
 h1{font-size:clamp(36px,5.4vw,60px);line-height:1.08;letter-spacing:-.02em;margin:0}
 .lead{font-size:19px;color:var(--muted);max-width:540px;margin:24px 0 34px}.acts{display:flex;gap:12px;flex-wrap:wrap}#start .acts{margin-top:32px}
 .hero img{width:100%;height:auto;border-radius:22px;display:block}
-.phone{width:290px;margin:0 auto;border:10px solid var(--ink);border-radius:44px;background:var(--bg);padding:22px 16px 26px}
-.scr{display:flex;flex-direction:column;gap:10px}.ph-top{display:flex;justify-content:space-between;font-size:14px}.ph-top span{color:var(--muted)}
-.ph-bar{height:5px;background:var(--line);border-radius:3px}.ph-bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
-.ph-c{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:6px}.ph-q{font-weight:600;font-size:16px;line-height:1.35}
-.ph-o{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:14px}.ph-o.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc);font-weight:600}
-.ph-b{margin-top:6px;background:var(--acc);color:var(--acc-fg);text-align:center;border-radius:12px;padding:11px;font-size:14px;font-weight:600}
 section{padding:96px 0}.alt{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.015em;line-height:1.15;margin:0 0 48px}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:36px}.steps .n{font-size:15px;font-weight:700;color:var(--acc);margin-bottom:14px}

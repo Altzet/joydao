@@ -228,7 +228,7 @@ def test_tournament_settle_job_notifies(monkeypatch):
 
 
 def test_three_languages_and_joy_translated():
-    from app.i18n import SUPPORTED, T, user_lang
+    from app.i18n import SUPPORTED, user_lang
     assert SUPPORTED == ("ru", "uk", "en")
     _dating(1); db.update_user(1, lang="zh")                         # язык, которого больше нет
     assert user_lang(db.get_user(1)) == "en"

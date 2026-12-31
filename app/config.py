@@ -36,4 +36,3 @@ LEGACY = os.environ.get("LEGACY", "") == "1"  # 1 — старый JoyDao (зн�
 
 if not BOT_TOKEN:
     raise RuntimeError("Укажите BOT_TOKEN в файле .env (см. .env.example)")
-AUTO_PUBLISH = os.environ.get("AUTO_PUBLISH", "") == "1"  # 1 — утренний пост сразу в канал, без черновика
